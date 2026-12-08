@@ -1,0 +1,176 @@
+{
+  "marco": "2B.10.24F",
+  "generated_at_utc": "2026-11-26T04:16:32.464501+00:00",
+  "review_label": "AGENT_REVIEWED",
+  "data_nature": "REAL",
+  "executed": true,
+  "committed_grants": 11,
+  "destination_reached_count": 1,
+  "destination_reached_rate": {
+    "numerator": 1,
+    "denominator": 11,
+    "formula": "1/11",
+    "value": 0.090909,
+    "na": false
+  },
+  "full_dwell_count": 1,
+  "full_dwell_rate": {
+    "numerator": 1,
+    "denominator": 1,
+    "formula": "1/1",
+    "value": 1.0,
+    "na": false
+  },
+  "readiness_rate": {
+    "numerator": 1,
+    "denominator": 1,
+    "formula": "1/1",
+    "value": 1.0,
+    "na": false
+  },
+  "on_time_rate": {
+    "numerator": 1,
+    "denominator": 1,
+    "formula": "1/1",
+    "value": 1.0,
+    "na": false
+  },
+  "mean_detour": 0.037,
+  "route_abort_rate": {
+    "numerator": 0,
+    "denominator": 11,
+    "formula": "0/11",
+    "value": 0.0,
+    "na": false
+  },
+  "queue_timeout_rate": {
+    "numerator": 0,
+    "denominator": 11,
+    "formula": "0/11",
+    "value": 0.0,
+    "na": false
+  },
+  "non_reached_grants_count": 10,
+  "allowed_failure_classes": [
+    "ROUTE_ABORT",
+    "QUEUE_TIMEOUT",
+    "OCCUPANCY_CONFLICT",
+    "COMBAT_FALLBACK",
+    "PLAN_CHANGE",
+    "OBJECTIVE_CHANGE",
+    "C4_REVISION",
+    "BUDGET_EXPIRED",
+    "LEASE_FAILURE",
+    "RESERVATION_FAILURE",
+    "LOCOMOTION_STALL"
+  ],
+  "failure_classification_counts": {
+    "C4_REVISION": 1,
+    "ROUTE_ABORT": 3,
+    "OCCUPANCY_CONFLICT": 3,
+    "COMBAT_FALLBACK": 3
+  },
+  "unknown_failure_count": 0,
+  "failure_details": [
+    {
+      "runtime_round_instance_id": 2,
+      "bot_slot": 8,
+      "role": "SUPPORT",
+      "spot": "tr_a_ramp_staging_wait",
+      "route_id": "v3_candidate_tr_tr_a_ramp_staging_wait",
+      "raw_reason": "TR_BOMB_DROPPED_RESPONSIBILITY",
+      "stall_detected": false,
+      "failure_class": "C4_REVISION"
+    },
+    {
+      "runtime_round_instance_id": 5,
+      "bot_slot": 9,
+      "role": "SUPPORT",
+      "spot": "tr_a_ramp_staging_wait",
+      "route_id": "v3_candidate_tr_tr_a_ramp_staging_wait",
+      "raw_reason": "NEURAL_LOCAL_RECOVERY_EXHAUSTED",
+      "stall_detected": false,
+      "failure_class": "ROUTE_ABORT"
+    },
+    {
+      "runtime_round_instance_id": 6,
+      "bot_slot": 9,
+      "role": "SUPPORT",
+      "spot": "tr_a_ramp_staging_wait",
+      "route_id": "v3_candidate_tr_tr_a_ramp_staging_wait_suffix_1",
+      "raw_reason": "SPOT_OCCUPIED",
+      "stall_detected": false,
+      "failure_class": "OCCUPANCY_CONFLICT"
+    },
+    {
+      "runtime_round_instance_id": 15,
+      "bot_slot": 6,
+      "role": "SUPPORT",
+      "spot": "tr_a_ramp_staging_wait",
+      "route_id": "v3_candidate_tr_tr_a_ramp_staging_wait_suffix_1",
+      "raw_reason": "CONTACT_INTERRUPTION",
+      "stall_detected": false,
+      "failure_class": "COMBAT_FALLBACK"
+    },
+    {
+      "runtime_round_instance_id": 20,
+      "bot_slot": 7,
+      "role": "SUPPORT",
+      "spot": "a_palace_deep_room",
+      "route_id": "v3_candidate_tr_a_palace_deep_room_suffix_8",
+      "raw_reason": "CONTACT_INTERRUPTION",
+      "stall_detected": false,
+      "failure_class": "COMBAT_FALLBACK"
+    },
+    {
+      "runtime_round_instance_id": 35,
+      "bot_slot": 16,
+      "role": "SUPPORT",
+      "spot": "tr_a_ramp_staging_wait",
+      "route_id": "v3_candidate_tr_tr_a_ramp_staging_wait",
+      "raw_reason": "NEURAL_LOCAL_RECOVERY_EXHAUSTED",
+      "stall_detected": false,
+      "failure_class": "ROUTE_ABORT"
+    },
+    {
+      "runtime_round_instance_id": 39,
+      "bot_slot": 16,
+      "role": "SUPPORT",
+      "spot": "tr_a_ramp_staging_wait",
+      "route_id": "v3_candidate_tr_tr_a_ramp_staging_wait",
+      "raw_reason": "NEURAL_LOCAL_RECOVERY_EXHAUSTED",
+      "stall_detected": false,
+      "failure_class": "ROUTE_ABORT"
+    },
+    {
+      "runtime_round_instance_id": 47,
+      "bot_slot": 18,
+      "role": "SUPPORT",
+      "spot": "tr_a_ramp_staging_wait",
+      "route_id": "v3_candidate_tr_tr_a_ramp_staging_wait",
+      "raw_reason": "SPOT_OCCUPIED",
+      "stall_detected": false,
+      "failure_class": "OCCUPANCY_CONFLICT"
+    },
+    {
+      "runtime_round_instance_id": 49,
+      "bot_slot": 20,
+      "role": "SUPPORT",
+      "spot": "a_palace_deep_room",
+      "route_id": "v3_candidate_tr_a_palace_deep_room_suffix_12",
+      "raw_reason": "CONTACT_INTERRUPTION",
+      "stall_detected": false,
+      "failure_class": "COMBAT_FALLBACK"
+    },
+    {
+      "runtime_round_instance_id": 52,
+      "bot_slot": 20,
+      "role": "SUPPORT",
+      "spot": "tr_a_ramp_staging_wait",
+      "route_id": "v3_candidate_tr_tr_a_ramp_staging_wait",
+      "raw_reason": "SPOT_OCCUPIED",
+      "stall_detected": false,
+      "failure_class": "OCCUPANCY_CONFLICT"
+    }
+  ]
+}

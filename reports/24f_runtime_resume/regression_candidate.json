@@ -1,0 +1,92 @@
+{
+  "data_nature": "REAL",
+  "results": [
+    {
+      "status": "passed",
+      "method": "GeometricTransitionWaypointProgress2B1024DTests.DifferentFloorBotStillBlockedByVerticalTolerance"
+    },
+    {
+      "status": "passed",
+      "method": "GeometricTransitionWaypointProgress2B1024DTests.RampWaypointAdvancesWhenBotMatchesProjectedNavMeshGroundZ"
+    },
+    {
+      "status": "passed",
+      "method": "GeometricTransitionWaypointProgress2B1024DTests.StepUpWaypointDoesNotAdvanceWithoutRealVerticalGain"
+    },
+    {
+      "status": "passed",
+      "method": "LastMileExecutionResolution2B1024ETests.FastTransitPastCausalWindowStillBlocks"
+    },
+    {
+      "status": "passed",
+      "method": "LastMileExecutionResolution2B1024ETests.OccupantLeavingSpotIsRecognizedAndDoesNotTriggerPrematureFallback"
+    },
+    {
+      "status": "passed",
+      "method": "LastMileExecutionResolution2B1024ETests.RouteTimeoutDoesNotFireBeforeMovementIsPossible"
+    },
+    {
+      "status": "passed",
+      "method": "LastMileExecutionResolution2B1024ETests.StaleOccupancyMotionStateIsClearedOnRoundClear"
+    },
+    {
+      "status": "passed",
+      "method": "LastMileExecutionResolution2B1024ETests.TransientFastTransitOutsideCoreDoesNotFallbackImmediately"
+    },
+    {
+      "status": "passed",
+      "method": "LastMileExecutionResolution2B1024ETests.ValidPersistentOccupancyStillBlocks"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3LocalRecovery2B1017_3Tests.AwaitingMainRouteProgressCountsAgainstRecoveryTimeout"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3LocalRecovery2B1017_3Tests.RecoveryCompletionDoesNotEmitDestinationReached"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3LocalRecovery2B1017_3Tests.RecoveryNodeReachedIsNotRecoveryCompleted"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3TrSingleAuthority2B1019Tests.BombCarrierCannotReceiveAuthority"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3TrSingleAuthority2B1019Tests.TrAuthorityAllowsAtMostOneBot"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3TrSingleAuthority2B1019Tests.TrAuthorityCannotGrantCt"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3TrTeamDistributionStaleFix2B1024BTests.CarrierActivelyExecutingToSpotBlocksSpotEvenWhenFar"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3TrTeamDistributionStaleFix2B1024BTests.CarrierActiveReservationStillBlocksSpot"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3TrTeamDistributionStaleFix2B1024BTests.CarrierWithinCausalRadiusAlwaysBlocksSpot"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3TrTeamDistributionStaleFix2B1024BTests.StaleStaticStagingSpotFarFromCarrierDoesNotFalselyBlock"
+    },
+    {
+      "status": "passed",
+      "method": "PositioningV3TrTeamDistributionStaleFix2B1024BTests.UnknownDistancePreservesConservativeFallback"
+    }
+  ],
+  "failed": 0,
+  "production_sha256": "86a8c3708a2beac274b061a02ed0dd88f8295be5976cc26b52fd5e3fc775fedf",
+  "mode": "candidate",
+  "discovered": 20,
+  "passed": 20,
+  "test_assembly_sha256": "5cc1dcd2dff4185d073eb26d39c7b1e74cbd355308a53a762516046bfd5ee20a",
+  "runner": "Direct compiled xUnit Fact invocation"
+}

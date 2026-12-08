@@ -721,35 +721,44 @@ async def post_radar_command(req: RadarCommandRequest):
 @app.websocket("/ws/radar")
 async def radar_websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
-    async with httpx.AsyncClient(timeout=0.25) as http_client:
-        try:
+    async with httpx.AsyncClient(timeout=0.35) as http_client:
+        async def receive_commands():
             while True:
-                # Recebe comandos da UI sem travar o loop de envio
-                try:
-                    client_msg = await asyncio.wait_for(websocket.receive_text(), timeout=0.001)
-                    if client_msg:
+                client_msg = await websocket.receive_text()
+                if client_msg:
+                    try:
                         data = json.loads(client_msg)
                         cmd = data.get("command")
                         if cmd:
                             await http_client.post("http://127.0.0.1:27080/radar/command", json={"command": cmd})
-                except asyncio.TimeoutError:
-                    pass
-                except Exception:
-                    pass
+                    except Exception:
+                        pass
 
-                # Consulta estado atual do C# a 20Hz e transmite ao navegador
+        async def send_telemetry():
+            while True:
                 try:
                     resp = await http_client.get("http://127.0.0.1:27080/radar/state")
                     if resp.status_code == 200:
                         await websocket.send_text(resp.text)
                 except Exception:
                     await websocket.send_text(json.dumps({"status": "connecting", "players": []}))
+                await asyncio.sleep(0.05)  # Taxa de atualização estável de 20Hz
 
-                await asyncio.sleep(0.05) # Taxa de atualização estável de 20Hz
+        recv_task = asyncio.create_task(receive_commands())
+        send_task = asyncio.create_task(send_telemetry())
+        try:
+            done, pending = await asyncio.wait(
+                {recv_task, send_task},
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            for task in pending:
+                task.cancel()
         except WebSocketDisconnect:
-            pass
+            recv_task.cancel()
+            send_task.cancel()
         except Exception:
-            pass
+            recv_task.cancel()
+            send_task.cancel()
 
 if __name__ == "__main__":
     import uvicorn

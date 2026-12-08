@@ -1,4 +1,4 @@
-import urllib.request
+﻿import urllib.request
 import json
 import time
 import concurrent.futures
@@ -15,13 +15,13 @@ def test_diag():
     t_tags = time.time() - t0
     models = [m['name'] for m in tags.get('models', [])]
     print(f"Status: OK ({t_tags*1000:.1f}ms). Modelos disponíveis: {models}")
-    assert "qwen2.5:3b" in models, "Modelo qwen2.5:3b não encontrado!"
+    assert "lfm3:1.7b" in models, "Modelo lfm3:1.7b não encontrado!"
 
     # b) Chamada mínima ao modelo (ping)
     print("\n--- b) Chamada mínima ao modelo ---")
     t0 = time.time()
     req_body = {
-        "model": "qwen2.5:3b",
+        "model": "lfm3:1.7b",
         "prompt": "ping",
         "stream": False,
         "keep_alive": -1
@@ -65,7 +65,7 @@ Responda APENAS um JSON válido seguindo esta estrutura:
 }"""
 
     req_body_igl = {
-        "model": "qwen2.5:3b",
+        "model": "lfm3:1.7b",
         "prompt": igl_prompt,
         "stream": False,
         "format": "json",

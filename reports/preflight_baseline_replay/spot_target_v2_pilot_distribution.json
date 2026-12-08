@@ -1,0 +1,1293 @@
+{
+  "artifact": "spot_target_v2_pilot_distribution",
+  "marco": "2B.10.5",
+  "nature": "REAL",
+  "scope": "PILOT (10 train demos + 3 validation demos)",
+  "rows_materialized": 37938,
+  "rows_supervised": 3035,
+  "supervised_fraction": "3035/37938 (7.9999%)",
+  "by_team": {
+    "CT": 2461,
+    "TR": 574
+  },
+  "by_catalog_side": {
+    "ANY": 1245,
+    "CT": 1281,
+    "TR": 509
+  },
+  "by_source_all_rows": {
+    "NO_VALID_FUTURE_SPOT": 34903,
+    "FUTURE_STABLE_SPOT": 3035
+  },
+  "by_state": {
+    "HOLD": {
+      "n": 1872,
+      "spots": {
+        "mid_catwalk_short": 259,
+        "mid_ladder_room_control": 259,
+        "ct_retake_a_vents_entry_jungle": 243,
+        "ct_retake_a_ticket_hold_ramp": 198,
+        "ct_retake_a_stairs_clear_site": 149,
+        "mid_top_mid_boxes": 133,
+        "a_triple_box_hold": 114,
+        "b_short_pillar_bomb_control": 113,
+        "mid_window_right_deep": 78,
+        "b_short_pillar_hold_apps": 59
+      },
+      "teams": {
+        "CT": 1647,
+        "TR": 225
+      }
+    },
+    "CLEARANCE": {
+      "n": 653,
+      "spots": {
+        "mid_connector_bottom": 247,
+        "ct_retake_a_jungle_entry_site": 143,
+        "ct_retake_b_kitchen_entry": 91,
+        "ct_retake_b_market_window_tapete": 51,
+        "ct_retake_b_market_window_site": 41,
+        "ct_retake_b_door_exit_straight": 20,
+        "ct_retake_a_jungle_entry_stairs": 17,
+        "ct_retake_b_door_exit_right_short": 15,
+        "ct_retake_a_ramp_clear_tetris": 13,
+        "ct_retake_a_ramp_clear_site": 6
+      },
+      "teams": {
+        "CT": 653
+      }
+    },
+    "STAGING": {
+      "n": 337,
+      "spots": {
+        "tr_b_apps_house_staging": 161,
+        "tr_a_ramp_staging_wait": 136,
+        "a_palace_deep_room": 40
+      },
+      "teams": {
+        "TR": 337
+      }
+    },
+    "RETAKE": {
+      "n": 152,
+      "spots": {
+        "mid_catwalk_short": 24,
+        "ct_retake_a_ticket_hold_ramp": 22,
+        "ct_retake_a_stairs_clear_site": 19,
+        "ct_retake_a_vents_entry_jungle": 17,
+        "a_triple_box_hold": 12,
+        "a_firebox_ninja_hold": 10,
+        "b_short_pillar_bomb_control": 9,
+        "mid_window_right_deep": 8,
+        "mid_ladder_room_control": 7,
+        "mid_connector_top_stairs": 5
+      },
+      "teams": {
+        "CT": 142,
+        "TR": 10
+      }
+    },
+    "OBJECTIVE": {
+      "n": 21,
+      "spots": {
+        "b_site_default_plant_box": 19,
+        "a_default_plant_headshot": 2
+      },
+      "teams": {
+        "CT": 19,
+        "TR": 2
+      }
+    }
+  },
+  "by_role": {
+    "SUPPORT": {
+      "n": 2470,
+      "spots": {
+        "mid_catwalk_short": 237,
+        "mid_connector_bottom": 215,
+        "ct_retake_a_vents_entry_jungle": 202,
+        "mid_ladder_room_control": 187,
+        "ct_retake_a_ticket_hold_ramp": 178,
+        "ct_retake_a_stairs_clear_site": 138,
+        "mid_top_mid_boxes": 135,
+        "tr_b_apps_house_staging": 125,
+        "tr_a_ramp_staging_wait": 114,
+        "b_short_pillar_bomb_control": 113
+      },
+      "teams": {
+        "CT": 1981,
+        "TR": 489
+      }
+    },
+    "ENTRY": {
+      "n": 483,
+      "spots": {
+        "mid_ladder_room_control": 79,
+        "ct_retake_a_vents_entry_jungle": 58,
+        "ct_retake_a_ticket_hold_ramp": 42,
+        "mid_catwalk_short": 38,
+        "ct_retake_a_jungle_entry_site": 33,
+        "mid_connector_bottom": 32,
+        "ct_retake_a_stairs_clear_site": 30,
+        "mid_window_right_deep": 26,
+        "a_triple_box_hold": 24,
+        "mid_connector_top_stairs": 20
+      },
+      "teams": {
+        "CT": 480,
+        "TR": 3
+      }
+    },
+    "ANCHOR": {
+      "n": 82,
+      "spots": {
+        "tr_b_apps_house_staging": 35,
+        "tr_a_ramp_staging_wait": 21,
+        "a_palace_deep_room": 12,
+        "mid_catwalk_short": 8,
+        "tr_b_apps_kitchen_control": 3,
+        "a_triple_box_hold": 2,
+        "a_tetris_corner_ramp_palace": 1
+      },
+      "teams": {
+        "TR": 82
+      }
+    }
+  },
+  "by_current_sector": {
+    "B": {
+      "n": 534,
+      "spots": {
+        "mid_catwalk_short": 261,
+        "ct_retake_a_vents_entry_jungle": 62,
+        "tr_a_ramp_staging_wait": 32,
+        "ct_retake_a_stairs_clear_site": 25,
+        "mid_underground_sub": 22,
+        "a_tetris_corner_ramp_palace": 19,
+        "mid_top_mid_boxes": 19,
+        "ct_retake_a_market_to_ctspawn": 16,
+        "mid_window_right_deep": 13,
+        "ct_retake_a_ticket_hold_ramp": 11
+      },
+      "teams": {
+        "CT": 447,
+        "TR": 87
+      }
+    },
+    "MID": {
+      "n": 814,
+      "spots": {
+        "ct_retake_a_vents_entry_jungle": 194,
+        "ct_retake_a_jungle_entry_site": 130,
+        "ct_retake_a_stairs_clear_site": 127,
+        "b_short_pillar_bomb_control": 119,
+        "b_short_pillar_hold_apps": 58,
+        "tr_b_apps_house_staging": 26,
+        "a_triple_box_hold": 22,
+        "ct_retake_a_jungle_entry_stairs": 17,
+        "tr_b_apps_kitchen_control": 15,
+        "b_van_behind_apps_hold": 11
+      },
+      "teams": {
+        "CT": 740,
+        "TR": 74
+      }
+    },
+    "A": {
+      "n": 1080,
+      "spots": {
+        "mid_ladder_room_control": 253,
+        "mid_connector_bottom": 245,
+        "ct_retake_a_ticket_hold_ramp": 192,
+        "ct_retake_b_kitchen_entry": 77,
+        "mid_window_right_deep": 45,
+        "mid_top_mid_boxes": 42,
+        "mid_connector_top_stairs": 40,
+        "ct_retake_b_market_window_site": 31,
+        "ct_retake_b_market_window_tapete": 30,
+        "ct_retake_b_door_exit_straight": 19
+      },
+      "teams": {
+        "CT": 998,
+        "TR": 82
+      }
+    },
+    "CT": {
+      "n": 235,
+      "spots": {
+        "a_triple_box_hold": 102,
+        "mid_window_right_deep": 21,
+        "a_firebox_ninja_hold": 18,
+        "ct_retake_b_kitchen_entry": 14,
+        "ct_retake_b_market_window_tapete": 12,
+        "ct_retake_b_market_window_site": 10,
+        "ct_retake_a_stairs_clear_site": 9,
+        "b_van_behind_apps_hold": 8,
+        "ct_a_sand_pit_under_palace_hold_caverna": 7,
+        "ct_retake_a_ramp_clear_tetris": 5
+      },
+      "teams": {
+        "CT": 226,
+        "TR": 9
+      }
+    },
+    "T": {
+      "n": 58,
+      "spots": {
+        "mid_top_mid_boxes": 20,
+        "tr_a_ramp_staging_wait": 18,
+        "mid_window_right_deep": 6,
+        "a_palace_deep_room": 5,
+        "mid_ladder_room_control": 4,
+        "a_tetris_corner_ramp_palace": 3,
+        "tr_b_apps_house_staging": 1,
+        "mid_connector_bottom": 1
+      },
+      "teams": {
+        "TR": 44,
+        "CT": 14
+      }
+    },
+    "DYNAMIC": {
+      "n": 314,
+      "spots": {
+        "tr_b_apps_house_staging": 116,
+        "tr_a_ramp_staging_wait": 76,
+        "mid_top_mid_boxes": 50,
+        "a_palace_deep_room": 24,
+        "mid_catwalk_short": 10,
+        "ct_retake_a_ticket_hold_ramp": 8,
+        "tr_b_apps_kitchen_control": 8,
+        "ct_retake_a_stairs_clear_site": 7,
+        "a_firebox_ninja_hold": 6,
+        "ct_retake_a_ramp_hold_sand_pit": 4
+      },
+      "teams": {
+        "TR": 278,
+        "CT": 36
+      }
+    }
+  },
+  "by_next_sector": {
+    "MID": {
+      "n": 1128,
+      "spots": {
+        "mid_catwalk_short": 283,
+        "mid_ladder_room_control": 266,
+        "mid_connector_bottom": 247,
+        "mid_top_mid_boxes": 136,
+        "mid_window_right_deep": 86,
+        "mid_connector_top_stairs": 40,
+        "mid_underground_sub": 32,
+        "mid_window_left_awp": 16,
+        "mid_chair_delpan_hold": 13,
+        "mid_connector_top_hold_underpass": 9
+      },
+      "teams": {
+        "CT": 941,
+        "TR": 187
+      }
+    },
+    "A": {
+      "n": 1009,
+      "spots": {
+        "ct_retake_a_vents_entry_jungle": 260,
+        "ct_retake_a_stairs_clear_site": 168,
+        "ct_retake_a_jungle_entry_site": 143,
+        "tr_a_ramp_staging_wait": 136,
+        "a_triple_box_hold": 126,
+        "a_palace_deep_room": 40,
+        "a_tetris_corner_ramp_palace": 32,
+        "a_firebox_ninja_hold": 24,
+        "ct_retake_a_jungle_entry_stairs": 17,
+        "ct_a_sand_pit_under_palace_hold_caverna": 16
+      },
+      "teams": {
+        "CT": 820,
+        "TR": 189
+      }
+    },
+    "B": {
+      "n": 662,
+      "spots": {
+        "tr_b_apps_house_staging": 161,
+        "b_short_pillar_bomb_control": 122,
+        "ct_retake_b_kitchen_entry": 91,
+        "b_short_pillar_hold_apps": 62,
+        "ct_retake_b_market_window_tapete": 51,
+        "ct_retake_b_market_window_site": 41,
+        "tr_b_apps_kitchen_control": 28,
+        "b_van_behind_apps_hold": 27,
+        "ct_retake_b_door_exit_straight": 20,
+        "b_site_default_plant_box": 19
+      },
+      "teams": {
+        "CT": 464,
+        "TR": 198
+      }
+    },
+    "CT": {
+      "n": 236,
+      "spots": {
+        "ct_retake_a_ticket_hold_ramp": 220,
+        "ct_retake_a_market_to_ctspawn": 16
+      },
+      "teams": {
+        "CT": 236
+      }
+    }
+  },
+  "by_plan_stage": {
+    "Staging": {
+      "n": 708,
+      "spots": {
+        "ct_retake_a_vents_entry_jungle": 70,
+        "mid_catwalk_short": 63,
+        "mid_connector_bottom": 63,
+        "ct_retake_a_ticket_hold_ramp": 56,
+        "mid_ladder_room_control": 43,
+        "ct_retake_a_stairs_clear_site": 41,
+        "mid_top_mid_boxes": 40,
+        "b_short_pillar_bomb_control": 39,
+        "ct_retake_a_jungle_entry_site": 38,
+        "tr_b_apps_house_staging": 29
+      },
+      "teams": {
+        "CT": 580,
+        "TR": 128
+      }
+    },
+    "MapControl": {
+      "n": 1038,
+      "spots": {
+        "mid_ladder_room_control": 126,
+        "ct_retake_a_vents_entry_jungle": 90,
+        "mid_catwalk_short": 83,
+        "tr_b_apps_house_staging": 69,
+        "ct_retake_a_ticket_hold_ramp": 67,
+        "mid_connector_bottom": 59,
+        "mid_top_mid_boxes": 57,
+        "b_short_pillar_bomb_control": 53,
+        "tr_a_ramp_staging_wait": 51,
+        "ct_retake_a_stairs_clear_site": 48
+      },
+      "teams": {
+        "CT": 824,
+        "TR": 214
+      }
+    },
+    "Contact": {
+      "n": 623,
+      "spots": {
+        "mid_ladder_room_control": 66,
+        "mid_catwalk_short": 61,
+        "mid_connector_bottom": 57,
+        "ct_retake_a_ticket_hold_ramp": 54,
+        "ct_retake_a_vents_entry_jungle": 53,
+        "tr_b_apps_house_staging": 37,
+        "ct_retake_a_jungle_entry_site": 34,
+        "ct_retake_a_stairs_clear_site": 32,
+        "tr_a_ramp_staging_wait": 29,
+        "ct_retake_b_market_window_tapete": 17
+      },
+      "teams": {
+        "CT": 508,
+        "TR": 115
+      }
+    },
+    "Setup": {
+      "n": 443,
+      "spots": {
+        "mid_catwalk_short": 52,
+        "mid_connector_bottom": 46,
+        "a_triple_box_hold": 34,
+        "ct_retake_a_vents_entry_jungle": 30,
+        "ct_retake_a_stairs_clear_site": 28,
+        "mid_ladder_room_control": 24,
+        "mid_top_mid_boxes": 23,
+        "ct_retake_a_jungle_entry_site": 23,
+        "tr_a_ramp_staging_wait": 22,
+        "ct_retake_a_ticket_hold_ramp": 21
+      },
+      "teams": {
+        "CT": 358,
+        "TR": 85
+      }
+    },
+    "Retake": {
+      "n": 223,
+      "spots": {
+        "mid_catwalk_short": 24,
+        "mid_connector_bottom": 22,
+        "ct_retake_a_ticket_hold_ramp": 22,
+        "ct_retake_a_stairs_clear_site": 19,
+        "ct_retake_a_vents_entry_jungle": 17,
+        "tr_a_ramp_staging_wait": 13,
+        "a_triple_box_hold": 12,
+        "a_firebox_ninja_hold": 10,
+        "ct_retake_a_jungle_entry_site": 10,
+        "b_short_pillar_bomb_control": 9
+      },
+      "teams": {
+        "TR": 32,
+        "CT": 191
+      }
+    }
+  },
+  "by_split": {
+    "train": {
+      "n": 2834,
+      "spots": {
+        "mid_catwalk_short": 274,
+        "mid_ladder_room_control": 250,
+        "ct_retake_a_vents_entry_jungle": 242,
+        "mid_connector_bottom": 209,
+        "ct_retake_a_ticket_hold_ramp": 204,
+        "ct_retake_a_stairs_clear_site": 162,
+        "tr_b_apps_house_staging": 152,
+        "tr_a_ramp_staging_wait": 127,
+        "mid_top_mid_boxes": 127,
+        "ct_retake_a_jungle_entry_site": 124
+      },
+      "teams": {
+        "CT": 2291,
+        "TR": 543
+      }
+    },
+    "validation": {
+      "n": 201,
+      "spots": {
+        "mid_connector_bottom": 38,
+        "ct_retake_a_jungle_entry_site": 19,
+        "ct_retake_a_vents_entry_jungle": 18,
+        "mid_ladder_room_control": 16,
+        "ct_retake_a_ticket_hold_ramp": 16,
+        "mid_window_right_deep": 10,
+        "tr_a_ramp_staging_wait": 9,
+        "a_triple_box_hold": 9,
+        "mid_catwalk_short": 9,
+        "tr_b_apps_house_staging": 9
+      },
+      "teams": {
+        "CT": 170,
+        "TR": 31
+      }
+    }
+  },
+  "by_semantic_type": {
+    "POSITION_PROFILE": {
+      "n": 1440,
+      "spots": {
+        "mid_catwalk_short": 283,
+        "ct_retake_a_ticket_hold_ramp": 220,
+        "ct_retake_a_stairs_clear_site": 168,
+        "mid_top_mid_boxes": 136,
+        "a_triple_box_hold": 126,
+        "b_short_pillar_bomb_control": 122,
+        "mid_window_right_deep": 86,
+        "b_short_pillar_hold_apps": 62,
+        "mid_connector_top_stairs": 40,
+        "a_tetris_corner_ramp_palace": 32
+      },
+      "teams": {
+        "CT": 1235,
+        "TR": 205
+      }
+    },
+    "CLEARANCE_WAYPOINT": {
+      "n": 653,
+      "spots": {
+        "mid_connector_bottom": 247,
+        "ct_retake_a_jungle_entry_site": 143,
+        "ct_retake_b_kitchen_entry": 91,
+        "ct_retake_b_market_window_tapete": 51,
+        "ct_retake_b_market_window_site": 41,
+        "ct_retake_b_door_exit_straight": 20,
+        "ct_retake_a_jungle_entry_stairs": 17,
+        "ct_retake_b_door_exit_right_short": 15,
+        "ct_retake_a_ramp_clear_tetris": 13,
+        "ct_retake_a_ramp_clear_site": 6
+      },
+      "teams": {
+        "CT": 653
+      }
+    },
+    "STAGING_POSITION": {
+      "n": 337,
+      "spots": {
+        "tr_b_apps_house_staging": 161,
+        "tr_a_ramp_staging_wait": 136,
+        "a_palace_deep_room": 40
+      },
+      "teams": {
+        "TR": 337
+      }
+    },
+    "TRANSITION_POINT": {
+      "n": 584,
+      "spots": {
+        "mid_ladder_room_control": 266,
+        "ct_retake_a_vents_entry_jungle": 260,
+        "mid_underground_sub": 32,
+        "ct_retake_a_market_to_ctspawn": 16,
+        "ct_retake_a_mid_clear_under_window": 10
+      },
+      "teams": {
+        "CT": 554,
+        "TR": 30
+      }
+    },
+    "PLANT_POSITION": {
+      "n": 21,
+      "spots": {
+        "b_site_default_plant_box": 19,
+        "a_default_plant_headshot": 2
+      },
+      "teams": {
+        "CT": 19,
+        "TR": 2
+      }
+    }
+  },
+  "support_per_spot_53": [
+    {
+      "spot_index": 0,
+      "spot_id": "b_short_pillar_hold_apps",
+      "catalog_side": "ANY",
+      "canonical_sector": "B",
+      "supervised": 62,
+      "share_of_supervised": "62/3035 (2.0428%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 1,
+      "spot_id": "b_short_pillar_bomb_control",
+      "catalog_side": "ANY",
+      "canonical_sector": "B",
+      "supervised": 122,
+      "share_of_supervised": "122/3035 (4.0198%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 2,
+      "spot_id": "b_forest_bench_hold_apps",
+      "catalog_side": "ANY",
+      "canonical_sector": "B",
+      "supervised": 5,
+      "share_of_supervised": "5/3035 (0.1647%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 3,
+      "spot_id": "b_forest_bench_bomb_site",
+      "catalog_side": "ANY",
+      "canonical_sector": "B",
+      "supervised": 2,
+      "share_of_supervised": "2/3035 (0.0659%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 4,
+      "spot_id": "b_van_behind_bomb_hold",
+      "catalog_side": "TR",
+      "canonical_sector": "B",
+      "supervised": 0,
+      "share_of_supervised": "0/3035 (0.0000%)",
+      "status": "UNSUPERVISED_REAL_DATA"
+    },
+    {
+      "spot_index": 5,
+      "spot_id": "b_van_behind_apps_hold",
+      "catalog_side": "CT",
+      "canonical_sector": "B",
+      "supervised": 27,
+      "share_of_supervised": "27/3035 (0.8896%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 6,
+      "spot_id": "b_site_default_plant_box",
+      "catalog_side": "ANY",
+      "canonical_sector": "B",
+      "supervised": 19,
+      "share_of_supervised": "19/3035 (0.6260%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 7,
+      "spot_id": "ct_retake_b_kitchen_entry",
+      "catalog_side": "CT",
+      "canonical_sector": "B",
+      "supervised": 91,
+      "share_of_supervised": "91/3035 (2.9984%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 8,
+      "spot_id": "ct_retake_b_market_window_site",
+      "catalog_side": "CT",
+      "canonical_sector": "B",
+      "supervised": 41,
+      "share_of_supervised": "41/3035 (1.3509%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 9,
+      "spot_id": "ct_retake_b_market_window_tapete",
+      "catalog_side": "CT",
+      "canonical_sector": "B",
+      "supervised": 51,
+      "share_of_supervised": "51/3035 (1.6804%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 10,
+      "spot_id": "ct_retake_b_door_exit_straight",
+      "catalog_side": "CT",
+      "canonical_sector": "B",
+      "supervised": 20,
+      "share_of_supervised": "20/3035 (0.6590%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 11,
+      "spot_id": "ct_retake_b_door_exit_close_left",
+      "catalog_side": "CT",
+      "canonical_sector": "B",
+      "supervised": 4,
+      "share_of_supervised": "4/3035 (0.1318%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 12,
+      "spot_id": "ct_retake_b_door_exit_right_short",
+      "catalog_side": "CT",
+      "canonical_sector": "B",
+      "supervised": 15,
+      "share_of_supervised": "15/3035 (0.4942%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 13,
+      "spot_id": "tr_b_tapete_window_market_awp",
+      "catalog_side": "TR",
+      "canonical_sector": "B",
+      "supervised": 7,
+      "share_of_supervised": "7/3035 (0.2306%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 14,
+      "spot_id": "tr_b_tapete_window_bomb_curve",
+      "catalog_side": "TR",
+      "canonical_sector": "B",
+      "supervised": 0,
+      "share_of_supervised": "0/3035 (0.0000%)",
+      "status": "UNSUPERVISED_REAL_DATA"
+    },
+    {
+      "spot_index": 15,
+      "spot_id": "tr_b_forest_hold_short",
+      "catalog_side": "TR",
+      "canonical_sector": "B",
+      "supervised": 0,
+      "share_of_supervised": "0/3035 (0.0000%)",
+      "status": "UNSUPERVISED_REAL_DATA"
+    },
+    {
+      "spot_index": 16,
+      "spot_id": "tr_b_forest_hold_market",
+      "catalog_side": "TR",
+      "canonical_sector": "B",
+      "supervised": 0,
+      "share_of_supervised": "0/3035 (0.0000%)",
+      "status": "UNSUPERVISED_REAL_DATA"
+    },
+    {
+      "spot_index": 17,
+      "spot_id": "ct_retake_a_market_to_ctspawn",
+      "catalog_side": "CT",
+      "canonical_sector": "CT",
+      "supervised": 16,
+      "share_of_supervised": "16/3035 (0.5272%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 18,
+      "spot_id": "ct_retake_a_vents_entry_jungle",
+      "catalog_side": "CT",
+      "canonical_sector": "A",
+      "supervised": 260,
+      "share_of_supervised": "260/3035 (8.5667%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 19,
+      "spot_id": "ct_retake_a_mid_clear_under_window",
+      "catalog_side": "CT",
+      "canonical_sector": "A",
+      "supervised": 10,
+      "share_of_supervised": "10/3035 (0.3295%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 20,
+      "spot_id": "ct_retake_a_jungle_entry_site",
+      "catalog_side": "CT",
+      "canonical_sector": "A",
+      "supervised": 143,
+      "share_of_supervised": "143/3035 (4.7117%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 21,
+      "spot_id": "ct_retake_a_jungle_entry_stairs",
+      "catalog_side": "CT",
+      "canonical_sector": "A",
+      "supervised": 17,
+      "share_of_supervised": "17/3035 (0.5601%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 22,
+      "spot_id": "ct_retake_a_stairs_clear_site",
+      "catalog_side": "CT",
+      "canonical_sector": "A",
+      "supervised": 168,
+      "share_of_supervised": "168/3035 (5.5354%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 23,
+      "spot_id": "ct_retake_a_ticket_hold_ramp",
+      "catalog_side": "CT",
+      "canonical_sector": "CT",
+      "supervised": 220,
+      "share_of_supervised": "220/3035 (7.2488%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 24,
+      "spot_id": "ct_retake_a_ramp_clear_site",
+      "catalog_side": "CT",
+      "canonical_sector": "A",
+      "supervised": 6,
+      "share_of_supervised": "6/3035 (0.1977%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 25,
+      "spot_id": "ct_retake_a_ramp_clear_sandwich",
+      "catalog_side": "CT",
+      "canonical_sector": "A",
+      "supervised": 0,
+      "share_of_supervised": "0/3035 (0.0000%)",
+      "status": "UNSUPERVISED_REAL_DATA"
+    },
+    {
+      "spot_index": 26,
+      "spot_id": "ct_retake_a_ramp_clear_tetris",
+      "catalog_side": "CT",
+      "canonical_sector": "A",
+      "supervised": 13,
+      "share_of_supervised": "13/3035 (0.4283%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 27,
+      "spot_id": "a_firebox_ninja_hold",
+      "catalog_side": "ANY",
+      "canonical_sector": "A",
+      "supervised": 24,
+      "share_of_supervised": "24/3035 (0.7908%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 28,
+      "spot_id": "a_triple_box_hold",
+      "catalog_side": "ANY",
+      "canonical_sector": "A",
+      "supervised": 126,
+      "share_of_supervised": "126/3035 (4.1516%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 29,
+      "spot_id": "a_palace_balcony_tr",
+      "catalog_side": "TR",
+      "canonical_sector": "A",
+      "supervised": 1,
+      "share_of_supervised": "1/3035 (0.0329%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 30,
+      "spot_id": "a_palace_deep_room",
+      "catalog_side": "TR",
+      "canonical_sector": "A",
+      "supervised": 40,
+      "share_of_supervised": "40/3035 (1.3180%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 31,
+      "spot_id": "a_shadow_under_palace",
+      "catalog_side": "ANY",
+      "canonical_sector": "A",
+      "supervised": 10,
+      "share_of_supervised": "10/3035 (0.3295%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 32,
+      "spot_id": "mid_window_right_deep",
+      "catalog_side": "CT",
+      "canonical_sector": "MID",
+      "supervised": 86,
+      "share_of_supervised": "86/3035 (2.8336%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 33,
+      "spot_id": "mid_connector_top_stairs",
+      "catalog_side": "CT",
+      "canonical_sector": "MID",
+      "supervised": 40,
+      "share_of_supervised": "40/3035 (1.3180%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 34,
+      "spot_id": "mid_connector_bottom",
+      "catalog_side": "ANY",
+      "canonical_sector": "MID",
+      "supervised": 247,
+      "share_of_supervised": "247/3035 (8.1384%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 35,
+      "spot_id": "mid_top_mid_boxes",
+      "catalog_side": "TR",
+      "canonical_sector": "MID",
+      "supervised": 136,
+      "share_of_supervised": "136/3035 (4.4811%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 36,
+      "spot_id": "mid_underground_sub",
+      "catalog_side": "ANY",
+      "canonical_sector": "MID",
+      "supervised": 32,
+      "share_of_supervised": "32/3035 (1.0544%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 37,
+      "spot_id": "mid_catwalk_short",
+      "catalog_side": "ANY",
+      "canonical_sector": "MID",
+      "supervised": 283,
+      "share_of_supervised": "283/3035 (9.3245%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 38,
+      "spot_id": "tr_b_apps_house_staging",
+      "catalog_side": "TR",
+      "canonical_sector": "B",
+      "supervised": 161,
+      "share_of_supervised": "161/3035 (5.3048%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 39,
+      "spot_id": "tr_b_apps_kitchen_control",
+      "catalog_side": "TR",
+      "canonical_sector": "B",
+      "supervised": 28,
+      "share_of_supervised": "28/3035 (0.9226%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 40,
+      "spot_id": "ct_b_edward_under_apps",
+      "catalog_side": "CT",
+      "canonical_sector": "B",
+      "supervised": 0,
+      "share_of_supervised": "0/3035 (0.0000%)",
+      "status": "UNSUPERVISED_REAL_DATA"
+    },
+    {
+      "spot_index": 41,
+      "spot_id": "ct_b_empty_pillar_jail",
+      "catalog_side": "CT",
+      "canonical_sector": "B",
+      "supervised": 3,
+      "share_of_supervised": "3/3035 (0.0988%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 42,
+      "spot_id": "ct_b_short_arch_hold_mid",
+      "catalog_side": "CT",
+      "canonical_sector": "B",
+      "supervised": 4,
+      "share_of_supervised": "4/3035 (0.1318%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 43,
+      "spot_id": "mid_window_left_awp",
+      "catalog_side": "CT",
+      "canonical_sector": "MID",
+      "supervised": 16,
+      "share_of_supervised": "16/3035 (0.5272%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 44,
+      "spot_id": "mid_chair_delpan_hold",
+      "catalog_side": "ANY",
+      "canonical_sector": "MID",
+      "supervised": 13,
+      "share_of_supervised": "13/3035 (0.4283%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 45,
+      "spot_id": "mid_ladder_room_control",
+      "catalog_side": "ANY",
+      "canonical_sector": "MID",
+      "supervised": 266,
+      "share_of_supervised": "266/3035 (8.7644%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 46,
+      "spot_id": "a_tetris_top_control",
+      "catalog_side": "ANY",
+      "canonical_sector": "A",
+      "supervised": 0,
+      "share_of_supervised": "0/3035 (0.0000%)",
+      "status": "UNSUPERVISED_REAL_DATA"
+    },
+    {
+      "spot_index": 47,
+      "spot_id": "a_tetris_corner_ramp_palace",
+      "catalog_side": "ANY",
+      "canonical_sector": "A",
+      "supervised": 32,
+      "share_of_supervised": "32/3035 (1.0544%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 48,
+      "spot_id": "a_default_plant_headshot",
+      "catalog_side": "ANY",
+      "canonical_sector": "A",
+      "supervised": 2,
+      "share_of_supervised": "2/3035 (0.0659%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 49,
+      "spot_id": "tr_a_ramp_staging_wait",
+      "catalog_side": "TR",
+      "canonical_sector": "A",
+      "supervised": 136,
+      "share_of_supervised": "136/3035 (4.4811%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 50,
+      "spot_id": "ct_retake_a_ramp_hold_sand_pit",
+      "catalog_side": "CT",
+      "canonical_sector": "A",
+      "supervised": 5,
+      "share_of_supervised": "5/3035 (0.1647%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 51,
+      "spot_id": "mid_connector_top_hold_underpass",
+      "catalog_side": "CT",
+      "canonical_sector": "MID",
+      "supervised": 9,
+      "share_of_supervised": "9/3035 (0.2965%)",
+      "status": "SUPPORTED"
+    },
+    {
+      "spot_index": 52,
+      "spot_id": "ct_a_sand_pit_under_palace_hold_caverna",
+      "catalog_side": "CT",
+      "canonical_sector": "A",
+      "supervised": 16,
+      "share_of_supervised": "16/3035 (0.5272%)",
+      "status": "SUPPORTED"
+    }
+  ],
+  "zero_support": {
+    "count": 7,
+    "spots": [
+      "b_van_behind_bomb_hold",
+      "tr_b_tapete_window_bomb_curve",
+      "tr_b_forest_hold_short",
+      "tr_b_forest_hold_market",
+      "ct_retake_a_ramp_clear_sandwich",
+      "ct_b_edward_under_apps",
+      "a_tetris_top_control"
+    ]
+  },
+  "support_buckets_disjoint": {
+    "zero": {
+      "count": 7,
+      "spots": [
+        "b_van_behind_bomb_hold",
+        "tr_b_tapete_window_bomb_curve",
+        "tr_b_forest_hold_short",
+        "tr_b_forest_hold_market",
+        "ct_retake_a_ramp_clear_sandwich",
+        "ct_b_edward_under_apps",
+        "a_tetris_top_control"
+      ]
+    },
+    "support_1_24": {
+      "count": 23,
+      "spots": [
+        "b_forest_bench_hold_apps",
+        "b_forest_bench_bomb_site",
+        "b_site_default_plant_box",
+        "ct_retake_b_door_exit_straight",
+        "ct_retake_b_door_exit_close_left",
+        "ct_retake_b_door_exit_right_short",
+        "tr_b_tapete_window_market_awp",
+        "ct_retake_a_market_to_ctspawn",
+        "ct_retake_a_mid_clear_under_window",
+        "ct_retake_a_jungle_entry_stairs",
+        "ct_retake_a_ramp_clear_site",
+        "ct_retake_a_ramp_clear_tetris",
+        "a_firebox_ninja_hold",
+        "a_palace_balcony_tr",
+        "a_shadow_under_palace",
+        "ct_b_empty_pillar_jail",
+        "ct_b_short_arch_hold_mid",
+        "mid_window_left_awp",
+        "mid_chair_delpan_hold",
+        "a_default_plant_headshot",
+        "ct_retake_a_ramp_hold_sand_pit",
+        "mid_connector_top_hold_underpass",
+        "ct_a_sand_pit_under_palace_hold_caverna"
+      ]
+    },
+    "support_25_99": {
+      "count": 11,
+      "spots": [
+        "b_short_pillar_hold_apps",
+        "b_van_behind_apps_hold",
+        "ct_retake_b_kitchen_entry",
+        "ct_retake_b_market_window_site",
+        "ct_retake_b_market_window_tapete",
+        "a_palace_deep_room",
+        "mid_window_right_deep",
+        "mid_connector_top_stairs",
+        "mid_underground_sub",
+        "tr_b_apps_kitchen_control",
+        "a_tetris_corner_ramp_palace"
+      ]
+    },
+    "support_100_499": {
+      "count": 12,
+      "spots": [
+        "b_short_pillar_bomb_control",
+        "ct_retake_a_vents_entry_jungle",
+        "ct_retake_a_jungle_entry_site",
+        "ct_retake_a_stairs_clear_site",
+        "ct_retake_a_ticket_hold_ramp",
+        "a_triple_box_hold",
+        "mid_connector_bottom",
+        "mid_top_mid_boxes",
+        "mid_catwalk_short",
+        "tr_b_apps_house_staging",
+        "mid_ladder_room_control",
+        "tr_a_ramp_staging_wait"
+      ]
+    },
+    "support_500_plus": {
+      "count": 0,
+      "spots": []
+    },
+    "note": "Buckets DISJUNTOS. A soma dos cinco buckets e exatamente 53. As chaves support_lt_* abaixo sao CUMULATIVAS e incluem as classes com support 0."
+  },
+  "support_lt_25": {
+    "count": 30,
+    "spots": [
+      "b_van_behind_bomb_hold",
+      "tr_b_tapete_window_bomb_curve",
+      "tr_b_forest_hold_short",
+      "tr_b_forest_hold_market",
+      "ct_retake_a_ramp_clear_sandwich",
+      "ct_b_edward_under_apps",
+      "a_tetris_top_control",
+      "b_forest_bench_hold_apps",
+      "b_forest_bench_bomb_site",
+      "b_site_default_plant_box",
+      "ct_retake_b_door_exit_straight",
+      "ct_retake_b_door_exit_close_left",
+      "ct_retake_b_door_exit_right_short",
+      "tr_b_tapete_window_market_awp",
+      "ct_retake_a_market_to_ctspawn",
+      "ct_retake_a_mid_clear_under_window",
+      "ct_retake_a_jungle_entry_stairs",
+      "ct_retake_a_ramp_clear_site",
+      "ct_retake_a_ramp_clear_tetris",
+      "a_firebox_ninja_hold",
+      "a_palace_balcony_tr",
+      "a_shadow_under_palace",
+      "ct_b_empty_pillar_jail",
+      "ct_b_short_arch_hold_mid",
+      "mid_window_left_awp",
+      "mid_chair_delpan_hold",
+      "a_default_plant_headshot",
+      "ct_retake_a_ramp_hold_sand_pit",
+      "mid_connector_top_hold_underpass",
+      "ct_a_sand_pit_under_palace_hold_caverna"
+    ]
+  },
+  "support_lt_100": {
+    "count": 41,
+    "spots": [
+      "b_van_behind_bomb_hold",
+      "tr_b_tapete_window_bomb_curve",
+      "tr_b_forest_hold_short",
+      "tr_b_forest_hold_market",
+      "ct_retake_a_ramp_clear_sandwich",
+      "ct_b_edward_under_apps",
+      "a_tetris_top_control",
+      "b_forest_bench_hold_apps",
+      "b_forest_bench_bomb_site",
+      "b_site_default_plant_box",
+      "ct_retake_b_door_exit_straight",
+      "ct_retake_b_door_exit_close_left",
+      "ct_retake_b_door_exit_right_short",
+      "tr_b_tapete_window_market_awp",
+      "ct_retake_a_market_to_ctspawn",
+      "ct_retake_a_mid_clear_under_window",
+      "ct_retake_a_jungle_entry_stairs",
+      "ct_retake_a_ramp_clear_site",
+      "ct_retake_a_ramp_clear_tetris",
+      "a_firebox_ninja_hold",
+      "a_palace_balcony_tr",
+      "a_shadow_under_palace",
+      "ct_b_empty_pillar_jail",
+      "ct_b_short_arch_hold_mid",
+      "mid_window_left_awp",
+      "mid_chair_delpan_hold",
+      "a_default_plant_headshot",
+      "ct_retake_a_ramp_hold_sand_pit",
+      "mid_connector_top_hold_underpass",
+      "ct_a_sand_pit_under_palace_hold_caverna",
+      "b_short_pillar_hold_apps",
+      "b_van_behind_apps_hold",
+      "ct_retake_b_kitchen_entry",
+      "ct_retake_b_market_window_site",
+      "ct_retake_b_market_window_tapete",
+      "a_palace_deep_room",
+      "mid_window_right_deep",
+      "mid_connector_top_stairs",
+      "mid_underground_sub",
+      "tr_b_apps_kitchen_control",
+      "a_tetris_corner_ramp_palace"
+    ]
+  },
+  "support_lt_500": {
+    "count": 53,
+    "spots": [
+      "b_van_behind_bomb_hold",
+      "tr_b_tapete_window_bomb_curve",
+      "tr_b_forest_hold_short",
+      "tr_b_forest_hold_market",
+      "ct_retake_a_ramp_clear_sandwich",
+      "ct_b_edward_under_apps",
+      "a_tetris_top_control",
+      "b_forest_bench_hold_apps",
+      "b_forest_bench_bomb_site",
+      "b_site_default_plant_box",
+      "ct_retake_b_door_exit_straight",
+      "ct_retake_b_door_exit_close_left",
+      "ct_retake_b_door_exit_right_short",
+      "tr_b_tapete_window_market_awp",
+      "ct_retake_a_market_to_ctspawn",
+      "ct_retake_a_mid_clear_under_window",
+      "ct_retake_a_jungle_entry_stairs",
+      "ct_retake_a_ramp_clear_site",
+      "ct_retake_a_ramp_clear_tetris",
+      "a_firebox_ninja_hold",
+      "a_palace_balcony_tr",
+      "a_shadow_under_palace",
+      "ct_b_empty_pillar_jail",
+      "ct_b_short_arch_hold_mid",
+      "mid_window_left_awp",
+      "mid_chair_delpan_hold",
+      "a_default_plant_headshot",
+      "ct_retake_a_ramp_hold_sand_pit",
+      "mid_connector_top_hold_underpass",
+      "ct_a_sand_pit_under_palace_hold_caverna",
+      "b_short_pillar_hold_apps",
+      "b_van_behind_apps_hold",
+      "ct_retake_b_kitchen_entry",
+      "ct_retake_b_market_window_site",
+      "ct_retake_b_market_window_tapete",
+      "a_palace_deep_room",
+      "mid_window_right_deep",
+      "mid_connector_top_stairs",
+      "mid_underground_sub",
+      "tr_b_apps_kitchen_control",
+      "a_tetris_corner_ramp_palace",
+      "b_short_pillar_bomb_control",
+      "ct_retake_a_vents_entry_jungle",
+      "ct_retake_a_jungle_entry_site",
+      "ct_retake_a_stairs_clear_site",
+      "ct_retake_a_ticket_hold_ramp",
+      "a_triple_box_hold",
+      "mid_connector_bottom",
+      "mid_top_mid_boxes",
+      "mid_catwalk_short",
+      "tr_b_apps_house_staging",
+      "mid_ladder_room_control",
+      "tr_a_ramp_staging_wait"
+    ]
+  },
+  "dominant_spots": [
+    {
+      "spot_id": "mid_catwalk_short",
+      "n": 283
+    },
+    {
+      "spot_id": "mid_ladder_room_control",
+      "n": 266
+    },
+    {
+      "spot_id": "ct_retake_a_vents_entry_jungle",
+      "n": 260
+    },
+    {
+      "spot_id": "mid_connector_bottom",
+      "n": 247
+    },
+    {
+      "spot_id": "ct_retake_a_ticket_hold_ramp",
+      "n": 220
+    }
+  ],
+  "concentration": {
+    "total": 3035,
+    "active_classes": 46,
+    "effective_classes": 18.2695,
+    "hhi": 0.054736,
+    "normalized_entropy": 0.799394
+  },
+  "role_caveat": "role e heuristica de slot (INFERRED), nao papel observado",
+  "policy": "Classes com suporte zero sao marcadas UNSUPERVISED_REAL_DATA e ficam fora de supervised_spot_mask. Nenhum exemplo sintetico foi criado para preencher classe."
+}

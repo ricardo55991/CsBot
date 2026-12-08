@@ -35,16 +35,19 @@ public class OllamaIntegrationDiagnosticTests
         Assert.True(json.TryGetProperty("models", out var models), "Propriedade 'models' ausente no retorno de /api/tags");
         Assert.True(models.GetArrayLength() > 0, "Nenhum modelo instalado no Ollama");
 
-        bool foundQwen = false;
+        var cfg = BotSystemConfig.Default;
+        var expectedModels = new[] { cfg.HumanClassifierPreferredModel, cfg.HumanClassifierFallbackModel, cfg.TacticalIglModel };
+        bool foundConfiguredModel = false;
         foreach (var m in models.EnumerateArray())
         {
-            if (m.TryGetProperty("name", out var nameProp) && nameProp.GetString()?.Contains("qwen2.5:3b") == true)
+            string? modelName = m.TryGetProperty("name", out var nameProp) ? nameProp.GetString() : null;
+            if (!string.IsNullOrWhiteSpace(modelName) && expectedModels.Any(em => modelName.Contains(em, StringComparison.OrdinalIgnoreCase)))
             {
-                foundQwen = true;
+                foundConfiguredModel = true;
                 break;
             }
         }
-        Assert.True(foundQwen, "Modelo 'qwen2.5:3b' não encontrado na listagem do Ollama.");
+        Assert.True(foundConfiguredModel, $"Nenhum dos modelos configurados ({string.Join(", ", expectedModels)}) foi encontrado na listagem do Ollama.");
     }
 
     [Fact]

@@ -45,6 +45,7 @@ public class TrackedBotNavState
     public int StuckCount { get; set; }
     public float LastEnemyVisibleTime { get; set; }
     public float UnstuckCooldownUntil { get; set; }
+    public float LastUnstuckJumpTime { get; set; } = -100f;
     public int CommandGeneration { get; set; } = 1;
     public Guid CurrentLogicalIntentId { get; set; } = Guid.Empty;
     public string CurrentLogicalActionType { get; set; } = string.Empty;
@@ -93,6 +94,8 @@ public class BotLocomotionDriver
         // Snapshot intent tracking
     }
     public C4MismatchEpisodeTracker C4MismatchTracker { get; } = new();
+    /// <summary>Macrofase 2B.10.25 Stage 1: consulta reservas neurais ativas do time para a Utility AI respeitar reservas.</summary>
+    public Func<CsTeam, int, IReadOnlyCollection<string>>? GetReservedNeuralSpotIdsForOther { get; set; }
     private readonly System.Collections.Concurrent.ConcurrentDictionary<int, RecoveryAttempt> _activeRecoveryBySlot = new();
     public System.Collections.Concurrent.ConcurrentDictionary<int, RecoveryAttempt> ActiveRecoveryBySlot => _activeRecoveryBySlot;
     private readonly System.Collections.Concurrent.ConcurrentBag<RecoveryAttempt> _allRecoveryAttempts = new();
@@ -121,6 +124,8 @@ public class BotLocomotionDriver
     public MapProfileManager? MapProfileManager { get; set; }
     public GameplaySpotTelemetryTracker? SpotTelemetryTracker { get; set; }
     public Func<int, bool>? IsOpeningCanaryActiveSlot { get; set; }
+    public Func<int, bool>? IsV4ControlledSlot { get; set; }
+    public Func<int, string, bool, bool>? TryAuthorizeExternalWeaponWriterForV4 { get; set; }
     public MovementAuthorityLeaseManager? LeaseManager { get; set; }
     public Func<int>? GetCurrentRoundId { get; set; }
 
@@ -435,6 +440,15 @@ public class BotLocomotionDriver
         MicroMoveEngine?.ResetRound(api);
     }
 
+    public static bool ShouldAllowUnstuckJump(float dzTarget, bool enemyVisible, int stuckStage, float secondsSinceLastJump)
+    {
+        if (enemyVisible) return false;
+        if (stuckStage < 2) return false;
+        if (secondsSinceLastJump < 4.5f) return false;
+        // Somente permite pulo se houver degrau/desnivel vertical real acima do bot (20u..62u), nunca em chao plano
+        return dzTarget >= 20.0f && dzTarget <= 62.0f;
+    }
+
     public void ClearNavigation(int slot)
     {
         if (_activeRecoveryBySlot.TryRemove(slot, out var rec))
@@ -457,6 +471,7 @@ public class BotLocomotionDriver
     public void NavigateToSpot(CCSPlayerController controller, TacticalSpot spot, bool hurry = false, EngagementStance? stanceOverride = null, BotOrderPriority priority = BotOrderPriority.Medium_Tactical)
     {
         if (controller == null || !controller.IsValid || !controller.PawnIsAlive) return;
+        if (IsV4ControlledSlot?.Invoke(controller.Slot) == true) return;
         if (IsOpeningCanaryActiveSlot?.Invoke(controller.Slot) == true && priority < BotOrderPriority.Critical_SaveOrPivot)
         {
             int rnd = GetCurrentRoundId?.Invoke() ?? 1;
@@ -478,6 +493,18 @@ public class BotLocomotionDriver
                     occupied.Add(kv.Value.TargetSpot.Id);
                 }
             }
+            var reservedNeural = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (GetReservedNeuralSpotIdsForOther != null)
+            {
+                foreach (var sid in GetReservedNeuralSpotIdsForOther(controller.Team, controller.Slot))
+                {
+                    if (!string.IsNullOrWhiteSpace(sid))
+                    {
+                        reservedNeural.Add(sid);
+                        occupied.Add(sid);
+                    }
+                }
+            }
             var valCtx = SpotTelemetryTracker != null
                 ? SpotTelemetryTracker.BuildValidationContext(controller, controller.PlayerPawn.Value?.AbsOrigin, occupied)
                 : new UtilitySpotValidationContext
@@ -486,6 +513,10 @@ public class BotLocomotionDriver
                     RequestedSide = controller.Team == CsTeam.Terrorist ? "TR" : "CT",
                     OccupiedSpotIds = occupied,
                 };
+            foreach (var rsid in reservedNeural)
+            {
+                valCtx.ReservedNeuralSpotIds.Add(rsid);
+            }
             validationOutcome = UtilitySpotAssignmentValidator.ValidateAndResolve(spot, valCtx, MapProfileManager.CurrentProfile.Spots);
             if (validationOutcome.ApprovedSpot != null)
             {
@@ -568,6 +599,7 @@ public class BotLocomotionDriver
     public void NavigateToPosition(CCSPlayerController controller, float x, float y, float z, float? lookX = null, float? lookY = null, float? lookZ = null, bool hurry = false, EngagementStance stance = EngagementStance.PASSIVE_HOLD, BotOrderPriority priority = BotOrderPriority.Medium_Tactical)
     {
         if (controller == null || !controller.IsValid || !controller.PawnIsAlive) return;
+        if (IsV4ControlledSlot?.Invoke(controller.Slot) == true) return;
         if (IsOpeningCanaryActiveSlot?.Invoke(controller.Slot) == true && priority < BotOrderPriority.Critical_SaveOrPivot)
         {
             int rnd = GetCurrentRoundId?.Invoke() ?? 1;
@@ -710,6 +742,7 @@ public class BotLocomotionDriver
     public void HoldPosition(CCSPlayerController controller, float duration = 3.0f, bool crouch = false, BotOrderPriority priority = BotOrderPriority.Medium_Tactical)
     {
         if (controller == null || !controller.IsValid || !controller.PawnIsAlive) return;
+        if (IsV4ControlledSlot?.Invoke(controller.Slot) == true) return;
         if (IsOpeningCanaryActiveSlot?.Invoke(controller.Slot) == true && priority < BotOrderPriority.Critical_SaveOrPivot)
         {
             int rnd = GetCurrentRoundId?.Invoke() ?? 1;
@@ -833,6 +866,10 @@ public class BotLocomotionDriver
         foreach (var kvp in _botStates)
         {
             int slot = kvp.Key;
+            if (IsV4ControlledSlot?.Invoke(slot) == true)
+            {
+                continue;
+            }
             var state = kvp.Value;
 
             var controller = Utilities.GetPlayerFromSlot(slot);
@@ -1055,7 +1092,8 @@ public class BotLocomotionDriver
                 state.TargetZ = microTraj.SuggestedGoalOverride.Z;
             }
 
-            bool isIntendingToMove = !isCanarySlot && !state.IsHoldingSpot && state.HoldDurationRemaining <= 0f && dist2DToTarget > 85.0f;
+            bool inRecentCombat = bot.IsEnemyVisible || (currentTime - state.LastEnemyVisibleTime < 2.0f);
+            bool isIntendingToMove = !isCanarySlot && !inRecentCombat && !state.IsHoldingSpot && state.HoldDurationRemaining <= 0f && dist2DToTarget > 85.0f;
             if (isIntendingToMove)
             {
                 if (state.LastCheckTime <= 0f)
@@ -1136,7 +1174,17 @@ public class BotLocomotionDriver
                             }
 
                             float strafeSpeed = (state.StuckCount % 2 == 0) ? 220f : -220f;
-                            state.UnstuckCooldownUntil = currentTime + 0.65f;
+                            state.UnstuckCooldownUntil = currentTime + 1.15f;
+                            bool allowUnstuckJump = ShouldAllowUnstuckJump(
+                                dzTarget,
+                                bot.IsEnemyVisible,
+                                stuckEval.NewStuckStage,
+                                currentTime - state.LastUnstuckJumpTime);
+                            if (allowUnstuckJump)
+                            {
+                                state.LastUnstuckJumpTime = currentTime;
+                            }
+                            ulong unstuckButtons = allowUnstuckJump ? (IN_JUMP | IN_FORWARD) : IN_FORWARD;
                             if (SpotTelemetryTracker != null && pawn.AbsOrigin != null)
                             {
                                 SpotTelemetryTracker.OnSpotRecovery(slot, controller, pawn.AbsOrigin, gameTick, currentTime);
@@ -1144,7 +1192,7 @@ public class BotLocomotionDriver
 
                             TelemetryLogger?.LogEvent(
                                 "UNSTUCK - 2D RECOVERY",
-                                $"**{controller.PlayerName}** (`slot={slot}`) detectado em **Stuck 2D** após `{stuckEval.ElapsedWindowSeconds:F1}s` (`deslocamento_2d={stuckEval.Displacement2D:F1}u < {Config.StuckMinDisplacement2D:F0}u`, `progresso_alvo={stuckEval.TargetProgress2D:F1}u`) em `({curX:F0}, {curY:F0}, {curZ:F0})` | Estágio=`{stuckEval.NewStuckStage}` (`{stuckEval.ActionRecommended}`) | Waypoint: `{oldSpotId}` -> `{newSpotId}`.");
+                                $"**{controller.PlayerName}** (`slot={slot}`) detectado em **Stuck 2D** após `{stuckEval.ElapsedWindowSeconds:F1}s` (`deslocamento_2d={stuckEval.Displacement2D:F1}u < {Config.StuckMinDisplacement2D:F0}u`, `progresso_alvo={stuckEval.TargetProgress2D:F1}u`, `jump={allowUnstuckJump}`) em `({curX:F0}, {curY:F0}, {curZ:F0})` | Estágio=`{stuckEval.NewStuckStage}` (`{stuckEval.ActionRecommended}`) | Waypoint: `{oldSpotId}` -> `{newSpotId}`.");
 
                             Arbitrator.PublishIntent(new MovementIntent
                             {
@@ -1155,12 +1203,12 @@ public class BotLocomotionDriver
                                 Source = MovementIntentSource.Unstuck,
                                 Kind = MovementCommandKind.UsercmdVector,
                                 Reason = stuckEval.ActionRecommended,
-                                ExpiresAtTime = currentTime + 0.45f,
+                                ExpiresAtTime = currentTime + 0.40f,
                                 UseUsercmdVelocity = true,
                                 ForwardMove = 140f,
                                 SideMove = strafeSpeed,
-                                Buttons = IN_JUMP | IN_FORWARD,
-                                ButtonsDurationMs = 220,
+                                Buttons = unstuckButtons,
+                                ButtonsDurationMs = allowUnstuckJump ? 120 : 200,
                                 GoalX = state.TargetX,
                                 GoalY = state.TargetY,
                                 GoalZ = state.TargetZ,
@@ -1183,8 +1231,25 @@ public class BotLocomotionDriver
             }
 
             // =========================================================================
-            // 3. HOLD EXPLICITO COM TETO DE DURAÇÃO
+            // 3. HOLD EXPLICITO COM TETO DE DURAÇÃO (quebrado imediatamente se houver inimigo ou bomba plantada para CT)
             // =========================================================================
+            Vector? immediateThreatPos = null;
+            bool immediateThreatNow = !isCanarySlot && CombatThreatDetector.FindImmediateThreat(controller, out _, out immediateThreatPos);
+            if (immediateThreatNow)
+            {
+                state.LastEnemyVisibleTime = currentTime;
+                bot.SafeTime = 0.0f;
+                if (state.HoldDurationRemaining > 0f)
+                {
+                    state.HoldDurationRemaining = 0f;
+                }
+            }
+            if (_isBombPlanted && controller.Team == CsTeam.CounterTerrorist && state.HoldDurationRemaining > 0f)
+            {
+                state.HoldDurationRemaining = 0f;
+                state.IsHoldingSpot = false;
+            }
+
             if (state.HoldDurationRemaining > 0f)
             {
                 state.HoldDurationRemaining = Math.Max(0f, state.HoldDurationRemaining - dt);
@@ -1296,6 +1361,24 @@ public class BotLocomotionDriver
             // =========================================================================
             // 5. INTENÇÃO DE NAVEGAÇÃO TÁTICA (EM TRÂNSITO vs. NO SPOT)
             // =========================================================================
+            // Se ha ameaca imediata/lateral (inimigo visivel ou colado), nao forcar transito cego: virar e duelar!
+            if (!isCanarySlot && immediateThreatNow && state.Priority < BotOrderPriority.Absolute_PlantOrDefuse)
+            {
+                bot.SafeTime = 0.0f;
+                bot.IsStopping = false;
+                if (!bot.IsEnemyVisible && immediateThreatPos != null)
+                {
+                    bot.LookAtSpot[0] = immediateThreatPos.X;
+                    bot.LookAtSpot[1] = immediateThreatPos.Y;
+                    bot.LookAtSpot[2] = immediateThreatPos.Z;
+                    bot.LookAtSpotDuration = 0.45f;
+                    bot.LookAtSpotTimestamp = currentTime;
+                    bot.LookAtSpotAngleTolerance = 6.0f;
+                    bot.LookAtSpotClearIfClose = false;
+                }
+                continue;
+            }
+
             if (isCanarySlot || distSq3D > (85.0f * 85.0f))
             {
                 state.HasReachedDestination = false;
@@ -1606,6 +1689,11 @@ public class BotLocomotionDriver
     public void ThrowUtility(CCSPlayerController controller, int weaponDefIndex, float? aimX = null, float? aimY = null, float? aimZ = null)
     {
         if (controller == null || !controller.IsValid || !controller.PawnIsAlive) return;
+        if (TryAuthorizeExternalWeaponWriterForV4 != null
+            && !TryAuthorizeExternalWeaponWriterForV4(controller.Slot, "BOT_LOCOMOTION_THROW_GRENADE", false))
+        {
+            return;
+        }
         if (IsOpeningCanaryActiveSlot?.Invoke(controller.Slot) == true)
         {
             int rnd = GetCurrentRoundId?.Invoke() ?? 1;
@@ -1760,6 +1848,12 @@ public class BotLocomotionDriver
         var activeWeapon = pawn?.WeaponServices?.ActiveWeapon.Value;
         string wName = activeWeapon?.DesignerName ?? "";
         int slot = controller.Slot;
+
+        if (TryAuthorizeExternalWeaponWriterForV4 != null
+            && !TryAuthorizeExternalWeaponWriterForV4(slot, "BOT_LOCOMOTION_GRENADE_WATCHDOG", false))
+        {
+            return;
+        }
 
         bool isKnife = wName.Contains("knife", StringComparison.OrdinalIgnoreCase) || wName.Contains("bayonet", StringComparison.OrdinalIgnoreCase);
         if (isKnife && (_isBombPlanted || (currentTime - RoundStartTime >= 10.0f) || RoundTimeRemaining <= 105.0f))

@@ -75,7 +75,7 @@ public class LiveRadarTelemetryService
     private readonly RoleManager _roleManager;
     private readonly EconomyManager _economyManager;
     private readonly PacingAndFallbackController _pacingController;
-    private readonly Func<TacticalPlan> _getCurrentPlan;
+    private readonly Func<CsTeam, TacticalPlan?> _getPlanForTeam;
     private readonly VoiceCommandBridge? _voiceBridge;
 
     private byte[] _cachedJsonBytes = System.Text.Encoding.UTF8.GetBytes("{\"status\":\"waiting_data\"}");
@@ -88,12 +88,23 @@ public class LiveRadarTelemetryService
         PacingAndFallbackController pacingController,
         Func<TacticalPlan> getCurrentPlan,
         VoiceCommandBridge? voiceBridge)
+        : this(mapProfileManager, roleManager, economyManager, pacingController, _ => getCurrentPlan(), voiceBridge)
+    {
+    }
+
+    public LiveRadarTelemetryService(
+        MapProfileManager mapProfileManager,
+        RoleManager roleManager,
+        EconomyManager economyManager,
+        PacingAndFallbackController pacingController,
+        Func<CsTeam, TacticalPlan?> getPlanForTeam,
+        VoiceCommandBridge? voiceBridge)
     {
         _mapProfileManager = mapProfileManager;
         _roleManager = roleManager;
         _economyManager = economyManager;
         _pacingController = pacingController;
-        _getCurrentPlan = getCurrentPlan;
+        _getPlanForTeam = getPlanForTeam;
         _voiceBridge = voiceBridge;
     }
 
@@ -120,10 +131,12 @@ public class LiveRadarTelemetryService
 
         try
         {
-            var plan = _getCurrentPlan();
             var allPlayers = Utilities.GetPlayers().Where(p => p != null && p.IsValid && !p.IsHLTV).ToList();
             var human = allPlayers.FirstOrDefault(p => !p.IsBot);
-            var humanTeam = human?.Team ?? CsTeam.CounterTerrorist;
+            var humanTeam = (human != null && (human.Team == CsTeam.CounterTerrorist || human.Team == CsTeam.Terrorist))
+                ? human.Team
+                : CsTeam.CounterTerrorist;
+            var plan = _getPlanForTeam(humanTeam) ?? new TacticalPlan();
 
             var dto = new RadarStateDto
             {
@@ -159,9 +172,10 @@ public class LiveRadarTelemetryService
             {
                 dto.C4.IsPlanted = true;
                 dto.C4.IsDropped = false;
-                dto.C4.IsDefusing = plantedC4.BeingDefused;
-                dto.C4.TimeToExplode = MathF.Max(0.0f, plantedC4.C4Blow - currentTime);
-                dto.C4.DefuseCountdown = MathF.Max(0.0f, plantedC4.DefuseCountDown - currentTime);
+                dto.C4.IsDefusing = false;
+                // Contrato competitivo: sem cronômetro numérico nem barra de desarme no painel
+                dto.C4.TimeToExplode = 0.0f;
+                dto.C4.DefuseCountdown = 0.0f;
                 dto.C4.X = plantedC4.AbsOrigin!.X;
                 dto.C4.Y = plantedC4.AbsOrigin!.Y;
                 dto.C4.Z = plantedC4.AbsOrigin!.Z;
@@ -316,13 +330,12 @@ public class LiveRadarTelemetryService
 
                 if (p.IsBot)
                 {
-                    var role = _roleManager.GetBotRole(p);
-                    roleStr = role?.ToString() ?? "Bot";
-
-                    if (role != null)
+                    if (p.Team == humanTeam)
                     {
-                        string orderKey = RoleManager.GetOrderKey(role.Value);
-                        if (plan.BotOrders.TryGetValue(orderKey, out var order))
+                        var role = _roleManager.GetBotRole(p);
+                        roleStr = role?.ToString() ?? "Bot";
+
+                        if (plan.TryGetOrderForBot(p.Slot, role, out var order) && order != null)
                         {
                             string activeSpotId = (plan.CurrentPhase == RoundPhase.Executing)
                                 ? order.ExecuteSpotId
@@ -331,7 +344,11 @@ public class LiveRadarTelemetryService
                             var spot = _mapProfileManager.GetSpotById(activeSpotId);
                             spotStr = spot?.Name ?? order.TargetArea;
 
-                            stanceStr = order.IsFallingBack ? "Recuando" : order.HoldSiteLocked ? "Travado B" : order.Stance switch
+                            string lockedLabel = string.IsNullOrWhiteSpace(order.TargetArea)
+                                ? "Travado no Site"
+                                : $"Travado {order.TargetArea}";
+
+                            stanceStr = order.IsFallingBack ? "Recuando" : order.HoldSiteLocked ? lockedLabel : order.Stance switch
                             {
                                 EngagementStance.PASSIVE_HOLD => "Passivo",
                                 EngagementStance.JIGGLE_INFO => "Jiggle-Peek",
@@ -340,7 +357,7 @@ public class LiveRadarTelemetryService
                                 _ => "Hold"
                             };
 
-                            actionStr = order.HoldSiteLocked ? "Travado B" : (order.IsFallingBack ? "Recuando" : "Cobrir Ângulo");
+                            actionStr = order.HoldSiteLocked ? lockedLabel : (order.IsFallingBack ? "Recuando" : "Cobrir Ângulo");
                         }
                     }
                 }

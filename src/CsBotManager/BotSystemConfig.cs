@@ -10,6 +10,11 @@ public sealed class BotSystemConfig
 {
     public static BotSystemConfig Default { get; } = new();
 
+    // Positioning V4 Full-Route Feature Flags (obrigatoriamente default OFF — Guardrail 2B.12 / 2B.12-R1)
+    public bool PositioningV4Enabled { get; set; } = false;
+    public bool PositioningV4FullRouteExecutionEnabled { get; set; } = false;
+    public bool PositioningV4TrTwoBotEnabled { get; set; } = false;
+
     // 1. Detector de Stuck 2D & StandStill
     public float StuckTimeWindowSeconds { get; set; } = 3.5f;
     public float StuckMinDisplacement2D { get; set; } = 40.0f;
@@ -70,8 +75,14 @@ public sealed class BotSystemConfig
 
     // 7. IGL / Utility AI V4.3 & Ollama Human Classifier
     public bool EnableAutoOllamaOnRoundStart { get; set; } = false; // V4.3: Desativado no Freeze Time!
-    public string HumanClassifierPreferredModel { get; set; } = "qwen2.5:1.5b";
-    public string HumanClassifierFallbackModel { get; set; } = "qwen2.5:3b";
+    public string HumanClassifierPreferredModel { get; set; } =
+        GetEnvOrDefault("CSBOT_OLLAMA_PRIMARY_MODEL", "lfm3:1.7b");
+    public string HumanClassifierFallbackModel { get; set; } =
+        GetEnvOrDefault("CSBOT_OLLAMA_FALLBACK_MODEL", "qwen3:1.7b");
+    public string TacticalIglModel { get; set; } =
+        GetEnvOrDefault("CSBOT_OLLAMA_TACTICAL_MODEL", "qwen3.5:2b");
+    public bool OllamaDisableThinking { get; set; } = true;
+    public float VectorConfidenceThresholdForFastModel { get; set; } = 0.25f;
     public float UtilitySoftmaxTemperature { get; set; } = 0.65f;
     public float RepetitionPenaltyImmediate { get; set; } = 35.0f; // round - 1
     public float RepetitionPenaltyTwoRoundsAgo { get; set; } = 15.0f; // round - 2
@@ -79,6 +90,12 @@ public sealed class BotSystemConfig
     public float OllamaTimeoutSeconds { get; set; } = 8.5f;
     public int OllamaDecisionTimeoutMs => (int)(OllamaTimeoutSeconds * 1000.0f);
     public float TacticRepetitionPenaltyScore { get; set; } = 35.0f;
+
+    private static string GetEnvOrDefault(string envName, string fallback)
+    {
+        string? val = Environment.GetEnvironmentVariable(envName);
+        return string.IsNullOrWhiteSpace(val) ? fallback : val.Trim();
+    }
 
     public bool Validate(out List<string> errors)
     {
@@ -110,7 +127,7 @@ public sealed class BotSystemConfig
         sb.AppendLine($"- **Trade Spacing & Wide Swing:** repulsao_min=`{TradeSpacingMinDist2D:F0}u`, pair_cooldown=`{TradeSpacingPairCooldownSeconds:F1}s`, nav_offset=`{TradeSpacingNavOffsetUnits:F0}u`, wide_swing_window=`[{WideSwingMinDist2D:F0}u, {WideSwingMaxDist2D:F0}u]` (2D)");
         sb.AppendLine($"- **Counter-Strafe:** cooldown=`{CounterStrafeCooldownSeconds:F1}s`, max_aim_error=`{CounterStrafeMaxAimErrorDegrees:F1}°`, min_speed_2d=`{CounterStrafeMinSpeed2D:F0} u/s`");
         sb.AppendLine($"- **Bombsite Clear & Pivôs:** permanencia_min=`{BombsiteClearMinDwellSeconds:F1}s`, confianca_min=`{BombsiteClearMinConfidence:F2}`, raio_plant_2d=`{BombsitePlantZoneRadius2D:F0}u`");
-        sb.AppendLine($"- **Economia & IGL:** pistol_rounds=`[{PistolRoundFirstHalf}, {PistolRoundSecondHalf}]`, full_buy_equip=`${FullBuyMinAvgEquipValue}`, ollama_timeout=`{OllamaTimeoutSeconds:F1}s`, repetition_penalty=`{TacticRepetitionPenaltyScore:F2}`");
+        sb.AppendLine($"- **Economia & IGL:** pistol_rounds=`[{PistolRoundFirstHalf}, {PistolRoundSecondHalf}]`, full_buy_equip=`${FullBuyMinAvgEquipValue}`, ollama_models=`[{HumanClassifierPreferredModel} -> {HumanClassifierFallbackModel} | tactical={TacticalIglModel}]`, think_disabled=`{OllamaDisableThinking}`, ollama_timeout=`{OllamaTimeoutSeconds:F1}s`, repetition_penalty=`{TacticRepetitionPenaltyScore:F2}`");
         return sb.ToString();
     }
 }

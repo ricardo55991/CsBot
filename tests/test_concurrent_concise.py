@@ -1,4 +1,4 @@
-import urllib.request
+﻿import urllib.request
 import json
 import time
 import concurrent.futures
@@ -28,7 +28,7 @@ def call(team, t1, t2):
     t0 = time.time()
     p = prompt_template.format(team=team, t1=t1, t2=t2)
     body = {
-        "model": "qwen2.5:3b",
+        "model": "lfm3:1.7b",
         "prompt": p,
         "stream": False,
         "format": "json",

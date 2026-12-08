@@ -1,0 +1,231 @@
+{
+  "schema_version": "1.0",
+  "language": "pt-BR",
+  "global_context": {
+    "slang_glossary": {
+      "rasgar": "execução rápida / rush sem parar",
+      "estourar": "execução rápida / rush explosivo no bombsite",
+      "no shift": "rotação silenciosa andando devagar / fake",
+      "fazer barulho": "simular ataque (fake) com utilitárias para atrair rotação CT",
+      "fingir": "fake em um bombsite para atacar o outro",
+      "banga": "flashbang / pop-flash",
+      "cadenciado": "default lento buscando informação e abate inicial",
+      "sem dar a cara": "postura passiva / recuada preservando vida para retake",
+      "jogar pelo retake": "recuar para ângulos seguros e retomar o bombsite juntos",
+      "gamble": "eco stack concentrando 3+ defensores em um único bombsite",
+      "stack": "concentrar 3 ou mais defensores em um bombsite",
+      "split": "ataque dividido em pinça por dois caminhos (ex: Meio + entrada principal)",
+      "pinça": "ataque split coordenado por dois lados",
+      "equilibrado": "formação padrão 2-1-2 cobrindo os dois bombs e o meio",
+      "lento": "ritmo devagar / default de controle de mapa",
+      "miou": "abortar entrada e rotacionar para o outro bombsite",
+      "pesado": "reforçar marcação com mais jogadores ou crossfire forte"
+    },
+    "tempo_terms": {
+      "SLOW_DEFAULT": ["default", "padrao", "calmo", "cadenciado", "lento", "controle de mapa", "buscar info", "sem entregar"],
+      "FAST_CONTACT": ["rush", "rasgar", "estourar", "rapido", "sem parar", "explodir"],
+      "TIMED_EXECUTE": ["exec", "executa", "execucao", "split", "smokes", "coordenada", "pinca"],
+      "POKE_AND_ROTATE": ["fake", "finge", "barulho", "shift", "enganar", "rotaciona"]
+    }
+  },
+  "maps": {
+    "de_mirage": {
+      "friendly_name": "Mirage",
+      "area_glossary": {
+        "tapete": "Apartamentos B (entrada principal do Bombsite B)",
+        "apartamento": "Apartamentos B (entrada do Bombsite B)",
+        "caverna": "Rampa A (entrada principal do Bombsite A)",
+        "rampa": "Rampa A (entrada do Bombsite A)",
+        "palacio": "Palácio A (entrada superior do Bombsite A)",
+        "cabecinha": "Stairs / Escada do Bombsite A",
+        "jungle": "Jungle / Selva ligando Meio ao Bombsite A",
+        "ticket": "Ticket / Base CT no Bombsite A",
+        "rato": "Underpass / Subterrâneo do Meio",
+        "underpass": "Rato / Subterrâneo do Meio",
+        "varanda": "Short B / Catwalk ligando Meio ao Bombsite B",
+        "catwalk": "Varanda / Short B ligando Meio ao Bombsite B",
+        "arco": "Arco do L / Short B",
+        "liga": "Conector ligando Meio ao Bombsite A",
+        "conector": "Ligação entre Meio e Bombsite A",
+        "janela": "Janela do Meio (posição central CT)",
+        "mercado": "Cozinha / Mercado do Bombsite B",
+        "van": "Van do Bombsite B",
+        "banco": "Forest / Banco no fundo do Bombsite B"
+      },
+      "tactics": {
+        "CT": [
+          {
+            "tactic_id": "CT_STANDARD_2_1_2_BALANCED",
+            "target_site": "MID",
+            "short_description": "Formação CT padrão equilibrada 2-1-2 (2 no A, 1 no Meio, 2 no B).",
+            "lexical_triggers": ["2-1-2", "212", "padrao", "padrão", "equilibrado", "default"],
+            "semantic_keywords": ["dois no a", "um meio", "dois no b", "classica", "segurando os dois bombs", "normal"],
+            "anti_confusion_note": "Usar quando pedir equilíbrio 2-1-2 sem focar stack em um site específico.",
+            "example_calls": [
+              "joga padrao equilibrado dois no A um meio dois no B",
+              "formacao classica 2 1 2 segurando os dois bombs"
+            ]
+          },
+          {
+            "tactic_id": "CT_2_1_2_HEAVY_ANCHOR_B",
+            "target_site": "B",
+            "short_description": "Defesa 2-1-2 reforçada anti-rush no Bombsite B (Tapete + Short + Mercado).",
+            "lexical_triggers": ["reforça b", "reforca b", "pesado b", "anchor b", "anti rush b", "segura b"],
+            "semantic_keywords": ["travar tapete", "crossfire b", "segurar apartamentos", "esperando rush b", "reforcar bomb b"],
+            "anti_confusion_note": "Usar para reforçar B em round armado/anti-rush (não eco/pistola).",
+            "example_calls": [
+              "reforca o bomb B com crossfire esperando o rush no tapete",
+              "marca pesado no B para travar a saida do tapete"
+            ]
+          },
+          {
+            "tactic_id": "CT_2_1_2_HEAVY_PALACE_RAMP_A",
+            "target_site": "A",
+            "short_description": "Defesa 2-1-2 com crossfire pesado no Bombsite A (Caverna/Rampa + Palácio).",
+            "lexical_triggers": ["reforça a", "reforca a", "pesado a", "caverna", "palacio", "palácio", "segura a"],
+            "semantic_keywords": ["travar rampa", "segurar palacio", "crossfire a", "defesa pesada a", "concentra defesa a"],
+            "anti_confusion_note": "Usar para reforçar A em round armado (não eco/gamble).",
+            "example_calls": [
+              "marca pesado no A travando caverna e palacio",
+              "concentra defesa pesada no bombsite A"
+            ]
+          },
+          {
+            "tactic_id": "CT_MID_AGGRESSIVE_DOMINANCE",
+            "target_site": "MID",
+            "short_description": "Domínio agressivo de Meio (1-3-1) brigando por Janela, Conector, Short e Rato.",
+            "lexical_triggers": ["meio agressivo", "domina meio", "dominio meio", "avança meio", "avanca meio", "3 meio"],
+            "semantic_keywords": ["brigar pelo meio", "controle do meio", "pressiona topo do meio", "nao deixa pegar rato", "janela e conector"],
+            "anti_confusion_note": "Usar sempre que o foco principal CT for controlar/pressionar o Meio.",
+            "example_calls": [
+              "vamos brigar pelo controle do meio com janela e conector",
+              "pressiona o topo do meio e nao deixa eles pegarem rato"
+            ]
+          },
+          {
+            "tactic_id": "CT_ECO_STACK_GAMBLE_A",
+            "target_site": "A",
+            "short_description": "Eco Stack / Gamble concentrando 3-4 CTs em curta distância no Bombsite A.",
+            "lexical_triggers": ["stack a", "gamble a", "todos no a", "fecha a"],
+            "semantic_keywords": ["so a", "stack forte a", "emboscada a", "pistola no a", "lota o a", "deixa um no b"],
+            "anti_confusion_note": "Usar quando pedir stack, gamble, todos no A ou emboscada de eco/pistola no A.",
+            "example_calls": [
+              "eles estao indo so A vamos fazer stack forte no A",
+              "faz um gamble de pistola todo mundo escondido no A"
+            ]
+          },
+          {
+            "tactic_id": "CT_ECO_STACK_GAMBLE_B",
+            "target_site": "B",
+            "short_description": "Eco Stack / Gamble concentrando 3+ CTs em curta distância no Bombsite B.",
+            "lexical_triggers": ["stack b", "gamble b", "todos no b", "fecha b"],
+            "semantic_keywords": ["tres no b", "stack forte b", "emboscada tapete", "pistola no b", "lota o b", "so b"],
+            "anti_confusion_note": "Usar quando pedir stack, gamble, 3+ no B ou emboscada de eco/pistola no B.",
+            "example_calls": [
+              "joga tres no B porque eles estao rushando tapete",
+              "vamos de stack B de pistola esperando no tapete"
+            ]
+          },
+          {
+            "tactic_id": "CT_RETAKE_PASSIVE_SETUP",
+            "target_site": "MID",
+            "short_description": "Setup passivo/recuado preservando vida e utilitárias para jogar pelo Retake 5v5.",
+            "lexical_triggers": ["retake", "passivo", "recuado", "guarda util", "joga pelo retake"],
+            "semantic_keywords": ["sem dar a cara", "pixels seguros", "espera a equipe pra retomar", "nao troca tiro aberto", "sobrevivencia"],
+            "anti_confusion_note": "Usar quando pedir para jogar recuado, passivo, sem dar a cara ou focar no retake.",
+            "example_calls": [
+              "joga bem recuado sem dar a cara pra fazer retake junto",
+              "recua pros pixels seguros e espera a equipe pra retomar"
+            ]
+          }
+        ],
+        "TR": [
+          {
+            "tactic_id": "TR_SLOW_DEFAULT_MAP_CONTROL",
+            "target_site": "MID",
+            "short_description": "Default lento de controle de mapa (1-2-2) buscando pick/informação sem pressa.",
+            "lexical_triggers": ["default", "padrao", "padrão", "lento", "controle", "calma", "espera"],
+            "semantic_keywords": ["cadenciado", "pegando info", "sem entregar", "segurando avanco", "jogar aberto"],
+            "anti_confusion_note": "Usar quando pedir jogo calmo, lento, cadenciado ou default sem especificar rush/split/fake.",
+            "example_calls": [
+              "faz um default calmo pegando info meio sem entregar",
+              "joga cadenciado segurando o avanco deles pelo mapa"
+            ]
+          },
+          {
+            "tactic_id": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+            "target_site": "A",
+            "short_description": "Execução coordenada no Bombsite A por Rampa/Caverna + Palácio com smokes (Cabecinha/Jungle/CT).",
+            "lexical_triggers": ["rush a", "exec a", "bora a", "entra a", "palacio", "palácio", "rampa a"],
+            "semantic_keywords": ["smoke cabecinha", "jungle e ct", "executa bombsite a", "entrar a", "caverna e palacio"],
+            "anti_confusion_note": "Usar para execução direta na A (Caverna/Palácio). Se envolver Meio + Conector, preferir TR_SPLIT_A_MID_TO_CONNECTOR.",
+            "example_calls": [
+              "vamos entrar A com smoke cabecinha jungle e ct",
+              "executa bombsite A completo com palacio e caverna"
+            ]
+          },
+          {
+            "tactic_id": "TR_EXEC_B_APARTMENTS_RUSH",
+            "target_site": "B",
+            "short_description": "Rush / Execução rápida no Bombsite B pelo Tapete (Apartamentos B) sem parar.",
+            "lexical_triggers": ["rush b", "exec b", "bora b", "entra b", "tapete", "apartamento"],
+            "semantic_keywords": ["rasga o tapete", "estourar o b", "todo mundo b", "sem parar no tapete", "rapido b"],
+            "anti_confusion_note": "Usar para rush/entrada direta pelo Tapete B. Se combinar Meio/Varanda + Tapete, preferir TR_SPLIT_B_MID_TO_SHORT_CATWALK.",
+            "example_calls": [
+              "rasga o tapete rapido todo mundo B agora",
+              "bora estourar o B sem parar no tapete"
+            ]
+          },
+          {
+            "tactic_id": "TR_SPLIT_A_MID_TO_CONNECTOR",
+            "target_site": "A",
+            "short_description": "Split A dominando Meio e subindo Conector/Liga em pinça com Rampa A.",
+            "lexical_triggers": ["split a", "meio pro a", "liga pro a", "conector a"],
+            "semantic_keywords": ["domina meio e divide a", "pelo conector e rampa", "pinca a", "subir liga pro a"],
+            "anti_confusion_note": "Usar sempre que atacar A combinando Meio/Conector + Rampa.",
+            "example_calls": [
+              "domina meio e divide A pelo conector e rampa",
+              "faz um split A subindo pela ligacao"
+            ]
+          },
+          {
+            "tactic_id": "TR_SPLIT_B_MID_TO_SHORT_CATWALK",
+            "target_site": "B",
+            "short_description": "Split B dominando Meio/Varanda (Short/Catwalk/L) em pinça com Tapete B.",
+            "lexical_triggers": ["split b", "meio pro b", "l pro b", "catwalk b"],
+            "semantic_keywords": ["pega varanda no meio", "fecha b junto com tapete", "short b", "pinca b", "subir l"],
+            "anti_confusion_note": "Usar sempre que atacar B combinando Meio/Varanda/Short/L + Tapete.",
+            "example_calls": [
+              "pega varanda no meio e fecha B junto com tapete",
+              "faz split B dominando o L e saindo do tapete"
+            ]
+          },
+          {
+            "tactic_id": "TR_FAKE_A_EXEC_B",
+            "target_site": "B",
+            "short_description": "Fake no Bombsite A (barulho na Caverna/Palácio) e execução real no Bombsite B.",
+            "lexical_triggers": ["fake a", "finge a", "barulho a", "enganar a"],
+            "semantic_keywords": ["barulho na caverna", "volta no shift pro b", "gira b", "finge entrar a e vai b"],
+            "anti_confusion_note": "Usar quando simular ataque no A (ou Caverna/Palácio) para rotacionar e plantar no B.",
+            "example_calls": [
+              "bora fazer um fake A e girar B no shift",
+              "faz barulho na caverna e volta no shift pro B"
+            ]
+          },
+          {
+            "tactic_id": "TR_FAKE_B_EXEC_A",
+            "target_site": "A",
+            "short_description": "Fake no Bombsite B (barulho no Tapete) e execução real no Bombsite A.",
+            "lexical_triggers": ["fake b", "finge b", "barulho b", "enganar b"],
+            "semantic_keywords": ["barulho no tapete", "volta no shift pro a", "gira a", "finge entrar b e vai a"],
+            "anti_confusion_note": "Usar quando simular ataque no B (ou Tapete) para rotacionar e plantar no A.",
+            "example_calls": [
+              "faz um fake B no tapete e gira pro A",
+              "faz barulho nos apartamentos e entra no A"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "artifact": "full_suite_baseline_comparison.json",
+  "marco": "2B.10.3.1",
+  "baseline_source": "TestResults\\2b1031.trx",
+  "current_trx": "TestResults\\2b104b.trx",
+  "baseline_failure_count": 23,
+  "current_failure_count": 24,
+  "baseline_failures": [
+    "CanonicalRoute2B89Tests.ProjectionSynchronizesOrderedAndTransitionWaypoints",
+    "FullTeamDeparture2B92Tests.RootBlockCauseIsPreservedAfterRepath",
+    "GeometricTransitionPatchTests.FailedStepUpReturnsAuthority",
+    "OpeningRouteCanaryCongestionTests.DeadlineIncludesOnlyVerifiedDelay",
+    "OpeningRouteCanaryCongestionTests.RecoveryAttemptIsLimitedToOne",
+    "OpeningRouteCanaryCongestionTests.RecoveryUsesValidatedLateralWaypoint",
+    "OpeningRouteCanaryCongestionTests.TimeoutCannotBeHiddenByUnlimitedExtension",
+    "OpeningRouteCanaryCongestionTests.WeaponIsReadyBeforeContact",
+    "OpeningRouteExecutorTests.FalseTeammateBlockIsRejected",
+    "OpeningRouteExecutorTests.RealTeammateBlockerRequiresAllConditions",
+    "OpeningRouteExecutorTests.ValidRepathRecoveryStaysWithinCorridor",
+    "OpeningRouteExecutorTests.WeaponIsReadyBeforeContact",
+    "PositioningContextualV2Tests.WarmupCoversBatchOneThroughFive",
+    "TrCanaryTests.PlannerCannotChangeBombsite",
+    "TrCanaryTests.RouteAndAuthorityAccountingClose",
+    "TrCanaryTests.TrGeometricHarnessSimulationPassesGates",
+    "TrCanaryTests.TrGeometricTransitionsProjectToNavMesh",
+    "TrGeometricPatch2B86Tests.BKitchenUsesHouseAndAppsHall",
+    "TrGeometricPatch2B86Tests.ContinuousJumpIsImpossible",
+    "TrGeometricPatch2B86Tests.GeometricHarness2B86Passes40Repetitions",
+    "TrLiveCert2B87Tests.ContinuousJumpIsImpossible",
+    "TrLiveDiagnosticPatch2B88Tests.ContinuousJumpIsImpossible",
+    "TrLiveDiagnosticPatch2B88Tests.WaypointCannotAdvanceBeforePortalCrossing"
+  ],
+  "current_failures": [
+    "CalibrationArtifacts2B103Tests.ZeroAccountingResidue",
+    "CanonicalRoute2B89Tests.ProjectionSynchronizesOrderedAndTransitionWaypoints",
+    "FullTeamDeparture2B92Tests.RootBlockCauseIsPreservedAfterRepath",
+    "GeometricTransitionPatchTests.FailedStepUpReturnsAuthority",
+    "OpeningRouteCanaryCongestionTests.DeadlineIncludesOnlyVerifiedDelay",
+    "OpeningRouteCanaryCongestionTests.RecoveryAttemptIsLimitedToOne",
+    "OpeningRouteCanaryCongestionTests.RecoveryUsesValidatedLateralWaypoint",
+    "OpeningRouteCanaryCongestionTests.TimeoutCannotBeHiddenByUnlimitedExtension",
+    "OpeningRouteCanaryCongestionTests.WeaponIsReadyBeforeContact",
+    "OpeningRouteExecutorTests.FalseTeammateBlockIsRejected",
+    "OpeningRouteExecutorTests.RealTeammateBlockerRequiresAllConditions",
+    "OpeningRouteExecutorTests.ValidRepathRecoveryStaysWithinCorridor",
+    "OpeningRouteExecutorTests.WeaponIsReadyBeforeContact",
+    "PositioningSideMaskAndRouteTests.CtCannotSelectTOnlySpot",
+    "TrCanaryTests.PlannerCannotChangeBombsite",
+    "TrCanaryTests.RouteAndAuthorityAccountingClose",
+    "TrCanaryTests.TrGeometricHarnessSimulationPassesGates",
+    "TrCanaryTests.TrGeometricTransitionsProjectToNavMesh",
+    "TrGeometricPatch2B86Tests.BKitchenUsesHouseAndAppsHall",
+    "TrGeometricPatch2B86Tests.ContinuousJumpIsImpossible",
+    "TrGeometricPatch2B86Tests.GeometricHarness2B86Passes40Repetitions",
+    "TrLiveCert2B87Tests.ContinuousJumpIsImpossible",
+    "TrLiveDiagnosticPatch2B88Tests.ContinuousJumpIsImpossible",
+    "TrLiveDiagnosticPatch2B88Tests.WaypointCannotAdvanceBeforePortalCrossing"
+  ],
+  "new_failures": [
+    "CalibrationArtifacts2B103Tests.ZeroAccountingResidue",
+    "PositioningSideMaskAndRouteTests.CtCannotSelectTOnlySpot"
+  ],
+  "fixed_since_baseline": [
+    "PositioningContextualV2Tests.WarmupCoversBatchOneThroughFive"
+  ],
+  "verdict": "POSITIONING_2B103_REGRESSION_DETECTED",
+  "nature": "REAL",
+  "formula": {
+    "new_failures": "(2/24) falhas correntes ausentes na baseline"
+  }
+}

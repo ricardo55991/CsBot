@@ -221,3 +221,93 @@ public class CombatAdapter
                name.Contains("elite");
     }
 }
+
+/// <summary>
+/// Detector deterministico de ameaca imediata (visao direta, proximidade periferica ou passos audiveis)
+/// para impedir que bots em deslocamento passem reto por inimigos ao lado.
+/// </summary>
+public static class CombatThreatDetector
+{
+    public const float ImmediateProximityUnits = 240.0f;
+    public const float AudibleRunProximityUnits = 400.0f;
+    public const float WidePeripheralFovUnits = 460.0f;
+    public const float WidePeripheralHalfAngleDeg = 105.0f;
+    public const float MaxVerticalDeltaUnits = 90.0f;
+    public const float AudibleRunSpeedThreshold = 135.0f;
+
+    public static bool ShouldInterruptMovementForEnemy(
+        bool isEnemyVisible,
+        float botX, float botY, float botZ, float botYawDeg,
+        float enemyX, float enemyY, float enemyZ, float enemySpeed2D,
+        out float dist3D)
+    {
+        float dx = enemyX - botX;
+        float dy = enemyY - botY;
+        float dz = enemyZ - botZ;
+        dist3D = MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+
+        if (isEnemyVisible) return true;
+        if (MathF.Abs(dz) > MaxVerticalDeltaUnits) return false;
+
+        // 1. Contato colado / periferico imediato (<= 240u)
+        if (dist3D <= ImmediateProximityUnits) return true;
+
+        // 2. Passos audiveis de corrida proxima (<= 400u e correndo >= 135 u/s)
+        if (dist3D <= AudibleRunProximityUnits && enemySpeed2D >= AudibleRunSpeedThreshold) return true;
+
+        // 3. Cone frontal/periferico amplo (<= 460u e dentro de +-105 graus)
+        if (dist3D <= WidePeripheralFovUnits)
+        {
+            float targetYaw = MathF.Atan2(dy, dx) * (180.0f / MathF.PI);
+            float diff = ((targetYaw - botYawDeg + 540.0f) % 360.0f) - 180.0f;
+            if (MathF.Abs(diff) <= WidePeripheralHalfAngleDeg) return true;
+        }
+
+        return false;
+    }
+
+    public static bool FindImmediateThreat(
+        CCSPlayerController bot,
+        out CCSPlayerController? threatController,
+        out Vector? threatPosition)
+    {
+        threatController = null;
+        threatPosition = null;
+        if (bot == null || !bot.IsValid || !bot.PawnIsAlive) return false;
+
+        var pawn = bot.PlayerPawn.Value;
+        var pos = pawn?.AbsOrigin;
+        if (pawn == null || pos == null) return false;
+
+        bool nativeVisible = pawn.Bot?.IsEnemyVisible ?? false;
+        float botYaw = pawn.EyeAngles?.Y ?? 0f;
+        float bestDist = float.MaxValue;
+
+        foreach (var p in Utilities.GetPlayers())
+        {
+            if (p == null || !p.IsValid || !p.PawnIsAlive || p.Team == bot.Team) continue;
+            if (p.Team != CsTeam.CounterTerrorist && p.Team != CsTeam.Terrorist) continue;
+            var ep = p.PlayerPawn.Value;
+            var epos = ep?.AbsOrigin;
+            if (ep == null || epos == null) continue;
+
+            var evel = ep.AbsVelocity;
+            float eSpeed2D = evel != null ? MathF.Sqrt(evel.X * evel.X + evel.Y * evel.Y) : 0f;
+            if (ShouldInterruptMovementForEnemy(
+                nativeVisible,
+                pos.X, pos.Y, pos.Z, botYaw,
+                epos.X, epos.Y, epos.Z, eSpeed2D,
+                out float d3d))
+            {
+                if (d3d < bestDist)
+                {
+                    bestDist = d3d;
+                    threatController = p;
+                    threatPosition = new Vector(epos.X, epos.Y, epos.Z + 52.0f);
+                }
+            }
+        }
+
+        return nativeVisible || threatController != null;
+    }
+}

@@ -1,0 +1,25 @@
+{
+  "artifact": "spot_target_v2_pilot_side_audit",
+  "marco": "2B.10.5",
+  "nature": "REAL",
+  "rule": "team CT -> catalog.side in {CT, ANY}; team TR -> catalog.side in {TR, ANY}. Prefixo do SpotId ignorado.",
+  "next_target_contamination": {
+    "ct_rows_with_tr_side_target": 0,
+    "ct_rows_total": 19099,
+    "ct_contamination_fraction": "0/19099 (0.0000%)",
+    "tr_rows_with_ct_side_target": 0,
+    "tr_rows_total": 18839,
+    "tr_contamination_fraction": "0/18839 (0.0000%)",
+    "any_side_targets_used": 1245
+  },
+  "current_spot_compatibility": {
+    "ct_current_spot_with_tr_side": 0,
+    "tr_current_spot_with_ct_side": 0,
+    "note": "CurrentSpotId usa a mesma mascara de lado; residuo zero esperado."
+  },
+  "prefix_authority": {
+    "prefix_used_as_side_authority": false,
+    "note": "spot.side do catalogo e a unica autoridade. a_palace_balcony_tr e a_palace_deep_room sao exemplos de id cujo prefixo NAO define o lado."
+  },
+  "violations": []
+}

@@ -288,7 +288,8 @@ public class GeometricTransitionPatchTests
         s.WaypointIndex = s.Route.TransitionWaypoints.FindIndex(w => w.TransitionType == TransitionWaypointType.STEP_UP);
 
         CanaryTickDecision last = new();
-        for (int t = 110; t <= 185; t++)
+        // Marco 2B.8.10: janela de exaustão STEP_UP exige até 2 pulsos * 42 ticks + recuperação de chão.
+        for (int t = 110; t <= 260; t++)
         {
             last = guard.EvaluateTick(13, 1, t, -1485f, -974.5f, -199f, 20f, "weapon_awp", true, true, false,
                 "mid_window_right_deep", s.OriginalSector, "AWPer", false, false, false, tickIntervalMs: 16);
@@ -298,7 +299,10 @@ public class GeometricTransitionPatchTests
         Assert.False(last.CanaryControlling);
         Assert.Equal("UTILITY_AI", last.Authority);
         Assert.Equal(CanaryExecutorState.Fallback, last.ExecutorState);
-        Assert.Equal("FAILED_STEP_UP_RETURNS_AUTHORITY", last.AbortOrCompletionReason);
+        Assert.True(
+            last.AbortOrCompletionReason == "FAILED_STEP_UP_RETURNS_AUTHORITY" ||
+            last.AbortOrCompletionReason == "STEP_UP_RETRY_EXHAUSTED",
+            $"Unexpected reason: {last.AbortOrCompletionReason}");
     }
 
     [Fact]

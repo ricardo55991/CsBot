@@ -31,6 +31,11 @@ public class MobilityController
 
     public void RegisterDanger(int botSlot)
     {
+        if (_locomotionDriver.IsOpeningCanaryActiveSlot?.Invoke(botSlot) == true)
+        {
+            return;
+        }
+
         _lastDangerTime[botSlot] = Server.CurrentTime;
 
         if (_isKnifeDrawn.TryGetValue(botSlot, out bool drawn) && drawn)
@@ -92,6 +97,12 @@ public class MobilityController
         foreach (var bot in aliveBots)
         {
             if (bot == null || !bot.IsValid || !bot.PawnIsAlive || !bot.IsBot) continue;
+
+            if (_locomotionDriver.TryAuthorizeExternalWeaponWriterForV4 != null
+                && !_locomotionDriver.TryAuthorizeExternalWeaponWriterForV4(bot.Slot, "MOBILITY_CONTROLLER_KNIFE_SWITCH", false))
+            {
+                continue;
+            }
 
             if (_locomotionDriver.IsOpeningCanaryActiveSlot?.Invoke(bot.Slot) == true)
             {

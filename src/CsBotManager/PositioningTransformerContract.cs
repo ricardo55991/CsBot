@@ -68,6 +68,24 @@ public static class PositioningTransformerContract
     public const int DefaultInferenceTimeoutMs = 25;
     public const int DefaultMaxPendingRequests = 4;
 
+    // MARCO 2B.10.2 §2/§4 — semântica única usada pelos thresholds de confiança.
+    // Os números dos thresholds NÃO mudaram (state 0.75 / sector 0.80 / spot 0.75 / margin 0.10);
+    // o que muda é que a confiança avaliada passa a ser a probabilidade top-1 PÓS-MÁSCARA,
+    // coerente com a margem (também pós-máscara). O valor bruto continua exposto em telemetria.
+    public const string ThresholdConfidenceSemantic = "MASKED_TOP1_PROBABILITY";
+    public const float StateConfidenceThreshold = 0.75f;
+    public const float SectorConfidenceThreshold = 0.80f;
+    public const float SpotConfidenceThreshold = 0.75f;
+    public const float MarginThreshold = 0.10f;
+
+    /// <summary>Índices do vetor bruto ONNX confidence_by_head.</summary>
+    public const int HeadIndexState = 0;
+    public const int HeadIndexSectorTransition = 1;
+    public const int HeadIndexNextSector = 2;
+    public const int HeadIndexSpot = 3;
+    public const int HeadIndexTransition = 4;
+    public const int HeadIndexExitTrigger = 5;
+
     public static readonly string[] ExpectedInputNames =
     {
         "self_history",
@@ -389,6 +407,71 @@ public sealed class PositioningShadowPrediction
     public TransitionKind? Transition { get; init; }
     public ExitTriggerKind? ExitTrigger { get; init; }
     public float[] ConfidenceByHead { get; init; } = new float[6];
+
+    // ---------------------------------------------------------------------
+    // MARCO 2B.10.2 — §2: confianças BRUTAS e PÓS-MÁSCARA em campos distintos.
+    // Os valores brutos abaixo NUNCA são sobrescritos por valores mascarados.
+    // ConfidenceByHead continua sendo o vetor bruto do ONNX (6 cabeças):
+    //   [0]=state [1]=sector_transition [2]=next_sector [3]=spot [4]=transition [5]=exit_trigger
+    // ---------------------------------------------------------------------
+    public float RawStateHeadConfidence { get; init; }
+    public float RawSectorHeadConfidence { get; init; }
+    public float RawSpotHeadConfidence { get; init; }
+
+    public int MaskedStateTop1Index { get; init; } = -1;
+    public int MaskedStateTop2Index { get; init; } = -1;
+    public float MaskedStateTop1Probability { get; init; }
+    public float MaskedStateTop2Probability { get; init; }
+    public float MaskedStateMargin { get; init; }
+
+    public int MaskedSectorTop1Index { get; init; } = -1;
+    public int MaskedSectorTop2Index { get; init; } = -1;
+    public float MaskedSectorTop1Probability { get; init; }
+    public float MaskedSectorTop2Probability { get; init; }
+    public float MaskedSectorMargin { get; init; }
+
+    public int MaskedSpotTop1Index { get; init; } = -1;
+    public int MaskedSpotTop2Index { get; init; } = -1;
+    public float MaskedSpotTop1Probability { get; init; }
+    public float MaskedSpotTop2Probability { get; init; }
+    public float MaskedSpotMargin { get; init; }
+
+    /// <summary>Semântica usada pelos thresholds de confiança: probabilidade top-1 pós-máscara.</summary>
+    public string ConfidenceSemanticUsedForThresholds { get; init; } = PositioningTransformerContract.ThresholdConfidenceSemantic;
+
+    // ---------------------------------------------------------------------
+    // MARCO 2B.10.4 §2 — vetores COMPLETOS pós-máscara (Shadow diagnóstico).
+    // Nulos quando PositioningTransformerService.CaptureFullProbabilityVectors == false.
+    // Incluem apenas classes elegíveis (as inelegíveis ficam em 0.0f) e somam 1.
+    // ---------------------------------------------------------------------
+    public float[]? MaskedStateProbabilities { get; init; }
+    public float[]? MaskedSectorProbabilities { get; init; }
+    public float[]? MaskedSpotProbabilities { get; init; }
+    public bool[]? StateEligibilityMask { get; init; }
+    public bool[]? SectorEligibilityMask { get; init; }
+    public bool[]? SpotEligibilityMask { get; init; }
+
+    // ---------------------------------------------------------------------
+    // MARCO 2B.10.4 §6 Q1 — vetores BRUTOS (softmax irrestrito, ANTES de
+    // qualquer máscara de lado/time/allowlist/reachability). Servem apenas
+    // para responder se a concentração nasce nos logits ou é induzida pela
+    // máscara. Nulos quando CaptureFullProbabilityVectors == false.
+    // ---------------------------------------------------------------------
+    public float[]? RawSectorProbabilities { get; init; }
+    public float[]? RawSpotProbabilities { get; init; }
+    public int RawSectorTop1Index { get; init; } = -1;
+    public float RawSectorTop1Probability { get; init; }
+    public int RawSpotTop1Index { get; init; } = -1;
+    public float RawSpotTop1Probability { get; init; }
+
+    // Campos legados (compatibilidade). Sempre espelham o spot pós-máscara.
+    public float Top1Probability { get; init; }
+    public float Top2Probability { get; init; }
+    public int Top1Index { get; init; } = -1;
+    public int Top2Index { get; init; } = -1;
+    public float SpotMargin { get; init; }
+    public float SectorMargin { get; init; }
+    public string MarginSource { get; init; } = "MASKED_SOFTMAX";
     public bool SaveFallbackActive { get; init; } = true;
     public string FallbackReason { get; init; } = string.Empty;
     public double LatencyMs { get; init; }
@@ -466,6 +549,15 @@ public static class ShadowModeGuard
     {
         // A sugestão neural é estritamente observacional/logada; jamais sobrescreve a decisão da Utility AI.
         _ = neuralShadowSuggestion;
+        return authoritativeUtilityDecision;
+    }
+
+    public static TUtilityDecision ShadowModeV3CannotAffectBotDecision<TUtilityDecision>(
+        TUtilityDecision authoritativeUtilityDecision,
+        PositioningV3ShadowPrediction? neuralV3ShadowSuggestion)
+    {
+        // A sugestão neural V3 em Shadow Mode nunca sobrescreve a decisão da Utility AI.
+        _ = neuralV3ShadowSuggestion;
         return authoritativeUtilityDecision;
     }
 }

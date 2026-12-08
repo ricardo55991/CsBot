@@ -148,8 +148,10 @@ public class TrLiveCert2B87Tests
     [Fact]
     public void ContinuousJumpIsImpossible()
     {
+        // Marco 2B.8.10 (tr_step_up_stabilization_v1): AllowJumpPulse permitido exclusivamente em STEP_UP single-pulse com cooldown anti-jump-contínuo.
         var wps = GeometricTransitionCatalog.BuildTransitionsForTrRoute("A_PALACE", "a_palace_deep_room", -19.4f, -2060f, -36f);
-        Assert.All(wps, w => Assert.False(w.AllowJumpPulse));
+        Assert.All(wps.Where(w => w.TransitionType != TransitionWaypointType.STEP_UP), w => Assert.False(w.AllowJumpPulse));
+        Assert.All(wps.Where(w => w.AllowJumpPulse), w => Assert.Equal(TransitionMovementAction.STEP_UP_JUMP_PULSE, w.MovementAction));
     }
 
     [Fact]

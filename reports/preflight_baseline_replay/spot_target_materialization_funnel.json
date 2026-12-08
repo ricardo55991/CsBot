@@ -1,0 +1,85 @@
+{
+  "artifact": "spot_target_materialization_funnel",
+  "marco": "2B.10.5.1",
+  "nature": "REAL",
+  "mode": "baseline",
+  "stage_order": [
+    "raw_player_ticks",
+    "valid_team",
+    "alive",
+    "valid_position",
+    "round_segment_valid",
+    "history_window_complete",
+    "future_spot_found",
+    "dwell_reached",
+    "side_compatible",
+    "sector_compatible",
+    "target_after_label_frame",
+    "loss_mask_true",
+    "sequence_materialized"
+  ],
+  "stages": {
+    "raw_player_ticks": 46600,
+    "valid_team": 46600,
+    "alive": 39939,
+    "valid_position": 39939,
+    "round_segment_valid": 39939,
+    "history_window_complete": 37938,
+    "future_spot_found": 17774,
+    "dwell_reached": 13274,
+    "side_compatible": 13274,
+    "sector_compatible": 3035,
+    "target_after_label_frame": 3035,
+    "loss_mask_true": 3035,
+    "sequence_materialized": 37938
+  },
+  "stage_semantics": "Estagios condicionais: um candidato pode falhar em `dwell_reached` e ainda assim ser materializado como linha NAO supervisionada. Por isso `sequence_materialized` conta todas as linhas escritas (supervisionadas + nao supervisionadas) e e maior que `loss_mask_true`. A monotonicidade e verificada separadamente no prefixo (raw -> loss_mask_true) e a materializacao e fechada por identidade, nao por monotonicidade.",
+  "stage_monotonic_prefix": true,
+  "terminal_buckets_candidate": {
+    "REJECTED_DEAD": 6661,
+    "REJECTED_INVALID_COORDS": 0,
+    "REJECTED_AMBIGUOUS_SEGMENT": 0,
+    "REJECTED_BOUNDARY_EXCLUSION_START": 0,
+    "REJECTED_BOUNDARY_EXCLUSION_END": 0,
+    "REJECTED_HISTORY_WINDOW_INCOMPLETE": 2001,
+    "MATERIALIZED_SUPERVISED": 3035,
+    "MATERIALIZED_UNSUPERVISED": 34903
+  },
+  "terminal_bucket_count": 8,
+  "rejected_detail": {
+    "REJECTED_DEAD": 6661,
+    "REJECTED_INVALID_COORDS": 0,
+    "REJECTED_AMBIGUOUS_SEGMENT": 0,
+    "REJECTED_BOUNDARY_EXCLUSION_START": 0,
+    "REJECTED_BOUNDARY_EXCLUSION_END": 0,
+    "REJECTED_HISTORY_WINDOW_INCOMPLETE": 2001
+  },
+  "materialized_unsupervised_reasons": {
+    "REJECTED_NO_FUTURE_SPOT": 12190,
+    "REJECTED_ONLY_ORIGIN_SPOT": 7974,
+    "REJECTED_DWELL_NOT_REACHED": 4500,
+    "REJECTED_SIDE_INCOMPATIBLE": 0,
+    "REJECTED_SECTOR_DYNAMIC": 8028,
+    "REJECTED_SECTOR_MISMATCH": 2211,
+    "REJECTED_TARGET_NOT_AFTER_LABEL": 0
+  },
+  "materialized_supervised_sources": {
+    "SUPERVISED_FUTURE_STABLE_SPOT": 3035,
+    "SUPERVISED_OBJECTIVE_SPOT": 0
+  },
+  "closure": {
+    "raw_candidates": 46600,
+    "explicitly_rejected": 8662,
+    "materialized": 37938,
+    "materialized_supervised": 3035,
+    "materialized_unsupervised": 34903,
+    "sum_of_candidate_terminals": 46600,
+    "identity_raw_holds": true,
+    "identity_materialized_holds": true,
+    "identity_unsupervised_reasons_holds": true,
+    "identity_supervised_sources_holds": true,
+    "unknown_bucket": 0,
+    "residual_bucket": 0
+  },
+  "note": "Cada candidato (frame, slot) incrementa exatamente um bucket terminal de candidato. `valid_team` e igual a `raw_player_ticks` porque o time vem da flag row[13] do NPZ e todo slot tem time definido; a etapa existe para tornar a cadeia explicita."
+}

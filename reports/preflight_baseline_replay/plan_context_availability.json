@@ -1,0 +1,38 @@
+{
+  "artifact": "plan_context_availability",
+  "marco": "2B.10.5",
+  "nature": "REAL",
+  "observed_tactic_ids": {
+    "DEFAULT_TACTIC": 37938
+  },
+  "real_tactic_available": false,
+  "real_tactic_available_evidence": "100% das linhas tem tactic_id = DEFAULT_TACTIC; nenhuma demo carrega selected_tactic.",
+  "real_plan_site_available": false,
+  "real_plan_site_available_evidence": "Nao existe coluna de plan site no indice; associated_bombsite do spot nao e plano.",
+  "real_formation_available": false,
+  "real_formation_available_evidence": "Nenhuma demo registra a formacao 5v5 executada (contagem A/MID/B por round ausente do NPZ).",
+  "inferred_stage_only": true,
+  "inferred_stage_evidence": {
+    "sources": {
+      "TIME_PERCENT_INFERRED": 37938
+    },
+    "rule": "plan_stage = percentual temporal do round (0.15/0.35/0.65/0.85)",
+    "limitation": "proxy temporal, nao fase tatica observada"
+  },
+  "runtime_catalog_available": true,
+  "runtime_catalog_evidence": {
+    "file": "src/CsBotManager/TacticalCatalogs/MirageTacticalCatalog.cs",
+    "ct_plans": 7,
+    "purpose": "contrato auxiliar de formacao; NAO e ground truth das demos"
+  },
+  "role_availability": {
+    "real_role_available": false,
+    "role_source": "SLOT_HEURISTIC_INFERRED",
+    "evidence": "role derivado do slot (0=ANCHOR, 5=ENTRY, demais=SUPPORT); nao observado."
+  },
+  "separation": {
+    "OBSERVED_PLAYER_POSITIONING": "posicao real por frame no NPZ (fonte do target de spot)",
+    "RUNTIME_TACTICAL_PLAN": "catalogo C# (contrato auxiliar, nao observado)",
+    "rule": "Nunca apresentar o catalogo C# como plano executado nas demos."
+  }
+}

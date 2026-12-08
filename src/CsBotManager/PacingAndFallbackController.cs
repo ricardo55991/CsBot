@@ -61,10 +61,30 @@ public class PacingAndFallbackController
             {
                 enemySpot = _roleManager.GetEnemyBotSpot(enemyBot.Slot);
             }
-            if (enemySpot != null)
+            if (enemySpot != null && !_plugin.IsCtV4ControllingSlot(enemyBot.Slot))
             {
                 _locomotionDriver.NavigateToSpot(enemyBot, enemySpot, hurry: false, enemySpot.RecommendedStance);
             }
+        }
+
+        // Defensores CT nunca executam fase de Staging -> Execute ofensivo (anti-rush defensivo)
+        bool isTeamCtDefense = teamBots.Count > 0 && teamBots.All(b => b.Team == CsTeam.CounterTerrorist);
+        if (isTeamCtDefense)
+        {
+            foreach (var ctBot in teamBots)
+            {
+                if (!ctBot.IsValid || !ctBot.PawnIsAlive || _plugin.IsCtV4ControllingSlot(ctBot.Slot)) continue;
+                var role = _roleManager.GetBotRole(ctBot);
+                if (plan.TryGetOrderForBot(ctBot.Slot, role, out var order))
+                {
+                    var defSpot = _mapProfileManager.GetSpotById(order.StagingSpotId);
+                    if (defSpot != null)
+                    {
+                        _locomotionDriver.NavigateToSpot(ctBot, defSpot, hurry: false, EngagementStance.PASSIVE_HOLD);
+                    }
+                }
+            }
+            return;
         }
 
         if (plan.RoundTempo == RoundTempo.FAST_CONTACT || plan.StagingDurationSeconds <= 0)
@@ -78,6 +98,10 @@ public class PacingAndFallbackController
             return;
         }
 
+        if (enemyPlan != null)
+        {
+            enemyPlan.CurrentPhase = RoundPhase.Staging;
+        }
         _currentPlan.CurrentPhase = RoundPhase.Staging;
         _isExecuting = false;
         _stagingTimeRemaining = plan.StagingDurationSeconds;
@@ -86,6 +110,8 @@ public class PacingAndFallbackController
         foreach (var bot in teamBots)
         {
             if (!bot.IsValid || !bot.PawnIsAlive) continue;
+            // Invariante defensiva: CTs nunca recebem ordem ofensiva de Execute/Rush
+            if (bot.Team == CsTeam.CounterTerrorist) continue;
             var role = _roleManager.GetBotRole(bot);
             if (plan.TryGetOrderForBot(bot.Slot, role, out var order))
             {
@@ -234,6 +260,8 @@ public class PacingAndFallbackController
         foreach (var bot in teamBots)
         {
             if (!bot.IsValid || !bot.PawnIsAlive) continue;
+            // Invariante defensiva: CTs nunca recebem ordem ofensiva de Execute/Rush
+            if (bot.Team == CsTeam.CounterTerrorist) continue;
             var role = _roleManager.GetBotRole(bot);
             if (_currentPlan.TryGetOrderForBot(bot.Slot, role, out var order))
             {

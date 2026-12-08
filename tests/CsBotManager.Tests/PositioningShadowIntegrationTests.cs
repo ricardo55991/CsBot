@@ -9,6 +9,7 @@ using Xunit;
 
 namespace CsBotManager.Tests;
 
+[Collection("OnnxInferenceSerial")]
 public sealed class PositioningShadowIntegrationTests
 {
     private static readonly string RepoRoot = FindRepoRoot();

@@ -1,0 +1,397 @@
+{
+  "review_label": "SCRIPT_CAPTURED",
+  "evidences": [
+    {
+      "artifact_path": "reports/24f_runtime_resume/analyze.py",
+      "sha256": "5c18ba925cfb6e9da090acd412f39d6a9435aabc903f30a0b6bbfed1038a6ff8",
+      "bytes": 7417,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/analyze.py\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/attempt.lock",
+      "sha256": "a5cf2de82c17fa6ccb072eac3db106bf9b9633d51bf67de587b37d057139addf",
+      "bytes": 32,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/attempt.lock\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/canary.log",
+      "sha256": "f64f74e2b40c08edc0500fb257fddbf1a5cfffe09fa4e3bc09b303b1ce127144",
+      "bytes": 8092,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/canary.log\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/canary.py",
+      "sha256": "495ae1378102816f666c59afb7beb5c9eb1005326cd05588df5ba1d5a5aa176c",
+      "bytes": 1205,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/canary.py\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/capture.json",
+      "sha256": "750041f6e3fe3e6c1e91a491db336b442a4e465a89bd2cda1d3d52923e8a86e2",
+      "bytes": 2957,
+      "reproducible_command": "python -m reports.24f_runtime_resume.canary",
+      "data_nature": "REAL",
+      "aggregation_formula": "60 rounds completos / 60 solicitados; streams capturados em uma execu\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/compare_regression_facts.ps1",
+      "sha256": "fc62745d57621a54c1958edebe5fb71ddcb614b8ce5c17ccccc8ae2cd4974409",
+      "bytes": 2904,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/compare_regression_facts.ps1\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/decision.json",
+      "sha256": "fef3ffdb2e490b2d2ec083d3e18eeeb13978083f84902ecd2641f3861dc4f19b",
+      "bytes": 237,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/decision.json\"",
+      "data_nature": "INFERRED",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/deploy.json",
+      "sha256": "f16ae602bd2e0d48d7a13f5d450242d96935a3cac763cdf300568d38b16e0775",
+      "bytes": 591,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/deploy.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/destinations.json",
+      "sha256": "cefbc7c97e0fadf9aef293a281824dfdf56c23c2ff3b1dee0dde0c67022972cd",
+      "bytes": 4914,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/destinations.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/evaluation.json",
+      "sha256": "2ca57c850345101efe557ff252f72343ce9892fcae6eba04e569177679695767",
+      "bytes": 16892,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/evaluation.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/final_report.md",
+      "sha256": "9dede2dfcb8110149af247cb8e45abb7b52a3356c261cb1dd91cc7af4693b0bb",
+      "bytes": 9856,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/final_report.md\"",
+      "data_nature": "INFERRED",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/forensics.json",
+      "sha256": "b0844acd4678bcdf9f7125c90ab1e3ed895b08f159ec3d5dbe2086909f6732ec",
+      "bytes": 5910,
+      "reproducible_command": "python reports/24f_runtime_resume/forensics.py",
+      "data_nature": "REAL",
+      "aggregation_formula": "Contagem por sufixo e contagem de alvos por tick, por transa\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/forensics.py",
+      "sha256": "de374397e8157693dd89b2daa09e0f87574a773326484813fab9d0caf8dbd6ea",
+      "bytes": 1028,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/forensics.py\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/host.log",
+      "sha256": "b1c25fcc079a1a3728bfc3122df20dd382d6f96cbb3a2c29b6d3e071ac4be35e",
+      "bytes": 479,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/host.log\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/host.trx",
+      "sha256": "851efe995ed692d470ed2433f51d8153dee18f98ccd70f6e40341c534f1a0d7a",
+      "bytes": 29253,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/host.trx\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/host_identity.json",
+      "sha256": "ebb0f24edf701051ae979b9b835b7cf9e6446da8237e18352944d91c8414266d",
+      "bytes": 816,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/host_identity.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/metrics_24E.json",
+      "sha256": "60e51c163ee7db21a3d07a47fc1f1836864a68d6b5d89f61edb3e6806ec5d2ea",
+      "bytes": 15234,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/metrics_24E.json\"",
+      "data_nature": "INFERRED",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/metrics_24F.json",
+      "sha256": "d75ee1fd965d479fc0e5a9c9a159efd9445b0b35a892ff3e7e4c40602ad0d9eb",
+      "bytes": 25260,
+      "reproducible_command": "python reports/24f_runtime_resume/analyze.py",
+      "data_nature": "INFERRED",
+      "aggregation_formula": "destination=1/11, dwell=1/1, readiness=1/1, on_time=1/1, restoration=10/10, official_detour=0.037/1"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/model_identity.json",
+      "sha256": "af659dda85c5f74e0f0e868085fa4dcd07d3f14e02299e9769b6bfecfa7abdf7",
+      "bytes": 743,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/model_identity.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/parity.json",
+      "sha256": "69e70b161ab45f057b7ee4a0eb9fad18f6811db04e9a30e2ebe78885c94f6b6c",
+      "bytes": 859,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/parity.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/precanary/auto_debug.flag",
+      "sha256": "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
+      "bytes": 2,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/precanary/auto_debug.flag\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/precanary/canary_enabled.flag",
+      "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+      "bytes": 4,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/precanary/canary_enabled.flag\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/precanary/canary_fast_rounds.flag",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "bytes": 1,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/precanary/canary_fast_rounds.flag\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/precanary/canary_isolation_mode.flag",
+      "sha256": "157a99d046d719191de708167253f3c464af6f9cb0005016be8bb1546ed591bc",
+      "bytes": 14,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/precanary/canary_isolation_mode.flag\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/precanary/match_completed.flag",
+      "sha256": "e14a9d1dbcf186a04a609a24aa102d7dc8215c12f98f0833d95a9689127cee7a",
+      "bytes": 28,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/precanary/match_completed.flag\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/predeploy_24e/CsBotManager.dll",
+      "sha256": "42153a332fc10ae0303cd225aae494ba5d21b34c19d2abaa3fdc571bcb77cedb",
+      "bytes": 2533376,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/predeploy_24e/CsBotManager.dll\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/predeploy_24e/CsBotManager.pdb",
+      "sha256": "42cb298f7e0f777882f46bc269bbcf5211c40f5dcdd1d2a7975e7cc2a51993db",
+      "bytes": 585812,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/predeploy_24e/CsBotManager.pdb\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/profiles.json",
+      "sha256": "6b47c2abb67774bec0b49160c65d5fc503e7b578cbadd57683c149333c1e3404",
+      "bytes": 835,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/profiles.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/raw/archived_run_manifest_canary60_24f_resume_pre.json",
+      "sha256": "14e7c6c8a1996d18956ff653a7f634f0d42d70050bd5a27159e3998d68e63170",
+      "bytes": 7073,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/raw/archived_run_manifest_canary60_24f_resume_pre.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/raw/canary_authority_accounting.json",
+      "sha256": "38f3796c6add55c349f08e02146e3125a73768de32d3108608a07db803ca47ea",
+      "bytes": 3523813,
+      "reproducible_command": "python -m reports.24f_runtime_resume.canary",
+      "data_nature": "REAL",
+      "aggregation_formula": "60 rounds completos / 60 solicitados; streams capturados em uma execu\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/raw/canary_authority_ticks.jsonl",
+      "sha256": "641e759002874275ab9dbe548bc3ef0ff573f2bc8f6ccb8cf4dcedd834cb3364",
+      "bytes": 1952917,
+      "reproducible_command": "python -m reports.24f_runtime_resume.canary",
+      "data_nature": "REAL",
+      "aggregation_formula": "60 rounds completos / 60 solicitados; streams capturados em uma execu\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/raw/cs2_stdout.log",
+      "sha256": "77a01cdabb69a3434fe32de24bdd0155368844885dc2f6756b5a21f8ff59059f",
+      "bytes": 10364063,
+      "reproducible_command": "python -m reports.24f_runtime_resume.canary",
+      "data_nature": "REAL",
+      "aggregation_formula": "60 rounds completos / 60 solicitados; streams capturados em uma execu\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/raw/opening_assignment_lifecycle.jsonl",
+      "sha256": "32ab4972601b64e0b2d3c57f008443e41e6fe96d653a090e85e921cb277a17af",
+      "bytes": 26840,
+      "reproducible_command": "python -m reports.24f_runtime_resume.canary",
+      "data_nature": "REAL",
+      "aggregation_formula": "60 rounds completos / 60 solicitados; streams capturados em uma execu\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/raw/opening_canary_telemetry.jsonl",
+      "sha256": "f94babd11f977d711f5c3afd0915d1ae57c4e0bf03ded35bd5edf28c593d9917",
+      "bytes": 7934021,
+      "reproducible_command": "python -m reports.24f_runtime_resume.canary",
+      "data_nature": "REAL",
+      "aggregation_formula": "60 rounds completos / 60 solicitados; streams capturados em uma execu\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/raw/positioning_v3_ct_single_authority.jsonl",
+      "sha256": "332870d4d881c9322c2335909ce97ec1ff0b3b3f2b723b3890a4e1aa16599f99",
+      "bytes": 247023,
+      "reproducible_command": "python -m reports.24f_runtime_resume.canary",
+      "data_nature": "REAL",
+      "aggregation_formula": "60 rounds completos / 60 solicitados; streams capturados em uma execu\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/raw/positioning_v3_shadow_telemetry.jsonl",
+      "sha256": "5955e852b471f33f741158113567c63f6b73cb294a45971d6c83e63303afc88f",
+      "bytes": 500810984,
+      "reproducible_command": "python -m reports.24f_runtime_resume.canary",
+      "data_nature": "REAL",
+      "aggregation_formula": "60 rounds completos / 60 solicitados; streams capturados em uma execu\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/raw/positioning_v3_tr_shadow_telemetry.jsonl",
+      "sha256": "295c3a01540efc5f9d44deaf09a98726512c77dbbbb586878b9aad67b140dd36",
+      "bytes": 174120679,
+      "reproducible_command": "python -m reports.24f_runtime_resume.canary",
+      "data_nature": "REAL",
+      "aggregation_formula": "60 rounds completos / 60 solicitados; streams capturados em uma execu\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/raw/positioning_v3_tr_single_authority.jsonl",
+      "sha256": "a8e98fd4d66acb413876000151c88f8476c676d78d588a204d4d1bac19898281",
+      "bytes": 137929347,
+      "reproducible_command": "python -m reports.24f_runtime_resume.canary",
+      "data_nature": "REAL",
+      "aggregation_formula": "60 rounds completos / 60 solicitados; streams capturados em uma execu\u00e7\u00e3o"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/regression_baseline.json",
+      "sha256": "a9f1083ee93738e4ab16c9d966a395bd480246869ce56b3610efca6a1b71f18e",
+      "bytes": 3401,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/regression_baseline.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/regression_candidate.json",
+      "sha256": "e321dce6719e7daf234a26f617faf512f278b0524a962fdc430d075ed3dcf7db",
+      "bytes": 3402,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/regression_candidate.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/render.py",
+      "sha256": "963e7753299c14240216ff0177feda3192c81c7a82a42c54a9f68a848f35c731",
+      "bytes": 13398,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/render.py\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/requirements.json",
+      "sha256": "03cce9ebca72dbd59d887e98a09f0f7e2cbc8a778a02231b708b7056ed37d98c",
+      "bytes": 433,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/requirements.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/run_rebind_facts.ps1",
+      "sha256": "9fbaaf0e31c255836df480baa168eaa6d56e9eadbf64ea8c15736fac59a84c4a",
+      "bytes": 1764,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/run_rebind_facts.ps1\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/seal.py",
+      "sha256": "bd161da1617dc5297b1457e6b4127ccbeb31ef082c663f6d20cd11b4fbd4c342",
+      "bytes": 2188,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/seal.py\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/stalls.json",
+      "sha256": "cfa349707ebf434f11724c6e69bb04e5e97107263191b7d66feaf05cea484b28",
+      "bytes": 279,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/stalls.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/storage_inventory.json",
+      "sha256": "effdb659307a773f710b696c9179ddf85cfd9c0333aae697d26494f79efaee06",
+      "bytes": 1342,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/storage_inventory.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/targeted.trx",
+      "sha256": "fef9d657ddad13e139b6f81baa0d69ed2ba6d04d4549a3d14975a179193d5410",
+      "bytes": 1608,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/targeted.trx\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/test_result.json",
+      "sha256": "3686efca2a792b64570003ef87c6ff3fc7af80c782220790c63050b622b782d5",
+      "bytes": 2179,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/test_result.json\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    },
+    {
+      "artifact_path": "reports/24f_runtime_resume/vstest.log",
+      "sha256": "3ca7225e776d6f103069d37e261eaf5febd0ddc22f992883b25987dc63742cbb",
+      "bytes": 2241,
+      "reproducible_command": "Get-FileHash -Algorithm SHA256 -LiteralPath \"reports/24f_runtime_resume/vstest.log\"",
+      "data_nature": "REAL",
+      "aggregation_formula": "SHA-256 sobre todos os bytes do arquivo"
+    }
+  ]
+}

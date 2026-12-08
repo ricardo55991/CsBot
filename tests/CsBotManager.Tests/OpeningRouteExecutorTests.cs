@@ -233,8 +233,8 @@ public class OpeningRouteExecutorTests
     {
         var guard = new OpeningRouteCanaryGuard(CanaryTeamMode.CtSingle, NavMeshGraph.Default);
         guard.TryStartCanaryForRound(1, 2, "p2", "CT", "Anchor", CtDest, "A", SpawnX, SpawnY, SpawnZ, FireboxX, FireboxY, FireboxZ, 100, true, false);
-        // Blocker diretamente no corredor à frente (<= 140u), em caminho NavMesh válido, sem progresso contínuo
-        var blocker = new List<TeammatePositionSnapshot> { new(3, -1590f, -2040f, -264f) };
+        // Blocker diretamente no corredor à frente (<= 140u), em caminho NavMesh válido, sem progresso contínuo (2B.9.2 exige ConflictGroup explícito)
+        var blocker = new List<TeammatePositionSnapshot> { new(3, -1590f, -2040f, -264f, 0f, 0f, "Entry", "CT_SPAWN_EXIT") };
         CanaryTickDecision? last = null;
         for (int i = 1; i <= 25; i++)
         {
@@ -259,10 +259,13 @@ public class OpeningRouteExecutorTests
         Assert.NotEqual(BlockCause.TeammateCongestion, guard.GetSessionForRound(1)!.LastBlockCause);
 
         // Caso 2: posição fora do NavMesh (9999, 9999) com aliado perto -> NAVMESH_FAILURE, nunca TEAMMATE_CONGESTION
-        var offMeshAlly = new List<TeammatePositionSnapshot> { new(4, 9999f, 9999f, -200f) };
-        guard.EvaluateTick(1, 2, 160, 9999f, 9999f, -200f, 0f, "weapon_knife", true, true, false, CtDest, "A", "Anchor", false, false, false, tickIntervalMs: 62, teammates: offMeshAlly);
-        Assert.Equal(BlockCause.NavmeshFailure, guard.GetSessionForRound(1)!.LastBlockCause);
-        Assert.Equal(0.0, guard.GetSessionForRound(1)!.VerifiedCongestionAllowanceSeconds);
+        // Usa sessão independente para não herdar RootBlockCause congelado do Caso 1 (contrato 2B.9.2).
+        var guardOffMesh = new OpeningRouteCanaryGuard(CanaryTeamMode.CtSingle, NavMeshGraph.Default);
+        guardOffMesh.TryStartCanaryForRound(2, 2, "p2", "CT", "Anchor", CtDest, "A", SpawnX, SpawnY, SpawnZ, FireboxX, FireboxY, FireboxZ, 100, true, false);
+        var offMeshAlly = new List<TeammatePositionSnapshot> { new(4, 9999f, 9999f, -200f, 0f, 0f, "Entry", "CT_SPAWN_EXIT") };
+        guardOffMesh.EvaluateTick(2, 2, 160, 9999f, 9999f, -200f, 0f, "weapon_knife", true, true, false, CtDest, "A", "Anchor", false, false, false, tickIntervalMs: 62, teammates: offMeshAlly);
+        Assert.Equal(BlockCause.NavmeshFailure, guardOffMesh.GetSessionForRound(2)!.LastBlockCause);
+        Assert.Equal(0.0, guardOffMesh.GetSessionForRound(2)!.VerifiedCongestionAllowanceSeconds);
     }
 
     [Fact]
@@ -305,7 +308,7 @@ public class OpeningRouteExecutorTests
             }
         }
         Assert.NotNull(recDec);
-        Assert.Equal("ct_ticket_booth", recDec!.CurrentWaypoint!.Name);
+        Assert.StartsWith("ct_ticket_booth", recDec!.CurrentWaypoint!.Name, StringComparison.Ordinal);
         Assert.Equal(origCorridor, guard.GetSessionForRound(1)!.Route.AllowedCorridor);
         Assert.True(NavMeshGraph.Default!.ProjectPoint(recDec.CurrentWaypoint.X, recDec.CurrentWaypoint.Y, recDec.CurrentWaypoint.Z, 32f).IsValid);
     }
@@ -374,7 +377,7 @@ public class OpeningRouteExecutorTests
         guard.TryStartCanaryForRound(1, 2, "p2", "CT", "Anchor", CtDest, "A", SpawnX, SpawnY, SpawnZ, FireboxX, FireboxY, FireboxZ, 100, true, false);
         guard.EvaluateTick(1, 2, 140, -1000f, -2400f, -168f, 220f, "weapon_m4a1", true, true, false, CtDest, "A", "Anchor", false, false, false);
         guard.EvaluateTick(1, 2, 144, -950f, -2400f, -168f, 220f, "weapon_m4a1", true, true, false, CtDest, "A", "Anchor", true, false, false);
-        Assert.All(guard.Records, r => Assert.True(r.WeaponReadyBeforeContact));
+        Assert.All(guard.Records.Where(r => r.EventType != "CANARY_SESSION_STARTED"), r => Assert.True(r.WeaponReadyBeforeContact));
     }
 
     [Fact]

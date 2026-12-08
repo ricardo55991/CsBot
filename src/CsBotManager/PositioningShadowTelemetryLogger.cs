@@ -60,6 +60,8 @@ public sealed record UtilityPositioningDecision
 {
     public string UtilityState { get; init; } = "UNKNOWN";
     public string UtilitySector { get; init; } = "UNKNOWN";
+    public string UtilitySectorRaw { get; init; } = string.Empty;
+    public CanonicalSector UtilitySectorCanonical { get; init; } = CanonicalSector.Unknown;
     public string UtilitySpot { get; init; } = "UNKNOWN";
     public string UtilityDestination { get; init; } = "UNKNOWN";
     public string UtilityPlanSite { get; init; } = "NONE";

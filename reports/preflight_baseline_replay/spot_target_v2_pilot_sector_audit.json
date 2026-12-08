@@ -1,0 +1,23 @@
+{
+  "artifact": "spot_target_v2_pilot_sector_audit",
+  "marco": "2B.10.5",
+  "nature": "REAL",
+  "rule": "canonical_sector(NextTacticalSpotId) == NextSector para toda linha supervisionada.",
+  "supervised_rows": 3035,
+  "sector_spot_mismatch_supervised": 0,
+  "sector_spot_mismatch_fraction": "0/3035 (0.0000%)",
+  "dynamic_sector_with_supervision": 0,
+  "reject_reasons_unmasked": {
+    "NO_FUTURE_SPOT": 12190,
+    "OK": 10239,
+    "ONLY_ORIGIN_SPOT_IN_FUTURE": 7974,
+    "DWELL_NOT_REACHED": 4500
+  },
+  "next_sector_distribution_supervised": {
+    "MID": 1128,
+    "A": 1009,
+    "B": 662,
+    "CT": 236
+  },
+  "mismatch_examples": []
+}

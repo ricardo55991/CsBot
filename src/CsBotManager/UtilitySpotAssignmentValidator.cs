@@ -13,7 +13,8 @@ public enum SpotAssignmentRejectionReason
     OBJECTIVE_INELIGIBLE,
     RETAKE_INELIGIBLE,
     CATALOG_REVIEW_REQUIRED,
-    NO_VALID_ALTERNATIVE
+    NO_VALID_ALTERNATIVE,
+    SPOT_RESERVED_BY_NEURAL
 }
 
 public sealed class UtilitySpotValidationContext
@@ -31,6 +32,7 @@ public sealed class UtilitySpotValidationContext
     public float CurrentZ { get; init; }
     public ISet<string> OccupiedSpotIds { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     public ISet<string> BlacklistedSpotIds { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    public ISet<string> ReservedNeuralSpotIds { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 }
 
 public sealed class UtilitySpotValidationOutcome
@@ -187,6 +189,14 @@ public static class UtilitySpotAssignmentValidator
         string reqId = requestedSpot?.Id ?? string.Empty;
         string reqSide = NormalizeSide(ctx.RequestedSide);
         var (ok, reason) = ValidateCandidate(requestedSpot, ctx);
+        bool reservedByNeural = !string.IsNullOrEmpty(reqId)
+            && ctx.ReservedNeuralSpotIds != null
+            && ctx.ReservedNeuralSpotIds.Contains(reqId);
+        if (ok && reservedByNeural)
+        {
+            ok = false;
+            reason = SpotAssignmentRejectionReason.SPOT_RESERVED_BY_NEURAL;
+        }
         if (ok)
         {
             return new UtilitySpotValidationOutcome
@@ -225,6 +235,7 @@ public static class UtilitySpotAssignmentValidator
             .Where(c => !string.Equals(c.Id, reqId, StringComparison.OrdinalIgnoreCase))
             .Where(c => !c.Id.EndsWith("_spawn_safe", StringComparison.OrdinalIgnoreCase))
             .Where(c => !ctx.BlacklistedSpotIds.Contains(c.Id))
+            .Where(c => ctx.ReservedNeuralSpotIds == null || !ctx.ReservedNeuralSpotIds.Contains(c.Id))
             .Where(c => ValidateCandidate(c, ctx).IsValid)
             .OrderBy(c =>
             {

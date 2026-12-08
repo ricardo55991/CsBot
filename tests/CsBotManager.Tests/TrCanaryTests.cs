@@ -98,7 +98,7 @@ public class TrCanaryTests
         Assert.False(dec.CanaryControlling);
         Assert.Equal("UTILITY_AI", dec.Authority);
         Assert.Equal("C4_ROUTE_INCOMPATIBLE", dec.AbortOrCompletionReason);
-        Assert.False(guard.Records[0].BombsiteCompatible);
+        Assert.False(guard.Records.Last(r => r.EventType != "CANARY_SESSION_STARTED").BombsiteCompatible);
     }
 
     [Fact]
@@ -215,8 +215,8 @@ public class TrCanaryTests
         foreach (var s in spots)
         {
             Assert.True(planner.TryPlanOpeningRouteForRound(round++, 2, "t_2", "T", "EntryFragger", s.Id, s.Sector, 1248f, -352f, -168f, s.X, s.Y, s.Z, 100, out var sug));
-            Assert.True(guard.ValidateRouteWaypointsOnNavMesh(sug!, out _, out var reason), $"{s.Id}: {reason}");
-            foreach (var wp in sug!.OrderedWaypoints)
+            Assert.True(guard.ValidateRouteWaypointsOnNavMesh(sug!, out var validated, out var reason), $"{s.Id}: {reason}");
+            foreach (var wp in validated)
             {
                 var proj = nav.ProjectPoint(wp.X, wp.Y, wp.Z, maxSnapUnits: 32f);
                 Assert.True(proj.AreaId > 0, $"{s.Id}/{wp.Name} failed NavMesh projection");
@@ -331,8 +331,8 @@ public class TrCanaryTests
         Assert.NotNull(lastDec);
         Assert.False(lastDec!.CanaryControlling);
         Assert.Equal("ROUTE_COMPLETED", lastDec.AbortOrCompletionReason);
-        Assert.Single(guard.Records);
-        Assert.NotNull(guard.Records[0].AuthorityReturnTick);
+        Assert.Single(guard.Records, r => r.EventType != "CANARY_SESSION_STARTED");
+        Assert.NotNull(guard.Records.Last(r => r.EventType != "CANARY_SESSION_STARTED").AuthorityReturnTick);
         Assert.Null(guard.LeaseManager.ActiveLease);
         Assert.False(guard.LeaseManager.IsSlotLeasedByCanary(2, 1));
     }
@@ -347,7 +347,8 @@ public class TrCanaryTests
             ("TopMid_Underpass", "mid_top_mid_boxes", "Top Mid", "MID", 1248f, -352f, -168f, 368f, -223f, -167.7f, false, "A"),
             ("TopMid_Underpass", "mid_underground_sub", "Underground", "MID", 1248f, -352f, -168f, -1030.2f, -428.9f, -321.5f, false, "B"),
             ("B_Apps_House", "tr_b_apps_house_staging", "Apartamentos B", "B", 1136f, -64f, -164f, -764.4f, 522.1f, -77f, false, "B"),
-            ("B_Apps_House", "tr_b_apps_kitchen_control", "Apartamentos B", "B", 1136f, -64f, -164f, -1111.7f, 687f, -80f, false, "B"),
+            // Marco 2B.9.9/2B.9.12 removeu tr_b_apps_kitchen_control da allowlist TR; usa tr_b_tapete_window_market_awp (allowlisted no corredor B_APPS/Kitchen).
+            ("B_Apps_House", "tr_b_tapete_window_market_awp", "Apartamentos B", "B", 1136f, -64f, -164f, -1590.2f, 708.2f, -48f, false, "B"),
             ("C4_Compatible", "tr_a_ramp_staging_wait", "Rampa A", "A", 1248f, -352f, -168f, 320f, -1590f, -168f, true, "A"),
             ("C4_Compatible", "tr_b_apps_house_staging", "Apartamentos B", "B", 1136f, -64f, -164f, -764.4f, 522.1f, -77f, true, "B"),
         };

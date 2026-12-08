@@ -1,0 +1,92 @@
+{
+  "results": [
+    {
+      "status": "passed",
+      "method": "BacktrackTriggersCertifiedRebind"
+    },
+    {
+      "status": "passed",
+      "method": "ForwardRouteDoesNotTriggerRebind"
+    },
+    {
+      "status": "passed",
+      "method": "RebindUsesCurrentNavArea"
+    },
+    {
+      "status": "passed",
+      "method": "RebindCreatesNewRouteHash"
+    },
+    {
+      "status": "passed",
+      "method": "OldHashCannotBeReused"
+    },
+    {
+      "status": "passed",
+      "method": "MandatoryPortalCannotBeSkipped"
+    },
+    {
+      "status": "passed",
+      "method": "EntryMustBeRecertified"
+    },
+    {
+      "status": "passed",
+      "method": "ForbiddenAreaStillRejects"
+    },
+    {
+      "status": "passed",
+      "method": "InvalidEdgeStillRejects"
+    },
+    {
+      "status": "passed",
+      "method": "BudgetExceededRejectsBeforeGrant"
+    },
+    {
+      "status": "passed",
+      "method": "FailedRebindCreatesNoLease"
+    },
+    {
+      "status": "passed",
+      "method": "FailedRebindCreatesNoReservation"
+    },
+    {
+      "status": "passed",
+      "method": "CertifiedRebindMayReceiveGrant"
+    },
+    {
+      "status": "passed",
+      "method": "DwellDoesNotInflateOfficialDetour"
+    },
+    {
+      "status": "passed",
+      "method": "TotalMovementStillIncludesDwell"
+    },
+    {
+      "status": "passed",
+      "method": "RecoveryR24BehaviorRemainsUnchanged"
+    },
+    {
+      "status": "passed",
+      "method": "CarrierFixRemainsActive"
+    },
+    {
+      "status": "passed",
+      "method": "NavMeshZFixRemainsActive"
+    },
+    {
+      "status": "passed",
+      "method": "CtRemainsUnchanged"
+    },
+    {
+      "status": "passed",
+      "method": "UnknownClassificationIsZero"
+    }
+  ],
+  "passed": 20,
+  "assembly_sha256": "5cc1dcd2dff4185d073eb26d39c7b1e74cbd355308a53a762516046bfd5ee20a",
+  "failed": 0,
+  "production_sha256": "86a8c3708a2beac274b061a02ed0dd88f8295be5976cc26b52fd5e3fc775fedf",
+  "data_nature": "REAL",
+  "runner": "Direct invocation of compiled parameterless xUnit Facts",
+  "discovered": 20,
+  "fixture_nature": "SYNTHETIC"
+}

@@ -263,13 +263,14 @@ public sealed class OpeningRoutePlanner
         float startX, float startY, float startZ,
         float targetX, float targetY, float targetZ,
         int tick,
-        out OpeningRouteSuggestion? suggestion)
+        out OpeningRouteSuggestion? suggestion,
+        bool allowRedirectOverride = false)
     {
         suggestion = null;
         string normTeam = (team.Equals("T", StringComparison.OrdinalIgnoreCase) || team.Equals("TR", StringComparison.OrdinalIgnoreCase)) ? "T" : "CT";
 
-        // No máximo 1 sugestão de Opening Route por jogador/round
-        if (_roundSuggestions.TryGetValue((roundId, rawSlot), out var existing))
+        // No máximo 1 sugestão de Opening Route por jogador/round (exceto redirect neural autorizado)
+        if (!allowRedirectOverride && _roundSuggestions.TryGetValue((roundId, rawSlot), out var existing))
         {
             suggestion = existing;
             return false;
@@ -544,7 +545,32 @@ public sealed class OpeningRoutePlanner
         return "A_RAMP";
     }
 
-    private static double ComputePolylineLength(float sx, float sy, float sz, List<RouteWaypoint> wps)
+        public static (double ExpectedDistance, double ExpectedDurationMs, int TotalWaypoints) EstimateRouteMetrics(
+            string team,
+            string targetSpotId,
+            string spotSector,
+            float startX, float startY, float startZ,
+            float targetX, float targetY, float targetZ)
+        {
+            string normTeam = (team.Equals("T", StringComparison.OrdinalIgnoreCase) || team.Equals("TR", StringComparison.OrdinalIgnoreCase)) ? "T" : "CT";
+            string corrKey = PickCorridorKey(normTeam, targetSpotId, spotSector);
+            var tpl = Templates[(normTeam, corrKey)];
+            var transitionWps = normTeam == "CT"
+                ? GeometricTransitionCatalog.BuildTransitionsForCtRoute(corrKey, targetSpotId, targetX, targetY, targetZ)
+                : GeometricTransitionCatalog.BuildTransitionsForTrRoute(corrKey, targetSpotId, targetX, targetY, targetZ);
+            var waypoints = transitionWps.Count > 0
+                ? transitionWps.Select(t => t.ToRouteWaypoint()).ToList()
+                : new List<RouteWaypoint>(tpl.Waypoints)
+                {
+                    new() { Name = targetSpotId, X = targetX, Y = targetY, Z = targetZ }
+                };
+            double expDist = ComputePolylineLength(startX, startY, startZ, waypoints);
+            double navPathFactor = (normTeam == "T" && corrKey == "B_APPS") ? 1.12 : 1.0;
+            double expSec = Math.Max(2.0, (expDist * navPathFactor) / 235.0);
+            return (Math.Round(expDist, 1), Math.Round(expSec * 1000.0, 2), waypoints.Count);
+        }
+
+        private static double ComputePolylineLength(float sx, float sy, float sz, List<RouteWaypoint> wps)
     {
         double total = 0.0;
         float px = sx, py = sy, pz = sz;

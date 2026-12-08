@@ -247,8 +247,9 @@ public class CanonicalRoute2B89Tests
     {
         var nav = LoadMirageNav();
         var guard = new OpeningRouteCanaryGuard(CanaryTeamMode.TrSingle, nav);
+        // Marco 2B.9.9/2B.9.12 removeu tr_b_apps_kitchen_control da allowlist TR; usa tr_b_tapete_window_market_awp (mesmo corredor B_APPS/Kitchen, allowlisted).
         Assert.True(guard.TryStartCanaryForRound(1, 2, "tr_2", "T", "EntryFragger",
-            "tr_b_apps_kitchen_control", "B", -350f, 480f, -77f, -1210f, 690f, -80f, 100, true, false));
+            "tr_b_tapete_window_market_awp", "B", -350f, 480f, -77f, -1590.2f, 708.2f, -48f, 100, true, false));
         var session = guard.GetSessionForRound(1);
         Assert.NotNull(session);
         Assert.Equal(session!.Route.CanonicalSteps.Count, session.Route.OrderedWaypoints.Count);

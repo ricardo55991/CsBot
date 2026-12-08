@@ -1,0 +1,134 @@
+{
+  "artifact": "spot_target_contract_v2",
+  "marco": "2B.10.5",
+  "nature": "REAL",
+  "supersedes": "CandidateSpotId (proximidade sem validacao de lado)",
+  "targets": {
+    "CurrentSpotId": {
+      "role": "CONTEXT_DIAGNOSTIC",
+      "definition": "spot canonico de lado compativel mais proximo da posicao atual, no frame atual, dentro de 180 u",
+      "used_as_predictive_target": false
+    },
+    "NextTacticalSpotId": {
+      "role": "PREDICTIVE_TARGET",
+      "definition": "primeiro spot de lado compativel, estavel, com dwell minimo, observado em frame futuro do mesmo round dentro do horizonte",
+      "measured_in_future_only": true,
+      "must_differ_from_CurrentSpotId": false,
+      "must_differ_from_CurrentSpotId_note": "Nao e exigido: o target e medido em frame futuro (entry_frame > label_frame), nao copiado do frame atual. Exigir diferenca espacial destruia a cobertura (medido: 107 supervisionados, 51 classes zero) e nao e exigido pelo spec."
+    }
+  },
+  "current_spot_is_context_only": true,
+  "next_spot_requires_future_measurement": true,
+  "origin_rule": "O run do proprio CurrentSpotId e ignorado SOMENTE quando o macro-setor do spot atual difere de next_sector. Quando o setor nao muda, o spot atual pode ser o target, e a igualdade NextTacticalSpotId == CurrentSpotId e possivel e contada (medido: 0/3035).",
+  "parameters": {
+    "horizon_frames": 128,
+    "horizon_seconds": 8.0,
+    "future_step_frames": 4,
+    "spatial_tolerance_units": 180.0,
+    "minimum_dwell_frames": 16,
+    "minimum_dwell_seconds": 1.0,
+    "tick_hz": 16,
+    "dwell_simulation_frames": [
+      8,
+      16,
+      24,
+      32
+    ]
+  },
+  "position_denormalization": {
+    "scale_xyz": [
+      4096.0,
+      4096.0,
+      1024.0
+    ],
+    "source": "tools/mlmove_pipeline/contract_spec.py::build_standardized_player_row (x/4096, y/4096, z/1024)",
+    "legacy_defect": "materialize_full_temporal_index.py usava *3000.0 em x, y e z. x/y encolhidos por 3000/4096 = 0.73242 (tolerancia efetiva de 245.8 u em vez de 180 u) e z inflado por 3000/1024 = 2.92969.",
+    "legacy_scale_used": 3000.0
+  },
+  "alignment_rule": {
+    "invariant": "canonical_sector(NextTacticalSpotId) == NextSector",
+    "next_sector_definition": "primeiro macro-setor futuro valido diferente do atual, em frames do mesmo round dentro do horizonte; DYNAMIC quando nao ha transicao",
+    "on_dynamic_sector": "NextSpotLossMask=false + FUTURE_SPOT_WITH_DYNAMIC_SECTOR",
+    "on_mismatch": "NextSpotLossMask=false + SECTOR_SPOT_TARGET_MISMATCH",
+    "on_no_spot": "NextTacticalSpotId=NO_VALID_FUTURE_SPOT + NextSpotLossMask=false"
+  },
+  "sources": [
+    "FUTURE_STABLE_SPOT",
+    "OBJECTIVE_SPOT",
+    "RETAKE_SPOT",
+    "SAVE_SPOT",
+    "NO_VALID_FUTURE_SPOT"
+  ],
+  "overrides_precedence": [
+    "1. OBJECTIVE_SPOT: exige evento real em objective_save_sequences.parquet (positioning_state=OBJECTIVE) com lado e setor validos",
+    "2. FUTURE_STABLE_SPOT: run futuro estavel com dwell, lado e setor validos",
+    "3. RETAKE_SPOT: NAO materializado como override de estado (clearance nao vira hold)",
+    "4. SAVE_SPOT: DESATIVADO — sem evidencia fisica de posicao futura de preservacao",
+    "5. NO_VALID_FUTURE_SPOT: ausencia de target supervisionavel"
+  ],
+  "save_override_enabled": false,
+  "retake_state_override_enabled": false,
+  "confidence_policy": "confidence NAO e 1.0 por proximidade. A supervisao e binaria (NextSpotLossMask) com proveniencia explicita; nao existe score de confianca sintetico.",
+  "catalog_class_order": [
+    "b_short_pillar_hold_apps",
+    "b_short_pillar_bomb_control",
+    "b_forest_bench_hold_apps",
+    "b_forest_bench_bomb_site",
+    "b_van_behind_bomb_hold",
+    "b_van_behind_apps_hold",
+    "b_site_default_plant_box",
+    "ct_retake_b_kitchen_entry",
+    "ct_retake_b_market_window_site",
+    "ct_retake_b_market_window_tapete",
+    "ct_retake_b_door_exit_straight",
+    "ct_retake_b_door_exit_close_left",
+    "ct_retake_b_door_exit_right_short",
+    "tr_b_tapete_window_market_awp",
+    "tr_b_tapete_window_bomb_curve",
+    "tr_b_forest_hold_short",
+    "tr_b_forest_hold_market",
+    "ct_retake_a_market_to_ctspawn",
+    "ct_retake_a_vents_entry_jungle",
+    "ct_retake_a_mid_clear_under_window",
+    "ct_retake_a_jungle_entry_site",
+    "ct_retake_a_jungle_entry_stairs",
+    "ct_retake_a_stairs_clear_site",
+    "ct_retake_a_ticket_hold_ramp",
+    "ct_retake_a_ramp_clear_site",
+    "ct_retake_a_ramp_clear_sandwich",
+    "ct_retake_a_ramp_clear_tetris",
+    "a_firebox_ninja_hold",
+    "a_triple_box_hold",
+    "a_palace_balcony_tr",
+    "a_palace_deep_room",
+    "a_shadow_under_palace",
+    "mid_window_right_deep",
+    "mid_connector_top_stairs",
+    "mid_connector_bottom",
+    "mid_top_mid_boxes",
+    "mid_underground_sub",
+    "mid_catwalk_short",
+    "tr_b_apps_house_staging",
+    "tr_b_apps_kitchen_control",
+    "ct_b_edward_under_apps",
+    "ct_b_empty_pillar_jail",
+    "ct_b_short_arch_hold_mid",
+    "mid_window_left_awp",
+    "mid_chair_delpan_hold",
+    "mid_ladder_room_control",
+    "a_tetris_top_control",
+    "a_tetris_corner_ramp_palace",
+    "a_default_plant_headshot",
+    "tr_a_ramp_staging_wait",
+    "ct_retake_a_ramp_hold_sand_pit",
+    "mid_connector_top_hold_underpass",
+    "ct_a_sand_pit_under_palace_hold_caverna"
+  ],
+  "catalog_class_count": 53,
+  "forbidden": [
+    "usar prefixo ct_/tr_ como lado",
+    "usar o frame atual como target futuro",
+    "substituir spot por outro lado",
+    "inventar exemplos sinteticos para preencher classes"
+  ]
+}

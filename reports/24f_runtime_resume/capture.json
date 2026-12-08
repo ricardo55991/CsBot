@@ -1,0 +1,51 @@
+{
+  "tag": "canary60_24f_resume",
+  "target_rounds": 60,
+  "elapsed_seconds": 2733.26,
+  "timed_out": false,
+  "match_completed_flag": true,
+  "run_started": {
+    "EventType": "RUN_STARTED",
+    "RunId": "20261126T033108Z_pid5640_29b0",
+    "PluginInstanceId": "29b0542b",
+    "ProcessId": 5640,
+    "DllSha256": "86a8c3708a2beac274b061a02ed0dd88f8295be5976cc26b52fd5e3fc775fedf",
+    "StartedUtc": "2026-11-26T03:31:08.7270674Z",
+    "FinishedUtc": "",
+    "CanaryMode": "TrSingle",
+    "CleanShutdown": false
+  },
+  "run_id": "20261126T033108Z_pid5640_29b0",
+  "run_dll_sha256": "86a8c3708a2beac274b061a02ed0dd88f8295be5976cc26b52fd5e3fc775fedf",
+  "expected_dll_sha256": "86a8c3708a2beac274b061a02ed0dd88f8295be5976cc26b52fd5e3fc775fedf",
+  "cs2_active_after": 0,
+  "env_canary_subset": {
+    "CSBOT_POSITIONING_MODEL_VERSION": "V2",
+    "CSBOT_POSITIONING_V3_SHADOW_ENABLED": "true",
+    "CSBOT_POSITIONING_V3_AUTHORITY_ENABLED": "false",
+    "CSBOT_POSITIONING_V3_TR_AUTHORITY_ENABLED": "true",
+    "CSBOT_POSITIONING_AUTHORITY_MODE": "TR_SINGLE",
+    "CSBOT_POSITIONING_AUTHORITY_ENABLED": "false",
+    "CSBOT_POSITIONING_DIAGNOSTIC_NO_LEASE": "false",
+    "CSBOT_POSITIONING_CALIBRATION_STREAM": "false",
+    "CSBOT_OPENING_CANARY_MODE": "TR_SINGLE",
+    "CSBOT_TEAM_OPENING_CANARY_ENABLED": "false",
+    "CSBOT_POSITIONING_V3_TR_SHADOW": "true",
+    "CSBOT_V3_REQUIRE_ENTRY_CERT": "1",
+    "CSBOT_POSITIONING_V3_TR_SHADOW_MODEL_PATH": "H:\\CS2_AI_Server\\models\\positioning\\de_mirage_positioning_hybrid_v3_2_tr_candidate.onnx",
+    "CSBOT_POSITIONING_V3_TR_SHADOW_MODEL_SHA256": "75ce17e19a660b5b79886df9f17f4ae6e717e1f92228e6d175ad2202543658be",
+    "CSBOT_POSITIONING_V3_TR_SHADOW_EXTERNAL_DATA": "positioning_transformer_hybrid_v3_2_tr_candidate.onnx.data",
+    "CSBOT_POSITIONING_V3_TR_SHADOW_EXTERNAL_DATA_SHA256": "a08251b496a03440f2c5a448151c99c6d54f977dc2af37cefdc7fca33cadf89a"
+  },
+  "copied_hashes": {
+    "positioning_v3_tr_single_authority.jsonl": "a8e98fd4d66acb413876000151c88f8476c676d78d588a204d4d1bac19898281",
+    "positioning_v3_tr_shadow_telemetry.jsonl": "295c3a01540efc5f9d44deaf09a98726512c77dbbbb586878b9aad67b140dd36",
+    "positioning_v3_ct_single_authority.jsonl": "332870d4d881c9322c2335909ce97ec1ff0b3b3f2b723b3890a4e1aa16599f99",
+    "positioning_v3_shadow_telemetry.jsonl": "5955e852b471f33f741158113567c63f6b73cb294a45971d6c83e63303afc88f",
+    "opening_canary_telemetry.jsonl": "f94babd11f977d711f5c3afd0915d1ae57c4e0bf03ded35bd5edf28c593d9917",
+    "opening_assignment_lifecycle.jsonl": "32ab4972601b64e0b2d3c57f008443e41e6fe96d653a090e85e921cb277a17af",
+    "canary_authority_ticks.jsonl": "641e759002874275ab9dbe548bc3ef0ff573f2bc8f6ccb8cf4dcedd834cb3364",
+    "canary_authority_accounting.json": "38f3796c6add55c349f08e02146e3125a73768de32d3108608a07db803ca47ea",
+    "cs2_stdout.log": "77a01cdabb69a3434fe32de24bdd0155368844885dc2f6756b5a21f8ff59059f"
+  }
+}

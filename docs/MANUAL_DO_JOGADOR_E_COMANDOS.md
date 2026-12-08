@@ -40,13 +40,41 @@ Todos os comandos abaixo podem ser digitados diretamente no chat de texto do jog
 | `!respawn` | *(sem argumentos)* | Ordena que os bots joguem pela proximidade dos seus spawns (cada um corre para o chokepoint mais perto do seu nascimento). |
 | `!debug` | `!debug on`, `!debug off`, `!debug 5`, `!debug 10` | Controla a telemetria forense em tempo real. Com um número (ex: `!debug 5`), captura N rounds oficiais e encerra automaticamente gerando o relatório com métricas. |
 | `!nota` | `!nota Bot ficou preso na rampa` | Insere uma anotação do jogador no log forense com snapshot fotográfico instantâneo de posições, vidas e ordens. |
+| `!pause` / `!pausar` | *(sem argumentos)* | Pausa a partida completamente sem limite de tempo. |
+| `!continue` / `!unpause` / `!despausar` / `!retomar` | *(sem argumentos)* | Retoma a partida pausada. |
+| `!hud` | `!hud on`, `!hud off` | Liga ou desliga o Chip HUD tático central na tela. |
+| `!spottest` | `!spottest <profileVersion> <spotId> <attempts>` | Executa teste A/B de navegação e ocupação de spots no mapa. |
 | `!wp` | *(sem argumentos)* | Abre o menu do WeaponPaints para escolher facas, luvas e skins salvas localmente. |
+
+### Comandos de Sessão Human Debug (`!csbot ...`)
+Disponíveis quando o servidor é iniciado via `Start_CsBot_HumanDebug.bat` (`CsBotHumanDebugPlugin`):
+
+| Comando | Uso | Efeito |
+| :--- | :--- | :--- |
+| `!csbot help` | Espectador ou Time | Lista todos os comandos ativos da sessão de debug e o `SessionId`. |
+| `!csbot status` | Espectador ou Time | Exibe modo (`SPECTATOR_5V5_FULL_MATCH_DEBUG` ou `NORMAL_MATCH_DEBUG`), fase (`WARMUP` / `OFFICIAL_MATCH`), tempo restante de warmup e placar. |
+| `!csbot start` / `!csbot iniciar` | Espectador | Encerra imediatamente o warmup oficial de 120s (`mp_warmup_end`) e inicia o Round 1 oficial. |
+| `!csbot debug` | Espectador ou Time | Controla filtros de visualização (`!csbot debug on/off/team/bot <slot>`). |
+| `!csbot bug` | Espectador ou Time | Registra um incidente forense com janela de snapshots (`!csbot bug <categoria> <descrição>`). |
+
+> **Nota sobre Espectador 5v5:** no modo espectador, comandos táticos de time são bloqueados para não interferir nos 10 bots.
+
+### Como Jogar (Fluxo Completo em 3 Passos — `.bat` da Raiz)
+Você **não precisa** rodar um `.bat` separado para o modelo de IA. Tudo sobe integrado:
+1. **`start_cs2_ai_server.bat`** — sincroniza a versão do CS2 com a Steam, garante Metamod, sobe MariaDB, inicia o **Ollama apontando para `R:\ollama-models`** (com warmup automático de `lfm3:1.7b`), abre o cliente de voz **Faster-Whisper** (tecla `V`), inicia o **Arsenal Web UI + Painel Tático da Mirage** (`http://localhost:8080`) e sobe o servidor CS2 dedicado na porta `27016`.
+2. **`conectar_cs2.bat`** — abre seu CS2 e conecta automaticamente em `127.0.0.1:27016` (ou digite `connect 127.0.0.1:27016` no console).
+3. **`abrir_radar.bat`** *(opcional, 2ª tela)* — abre o **Painel Tático da Mirage** em `http://localhost:8080/radar` com radar 2D ao vivo, call tática ativa, cards dos aliados e botões rápidos (`Executar`, `Miou`, `Pop-Flash`, `Pausar/Retomar`).
+
+Para sessões de debug forense isolado (5v5 Espectador com warmup de 120s ou Partida Normal), utilize: `Start_CsBot_HumanDebug.bat`, `Stop_CsBot_HumanDebug.bat`, `Collect_CsBot_HumanDebug.bat` e `Restore_CsBot_Baseline.bat` (esses scripts nunca fecham o cliente CS2 da Steam do jogador).
 
 ---
 
 ## 2. Guia de Comandos de Voz (Voice IGL & Microfone)
 
-O servidor possui uma ponte de reconhecimento de voz ativa na porta `27080` conectada ao modelo Whisper local. Você pode falar naturalmente no seu microfone enquanto joga. A IA transcreve sua voz e dispara a ação física imediata nos bots.
+O servidor possui uma ponte de reconhecimento de voz ativa na porta `27080` (`H:\CS2_AI_Server\voice_client\voice_igl_client.py`) conectada ao **Faster-Whisper** local e integrada à arquitetura IGL em **3 camadas**:
+- **Camada 1 (0.01 ms — C# Léxico):** comandos diretos (`Executa`, `Miou`, `Banga`, `Drop`, `Pos`, `Respawn`, `Pausar/Retomar`, `Nota`, calls padrão) executam instantaneamente sem HTTP.
+- **Camada 2 (Ollama Rápido — `lfm3:1.7b` → failover `qwen3:1.7b`, `think: false`):** frases livres em português são classificadas em JSON estruturado (`tactic_id` + `target_site`) em baixa latência.
+- **Camada 3 (`qwen3.5:2b` + `TacticalUtilityIglEngine`):** planos táticos completos (`!rejeitar`) usam `qwen3.5:2b`, e o motor determinístico C# garante resposta instantânea mesmo se o Ollama estiver offline.
 
 ### Principais Intenções e Sinônimos Reconhecidos:
 
@@ -257,7 +285,8 @@ Para desenvolvedores, analistas de partidas ou jogadores curiosos que desejam au
   - Digite `!nota <texto>` no chat ou fale no microfone *"Anota aí: ..."*.
   - O sistema captura instantaneamente a posição `(X, Y, Z)`, ângulo de mira, vida, arma ativa, postura e anomalias de todos os jogadores naquele exato milissegundo.
 * **Onde os Relatórios Ficam Salvos:**
-  - Os logs são gerados em formato Markdown em: `H:\CS2_AI_Server\debug_logs\match_telemetry_AAAAMMDD_HHMMSS.md`.
+  - Telemetria `!debug` do `CsBotManager`: `H:\CS2_AI_Server\debug_logs\match_telemetry_AAAAMMDD_HHMMSS.md`.
+  - Sessões Human Debug (`Start_CsBot_HumanDebug.bat`): `H:\CS2_AI_Server\debug_sessions\<session_id>\` (gravadas fora do OneDrive com I/O assíncrono).
   - Contém linha do tempo `[MM:SS]`, inventário e saldo de ambos os times, rastreamento de utilitárias arremessadas (origem, ângulo e destino), matriz de dano e abates, e o detector automático de anomalias (`[⚠️ AUTO-ANOMALY]`).
 
 

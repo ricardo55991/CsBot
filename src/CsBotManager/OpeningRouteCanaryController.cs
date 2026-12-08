@@ -277,7 +277,26 @@ public sealed class ActiveCanarySession
     public float LastZ { get; set; }
     public double LastDistToWaypoint { get; set; } = double.MaxValue;
     public int LastTrackedWaypointIndex { get; set; } = -1;
+    /// <summary>Marco 2B.10.24E: rastreio de progresso liquido por waypoint para detectar oscilacao lateral sem progresso.</summary>
+    public double BestDistToCurrentWaypoint { get; set; } = double.MaxValue;
+    public int TicksWithoutNetProgress { get; set; }
+    public string LastRecoveryNodeName { get; set; } = string.Empty;
     public double TraveledDistance { get; set; }
+    public double? TraveledAtArrival { get; private set; }
+    public double MovementDuringDwell => TraveledAtArrival is double arrival ? TraveledDistance - arrival : 0.0;
+    public int DwellResetCount { get; private set; }
+
+    public void RecordTrArrivalMovement() => TraveledAtArrival = TraveledDistance;
+
+    public void ResetTrArrivalMovement()
+    {
+        TraveledAtArrival = null;
+        DwellResetCount++;
+    }
+
+    public double? GetTrOfficialDetour(double expectedDistance) =>
+        DwellCompleted && TraveledAtArrival is double arrival && expectedDistance > 1.0
+            ? Math.Round(arrival / expectedDistance, 3) : null;
     public string ArrivalStatus { get; set; } = "PENDING";
     public string FallbackReason { get; set; } = string.Empty;
     public int? AuthorityReturnTick { get; set; }
@@ -294,6 +313,24 @@ public sealed class ActiveCanarySession
     public string RecoveryStrategy { get; set; } = "NONE";
     public bool RecoveryDispatched { get; set; }
     public int RecoveryStartTick { get; set; }
+    public LocalRecoveryState LocalRecoveryState { get; set; } = LocalRecoveryState.NOT_STARTED;
+    public int LocalRecoveryAttemptCount { get; set; }
+    public bool RecoveryNodeReached { get; set; }
+    public int RecoveryCompletionTick { get; set; } = -1;
+    public double RecoveryEntryTargetWpDist { get; set; }
+    public double RecoveryResumeRefTargetWpDist { get; set; }
+    public int RecoveryEntryWaypointIndex { get; set; } = -1;
+    public double RecoveryEntryProgressUnits { get; set; }
+    public double RecoveryStartTraveledDistance { get; set; }
+    public double ExpectedRecoveryNavDistance { get; set; } = -1.0;
+    public double ActualRecoveryDistance { get; set; }
+    public double RecoveryDetourRatio { get; set; } = -1.0;
+    public int PreRecoveryBlockedDurationMs { get; set; }
+    public double RecoveryActiveDurationMs { get; set; }
+    public int PostRecoveryBlockedDurationMs { get; set; }
+    public bool RecoveryAwaitingMainAdvance { get; set; }
+    public string RecoveryResumedWaypoint { get; set; } = string.Empty;
+    public bool RecoveryFailureReported { get; set; }
     public float[] LastGoalBefore { get; set; } = Array.Empty<float>();
     public float[] LastGoalAfter { get; set; } = Array.Empty<float>();
     public float[] LastGoalEndOfTick { get; set; } = Array.Empty<float>();
@@ -326,6 +363,36 @@ public sealed class ActiveCanarySession
     public bool WaitingForScheduledRelease { get; set; }
     public int ScheduledWaitMs { get; set; }
     public int RuntimeCongestionMs { get; set; }
+    public bool IsNeuralRedirectSession { get; set; }
+    /// <summary>Marco 2B.10.17.4: replay diagnostico neural isolado. Nunca adquire
+    /// PositioningAuthorityLease, nunca conta como grant/Canary e nunca dispara handoff autoritativo.</summary>
+    public bool IsDiagnosticNeuralReplay { get; set; }
+    /// <summary>Marco 2B.10.17.4: true quando o segmento final corrigido substituiu o trecho original.</summary>
+    public bool CandidateFinalSegmentApplied { get; set; }
+    /// <summary>Marco 2B.10.17.4: resultado da certificacao por segmento da rota efetivamente usada.</summary>
+    public bool RouteCertifiedBySegments { get; set; }
+    public string RouteCertificationSummary { get; set; } = string.Empty;
+    /// <summary>Marco 2B.10.17.5: objeto imutavel de rota neural preparada vinculado diretamente a esta sessao.</summary>
+    public PreparedNeuralRoute? PreparedRoute { get; set; }
+    public string RouteVersion { get; set; } = string.Empty;
+    public string WaypointSequenceSha256 { get; set; } = string.Empty;
+    public string CandidateRouteSha256 { get; set; } = string.Empty;
+    public string RouteSource { get; set; } = string.Empty;
+    public string RouteBuilder { get; set; } = string.Empty;
+    public IReadOnlyList<int> BlockedAreas { get; set; } = Array.Empty<int>();
+    public IReadOnlyList<string> BlockedEdges { get; set; } = Array.Empty<string>();
+    public double RequiredDestinationDwellSeconds { get; set; }
+    public int? DwellStartedTick { get; set; }
+    public double? ArrivalElapsedSeconds { get; set; }
+    public double DwellDurationSeconds { get; set; }
+    public bool PathCompletedEmitted { get; set; }
+    public bool DwellCompleted { get; set; }
+    public bool FinalWaypointReached { get; set; }
+    public bool PhysicalToleranceReached { get; set; }
+    public double LastPhysicalDistanceToDestination { get; set; } = -1.0;
+    public float LastSpeedAtTarget { get; set; }
+    public double InitialNavDistanceToDestination { get; set; } = -1.0;
+    public bool DestinationEventObserved { get; set; }
     public double EffectiveDeadlineSeconds =>
         Route.DeadlineSeconds + (Schedule.PlannedStaggerMs / 1000.0) + Math.Min(1.500, VerifiedCongestionAllowanceSeconds);
     public bool IsFinished => Authority != "OPENING_ROUTE_PLANNER";
@@ -408,9 +475,22 @@ public sealed class OpeningRouteCanaryGuard
     public double DestinationRadiusUnits { get; }
     public int DestinationDwellMinTicks { get; }
     public bool LateralRecoveryEnabled { get; }
+    /// <summary>Marco 2B.10.17.4: habilita a rota candidata de segmento final (opt-in pre-registrado
+    /// via CSBOT_POSITIONING_V3_CANDIDATE_ROUTE=1). Sem essa flag o encadeamento historico e preservado.</summary>
+    public bool CandidateRouteEnabled { get; }
     public NavMeshGraph? NavMesh { get; }
+    public const float MaxNeuralDwellSpeedUnitsPerSec = 150.0f;
     public MovementAuthorityLeaseManager LeaseManager { get; } = new();
+    /// <summary>Marco 2B.10.17.4 - ultimo motivo de recusa de TryStartCanaryForRound (somente diagnostico).</summary>
+    public string LastStartFailure { get; private set; } = string.Empty;
+    /// <summary>Marco 2B.10.17.4 - detalhe da certificacao da ultima recusa (somente diagnostico).</summary>
+    public string LastStartDetail { get; private set; } = string.Empty;
     public Action<ActiveCanarySession, string, int>? OnSessionTerminal { get; set; }
+    public Action<ActiveCanarySession, int, double, double, float>? OnNeuralDwellStarted { get; set; }
+    public Action<ActiveCanarySession, int, double, float, string>? OnNeuralDwellReset { get; set; }
+    public Func<ActiveCanarySession, int, string, RouteWaypoint?, double, double, int, int, LocalRecoveryPreCheckResult>? OnNeuralLocalRecoveryEvaluating { get; set; }
+    public Action<ActiveCanarySession, int, double, double>? OnNeuralLocalRecoveryAwaitingMainProgress { get; set; }
+    public Action<ActiveCanarySession, int, RouteWaypoint, RecoveryDetourEvaluation, double>? OnNeuralLocalRecoveryCompleted { get; set; }
 
     private readonly OpeningRoutePlanner _planner = new();
     private readonly Dictionary<int, ActiveCanarySession> _sessionsByRound = new();
@@ -456,6 +536,9 @@ public sealed class OpeningRouteCanaryGuard
             LeaseManager.MaxConcurrentLeases = Math.Max(LeaseManager.MaxConcurrentLeases, MaxConcurrentTotalLeases);
         }
         LateralRecoveryEnabled = enableLegacyLateralRecovery;
+        CandidateRouteEnabled = string.Equals(
+            Environment.GetEnvironmentVariable("CSBOT_POSITIONING_V3_CANDIDATE_ROUTE")?.Trim(), "1",
+            StringComparison.Ordinal);
     }
 
     public IReadOnlyList<CanaryTelemetryRecord> Records => _records;
@@ -709,6 +792,16 @@ public sealed class OpeningRouteCanaryGuard
         OpeningRouteSuggestion suggestion,
         out List<RouteWaypoint> validatedWaypoints,
         out string reason)
+        => ValidateRouteWaypointsOnNavMeshStatic(suggestion, NavMesh, out validatedWaypoints, out reason);
+
+    /// <summary>
+    /// Valida e projeta waypoints no NavMesh de forma deterministica (usado pelo builder e pelo guard).
+    /// </summary>
+    public static bool ValidateRouteWaypointsOnNavMeshStatic(
+        OpeningRouteSuggestion suggestion,
+        NavMeshGraph? navMesh,
+        out List<RouteWaypoint> validatedWaypoints,
+        out string reason)
     {
         validatedWaypoints = new List<RouteWaypoint>(suggestion.OrderedWaypoints.Count);
         reason = "OK";
@@ -717,7 +810,7 @@ public sealed class OpeningRouteCanaryGuard
             reason = "EMPTY_WAYPOINTS";
             return false;
         }
-        if (NavMesh == null)
+        if (navMesh == null)
         {
             validatedWaypoints.AddRange(suggestion.OrderedWaypoints);
             return true;
@@ -738,7 +831,7 @@ public sealed class OpeningRouteCanaryGuard
             bool isUnreachableFinalUpper = hasTransitions &&
                                            i == suggestion.OrderedWaypoints.Count - 1 &&
                                            !suggestion.TransitionWaypoints[i].IsFinalApproachReachable;
-            var proj = NavMesh.ProjectPoint(wp.X, wp.Y, wp.Z, maxSnapUnits: 32f);
+            var proj = navMesh.ProjectPoint(wp.X, wp.Y, wp.Z, maxSnapUnits: 32f);
             if (proj.AreaId <= 0)
             {
                 reason = $"UNPROJECTABLE_WAYPOINT:{wp.Name}";
@@ -746,7 +839,15 @@ public sealed class OpeningRouteCanaryGuard
             }
             if (prevArea.HasValue && !isUnreachableFinalUpper)
             {
-                var (connected, _, _) = NavMesh.FindShortestAreaPath(prevArea.Value, proj.AreaId, forbiddenAreas);
+                bool allowExplicitSpecial =
+                    (hasTransitions &&
+                     (suggestion.TransitionWaypoints[i].TransitionType == TransitionWaypointType.STEP_UP ||
+                      suggestion.TransitionWaypoints[i].TransitionType == TransitionWaypointType.VENT_ENTRY ||
+                      suggestion.TransitionWaypoints[i].MovementAction == TransitionMovementAction.STEP_UP_JUMP_PULSE)) ||
+                    wp.Name.Contains("ladder", StringComparison.OrdinalIgnoreCase);
+                var (connected, _, _) = navMesh.FindShortestAreaPath(
+                    prevArea.Value, proj.AreaId, forbiddenAreas,
+                    double.PositiveInfinity, 0.0, allowExplicitSpecial);
                 if (!connected)
                 {
                     reason = $"DISCONNECTED_NAVMESH_SEGMENT:{wp.Name}";
@@ -782,34 +883,54 @@ public sealed class OpeningRouteCanaryGuard
         string planTargetBombsite = "",
         IReadOnlyList<TeammatePositionSnapshot>? teammates = null,
         int? explicitStaggerMs = null,
-        int? bombCarrierSlot = null)
+        int? bombCarrierSlot = null,
+        bool isNeuralRedirect = false,
+        bool diagnosticReplay = false)
     {
-        if (Mode == CanaryTeamMode.Off) return false;
-        if (!LeaseManager.IsCanaryEnabled() || LeaseManager.GetIsolationMode() == CanaryIsolationMode.CanaryDisabled) return false;
+        LastStartFailure = string.Empty;
+        LastStartDetail = string.Empty;
+        if (Mode == CanaryTeamMode.Off) { LastStartFailure = "MODE_OFF"; return false; }
+        if (!LeaseManager.IsCanaryEnabled() || LeaseManager.GetIsolationMode() == CanaryIsolationMode.CanaryDisabled) { LastStartFailure = "CANARY_DISABLED"; return false; }
 
         string normTeam = (team.Equals("T", StringComparison.OrdinalIgnoreCase) || team.Equals("TR", StringComparison.OrdinalIgnoreCase)) ? "T" : "CT";
-        if (Mode == CanaryTeamMode.CtSingle && normTeam != "CT") return false;
-        if (Mode == CanaryTeamMode.TrSingle && normTeam != "T") return false;
+        if (Mode == CanaryTeamMode.CtSingle && normTeam != "CT") { LastStartFailure = "TEAM_NOT_CT"; return false; }
+        if (Mode == CanaryTeamMode.TrSingle && normTeam != "T") { LastStartFailure = "TEAM_NOT_TR"; return false; }
 
-        if (_sessionsByRoundAndSlot.ContainsKey((roundId, rawSlot))) return false;
-        if (GetSessionsForRound(roundId).Count >= LeaseManager.MaxConcurrentLeases) return false;
-        if (!isOpeningPhase || isBombPlanted) return false;
-        if (!OpeningRouteCanaryAllowlist.IsAllowlisted(normTeam, targetSpotId)) return false;
-        if (normTeam == "T" && EvaluatePlanRouteCompatibility(targetSpotId, planTargetBombsite, role, hasC4) == "PLAN_ROUTE_MISMATCH") return false;
+        if (_sessionsByRoundAndSlot.TryGetValue((roundId, rawSlot), out var existingSlotSession))
+        {
+            bool allowNeuralRedirect = isNeuralRedirect
+                && existingSlotSession.IsFinished
+                && string.Equals(existingSlotSession.CompletionReason, "NEURAL_SAFE_REDIRECT", StringComparison.OrdinalIgnoreCase);
+            if (!allowNeuralRedirect) { LastStartFailure = "EXISTING_SESSION"; return false; }
+        }
+        int roundSessionCount = isNeuralRedirect
+            ? GetSessionsForRound(roundId).Count(s => !s.IsFinished)
+            : GetSessionsForRound(roundId).Count;
+        if (roundSessionCount >= LeaseManager.MaxConcurrentLeases) { LastStartFailure = "MAX_CONCURRENT_LEASES"; return false; }
+        if (!isOpeningPhase || isBombPlanted) { LastStartFailure = "NOT_OPENING_PHASE"; return false; }
+        if (!OpeningRouteCanaryAllowlist.IsAllowlisted(normTeam, targetSpotId)) { LastStartFailure = "SPOT_NOT_ALLOWLISTED"; return false; }
+        if (normTeam == "T" && EvaluatePlanRouteCompatibility(targetSpotId, planTargetBombsite, role, hasC4) == "PLAN_ROUTE_MISMATCH") { LastStartFailure = "PLAN_ROUTE_MISMATCH"; return false; }
 
         if (float.IsNaN(startX) || float.IsNaN(startY) || float.IsNaN(startZ) ||
             float.IsNaN(targetX) || float.IsNaN(targetY) || float.IsNaN(targetZ))
         {
+            LastStartFailure = "NAN_COORDINATES";
             return false;
         }
 
         if (!_planner.TryPlanOpeningRouteForRound(
                 roundId, rawSlot, playerPseudonym, normTeam, role,
                 targetSpotId, spotSector, startX, startY, startZ,
-                targetX, targetY, targetZ, tick, out var suggestion) || suggestion == null)
+                targetX, targetY, targetZ, tick, out var suggestion,
+                allowRedirectOverride: isNeuralRedirect) || suggestion == null)
         {
+            LastStartFailure = "PLANNER_FAILED";
             return false;
         }
+
+        bool candidateFinalSegmentApplied = false;
+        bool routeCertifiedCache = false;
+        string routeCertificationSummary = string.Empty;
 
         if (suggestion.CanonicalSteps.Count > 0)
         {
@@ -818,6 +939,7 @@ public sealed class OpeningRouteCanaryGuard
                 suggestion.CanonicalSteps, targetSpotId, targetX, targetY, targetZ, NavMesh);
             if (!canonValid)
             {
+                LastStartFailure = "CANONICAL_STEPS_INVALID";
                 return false;
             }
             suggestion.OrderedWaypoints.Clear();
@@ -829,15 +951,290 @@ public sealed class OpeningRouteCanaryGuard
         {
             if (!ValidateRouteWaypointsOnNavMesh(suggestion, out var validatedWps, out _))
             {
+                LastStartFailure = "WAYPOINT_VALIDATION_FAILED";
                 return false;
             }
             suggestion.OrderedWaypoints.Clear();
             suggestion.OrderedWaypoints.AddRange(validatedWps);
+
+            // Marco 2B.10.17.4 (correcao obrigatoria 2): o segmento final historico pode ser
+            // geometricamente conexo (certifica) e ainda assim inexequivel para o locomotion
+            // executor, que avanca por centroide >=42u dentro do raio de 110u. Nesse caso o trecho
+            // final precisa de waypoints criticos derivados do NavMesh
+            // (area path -> portais -> simplificado -> aproximacao final).
+            // Gatilho pre-registrado: apenas em redirect neural/replay diagnostico.
+            // Rotas Utility/V2 normais NUNCA sao alteradas pela flag CandidateRouteEnabled.
+            if (CandidateRouteEnabled && (isNeuralRedirect || diagnosticReplay))
+            {
+                var forbiddenCert = GeometricTransitionCatalog.GetForbiddenNavAreasForCorridor(suggestion.AllowedCorridor);
+                string locomotionMode = suggestion.TransitionWaypoints.Count > 0
+                    ? suggestion.TransitionWaypoints[^1].TransitionType.ToString()
+                    : "SITE_ENTRY";
+                var originalCert = PositioningV3SegmentCertifier.CertifyRoute(
+                    targetSpotId, suggestion.OrderedWaypoints, NavMesh, forbiddenCert,
+                    suggestion.RouteId, locomotionMode, suggestion.TransitionWaypoints);
+                routeCertifiedCache = originalCert.AllCertified;
+
+                double lastSegPhysical = 0.0;
+                double lastSegNav = -1.0;
+                if (suggestion.OrderedWaypoints.Count >= 2)
+                {
+                    var prevWp = suggestion.OrderedWaypoints[^2];
+                    var lastWp = suggestion.OrderedWaypoints[^1];
+                    lastSegPhysical = Dist3(prevWp.X, prevWp.Y, prevWp.Z, lastWp.X, lastWp.Y, lastWp.Z);
+                    if (NavMesh != null)
+                    {
+                        var (navSeg, navSegValid) = ComputeNavDistance(
+                            prevWp.X, prevWp.Y, prevWp.Z, lastWp, forbiddenCert);
+                        if (navSegValid && double.IsFinite(navSeg))
+                        {
+                            lastSegNav = navSeg;
+                        }
+                    }
+                }
+
+                bool lastSegmentExceedsExecutorUnit =
+                    lastSegPhysical > PositioningV3CandidateRouteCatalog.MaxSegmentLengthUnits ||
+                    (lastSegNav > PositioningV3CandidateRouteCatalog.MaxSegmentLengthUnits);
+
+                routeCertificationSummary = originalCert.AllCertified
+                    ? $"ORIGINAL_ROUTE_CERTIFIED;last_seg_phys={lastSegPhysical:F1};last_seg_nav={lastSegNav:F1}"
+                    : $"ORIGINAL_ROUTE_UNCERTIFIED:{originalCert.FirstFailure};last_seg_phys={lastSegPhysical:F1};last_seg_nav={lastSegNav:F1}";
+
+                if (!originalCert.AllCertified || lastSegmentExceedsExecutorUnit)
+                {
+                    var chainPreview = string.Join(">", suggestion.OrderedWaypoints.TakeLast(6)
+                        .Select(w => $"{w.Name}@{w.X:F1},{w.Y:F1},{w.Z:F1}"));
+                    routeCertificationSummary += $";wps={suggestion.OrderedWaypoints.Count};chain_tail={chainPreview}";
+                    if (!PositioningV3CandidateRouteCatalog.TryApplyCorrectedFinalSegment(
+                            suggestion, NavMesh, keepTransitionChain: true, out var candidateBuildFailure))
+                    {
+                        routeCertificationSummary += $";CANDIDATE_FINAL_SEGMENT_UNAVAILABLE:{candidateBuildFailure}";
+                        LastStartFailure = "CANDIDATE_FINAL_SEGMENT_UNAVAILABLE";
+                        LastStartDetail = routeCertificationSummary;
+                        return false;
+                    }
+                    if (!ValidateRouteWaypointsOnNavMesh(suggestion, out var revalidatedWps, out var revalidationReason))
+                    {
+                        routeCertificationSummary += $";CANDIDATE_REVALIDATION_FAILED:{revalidationReason}";
+                        LastStartFailure = "CANDIDATE_REVALIDATION_FAILED";
+                        return false;
+                    }
+                    suggestion.OrderedWaypoints.Clear();
+                    suggestion.OrderedWaypoints.AddRange(revalidatedWps);
+                    candidateFinalSegmentApplied = true;
+
+                    string candidateMode = suggestion.TransitionWaypoints.Count > 0
+                        ? suggestion.TransitionWaypoints[^1].TransitionType.ToString()
+                        : "SITE_ENTRY";
+                    var candidateCert = PositioningV3SegmentCertifier.CertifyRoute(
+                        targetSpotId, suggestion.OrderedWaypoints, NavMesh, forbiddenCert,
+                        suggestion.RouteId, candidateMode, suggestion.TransitionWaypoints);
+                    routeCertifiedCache = candidateCert.AllCertified;
+                    routeCertificationSummary += candidateCert.AllCertified
+                        ? $";CANDIDATE_ROUTE_CERTIFIED;waypoints={suggestion.OrderedWaypoints.Count}"
+                        : $";CANDIDATE_ROUTE_UNCERTIFIED:{candidateCert.FirstFailure}";
+                    if (!candidateCert.AllCertified)
+                    {
+                        LastStartFailure = "CANDIDATE_ROUTE_UNCERTIFIED";
+                        return false;
+                    }
+                }
+            }
         }
 
+        if (CandidateRouteEnabled && (isNeuralRedirect || diagnosticReplay) && routeCertificationSummary.Length == 0)
+        {
+            var forbiddenCanon = GeometricTransitionCatalog.GetForbiddenNavAreasForCorridor(suggestion.AllowedCorridor);
+            string canonMode = suggestion.TransitionWaypoints.Count > 0
+                ? suggestion.TransitionWaypoints[^1].TransitionType.ToString()
+                : "SITE_ENTRY";
+            var canonCert = PositioningV3SegmentCertifier.CertifyRoute(
+                targetSpotId, suggestion.OrderedWaypoints, NavMesh, forbiddenCanon,
+                suggestion.RouteId, canonMode, suggestion.TransitionWaypoints);
+            routeCertifiedCache = canonCert.AllCertified;
+            routeCertificationSummary = canonCert.AllCertified
+                ? "CANONICAL_ROUTE_CERTIFIED"
+                : $"CANONICAL_ROUTE_UNCERTIFIED:{canonCert.FirstFailure}";
+            if (!canonCert.AllCertified)
+            {
+                LastStartFailure = "CANONICAL_ROUTE_UNCERTIFIED";
+                return false;
+            }
+        }
+
+        return FinalizeAndRegisterSession(
+            roundId, rawSlot, playerPseudonym, normTeam, role, targetSpotId, suggestion,
+            startX, startY, startZ, tick, isOpeningPhase, hasC4, planTargetBombsite,
+            teammates, explicitStaggerMs, bombCarrierSlot,
+            isNeuralRedirect, diagnosticReplay,
+            preparedRoute: null,
+            candidateFinalSegmentApplied, routeCertifiedCache, routeCertificationSummary,
+            out _);
+    }
+
+    /// <summary>
+    /// Marco 2B.10.17.5: inicia a sessao neural vinculando diretamente o objeto PreparedNeuralRoute
+    /// ja congelado e certificado. Proibido reconstruir rota legada ou depender de flag de replay.
+    /// </summary>
+    public bool TryStartPreparedNeuralRoute(
+        int roundId,
+        int rawSlot,
+        string playerPseudonym,
+        string team,
+        string role,
+        PreparedNeuralRoute? preparedRoute,
+        float startX, float startY, float startZ,
+        int tick,
+        bool isOpeningPhase,
+        bool isBombPlanted,
+        out BoundNeuralSessionRoute? boundRoute,
+        bool hasC4 = false,
+        string planTargetBombsite = "None",
+        IReadOnlyList<TeammatePositionSnapshot>? teammates = null,
+        int? explicitStaggerMs = null,
+        int? bombCarrierSlot = null,
+        bool diagnosticReplay = false)
+    {
+        boundRoute = null;
+        LastStartFailure = string.Empty;
+        LastStartDetail = string.Empty;
+
+        if (preparedRoute == null || !preparedRoute.IsValidForBinding)
+        {
+            LastStartFailure = "PREPARED_ROUTE_INVALID_OR_NULL";
+            return false;
+        }
+        if (Mode == CanaryTeamMode.Off) { LastStartFailure = "MODE_OFF"; return false; }
+        if (!LeaseManager.IsCanaryEnabled() || LeaseManager.GetIsolationMode() == CanaryIsolationMode.CanaryDisabled)
+        {
+            LastStartFailure = "CANARY_DISABLED";
+            return false;
+        }
+
+        string normTeam = (team.Equals("T", StringComparison.OrdinalIgnoreCase) || team.Equals("TR", StringComparison.OrdinalIgnoreCase)) ? "T" : "CT";
+        if (Mode == CanaryTeamMode.CtSingle && normTeam != "CT") { LastStartFailure = "TEAM_NOT_CT"; return false; }
+        if (Mode == CanaryTeamMode.TrSingle && normTeam != "T") { LastStartFailure = "TEAM_NOT_TR"; return false; }
+        if (normTeam != "CT" && normTeam != "T") { LastStartFailure = "PREPARED_ROUTE_UNSUPPORTED_TEAM"; return false; }
+
+        if (_sessionsByRoundAndSlot.TryGetValue((roundId, rawSlot), out var existingSlotSession))
+        {
+            bool allowNeuralRedirect = existingSlotSession.IsFinished
+                && string.Equals(existingSlotSession.CompletionReason, "NEURAL_SAFE_REDIRECT", StringComparison.OrdinalIgnoreCase);
+            if (!allowNeuralRedirect) { LastStartFailure = "EXISTING_SESSION"; return false; }
+        }
+        int roundSessionCount = GetSessionsForRound(roundId).Count(s => !s.IsFinished);
+        if (roundSessionCount >= LeaseManager.MaxConcurrentLeases) { LastStartFailure = "MAX_CONCURRENT_LEASES"; return false; }
+        if (!isOpeningPhase || isBombPlanted) { LastStartFailure = "NOT_OPENING_PHASE"; return false; }
+        if (!OpeningRouteCanaryAllowlist.IsAllowlisted(normTeam, preparedRoute.TargetSpotId))
+        {
+            LastStartFailure = "SPOT_NOT_ALLOWLISTED";
+            return false;
+        }
+        if (float.IsNaN(startX) || float.IsNaN(startY) || float.IsNaN(startZ))
+        {
+            LastStartFailure = "NAN_COORDINATES";
+            return false;
+        }
+
+        var wpsCopy = preparedRoute.Waypoints
+            .Select(w => new RouteWaypoint { Name = w.Name, X = w.X, Y = w.Y, Z = w.Z })
+            .ToList();
+        var transCopy = preparedRoute.TransitionWaypoints.ToList();
+
+        // Verifica que os waypoints clonados preservam exatamente o hash da rota preparada.
+        string boundSeqHash = PreparedNeuralRouteBuilder.ComputeWaypointSequenceSha256(wpsCopy, transCopy);
+        if (!string.Equals(boundSeqHash, preparedRoute.WaypointSequenceSha256, StringComparison.Ordinal)
+            || wpsCopy.Count != preparedRoute.Waypoints.Count)
+        {
+            LastStartFailure = "PREPARED_ROUTE_BINDING_HASH_MISMATCH";
+            return false;
+        }
+
+        double expSec = preparedRoute.ExpectedDuration.TotalSeconds;
+        double knifeFrac = expSec > 0.0 ? Math.Clamp(preparedRoute.KnifeAllowedUntil / expSec, 0.1, 0.9) : 0.64;
+        int knifeStartTick = tick;
+        int threatLineTick = tick + Math.Max(1, (int)Math.Round(expSec * Math.Min(0.85, knifeFrac + 0.10) * 64.0));
+        int firstPossibleContactTick = tick + Math.Max(2, (int)Math.Round(expSec * Math.Min(0.95, knifeFrac + 0.16) * 64.0));
+        int weaponSwitchTick = tick + Math.Max(1, (int)Math.Round(preparedRoute.KnifeAllowedUntil * 64.0));
+        if (weaponSwitchTick >= threatLineTick)
+        {
+            weaponSwitchTick = Math.Max(knifeStartTick, threatLineTick - 16);
+        }
+
+        var suggestion = new OpeningRouteSuggestion
+        {
+            RoundId = roundId,
+            PlayerSlot = playerPseudonym,
+            RawSlot = rawSlot,
+            Team = normTeam,
+            Role = role,
+            SpawnBucket = SpawnBucketClassifier.Classify(normTeam, startX, startY, startZ),
+            TargetSpot = preparedRoute.TargetSpotId,
+            TargetSector = preparedRoute.TargetSector,
+            RouteId = preparedRoute.RouteId,
+            RouteVariant = "PREPARED_NEURAL_ROUTE",
+            AllowedCorridor = preparedRoute.AllowedCorridor,
+            ForbiddenCorridors = new List<string>(preparedRoute.ForbiddenCorridors),
+            OrderedWaypoints = wpsCopy,
+            TransitionWaypoints = transCopy,
+            WeaponReadyWaypoint = preparedRoute.WeaponReadyWaypoint,
+            FirstThreatLine = preparedRoute.FirstThreatLine,
+            ExpectedDistance = preparedRoute.ExpectedDistance,
+            ExpectedArrivalSeconds = Math.Round(expSec, 2),
+            DeadlineSeconds = preparedRoute.DeadlineSeconds,
+            KnifeAllowedUntil = preparedRoute.KnifeAllowedUntil,
+            KnifeStartTick = knifeStartTick,
+            WeaponSwitchTick = weaponSwitchTick,
+            ThreatLineTick = threatLineTick,
+            FirstPossibleContactTick = firstPossibleContactTick,
+            FirstPreaimTarget = preparedRoute.FirstPreaimTarget,
+            ConflictGroup = preparedRoute.ConflictGroup,
+            PlannerControlActive = false,
+            UtilityDecisionPreserved = true,
+        };
+
+        return FinalizeAndRegisterSession(
+            roundId, rawSlot, playerPseudonym, normTeam, role, preparedRoute.TargetSpotId, suggestion,
+            startX, startY, startZ, tick, isOpeningPhase, hasC4, planTargetBombsite,
+            teammates, explicitStaggerMs, bombCarrierSlot,
+            isNeuralRedirect: true, diagnosticReplay: diagnosticReplay,
+            preparedRoute: preparedRoute,
+            candidateFinalSegmentApplied: preparedRoute.CandidateRouteApplied,
+            routeCertifiedCache: preparedRoute.SegmentCertification.AllCertified,
+            routeCertificationSummary: preparedRoute.RouteCertificationSummary,
+            out boundRoute);
+    }
+
+    private bool FinalizeAndRegisterSession(
+        int roundId,
+        int rawSlot,
+        string playerPseudonym,
+        string normTeam,
+        string role,
+        string targetSpotId,
+        OpeningRouteSuggestion suggestion,
+        float startX, float startY, float startZ,
+        int tick,
+        bool isOpeningPhase,
+        bool hasC4,
+        string planTargetBombsite,
+        IReadOnlyList<TeammatePositionSnapshot>? teammates,
+        int? explicitStaggerMs,
+        int? bombCarrierSlot,
+        bool isNeuralRedirect,
+        bool diagnosticReplay,
+        PreparedNeuralRoute? preparedRoute,
+        bool candidateFinalSegmentApplied,
+        bool routeCertifiedCache,
+        string routeCertificationSummary,
+        out BoundNeuralSessionRoute? boundRoute)
+    {
+        boundRoute = null;
         var schedule = ComputeStaggerSchedule(rawSlot, role, suggestion, startX, startY, startZ, tick, teammates, explicitStaggerMs);
         if (schedule.PlannedStaggerMs > 500)
         {
+            LastStartFailure = "STAGGER_TOO_LARGE";
             return false;
         }
 
@@ -881,40 +1278,110 @@ public sealed class OpeningRouteCanaryGuard
             RouteBombsite = GetRouteBombsite(targetSpotId, suggestion.TargetSector),
             BombsiteCompatible = !hasC4 || IsC4Compatible(targetSpotId, planTargetBombsite, role),
             BombPathPreserved = true,
+            IsNeuralRedirectSession = isNeuralRedirect,
+            IsDiagnosticNeuralReplay = diagnosticReplay,
+            CandidateFinalSegmentApplied = candidateFinalSegmentApplied,
+            RouteCertifiedBySegments = routeCertifiedCache,
+            RouteCertificationSummary = routeCertificationSummary,
+            PreparedRoute = preparedRoute,
+            RouteVersion = preparedRoute?.RouteVersion ?? string.Empty,
+            WaypointSequenceSha256 = preparedRoute?.WaypointSequenceSha256 ?? string.Empty,
+            CandidateRouteSha256 = preparedRoute?.CandidateRouteSha256 ?? string.Empty,
+            RouteSource = preparedRoute?.RouteSource ?? string.Empty,
+            RouteBuilder = preparedRoute?.RouteBuilder ?? string.Empty,
+            BlockedAreas = preparedRoute?.BlockedAreas ?? Array.Empty<int>(),
+            BlockedEdges = preparedRoute?.BlockedEdges ?? Array.Empty<string>(),
+            RequiredDestinationDwellSeconds = isNeuralRedirect ? PositioningV3CtSingleAuthorityCoordinator.DestinationDwellSeconds : 0.0,
+            InitialNavDistanceToDestination = suggestion.ExpectedDistance > 0 ? suggestion.ExpectedDistance : initDist,
         };
 
-        int maxLeaseTicks = (int)Math.Ceiling(session.EffectiveDeadlineSeconds * 1.5 * 64.0) + 16;
-        if (!LeaseManager.TryAcquireLease(
-                roundId, rawSlot, playerPseudonym, normTeam, suggestion.RouteId,
-                tick, maxLeaseTicks, isOpeningPhase, Mode, originalState: null, out _, out _))
+        int neuralDwellExtraTicks = isNeuralRedirect
+            ? (int)Math.Ceiling(PositioningV3CtSingleAuthorityCoordinator.DestinationDwellSeconds * 64.0)
+            : 0;
+        int maxLeaseTicks = (int)Math.Ceiling(session.EffectiveDeadlineSeconds * 1.5 * 64.0) + 16 + neuralDwellExtraTicks;
+        // Marco 2B.10.17.4: o replay diagnostico nunca adquire lease de movimento
+        // (nem Canary nem neural autoritativo). Ele executa a mesma rota e o mesmo
+        // executor, mas sem autoridade contabilizada.
+        if (!diagnosticReplay)
         {
-            return false;
+            if (!LeaseManager.TryAcquireLease(
+                    roundId, rawSlot, playerPseudonym, normTeam, suggestion.RouteId,
+                    tick, maxLeaseTicks, isOpeningPhase, Mode, originalState: null, out _, out _))
+            {
+                LastStartFailure = "LEASE_ACQUIRE_FAILED";
+                return false;
+            }
         }
 
         session.StartedEventEmitted = true;
-        _records.Add(new CanaryTelemetryRecord
+        if (!diagnosticReplay)
         {
-            Round = roundId,
-            SessionId = session.SessionId,
-            ControllerId = session.ControllerId,
-            LeaseId = session.LeaseId,
-            EventType = "CANARY_SESSION_STARTED",
-            PlayerPseudonym = playerPseudonym,
-            Team = normTeam,
-            CanaryEnabled = true,
-            Authority = session.Authority,
-            ExecutorState = session.ExecutorState,
-            RouteId = suggestion.RouteId,
-            IntendedDestination = targetSpotId,
-            ActualPosition = new[] { startX, startY, startZ },
-            DispatchTick = tick,
-            LeaseActive = true,
-            LeaseOwner = "OPENING_ROUTE_PLANNER",
-            IsolationMode = LeaseManager.GetIsolationMode().ToString(),
-        });
+            _records.Add(new CanaryTelemetryRecord
+            {
+                Round = roundId,
+                SessionId = session.SessionId,
+                ControllerId = session.ControllerId,
+                LeaseId = session.LeaseId,
+                EventType = "CANARY_SESSION_STARTED",
+                PlayerPseudonym = playerPseudonym,
+                Team = normTeam,
+                CanaryEnabled = true,
+                Authority = session.Authority,
+                ExecutorState = session.ExecutorState,
+                RouteId = suggestion.RouteId,
+                IntendedDestination = targetSpotId,
+                ActualPosition = new[] { startX, startY, startZ },
+                DispatchTick = tick,
+                HasC4 = hasC4,
+                C4Compatible = session.BombsiteCompatible,
+                BombCarrierSlot = session.BombCarrierSlot,
+                CanaryIsBombCarrier = session.CanaryIsBombCarrier,
+                PlannedBombsite = session.PlannedBombsite,
+                AssignedRoute = suggestion.RouteId,
+                RouteBombsite = session.RouteBombsite,
+                BombsiteCompatible = session.BombsiteCompatible,
+                BombPathPreserved = session.BombPathPreserved,
+                LeaseActive = true,
+                LeaseOwner = "OPENING_ROUTE_PLANNER",
+                IsolationMode = LeaseManager.GetIsolationMode().ToString(),
+            });
+        }
 
-        _sessionsByRound.TryAdd(roundId, session);
+        if (isNeuralRedirect)
+        {
+            _sessionsByRound[roundId] = session;
+        }
+        else
+        {
+            _sessionsByRound.TryAdd(roundId, session);
+        }
         _sessionsByRoundAndSlot[(roundId, rawSlot)] = session;
+
+        if (preparedRoute != null)
+        {
+            string actualHash = PreparedNeuralRouteBuilder.ComputeWaypointSequenceSha256(
+                session.Route.OrderedWaypoints, session.Route.TransitionWaypoints);
+            boundRoute = new BoundNeuralSessionRoute
+            {
+                SessionId = session.SessionId,
+                RouteId = session.Route.RouteId,
+                RouteVersion = session.RouteVersion,
+                TargetSpotId = session.OriginalDestination,
+                WaypointCount = session.Route.OrderedWaypoints.Count,
+                WaypointSequenceSha256 = actualHash,
+                CandidateRouteSha256 = session.CandidateRouteSha256,
+                CandidateRouteApplied = session.CandidateFinalSegmentApplied,
+                RouteSource = session.RouteSource,
+                RouteBuilder = session.RouteBuilder,
+                RouteCertificationSummary = session.RouteCertificationSummary,
+                BlockedAreas = session.BlockedAreas,
+                BlockedEdges = session.BlockedEdges,
+                FirstWaypoint = preparedRoute.FirstWaypoint,
+                FinalWaypoint = preparedRoute.FinalWaypoint,
+                Waypoints = session.Route.OrderedWaypoints.ToArray(),
+            };
+        }
+
         return true;
     }
 
@@ -927,6 +1394,7 @@ public sealed class OpeningRouteCanaryGuard
             s.ExecutorState = CanaryExecutorState.Interrupted;
             s.CompletionReason = isHostileUtility ? "HOSTILE_UTILITY" : "DAMAGE_INTERRUPTION";
             AbortSession(s, s.CompletionReason, "CONTACT_INTERRUPTION", tick);
+            OnSessionTerminal?.Invoke(s, "INTERRUPTED", tick);
         }
     }
 
@@ -937,6 +1405,7 @@ public sealed class OpeningRouteCanaryGuard
             s.ExecutorState = CanaryExecutorState.Interrupted;
             s.CompletionReason = reason;
             AbortSession(s, reason, "TACTICAL_REDIRECT", tick);
+            OnSessionTerminal?.Invoke(s, "INTERRUPTED", tick);
         }
     }
 
@@ -967,16 +1436,26 @@ public sealed class OpeningRouteCanaryGuard
         return "PLAN_ROUTE_MISMATCH";
     }
 
-    public bool FinalizeActiveSession(int roundId, string reason, int tick = 0)
+    public bool FinalizeSessionForSlot(int roundId, int rawSlot, string reason, int tick, bool fireTerminalHook = true)
+    {
+        if (!_sessionsByRoundAndSlot.TryGetValue((roundId, rawSlot), out var s) || s.IsFinished || s.TerminalEventEmitted) return false;
+        string finalReason = string.IsNullOrWhiteSpace(reason) ? "NEURAL_REDIRECT" : reason;
+        s.ExecutorState = CanaryExecutorState.Interrupted;
+        AbortSession(s, finalReason, "TACTICAL_REDIRECT", tick);
+        RecordTick(s, tick, s.LastX, s.LastY, s.LastZ, Math.Max(0.0, (tick - s.StartTick) / 64.0), string.Empty, false, false, false, s.CanaryIsBombCarrier, s.BombsiteCompatible, finalReason, suppressTerminalHook: !fireTerminalHook);
+        return true;
+    }
+
+    public bool FinalizeActiveSession(int roundId, string reason, int tick = 0, bool fireTerminalHook = true)
     {
         bool any = false;
         string finalReason = string.IsNullOrWhiteSpace(reason) ? "CAPTURE_ENDED" : reason;
         foreach (var s in GetSessionsForRound(roundId))
         {
-            if (s.IsFinished) continue;
+            if (s.IsFinished || s.TerminalEventEmitted) continue;
             s.ExecutorState = CanaryExecutorState.Fallback;
             AbortSession(s, finalReason, finalReason, tick);
-            RecordTick(s, tick, s.LastX, s.LastY, s.LastZ, Math.Max(0.0, (tick - s.StartTick) / 64.0), string.Empty, false, false, false, s.CanaryIsBombCarrier, s.BombsiteCompatible, finalReason);
+            RecordTick(s, tick, s.LastX, s.LastY, s.LastZ, Math.Max(0.0, (tick - s.StartTick) / 64.0), string.Empty, false, false, false, s.CanaryIsBombCarrier, s.BombsiteCompatible, finalReason, suppressTerminalHook: !fireTerminalHook);
             any = true;
         }
         return any;
@@ -1167,6 +1646,25 @@ public sealed class OpeningRouteCanaryGuard
         var transitions = s.Route.TransitionWaypoints;
         bool hasTransitions = transitions != null && transitions.Count == wps.Count && transitions.Count > 0;
         var forbiddenAreas = GeometricTransitionCatalog.GetForbiddenNavAreasForCorridor(s.Route.AllowedCorridor);
+        if (s.PreparedRoute != null && s.PreparedRoute.BlockedAreas.Count > 0)
+        {
+            var union = new HashSet<int>(forbiddenAreas ?? (IReadOnlySet<int>)new HashSet<int>());
+            foreach (int a in s.PreparedRoute.BlockedAreas)
+            {
+                union.Add(a);
+            }
+            forbiddenAreas = union;
+        }
+        else if (s.CandidateFinalSegmentApplied)
+        {
+            // Coerencia rota<->executor sem depender de flag de ambiente: exclui o bolsao 1787.
+            var union = new HashSet<int>(forbiddenAreas ?? (IReadOnlySet<int>)new HashSet<int>());
+            foreach (int a in PositioningV3CandidateRouteCatalog.PreRegisteredNoEnterAreas)
+            {
+                union.Add(a);
+            }
+            forbiddenAreas = union;
+        }
 
         // Threat line e troca de arma antes do contato
         var tl = (hasTransitions && !string.IsNullOrEmpty(s.Route.WeaponReadyWaypoint.Name))
@@ -1209,41 +1707,114 @@ public sealed class OpeningRouteCanaryGuard
                 ? (finalUnreachableUpper ? Math.Max(0, wps.Count - 2) : Math.Max(0, wps.Count - 1))
                 : 0);
         bool currentStepIsFinal = !hasCanonical || (s.WaypointIndex >= 0 && s.WaypointIndex < canonSteps!.Count && canonSteps[s.WaypointIndex].IsFinalDestination);
-        bool withinDestRadius = s.WaypointIndex >= minWpIdxForDest && currentStepIsFinal && navValidFinal && navDistFinal <= DestinationRadiusUnits;
-        if (withinDestRadius)
+        double physDistFinal = Dist3(x, y, z, arrivalTargetWp.X, arrivalTargetWp.Y, arrivalTargetWp.Z);
+        s.LastPhysicalDistanceToDestination = Math.Round(physDistFinal, 1);
+        s.LastSpeedAtTarget = speed2D;
+
+        if (s.IsNeuralRedirectSession)
         {
-            s.DestinationDwellTicks++;
-            bool stableStopOnPoint = speed2D <= 15.0f && navDistFinal <= 32.0;
-            if (s.DestinationDwellTicks >= DestinationDwellMinTicks || stableStopOnPoint)
+            bool finalWpReached = s.WaypointIndex >= minWpIdxForDest && currentStepIsFinal && navValidFinal && navDistFinal <= DestinationRadiusUnits;
+            bool withinPhysicalTol = physDistFinal <= DestinationRadiusUnits;
+            bool speedCompatibleForDwell = speed2D <= MaxNeuralDwellSpeedUnitsPerSec;
+            // Incorporacao §6: NEURAL_DESTINATION_REACHED exige tolerancia fisica <= 135u E velocidade compativel com permanencia
+            if (withinPhysicalTol && speedCompatibleForDwell)
             {
-                s.WaypointIndex = wps.Count;
-                s.WaypointReachedTick = tick;
-                string arr = elapsedSec <= s.EffectiveDeadlineSeconds ? "ON_TIME" : "LATE";
-                return FinishAndRecord(s, CanaryExecutorState.DestinationReached, "ROUTE_COMPLETED", arr, tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4, true, false, "COMPLETED");
+                s.FinalWaypointReached |= finalWpReached;
+                s.PhysicalToleranceReached = true;
+                s.PathCompletedEmitted = true;
+                if (!s.DwellStartedTick.HasValue)
+                {
+                    s.DwellStartedTick = tick;
+                    if (string.Equals(s.Team, "T", StringComparison.OrdinalIgnoreCase))
+                        s.RecordTrArrivalMovement();
+                    s.ArrivalElapsedSeconds = elapsedSec;
+                    OnNeuralDwellStarted?.Invoke(s, tick, physDistFinal, navDistFinal, speed2D);
+                }
+                s.DestinationDwellTicks++;
+                double dwellSec = Math.Max(0.0, (tick - s.DwellStartedTick.Value) / 64.0);
+                s.DwellDurationSeconds = Math.Round(dwellSec, 3);
+                double reqDwell = s.RequiredDestinationDwellSeconds > 0.0
+                    ? s.RequiredDestinationDwellSeconds
+                    : PositioningV3CtSingleAuthorityCoordinator.DestinationDwellSeconds;
+                if (dwellSec >= reqDwell)
+                {
+                    s.DwellCompleted = true;
+                    s.DestinationEventObserved = true;
+                    s.WaypointIndex = wps.Count;
+                    s.WaypointReachedTick = tick;
+                    string arr = (s.ArrivalElapsedSeconds ?? elapsedSec) <= s.EffectiveDeadlineSeconds ? "ON_TIME" : "LATE";
+                    return FinishAndRecord(s, CanaryExecutorState.DestinationReached, "ROUTE_COMPLETED", arr, tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4, true, true, "COMPLETED");
+                }
+                s.ExecutorState = CanaryExecutorState.WaypointReached;
+                s.WaypointReachedTick ??= tick;
+                s.LastBlockCause = BlockCause.None;
+                RecordTick(s, tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4, true, "DWELL_AT_DESTINATION");
+                return new CanaryTickDecision
+                {
+                    CanaryControlling = true,
+                    Authority = "OPENING_ROUTE_PLANNER",
+                    ExecutorState = s.ExecutorState,
+                    CommandId = s.CommandId,
+                    PathLength = Math.Round(Math.Min(physDistFinal, double.IsFinite(navDistFinal) ? navDistFinal : physDistFinal), 1),
+                    CurrentWaypoint = arrivalTargetWp,
+                    WaypointChanged = false,
+                    DispatchReason = "DWELL_AT_DESTINATION",
+                    HoldingForStagger = false,
+                    ShouldSwitchToWeapon = true,
+                    KnifeAllowed = false,
+                    ForbiddenNavAreas = forbiddenAreas,
+                };
             }
-            s.ExecutorState = CanaryExecutorState.WaypointReached;
-            s.WaypointReachedTick = tick;
-            s.LastBlockCause = BlockCause.None;
-            RecordTick(s, tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4, true, "DWELL_AT_DESTINATION");
-            return new CanaryTickDecision
+            if (s.DwellStartedTick.HasValue)
             {
-                CanaryControlling = true,
-                Authority = "OPENING_ROUTE_PLANNER",
-                ExecutorState = s.ExecutorState,
-                CommandId = s.CommandId,
-                PathLength = Math.Round(navDistFinal, 1),
-                CurrentWaypoint = arrivalTargetWp,
-                WaypointChanged = false,
-                DispatchReason = "DWELL_AT_DESTINATION",
-                HoldingForStagger = false,
-                ShouldSwitchToWeapon = shouldSwitchWeapon,
-                KnifeAllowed = !shouldSwitchWeapon && !s.ThreatLineCrossed,
-                ForbiddenNavAreas = forbiddenAreas,
-            };
+                if (string.Equals(s.Team, "T", StringComparison.OrdinalIgnoreCase))
+                    s.ResetTrArrivalMovement();
+                string resetReason = !withinPhysicalTol ? "LEFT_PHYSICAL_TOLERANCE" : "SPEED_ABOVE_DWELL_LIMIT";
+                OnNeuralDwellReset?.Invoke(s, tick, physDistFinal, speed2D, resetReason);
+            }
+            s.DwellStartedTick = null;
+            s.ArrivalElapsedSeconds = null;
+            s.DestinationDwellTicks = 0;
+            s.DwellDurationSeconds = 0.0;
         }
         else
         {
-            s.DestinationDwellTicks = 0;
+            bool withinDestRadius = s.WaypointIndex >= minWpIdxForDest && currentStepIsFinal && navValidFinal && navDistFinal <= DestinationRadiusUnits;
+            if (withinDestRadius)
+            {
+                s.DestinationDwellTicks++;
+                bool stableStopOnPoint = speed2D <= 15.0f && navDistFinal <= 32.0;
+                if (s.DestinationDwellTicks >= DestinationDwellMinTicks || stableStopOnPoint)
+                {
+                    s.WaypointIndex = wps.Count;
+                    s.WaypointReachedTick = tick;
+                    string arr = elapsedSec <= s.EffectiveDeadlineSeconds ? "ON_TIME" : "LATE";
+                    return FinishAndRecord(s, CanaryExecutorState.DestinationReached, "ROUTE_COMPLETED", arr, tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4, true, false, "COMPLETED");
+                }
+                s.ExecutorState = CanaryExecutorState.WaypointReached;
+                s.WaypointReachedTick = tick;
+                s.LastBlockCause = BlockCause.None;
+                RecordTick(s, tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4, true, "DWELL_AT_DESTINATION");
+                return new CanaryTickDecision
+                {
+                    CanaryControlling = true,
+                    Authority = "OPENING_ROUTE_PLANNER",
+                    ExecutorState = s.ExecutorState,
+                    CommandId = s.CommandId,
+                    PathLength = Math.Round(navDistFinal, 1),
+                    CurrentWaypoint = arrivalTargetWp,
+                    WaypointChanged = false,
+                    DispatchReason = "DWELL_AT_DESTINATION",
+                    HoldingForStagger = false,
+                    ShouldSwitchToWeapon = shouldSwitchWeapon,
+                    KnifeAllowed = !shouldSwitchWeapon && !s.ThreatLineCrossed,
+                    ForbiddenNavAreas = forbiddenAreas,
+                };
+            }
+            else
+            {
+                s.DestinationDwellTicks = 0;
+            }
         }
 
         // Escalonamento de saída (stagger) sem mascarar deadline nem soltar bot para Utility AI
@@ -1300,7 +1871,7 @@ public sealed class OpeningRouteCanaryGuard
                 s.ExecutorState = CanaryExecutorState.WaypointReached;
                 s.WaypointIndex = wpIdxCopy;
                 advancedWaypoint = true;
-                if (s.RecoveryActive)
+                if (s.RecoveryActive && !s.IsNeuralRedirectSession)
                 {
                     s.RecoveryActive = false;
                     s.RecoverySucceeded = true;
@@ -1331,7 +1902,7 @@ public sealed class OpeningRouteCanaryGuard
                     s.ExecutorState = CanaryExecutorState.WaypointReached;
                     s.WaypointIndex++;
                     advancedWaypoint = true;
-                    if (s.RecoveryActive)
+                    if (s.RecoveryActive && !s.IsNeuralRedirectSession)
                     {
                         s.RecoveryActive = false;
                         s.RecoverySucceeded = true;
@@ -1356,9 +1927,162 @@ public sealed class OpeningRouteCanaryGuard
             targetWp = wps[^2];
         }
 
-        // Se Recovery A/B ou legacy estava ativo, verifica conclusão de recuperação
-        if (s.RecoveryActive && s.RecoveryWaypoint != null)
+        bool resetWaypointDistTracker = false;
+        if (s.IsNeuralRedirectSession &&
+            (s.LocalRecoveryState == LocalRecoveryState.ACTIVE_TO_RECOVERY_NODE ||
+             s.LocalRecoveryState == LocalRecoveryState.AWAITING_MAIN_ROUTE_PROGRESS))
         {
+            s.RecoveryActiveDurationMs = Math.Round(Math.Max(0.0, (tick - s.RecoveryStartTick) * (1000.0 / 64.0)), 2);
+            double actualRecDist = Math.Max(0.0, s.TraveledDistance - s.RecoveryStartTraveledDistance);
+            s.ActualRecoveryDistance = Math.Round(actualRecDist, 3);
+            var detourEval = PositioningV3LocalRecoveryPolicy.ComputeRecoveryDetourRatio(
+                actualRecDist,
+                s.ExpectedRecoveryNavDistance,
+                0.0);
+            s.RecoveryDetourRatio = detourEval.DetourRatio;
+
+            if (s.LocalRecoveryState == LocalRecoveryState.ACTIVE_TO_RECOVERY_NODE)
+            {
+                var preProgressCheck = PositioningV3LocalRecoveryPolicy.EvaluateActiveRecoveryProgress(
+                    LocalRecoveryState.ACTIVE_TO_RECOVERY_NODE,
+                    s.RecoveryActiveDurationMs,
+                    detourEval,
+                    mainRouteProgressProven: false,
+                    s.PostRecoveryBlockedDurationMs);
+                if (!preProgressCheck.ShouldContinue && !preProgressCheck.Completed)
+                {
+                    s.LocalRecoveryState = preProgressCheck.NextState;
+                    s.RecoveryActive = false;
+                    s.RecoveryWaypoint = null;
+                    s.RecoveryFailureReported = true;
+                    return FinishAndRecord(
+                        s, CanaryExecutorState.Fallback, preProgressCheck.FailureReason, "NOT_REACHED",
+                        tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4,
+                        true, true, "NEURAL_RECOVERY_FAILED");
+                }
+
+                if (advancedWaypoint)
+                {
+                    // Avancou waypoint na rota principal durante a manobra: conclui com progresso real comprovado
+                    s.RecoveryNodeReached = true;
+                    s.RecoveryActive = false;
+                    s.RecoveryWaypoint = null;
+                    s.LocalRecoveryState = LocalRecoveryState.AWAITING_MAIN_ROUTE_PROGRESS;
+                    s.RecoveryAwaitingMainAdvance = true;
+                    s.LastDispatchedWaypointIndex = -1;
+                    s.BlockedDurationMs = 0;
+                    resetWaypointDistTracker = true;
+                    s.RecoveryResumeRefTargetWpDist = s.RecoveryEntryTargetWpDist;
+                    var compEval = PositioningV3LocalRecoveryPolicy.EvaluateActiveRecoveryProgress(
+                        LocalRecoveryState.AWAITING_MAIN_ROUTE_PROGRESS,
+                        s.RecoveryActiveDurationMs,
+                        detourEval,
+                        mainRouteProgressProven: true,
+                        s.PostRecoveryBlockedDurationMs);
+                    if (!compEval.ShouldContinue && !compEval.Completed)
+                    {
+                        s.LocalRecoveryState = compEval.NextState;
+                        s.RecoveryAwaitingMainAdvance = false;
+                        s.RecoveryFailureReported = true;
+                        return FinishAndRecord(
+                            s, CanaryExecutorState.Fallback, compEval.FailureReason, "NOT_REACHED",
+                            tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4,
+                            true, true, "NEURAL_RECOVERY_FAILED");
+                    }
+                    s.LocalRecoveryState = LocalRecoveryState.COMPLETED;
+                    s.RecoveryAwaitingMainAdvance = false;
+                    s.RecoverySucceeded = true;
+                    s.RecoveryCompletionTick = tick;
+                    s.RecoveryResumedWaypoint = targetWp.Name;
+                    s.RootBlockCause = BlockCause.None;
+                    s.CurrentBlockState = BlockCause.None;
+                    s.LastBlockCause = BlockCause.None;
+                    OnNeuralLocalRecoveryCompleted?.Invoke(s, tick, targetWp, detourEval, s.RecoveryActiveDurationMs);
+                }
+                else if (s.RecoveryWaypoint != null)
+                {
+                    var (distToRecNode, validRecNode) = ComputeNavDistance(x, y, z, s.RecoveryWaypoint, forbiddenAreas);
+                    double physRecNode = Dist3(x, y, z, s.RecoveryWaypoint.X, s.RecoveryWaypoint.Y, s.RecoveryWaypoint.Z);
+                    bool movedEnough = tick > s.RecoveryStartTick && s.ActualRecoveryDistance >= 12.0;
+                    double recDeltaZ = Math.Abs(z - s.RecoveryWaypoint.Z);
+                    var botRecProj = NavMesh?.ProjectPoint(x, y, z, 120f);
+                    var targetRecProj = NavMesh?.ProjectPoint(s.RecoveryWaypoint.X, s.RecoveryWaypoint.Y, s.RecoveryWaypoint.Z, 120f);
+                    bool sameAreaArrival = botRecProj != null && targetRecProj != null
+                        && botRecProj.IsValid && targetRecProj.IsValid
+                        && botRecProj.AreaId == targetRecProj.AreaId
+                        && physRecNode <= (PositioningV3RecoveryNodeSelector.RecoveryNodeArrivalRadiusUnits + 12.0);
+                    bool tightNavArrival = validRecNode && double.IsFinite(distToRecNode)
+                        && distToRecNode <= PositioningV3RecoveryNodeSelector.RecoveryNodeArrivalRadiusUnits
+                        && physRecNode <= (PositioningV3RecoveryNodeSelector.RecoveryNodeArrivalRadiusUnits + 12.0);
+                    if (movedEnough
+                        && recDeltaZ <= NavMeshGraph.MaxOrdinaryDisjointLedgeStepUpUnits
+                        && (sameAreaArrival || tightNavArrival))
+                    {
+                        // Nao marca COMPLETED ao atingir _navnode; exige progresso subsequente comprovado na rota principal (Ajuste 1)
+                        var (refMainDist, refMainValid) = ComputeNavDistance(x, y, z, targetWp, forbiddenAreas);
+                        s.RecoveryResumeRefTargetWpDist = refMainValid && double.IsFinite(refMainDist)
+                            ? refMainDist
+                            : Dist3(x, y, z, targetWp.X, targetWp.Y, targetWp.Z);
+                        s.RecoveryNodeReached = true;
+                        s.RecoveryActive = false;
+                        s.RecoveryWaypoint = null;
+                        s.LocalRecoveryState = LocalRecoveryState.AWAITING_MAIN_ROUTE_PROGRESS;
+                        s.RecoveryAwaitingMainAdvance = true;
+                        s.LastDispatchedWaypointIndex = -1;
+                        s.BlockedDurationMs = 0;
+                        resetWaypointDistTracker = true;
+                        OnNeuralLocalRecoveryAwaitingMainProgress?.Invoke(s, tick, s.ActualRecoveryDistance, s.RecoveryActiveDurationMs);
+                    }
+                }
+            }
+            else if (s.LocalRecoveryState == LocalRecoveryState.AWAITING_MAIN_ROUTE_PROGRESS)
+            {
+                var (distToMainWp, validMainPath) = ComputeNavDistance(x, y, z, targetWp, forbiddenAreas);
+                bool mainRouteProgressProven = advancedWaypoint
+                    || s.WaypointIndex > s.RecoveryEntryWaypointIndex
+                    || (validMainPath
+                        && double.IsFinite(distToMainWp)
+                        && (s.RecoveryResumeRefTargetWpDist - distToMainWp) >= PositioningV3LocalRecoveryPolicy.MainRouteRecoveryResumeMinProgressUnits);
+
+                var postEval = PositioningV3LocalRecoveryPolicy.EvaluateActiveRecoveryProgress(
+                    LocalRecoveryState.AWAITING_MAIN_ROUTE_PROGRESS,
+                    s.RecoveryActiveDurationMs,
+                    detourEval,
+                    mainRouteProgressProven,
+                    s.PostRecoveryBlockedDurationMs);
+
+                if (!postEval.ShouldContinue && !postEval.Completed)
+                {
+                    s.LocalRecoveryState = postEval.NextState;
+                    s.RecoveryActive = false;
+                    s.RecoveryAwaitingMainAdvance = false;
+                    s.RecoveryFailureReported = true;
+                    return FinishAndRecord(
+                        s, CanaryExecutorState.Fallback, postEval.FailureReason, "NOT_REACHED",
+                        tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4,
+                        true, true, "NEURAL_RECOVERY_FAILED");
+                }
+
+                if (postEval.Completed)
+                {
+                    s.LocalRecoveryState = LocalRecoveryState.COMPLETED;
+                    s.RecoveryActive = false;
+                    s.RecoveryAwaitingMainAdvance = false;
+                    s.RecoverySucceeded = true;
+                    s.RecoveryCompletionTick = tick;
+                    s.RecoveryResumedWaypoint = targetWp.Name;
+                    s.BlockedDurationMs = 0;
+                    s.RootBlockCause = BlockCause.None;
+                    s.CurrentBlockState = BlockCause.None;
+                    s.LastBlockCause = BlockCause.None;
+                    resetWaypointDistTracker = true;
+                    OnNeuralLocalRecoveryCompleted?.Invoke(s, tick, targetWp, detourEval, s.RecoveryActiveDurationMs);
+                }
+            }
+        }
+        else if (s.RecoveryActive && s.RecoveryWaypoint != null)
+        {
+            // Fluxo legado (sessoes nao neurais 2B.8.x)
             var (distToOrigWp, _) = ComputeNavDistance(x, y, z, targetWp, forbiddenAreas);
             bool recoveredProgress = (s.LastDistToWaypoint - distToOrigWp) >= 12.0;
             bool recoveryTimedOut = (tick - s.RecoveryStartTick) >= 20;
@@ -1383,10 +2107,13 @@ public sealed class OpeningRouteCanaryGuard
         s.PathCreated = hasValidNavPath;
         s.CurrentPathLength = double.IsFinite(currDistToWp) ? Math.Round(currDistToWp, 1) : 0.0;
 
-        if (s.LastTrackedWaypointIndex != s.WaypointIndex)
+        if (s.LastTrackedWaypointIndex != s.WaypointIndex || resetWaypointDistTracker)
         {
             s.LastTrackedWaypointIndex = s.WaypointIndex;
             s.LastDistToWaypoint = currDistToWp;
+            s.BestDistToCurrentWaypoint = currDistToWp;
+            s.TicksWithoutNetProgress = 0;
+            s.LastRecoveryNodeName = string.Empty;
             s.BlockedDurationMs = 0;
         }
 
@@ -1395,6 +2122,16 @@ public sealed class OpeningRouteCanaryGuard
             : 0.0;
         s.LastProgressUnits = progressUnits;
         s.LastDistToWaypoint = currDistToWp;
+        if (double.IsFinite(currDistToWp) && currDistToWp <= s.BestDistToCurrentWaypoint - 12.0)
+        {
+            s.BestDistToCurrentWaypoint = currDistToWp;
+            s.TicksWithoutNetProgress = 0;
+        }
+        else if (double.IsFinite(currDistToWp))
+        {
+            if (s.BestDistToCurrentWaypoint == double.MaxValue) s.BestDistToCurrentWaypoint = currDistToWp;
+            s.TicksWithoutNetProgress++;
+        }
 
         // Bloqueio exige evidência contínua + separação rigorosa de causas (sem falso bloqueio por aliado nem sobrescrever RootBlockCause)
         bool navInvalid = !hasValidNavPath || float.IsNaN(x) || float.IsNaN(activeNavWp.X) || Math.Abs(z - activeNavWp.Z) > 260f;
@@ -1412,8 +2149,14 @@ public sealed class OpeningRouteCanaryGuard
         double tickScale = Math.Max(0.20, tickIntervalMs / 62.5);
         double minProgressTick = 1.5 * tickScale;
         double minStepTick = 2.5 * tickScale;
+        // Marco 2B.10.24E: em sessoes neurais, oscilacao lateral contra mureta/quina (ex: NavArea 743 -> 724)
+        // produz velocidade XY alta com zero progresso liquido; detectar apos 32 ticks (0.5s) para acionar recovery util.
+        bool lateralNoProgressStall = s.IsNeuralRedirectSession &&
+                                      pastMovementGrace &&
+                                      s.TicksWithoutNetProgress >= 32 &&
+                                      progressUnits < 0.35;
         bool lackOfProgress = !s.TransitionExecutor.StepUpJumpInProgress &&
-                              (navInvalid || (progressUnits < minProgressTick && stepDist < minStepTick && pastMovementGrace));
+                              (navInvalid || lateralNoProgressStall || (progressUnits < minProgressTick && stepDist < minStepTick && pastMovementGrace));
 
         // Atualiza distância até destino final e avalia Final Approach antes de qualquer fallback
         var finalDestWp = wps[^1];
@@ -1461,7 +2204,7 @@ public sealed class OpeningRouteCanaryGuard
             {
                 rootCause = BlockCause.TeammateCongestion;
             }
-            else if (speed2D < 15.0f)
+            else if (speed2D < 15.0f || lateralNoProgressStall)
             {
                 rootCause = BlockCause.StaticObstacle;
             }
@@ -1482,7 +2225,20 @@ public sealed class OpeningRouteCanaryGuard
                 ? BlockCause.PathRecalculation
                 : rootCause;
             s.LastBlockCause = s.RootBlockCause;
-            s.BlockedDurationMs += (int)Math.Round(tickIntervalMs);
+            int deltaBlockMs = (int)Math.Round(tickIntervalMs);
+            s.BlockedDurationMs += deltaBlockMs;
+            if (s.IsNeuralRedirectSession)
+            {
+                if (s.LocalRecoveryState == LocalRecoveryState.NOT_STARTED)
+                {
+                    s.PreRecoveryBlockedDurationMs = s.BlockedDurationMs;
+                }
+                else if (s.LocalRecoveryState == LocalRecoveryState.AWAITING_MAIN_ROUTE_PROGRESS ||
+                         s.LocalRecoveryState == LocalRecoveryState.COMPLETED)
+                {
+                    s.PostRecoveryBlockedDurationMs += deltaBlockMs;
+                }
+            }
 
             if (s.RootBlockCause == BlockCause.TeammateCongestion)
             {
@@ -1490,7 +2246,10 @@ public sealed class OpeningRouteCanaryGuard
                                                     s.Schedule.PredecessorSlot.HasValue &&
                                                     verifiedBlk.BlockerSlot == s.Schedule.PredecessorSlot;
                 s.VerifiedCongestionAllowanceSeconds = Math.Min(1.500, s.VerifiedCongestionAllowanceSeconds + (tickIntervalMs / 1000.0));
-                s.RecoveryAttempted = true;
+                if (!s.IsNeuralRedirectSession)
+                {
+                    s.RecoveryAttempted = true;
+                }
                 s.RecoveryActive = false;
                 s.RecoveryWaypoint = null;
                 s.RecoveryStrategy = isScheduledCanaryPredecessor ? "SCHEDULED_PREDECESSOR_WAIT" : "QUEUE_WAIT_FOR_PREDECESSOR";
@@ -1511,20 +2270,245 @@ public sealed class OpeningRouteCanaryGuard
             }
             else
             {
-                if (s.RootBlockCause == BlockCause.StaticObstacle &&
-                    s.BlockedDurationMs > 350 &&
-                    !s.RecoveryAttempted)
+                // Seção 9 (A Ramp TR): reconhecimento de aproximação em t_a_ramp_entry antes de fallback prematuro
+                double distToTarget = Dist3(x, y, z, targetWp.X, targetWp.Y, targetWp.Z);
+                if (s.WaypointIndex < wps.Count - 1 &&
+                    string.Equals(targetWp.Name, "t_a_ramp_entry", StringComparison.OrdinalIgnoreCase) &&
+                    distToTarget <= 95.0 &&
+                    s.BlockedDurationMs > 350)
+                {
+                    s.WaypointIndex++;
+                    s.LastDispatchedWaypointIndex = s.WaypointIndex;
+                    s.BlockedDurationMs = 0;
+                    s.RecoveryStrategy = "A_RAMP_APPROACH_ADVANCE";
+                    goto SkipBlockFallback;
+                }
+
+                if (s.IsNeuralRedirectSession)
+                {
+                    bool inActiveNeuralRecovery = s.LocalRecoveryState == LocalRecoveryState.ACTIVE_TO_RECOVERY_NODE ||
+                                                  s.LocalRecoveryState == LocalRecoveryState.AWAITING_MAIN_ROUTE_PROGRESS;
+                    if (!inActiveNeuralRecovery &&
+                        s.RootBlockCause == BlockCause.StaticObstacle &&
+                        s.BlockedDurationMs > 350)
+                    {
+                        if (s.LocalRecoveryAttemptCount >= PositioningV3LocalRecoveryPolicy.MaxLocalRecoveryAttemptsPerGrant ||
+                            s.LocalRecoveryState == LocalRecoveryState.COMPLETED)
+                        {
+                            s.LocalRecoveryAttemptCount++;
+                            var exhaustRes = OnNeuralLocalRecoveryEvaluating != null
+                                ? OnNeuralLocalRecoveryEvaluating(
+                                    s, tick, PositioningV3LocalRecoveryPolicy.AllowedRecoveryType, null,
+                                    -1.0, -1.0, s.PostRecoveryBlockedDurationMs, s.LocalRecoveryAttemptCount)
+                                : PositioningV3LocalRecoveryPolicy.EvaluatePreCheck(new LocalRecoveryPreCheckInput
+                                {
+                                    RuntimeRoundInstanceId = s.RoundId,
+                                    ScoreRoundId = s.RoundId,
+                                    BotSlot = s.RawSlot,
+                                    RecoveryType = PositioningV3LocalRecoveryPolicy.AllowedRecoveryType,
+                                    RecoveryAttemptIndex = s.LocalRecoveryAttemptCount,
+                                    RecoveryStartTick = tick,
+                                    PreRecoveryBlockedDurationMs = s.PostRecoveryBlockedDurationMs,
+                                    OriginalNeuralSpot = s.OriginalDestination,
+                                    OriginalRouteId = s.Route.RouteId
+                                });
+                            s.LocalRecoveryState = LocalRecoveryState.EXHAUSTED;
+                            s.RecoveryFailureReported = true;
+                            string exhaustReason = string.IsNullOrWhiteSpace(exhaustRes.FallbackReason)
+                                ? "NEURAL_LOCAL_RECOVERY_EXHAUSTED"
+                                : exhaustRes.FallbackReason;
+                            return FinishAndRecord(
+                                s, CanaryExecutorState.Fallback, exhaustReason, "NOT_REACHED",
+                                tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4,
+                                true, true, "NEURAL_LOCAL_RECOVERY_EXHAUSTED");
+                        }
+
+                        // Marco 2B.10.17.4 (§C): recovery node util obrigatorio. O no NAO pode ser o
+                        // primeiro centroide <42u (degenerado), deve ficar 48..600u, cruzar o edge
+                        // bloqueado e respeitar detour <= 1.20. Sem no util => fallback Utility.
+                        RouteWaypoint? recWp = null;
+                        string recType = "RECOVERY_UNAVAILABLE";
+                        double navStartToNode = -1.0;
+                        double navNodeToOrigWp = -1.0;
+                        if (NavMesh != null)
+                        {
+                            int blockedFrom = 0, blockedTo = 0;
+                            var pCur = NavMesh.ProjectPoint(x, y, z, PositioningV3SegmentCertifier.WaypointSnapUnits);
+                            var pTgt = NavMesh.ProjectPoint(targetWp.X, targetWp.Y, targetWp.Z, PositioningV3SegmentCertifier.WaypointSnapUnits);
+                            if (pCur.AreaId > 0 && pTgt.AreaId > 0 && pCur.AreaId != pTgt.AreaId)
+                            {
+                                var (edgeConnected, _, edgePath) =
+                                    NavMesh.FindShortestAreaPath(pCur.AreaId, pTgt.AreaId, forbiddenAreas, double.PositiveInfinity);
+                                if (edgeConnected && edgePath.Length >= 2)
+                                {
+                                    blockedFrom = edgePath[0];
+                                    blockedTo = edgePath[1];
+                                }
+                            }
+
+                            var selection = PositioningV3RecoveryNodeSelector.SelectRecoveryNode(
+                                x, y, z, targetWp, blockedFrom, blockedTo, NavMesh, forbiddenAreas);
+                            if (selection.HasUsefulNode && selection.Selected != null
+                                && !string.Equals(selection.Selected.Name, s.LastRecoveryNodeName, StringComparison.OrdinalIgnoreCase))
+                            {
+                                var node = selection.Selected;
+                                s.LastRecoveryNodeName = node.Name;
+                                recType = PositioningV3LocalRecoveryPolicy.AllowedRecoveryType;
+                                recWp = new RouteWaypoint
+                                {
+                                    Name = node.Name,
+                                    X = (float)node.X,
+                                    Y = (float)node.Y,
+                                    Z = (float)node.Z,
+                                };
+                                var (d1, v1) = ComputeNavDistance(x, y, z, recWp, forbiddenAreas);
+                                var (d2, v2) = ComputeNavDistance(recWp.X, recWp.Y, recWp.Z, targetWp, forbiddenAreas);
+                                navStartToNode = v1 && double.IsFinite(d1) ? d1 : -1.0;
+                                navNodeToOrigWp = v2 && double.IsFinite(d2) ? d2 : -1.0;
+                            }
+                            else
+                            {
+                                recType = PositioningV3RecoveryNodeSelector.NoUsefulNodeCode;
+                            }
+                        }
+
+                        s.LocalRecoveryAttemptCount++;
+                        s.RecoveryAttempted = true;
+                        int preBlockedMs = s.PreRecoveryBlockedDurationMs;
+
+                        LocalRecoveryPreCheckResult preRes;
+                        if (OnNeuralLocalRecoveryEvaluating != null)
+                        {
+                            preRes = OnNeuralLocalRecoveryEvaluating(
+                                s, tick, recType, recWp, navStartToNode, navNodeToOrigWp, preBlockedMs, s.LocalRecoveryAttemptCount);
+                        }
+                        else
+                        {
+                            var (origWpDist0, _) = ComputeNavDistance(x, y, z, targetWp, forbiddenAreas);
+                            preRes = PositioningV3LocalRecoveryPolicy.EvaluatePreCheck(new LocalRecoveryPreCheckInput
+                            {
+                                RuntimeRoundInstanceId = s.RoundId,
+                                ScoreRoundId = s.RoundId,
+                                BotSlot = s.RawSlot,
+                                RecoveryType = recType,
+                                RecoveryAttemptIndex = s.LocalRecoveryAttemptCount,
+                                RecoveryStartTick = tick,
+                                PreRecoveryBlockedDurationMs = preBlockedMs,
+                                OriginalNeuralSpot = s.OriginalDestination,
+                                OriginalRouteId = s.Route.RouteId,
+                                CurrentWaypointName = targetWp.Name,
+                                RecoveryNavMeshNodeName = recWp?.Name ?? string.Empty,
+                                RecoveryNodeValid = recWp != null && navStartToNode >= 0.0 && navNodeToOrigWp >= 0.0,
+                                RouteCertified = true,
+                                DestinationReachable = hasValidNavPath && double.IsFinite(origWpDist0),
+                                CurrentUtilitySectorCanonical = CanonicalSectorNormalizer.NormalizeSpotSector(s.OriginalDestination, s.OriginalSector),
+                                FrozenUtilitySectorCanonical = CanonicalSectorNormalizer.NormalizeSpotSector(s.OriginalDestination, s.OriginalSector),
+                                DynamicContextKnown = true,
+                                HasContact = hasContact,
+                                LastDamageTick = tookDamage ? tick : -1,
+                                LastHostileUtilityTick = hostileUtility ? tick : -1,
+                                InCombat = hasContact || tookDamage || hostileUtility,
+                                CurrentPlanRevision = 0,
+                                PlanRevisionAtGrant = 0,
+                                CurrentRoleRevision = 0,
+                                RoleRevisionAtGrant = 0,
+                                CurrentRole = s.Role,
+                                RoleAtGrant = s.Role,
+                                SpotOccupied = false,
+                                PortalInconsistent = false,
+                                QueueTimeoutCritical = false,
+                                RemainingRouteBudgetMs = Math.Max(0.0, (s.EffectiveDeadlineSeconds - elapsedSec) * 1000.0),
+                                RouteValid = hasValidNavPath,
+                                RoundEnded = false,
+                                KillSwitchActive = false,
+                                DwellStarted = s.DwellStartedTick.HasValue,
+                                ExpectedStartToNodeNavDistance = navStartToNode,
+                                ExpectedNodeToOrigWaypointNavDistance = navNodeToOrigWp
+                            });
+                        }
+
+                        if (!preRes.Allowed || recWp == null)
+                        {
+                            s.LocalRecoveryState = preRes.ResultState;
+                            s.RecoveryActive = false;
+                            s.RecoveryWaypoint = null;
+                            s.RecoveryFailureReported = true;
+                            string failReason = recWp == null
+                                ? PositioningV3RecoveryNodeSelector.NoUsefulNodeCode
+                                : (string.IsNullOrWhiteSpace(preRes.FallbackReason) ? "NEURAL_RECOVERY_UNSAFE" : preRes.FallbackReason);
+                            return FinishAndRecord(
+                                s, CanaryExecutorState.Fallback, failReason, "NOT_REACHED",
+                                tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4,
+                                true, true, "NEURAL_RECOVERY_REJECTED");
+                        }
+
+                        // Autorizado: separa historico pre-recovery do timer ativo de 1500ms (Ajuste 4)
+                        var (entryWpDist, entryWpValid) = ComputeNavDistance(x, y, z, targetWp, forbiddenAreas);
+                        s.RecoveryEntryTargetWpDist = entryWpValid && double.IsFinite(entryWpDist)
+                            ? entryWpDist
+                            : Dist3(x, y, z, targetWp.X, targetWp.Y, targetWp.Z);
+                        s.RecoveryEntryWaypointIndex = s.WaypointIndex;
+                        s.RecoveryEntryProgressUnits = s.InitialNavDistanceToDestination > 1.0 && s.LastNavDistanceToDestination >= 0.0
+                            ? Math.Clamp(1.0 - (s.LastNavDistanceToDestination / s.InitialNavDistanceToDestination), 0.0, 1.0)
+                            : 0.0;
+                        s.RecoveryStartTraveledDistance = s.TraveledDistance;
+                        s.ExpectedRecoveryNavDistance = preRes.ExpectedRecoveryNavDistance;
+                        s.RecoveryStartTick = tick;
+                        s.RecoveryActiveDurationMs = 0.0;
+                        s.PostRecoveryBlockedDurationMs = 0;
+                        s.BlockedDurationMs = 0;
+                        s.RepathCount++;
+                        s.LocalRecoveryState = LocalRecoveryState.ACTIVE_TO_RECOVERY_NODE;
+                        s.RecoveryActive = true;
+                        s.RecoveryDispatched = false;
+                        s.RecoveryNodeReached = false;
+                        s.RecoveryAwaitingMainAdvance = false;
+                        s.RecoveryStrategy = recType;
+                        s.RecoveryWaypoint = recWp;
+                        s.LastDistToWaypoint = navStartToNode;
+                    }
+                }
+                else if (s.RootBlockCause == BlockCause.StaticObstacle &&
+                         s.BlockedDurationMs > 350 &&
+                         !s.RecoveryAttempted)
                 {
                     s.RecoveryAttempted = true;
                     s.RepathCount++;
                     s.RecoveryActive = true;
                     s.RecoveryDispatched = false;
                     s.RecoveryStartTick = tick;
-                    s.RecoveryStrategy = "RECOVERY_B_REPATH_PROJECTED_WAYPOINT";
-                    s.RecoveryWaypoint = ProjectRecoveryWaypoint(targetWp);
+                    if (NavMesh != null && NavMesh.TryGetNextSteerTargetAlongPath(x, y, z, targetWp.X, targetWp.Y, targetWp.Z, out float steerX, out float steerY))
+                    {
+                        s.RecoveryStrategy = "RECOVERY_NAVMESH_NEXT_NODE";
+                        s.RecoveryWaypoint = ProjectRecoveryWaypoint(new RouteWaypoint { Name = $"{targetWp.Name}_navnode", X = steerX, Y = steerY, Z = z });
+                    }
+                    else
+                    {
+                        s.RecoveryStrategy = "RECOVERY_B_REPATH_PROJECTED_WAYPOINT";
+                        s.RecoveryWaypoint = ProjectRecoveryWaypoint(targetWp);
+                    }
+                    var (recStartDist, recStartValid) = ComputeNavDistance(x, y, z, s.RecoveryWaypoint, forbiddenAreas);
+                    s.LastDistToWaypoint = recStartValid && double.IsFinite(recStartDist)
+                        ? recStartDist
+                        : Dist3(x, y, z, s.RecoveryWaypoint.X, s.RecoveryWaypoint.Y, s.RecoveryWaypoint.Z);
                 }
 
-                if (s.BlockedDurationMs > 900)
+                // Seção 10 (Underpass TR): tolerância específica durante STEP_DOWN + ALIGN_CORRIDOR com velocidade > 0 e prazo amplo
+                bool stepDownGrace = transEval?.CurrentWaypoint != null &&
+                                     transEval.CurrentWaypoint.TransitionType == TransitionWaypointType.STEP_DOWN &&
+                                     transEval.CurrentWaypoint.MovementAction == TransitionMovementAction.ALIGN_CORRIDOR &&
+                                     s.PathCreated &&
+                                     speed2D > 5.0f &&
+                                     (s.EffectiveDeadlineSeconds - elapsedSec) > 5.0 &&
+                                     !hasContact;
+                bool neuralRecoveryRunning = s.IsNeuralRedirectSession &&
+                                             (s.LocalRecoveryState == LocalRecoveryState.ACTIVE_TO_RECOVERY_NODE ||
+                                              s.LocalRecoveryState == LocalRecoveryState.AWAITING_MAIN_ROUTE_PROGRESS);
+                int staticBlockLimitMs = s.IsNeuralRedirectSession
+                    ? PositioningV3LocalRecoveryPolicy.MaxBlockedDurationBeforeTerminalFallbackMs
+                    : (stepDownGrace ? 1600 : 900);
+
+                if (!neuralRecoveryRunning && s.BlockedDurationMs > staticBlockLimitMs)
                 {
                     return FinishAndRecord(s, CanaryExecutorState.Fallback, "CANARY_BLOCKED_FALLBACK", "NOT_REACHED", tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4, true, true, "FALLBACK");
                 }
@@ -1547,7 +2531,8 @@ public sealed class OpeningRouteCanaryGuard
         }
         SkipBlockFallback:
 
-        if (elapsedSec > s.EffectiveDeadlineSeconds * 1.5)
+        bool dwellingNeural = s.IsNeuralRedirectSession && s.DwellStartedTick.HasValue;
+        if (!dwellingNeural && elapsedSec > s.EffectiveDeadlineSeconds * 1.5)
         {
             return FinishAndRecord(s, CanaryExecutorState.Fallback, "TIMEOUT", "NOT_REACHED", tick, x, y, z, elapsedSec, activeWeapon, hasContact, tookDamage, hostileUtility, hasC4, true, true, "FALLBACK");
         }
@@ -1624,10 +2609,13 @@ public sealed class OpeningRouteCanaryGuard
         if (effDist <= 135.0)
         {
             s.FinalApproachActive = true;
-            s.DestinationDwellTicks++;
-            if (s.DestinationDwellTicks >= 2)
+            if (!s.IsNeuralRedirectSession)
             {
-                reachedFinalNow = true;
+                s.DestinationDwellTicks++;
+                if (s.DestinationDwellTicks >= 2)
+                {
+                    reachedFinalNow = true;
+                }
             }
             return true;
         }
@@ -1812,7 +2800,10 @@ public sealed class OpeningRouteCanaryGuard
         s.CompletionReason = reason;
         s.ArrivalStatus = arrivalStatus;
         s.AuthorityReturnTick = tick;
-        LeaseManager.ReleaseLeaseForSlot(s.RoundId, s.RawSlot, tick, reason);
+        if (!s.IsDiagnosticNeuralReplay)
+        {
+            LeaseManager.ReleaseLeaseForSlot(s.RoundId, s.RawSlot, tick, reason);
+        }
     }
 
     private CanaryTickDecision FinishAndRecord(
@@ -1860,7 +2851,8 @@ public sealed class OpeningRouteCanaryGuard
         bool hostileUtility,
         bool hasC4,
         bool c4Compatible,
-        string dispatchReason)
+        string dispatchReason,
+        bool suppressTerminalHook = false)
     {
         bool weaponReadyBeforeContact = !contact || s.WeaponReadyConfirmed || !activeWeapon.Contains("knife", StringComparison.OrdinalIgnoreCase);
         var wps = s.Route.OrderedWaypoints;
@@ -1896,9 +2888,12 @@ public sealed class OpeningRouteCanaryGuard
             evType = s.ExecutorState == CanaryExecutorState.DestinationReached
                 ? "COMPLETED"
                 : (s.ExecutorState == CanaryExecutorState.Interrupted ? "INTERRUPTED" : "ABORTED");
-            fireTerminalHook = true;
+            fireTerminalHook = !suppressTerminalHook;
         }
 
+        // Marco 2B.10.17.4: sessoes diagnosticas nao entram na contabilidade de Canary.
+        if (!s.IsDiagnosticNeuralReplay)
+        {
         _records.Add(new CanaryTelemetryRecord
         {
             Round = s.RoundId,
@@ -2033,6 +3028,7 @@ public sealed class OpeningRouteCanaryGuard
             ScheduledWaitMs = s.ScheduledWaitMs,
             RuntimeCongestionMs = s.RuntimeCongestionMs,
         });
+        }
         if (fireTerminalHook)
         {
             OnSessionTerminal?.Invoke(s, evType, tick);

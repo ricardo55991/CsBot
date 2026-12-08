@@ -869,7 +869,7 @@ public static class GeometricTransitionCatalog
                 MinimumForwardProgress = 8f, MaximumLateralError = 85f,
                 MovementAction = TransitionMovementAction.NONE,
                 TimeoutSeconds = 3.5,
-                NextWaypoint = "t_b_apps_house_staging",
+                NextWaypoint = "t_b_apps_house_staging_approach",
                 RequiredClearance = 56f,
             },
             new()
@@ -1699,9 +1699,20 @@ public sealed class GeometricTransitionExecutor
         }
 
         // Checa chegada e avanço estrito do sub-waypoint atual (sem usar raio genérico de 110u)
+        // Marco 2B.10.24D: para waypoints não-STEP_UP cujo Z nominal foi projetado no chão da NavMesh
+        // (ex.: t_a_ramp_mid Z=-215 vs chão NavMesh Z=-258.5), sincroniza a checagem vertical com o
+        // plano Z projetado da NavMesh sem relaxar STEP_UP nem tolerância entre andares.
         double dx = wp.X - x;
         double dy = wp.Y - y;
         double dzAbs = Math.Abs(wp.Z - z);
+        if (navMesh != null && wp.TransitionType != TransitionWaypointType.STEP_UP)
+        {
+            var wpGroundProj = navMesh.ProjectPoint(wp.X, wp.Y, wp.Z, 64f);
+            if (wpGroundProj.AreaId > 0)
+            {
+                dzAbs = Math.Min(dzAbs, Math.Abs(wpGroundProj.ProjectedZ - z));
+            }
+        }
         double dist2D = Math.Sqrt(dx * dx + dy * dy);
         double dist3D = Math.Sqrt(dx * dx + dy * dy + dzAbs * dzAbs);
 

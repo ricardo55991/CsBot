@@ -39,6 +39,9 @@ echo [*] Carregando mapa de_mirage e plugins de IA (aguarde ~15 segundos antes d
 echo [*] Servidor em execucao! Mantenha esta janela aberta enquanto estiver jogando.
 echo.
 
+set "OLLAMA_MODELS=R:\ollama-models"
+set "CSBOT_POSITIONING_SHADOW_DISABLED=true"
+
 "game\bin\win64\cs2.exe" -dedicated -insecure +sv_lan 1 -port 27016 +game_type 0 +game_mode 1 +map de_mirage +bot_quota 10 +bot_quota_mode fill +exec ai_competitive.cfg
 
 echo.

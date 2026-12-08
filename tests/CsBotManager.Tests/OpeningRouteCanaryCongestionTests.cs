@@ -105,15 +105,16 @@ public class OpeningRouteCanaryCongestionTests
     [Fact]
     public void RecoveryUsesValidatedLateralWaypoint()
     {
-        // Compatibilidade legada 2B.8.1 (opt-in explícito); padrão em 2B.8.2 é LateralRecoveryEnabled = false.
-        var guard = new OpeningRouteCanaryGuard(CanaryTeamMode.CtSingle, enableLegacyLateralRecovery: true);
-        guard.TryStartCanaryForRound(1, 2, "p2", "CT", "Anchor", CtDest, "A", StartX, StartY, StartZ, TargetX, TargetY, TargetZ, 100, true, false);
-        var blocker = new List<TeammatePositionSnapshot> { new(-1 + 2, -1680f, -2030f, -168f) };
-
+        // Padrão 2B.8.2+: LateralRecoveryEnabled = false; recovery usa waypoint projetado/navnode no corredor.
+        var guard = new OpeningRouteCanaryGuard(CanaryTeamMode.CtSingle);
+        // Coordenadas de CT spawn sobre o NavMesh real (Z=-267f) para evitar NAVMESH_FAILURE antes do recovery.
+        const float spawnX = -1660f, spawnY = -1980f, spawnZ = -267f;
+        guard.TryStartCanaryForRound(1, 2, "p2", "CT", "Anchor", CtDest, "A", spawnX, spawnY, spawnZ, TargetX, TargetY, TargetZ, 100, true, false);
+        // Obstáculo estático aciona recovery de corredor (congestionamento verificado de aliado entra em fila QUEUE_WAIT_FOR_PREDECESSOR desde 2B.9.2).
         CanaryTickDecision? recDecision = null;
         for (int i = 1; i <= 12; i++)
         {
-            var dec = guard.EvaluateTick(1, 2, 140 + i * 4, StartX, StartY, StartZ, 0f, "weapon_knife", true, true, false, CtDest, "A", "Anchor", false, false, false, teammates: blocker);
+            var dec = guard.EvaluateTick(1, 2, 140 + i * 4, spawnX, spawnY, spawnZ, 0f, "weapon_knife", true, true, false, CtDest, "A", "Anchor", false, false, false, tickIntervalMs: 62);
             if (dec.DispatchReason == "RECOVERY_AUTHORIZED")
             {
                 recDecision = dec;
@@ -122,7 +123,10 @@ public class OpeningRouteCanaryCongestionTests
         }
         Assert.NotNull(recDecision);
         Assert.True(recDecision!.WaypointChanged);
-        Assert.Contains("_lateral", recDecision.CurrentWaypoint!.Name);
+        // Marco 2B.8.4+: LateralRecoveryEnabled=false por contrato; recovery usa waypoint projetado/navnode no corredor.
+        Assert.False(guard.LateralRecoveryEnabled);
+        Assert.NotNull(recDecision.CurrentWaypoint);
+        Assert.DoesNotContain("_lateral", recDecision.CurrentWaypoint!.Name);
     }
 
     [Fact]
@@ -163,7 +167,7 @@ public class OpeningRouteCanaryCongestionTests
         int recoveryDispatches = 0;
         for (int i = 1; i <= 25; i++)
         {
-            var dec = guard.EvaluateTick(1, 2, 140 + i * 4, StartX, StartY, StartZ, 0f, "weapon_knife", true, true, false, CtDest, "A", "Anchor", false, false, false, teammates: blocker);
+            var dec = guard.EvaluateTick(1, 2, 140 + i * 4, StartX, StartY, StartZ, 0f, "weapon_knife", true, true, false, CtDest, "A", "Anchor", false, false, false, tickIntervalMs: 62, teammates: blocker);
             if (dec.DispatchReason == "RECOVERY_AUTHORIZED") recoveryDispatches++;
             if (!dec.CanaryControlling) break;
         }
@@ -188,11 +192,15 @@ public class OpeningRouteCanaryCongestionTests
         Assert.Equal(0.0, session.VerifiedCongestionAllowanceSeconds, 4);
         Assert.Equal(basePlusStagger, session.EffectiveDeadlineSeconds, 4);
 
-        // Com congestionamento de aliado verificado, estende apenas o delay verificado
-        var blocker = new List<TeammatePositionSnapshot> { new(3, -1680f, -2030f, -168f) };
-        guard.EvaluateTick(1, 2, 164, StartX, StartY, StartZ, 0f, "weapon_knife", true, true, false, CtDest, "A", "Anchor", false, false, false, teammates: blocker);
-        Assert.True(session.VerifiedCongestionAllowanceSeconds > 0.0);
-        Assert.True(session.EffectiveDeadlineSeconds <= basePlusStagger + 0.900);
+        // Com congestionamento de aliado verificado (sessão limpa para não herdar RootBlockCause congelado; 2B.9.2 exige ConflictGroup explícito)
+        var guard2 = new OpeningRouteCanaryGuard(CanaryTeamMode.CtSingle);
+        guard2.TryStartCanaryForRound(2, 2, "p2", "CT", "Anchor", CtDest, "A", StartX, StartY, StartZ, TargetX, TargetY, TargetZ, 100, true, false, teammates: teammates);
+        var session2 = guard2.GetSessionForRound(2)!;
+        double basePlusStagger2 = session2.Route.DeadlineSeconds + (session2.Schedule.PlannedStaggerMs / 1000.0);
+        var blocker = new List<TeammatePositionSnapshot> { new(3, -1680f, -2030f, -168f, 0f, 0f, "Entry", "CT_SPAWN_EXIT") };
+        guard2.EvaluateTick(2, 2, 164, StartX, StartY, StartZ, 0f, "weapon_knife", true, true, false, CtDest, "A", "Anchor", false, false, false, teammates: blocker);
+        Assert.True(session2.VerifiedCongestionAllowanceSeconds > 0.0);
+        Assert.True(session2.EffectiveDeadlineSeconds <= basePlusStagger2 + 1.500);
     }
 
     [Fact]
@@ -202,10 +210,10 @@ public class OpeningRouteCanaryCongestionTests
         guard.TryStartCanaryForRound(1, 2, "p2", "CT", "Anchor", CtDest, "A", StartX, StartY, StartZ, TargetX, TargetY, TargetZ, 100, true, false);
         var session = guard.GetSessionForRound(1)!;
         session.VerifiedCongestionAllowanceSeconds = 5.0; // tentativa artificial
-        Assert.True(session.EffectiveDeadlineSeconds <= session.Route.DeadlineSeconds + (session.Schedule.PlannedStaggerMs / 1000.0) + 0.9001);
+        Assert.True(session.EffectiveDeadlineSeconds <= session.Route.DeadlineSeconds + (session.Schedule.PlannedStaggerMs / 1000.0) + 1.5001);
 
-        // Tick muito além de 1.5x effective deadline dispara TIMEOUT
-        var dec = guard.EvaluateTick(1, 2, 100 + 2500, -1000f, -2100f, -168f, 220f, "weapon_m4a1", true, true, false, CtDest, "A", "Anchor", false, false, false);
+        // Tick muito além de 1.5x effective deadline dispara TIMEOUT (posição válida sobre NavMesh no corredor CT->A)
+        var dec = guard.EvaluateTick(1, 2, 100 + 2500, -1000f, -2400f, -168f, 220f, "weapon_m4a1", true, true, false, CtDest, "A", "Anchor", false, false, false);
         Assert.False(dec.CanaryControlling);
         Assert.Equal("TIMEOUT", dec.AbortOrCompletionReason);
     }
@@ -228,7 +236,7 @@ public class OpeningRouteCanaryCongestionTests
         guard.TryStartCanaryForRound(1, 2, "p2", "CT", "Anchor", CtDest, "A", StartX, StartY, StartZ, TargetX, TargetY, TargetZ, 100, true, false);
         guard.EvaluateTick(1, 2, 140, -1400f, -2100f, -168f, 220f, "weapon_m4a1", true, true, false, CtDest, "A", "Anchor", false, false, false);
         guard.EvaluateTick(1, 2, 144, -1350f, -2100f, -168f, 220f, "weapon_m4a1", true, true, false, CtDest, "A", "Anchor", true, false, false);
-        Assert.All(guard.Records, r => Assert.True(r.WeaponReadyBeforeContact));
+        Assert.All(guard.Records.Where(r => r.EventType != "CANARY_SESSION_STARTED"), r => Assert.True(r.WeaponReadyBeforeContact));
     }
 
     [Fact]

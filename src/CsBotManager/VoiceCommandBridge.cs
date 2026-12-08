@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
@@ -246,7 +247,7 @@ public class VoiceCommandBridge
         // 2. Comando de Recuo / Rotação Silenciosa
         if (lower.Contains("miou") || lower.Contains("recua") || lower.Contains("shift") || lower.Contains("rotaciona") || lower.Contains("gira"))
         {
-            string targetSite = lower.Contains("a") ? "A" : "B";
+            string targetSite = ResolveSilentRotateTargetSite(lower, activePlan.TacticName);
             _midRoundAdapter.TriggerSilentRotate(targetSite, teamBots);
             LastVoiceAction = $"Rotação silenciosa (Shift) ordenada para o Bombsite {targetSite}";
             HumanCommunicationLogger.RecordCommunication("VOICE", human.Team, roundNum, text, "BUILTIN_COMMAND", $"TriggerSilentRotate({targetSite})", 0.01);
@@ -480,5 +481,21 @@ public class VoiceCommandBridge
                 }
             });
         });
+    }
+
+    public static string ResolveSilentRotateTargetSite(string lowerCommand, string? currentTacticName)
+    {
+        if (Regex.IsMatch(lowerCommand, @"\b(pro\s+a|para\s+a|bomb\s*a|site\s*a|no\s+a|ir\s+a|vai\s+a)\b"))
+            return "A";
+        if (Regex.IsMatch(lowerCommand, @"\b(pro\s+b|para\s+b|bomb\s*b|site\s*b|no\s+b|ir\s+b|vai\s+b)\b"))
+            return "B";
+
+        string tacticUpper = (currentTacticName ?? string.Empty).ToUpperInvariant();
+        if (Regex.IsMatch(tacticUpper, @"\bA\b") && !Regex.IsMatch(tacticUpper, @"\bB\b"))
+            return "B";
+        if (Regex.IsMatch(tacticUpper, @"\bB\b") && !Regex.IsMatch(tacticUpper, @"\bA\b"))
+            return "A";
+
+        return "B";
     }
 }

@@ -1,4 +1,4 @@
-import urllib.request
+﻿import urllib.request
 import json
 import time
 
@@ -24,7 +24,7 @@ Responda APENAS um JSON valido no formato:
 }"""
 
 req_body = {
-    "model": "qwen2.5:3b",
+    "model": "lfm3:1.7b",
     "prompt": prompt,
     "stream": False,
     "format": "json",

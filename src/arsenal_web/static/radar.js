@@ -15,25 +15,26 @@
         scale: 5.0
     };
 
-    // 2. Principais Spots Táticos e Callouts da Mirage (para exibição no radar)
+    // 2. Principais Spots Táticos e Callouts da Mirage (calibrados por de_mirage.json / plant_zones)
     const MIRAGE_CALLOUTS = [
-        { name: "BOMBSITE A", x: -1090, y: -430, type: "site" },
-        { name: "BOMBSITE B", x: -1780, y: 505, type: "site" },
-        { name: "Ticket / CT", x: -1011, y: -2480, type: "ct" },
-        { name: "Jungle", x: -500, y: -1400, type: "mid" },
-        { name: "Conector", x: -820, y: -840, type: "mid" },
-        { name: "Janela (Window)", x: -1380, y: -540, type: "mid" },
-        { name: "Varanda / Short", x: -950, y: -1050, type: "mid" },
-        { name: "Underpass (Rato)", x: -720, y: -1020, type: "mid" },
-        { name: "Top Mid", x: -1500, y: -1300, type: "mid" },
-        { name: "Palácio", x: -350, y: -480, type: "a" },
-        { name: "Rampa A", x: -250, y: -200, type: "a" },
-        { name: "Van", x: -1800, y: 700, type: "b" },
-        { name: "Apartamentos B", x: -650, y: 650, type: "b" },
-        { name: "Mercado", x: -1700, y: -200, type: "b" },
-        { name: "Banco", x: -1300, y: 900, type: "b" },
-        { name: "Base CT", x: -1800, y: -2200, type: "base" },
-        { name: "Base TR", x: 800, y: -150, type: "base" }
+        { name: "BOMBSITE A", x: -450, y: -2100, type: "site" },
+        { name: "BOMBSITE B", x: -1850, y: 320, type: "site" },
+        { name: "Ticket / CT", x: -1021, y: -2489, type: "ct" },
+        { name: "Jungle", x: -1234, y: -1240, type: "mid" },
+        { name: "Cabecinha", x: -541, y: -1444, type: "a" },
+        { name: "Conector", x: -700, y: -980, type: "mid" },
+        { name: "Janela (Window)", x: -1200, y: -650, type: "mid" },
+        { name: "Varanda / Short", x: -903, y: 191, type: "mid" },
+        { name: "Underpass (Rato)", x: -1030, y: -429, type: "mid" },
+        { name: "Top Mid", x: 368, y: -223, type: "mid" },
+        { name: "Palácio", x: 120, y: -2200, type: "a" },
+        { name: "Rampa A", x: 320, y: -1590, type: "a" },
+        { name: "Van", x: -2100, y: 750, type: "b" },
+        { name: "Apartamentos B", x: -850, y: 620, type: "b" },
+        { name: "Mercado", x: -1800, y: -600, type: "b" },
+        { name: "Banco (Forest)", x: -2500, y: 320, type: "b" },
+        { name: "Base CT", x: -1750, y: -1780, type: "base" },
+        { name: "Base TR", x: 1220, y: -100, type: "base" }
     ];
 
     // 3. Estado Global do Radar
@@ -351,9 +352,9 @@
             }
         }
 
-        // Desenha primeiro os mortos (embaixo)
+        // Desenha primeiro os mortos apenas da equipe aliada (evita vazar abates de inimigos não avistados)
         for (const interp of state.interpolatedPlayers.values()) {
-            if (!interp.dto.is_alive) {
+            if (!interp.dto.is_alive && interp.dto.team === humanTeam) {
                 drawDeadPlayer(ctx, interp);
             }
         }
@@ -432,7 +433,7 @@
         const isEnemy = !isTeammate && p.team !== "SPEC";
 
         // Se for inimigo e não estiver 'spotted', não desenha (preserva realismo tático)
-        if (isEnemy && !p.is_spotted && !state.telemetry.is_warmup) {
+        if (isEnemy && !p.is_spotted) {
             return;
         }
 
@@ -560,11 +561,19 @@
                 "FULL_BUY": "FULL BUY",
                 "FORCE_BUY": "FORCE BUY",
                 "HALF_BUY": "HALF BUY",
-                "ECO": "ECO TOTAL"
+                "LIGHT_BUY": "LIGHT BUY",
+                "FULL_ECO": "ECO TOTAL",
+                "ECO": "ECO TOTAL",
+                "PISTOL_ROUND": "PISTOL ROUND",
+                "UNKNOWN_INCOMPLETE_BUY": "EM COMPRA"
             };
             const buyText = buyMap[data.buy_state] || data.buy_state;
             DOM.buyStatePill.textContent = buyText;
-            DOM.buyStatePill.className = `econ-pill ${data.buy_state.toLowerCase().replace('_', '-')}`;
+            DOM.buyStatePill.className = `econ-pill ${(data.buy_state || "full_buy").toLowerCase().replace(/_/g, '-')}`;
+        }
+
+        if (DOM.btnPause) {
+            DOM.btnPause.textContent = data.is_paused ? "▶️ Retomar Jogo" : "⏸️ Pausar Jogo";
         }
 
         if (DOM.teamCashText) {
@@ -778,9 +787,10 @@
             state.ws.onclose = () => {
                 state.wsConnected = false;
                 if (DOM.tickrateText) {
-                    DOM.tickrateText.textContent = "RECONECTANDO...";
+                    DOM.tickrateText.textContent = "FALLBACK HTTP";
                     DOM.tickrateText.style.color = "var(--accent-red)";
                 }
+                startHttpFallbackPolling();
                 setTimeout(connectWebSocket, 1500);
             };
 
@@ -789,8 +799,31 @@
             };
         } catch (e) {
             console.warn("[Radar WS] Falha ao instanciar WebSocket. Ativando fallback polling.");
+            startHttpFallbackPolling();
             setTimeout(connectWebSocket, 2500);
         }
+    }
+
+    let fallbackTimer = null;
+    function startHttpFallbackPolling() {
+        if (fallbackTimer) return;
+        fallbackTimer = setInterval(async () => {
+            if (state.wsConnected) {
+                clearInterval(fallbackTimer);
+                fallbackTimer = null;
+                return;
+            }
+            try {
+                const resp = await fetch('/api/radar/state');
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data && data.map) {
+                        state.telemetry = data;
+                        updateSidebar(data);
+                    }
+                }
+            } catch { }
+        }, 250);
     }
 
     // Envio de Comando Tático ao C# Bridge via WebSocket ou REST
@@ -865,7 +898,10 @@
             DOM.btnFlash.addEventListener('click', () => sendCommand("!flash"));
         }
         if (DOM.btnPause) {
-            DOM.btnPause.addEventListener('click', () => sendCommand("!pause"));
+            DOM.btnPause.addEventListener('click', () => {
+                const isPaused = !!(state.telemetry && state.telemetry.is_paused);
+                sendCommand(isPaused ? "!continue" : "!pause");
+            });
         }
 
         // 4. Inicia WebSocket e Loop de Renderização

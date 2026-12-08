@@ -50,6 +50,7 @@ public class OllamaIglService
     public MatchTelemetryLogger? TelemetryLogger { get; set; }
     public BotSystemConfig Config { get; set; } = BotSystemConfig.Default;
     public TacticalUtilityIglEngine UtilityEngine { get; } = new(BotSystemConfig.Default);
+    public TacticalDictionaryRetriever DictionaryRetriever { get; } = new();
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -74,6 +75,12 @@ public class OllamaIglService
         {
             Timeout = TimeSpan.FromSeconds(15.0)
         };
+    }
+
+    public OllamaIglService(HttpClient httpClient, BotSystemConfig? config = null)
+    {
+        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        if (config != null) Config = config;
     }
 
     public void RecordRoundResult(int roundNumber, CsTeam winner, string winReason, string? site, string tactic, RoundTempo tempo, string ctTacticId = "", string trTacticId = "", string attackedSite = "None", string firstCtDeathSector = "None", int survivingWinnersCount = 0)
@@ -304,20 +311,26 @@ public class OllamaIglService
 
     public async Task<bool> WarmUpModelAsync(CancellationToken cancellationToken = default)
     {
-        try
+        foreach (string modelToTry in new[] { Config.HumanClassifierPreferredModel, Config.HumanClassifierFallbackModel }.Where(m => !string.IsNullOrWhiteSpace(m)).Distinct())
         {
-            var pingPayload = new
+            try
             {
-                model = "qwen2.5:3b",
-                prompt = "ok",
-                stream = false,
-                keep_alive = -1,
-                options = new { num_predict = 1 }
-            };
-            var resp = await _httpClient.PostAsJsonAsync(OllamaEndpoint, pingPayload, cancellationToken);
-            return resp.IsSuccessStatusCode;
+                var pingPayload = new
+                {
+                    model = modelToTry,
+                    prompt = "ok",
+                    stream = false,
+                    think = !Config.OllamaDisableThinking,
+                    keep_alive = -1,
+                    options = new { num_predict = 1 }
+                };
+                var resp = await _httpClient.PostAsJsonAsync(OllamaEndpoint, pingPayload, cancellationToken);
+                if (resp.IsSuccessStatusCode)
+                    return true;
+            }
+            catch { }
         }
-        catch { return false; }
+        return false;
     }
 
     public async Task<(TacticalPlan CtPlan, TacticalPlan TrPlan)> GetConcurrentRoundDecisionsAsync(
@@ -434,32 +447,41 @@ public class OllamaIglService
             }
         }
 
-        // CAMADA 2: Classificador Ultrarrápido via Ollama (< 300ms, num_predict=32, temp=0.1)
-        try
+        // CAMADA 2: Classificador Ultrarrápido via Ollama (lfm3:1.7b -> qwen3:1.7b, think=false, format=json + Dicionário Vetorizado)
+        string mapName = mapProfileManager?.CurrentProfile?.MapName ?? "de_mirage";
+        var catalog = UtilityEngine.GetCatalogForMap(mapName);
+        var validIdList = team == CsTeam.CounterTerrorist
+            ? catalog.CtTactics.Select(t => t.TacticId).ToList()
+            : catalog.TrTactics.Select(t => t.TacticId).ToList();
+
+        var ranked = DictionaryRetriever.RankCandidates(mapName, team, humanCommandText);
+        double topVecScore = ranked.Count > 0 ? ranked[0].CosineScore : 0.0;
+        string prompt = DictionaryRetriever.BuildGuidedPrompt(mapName, team, humanCommandText, validIdList);
+
+        // Roteamento híbrido por confiança vetorial:
+        // Confiança alta (>= 0.25) -> lfm3:1.7b primeiro (mais rápido); frase muito indireta (< 0.25) -> qwen3:1.7b primeiro
+        string[] orderedModels = topVecScore >= Config.VectorConfidenceThresholdForFastModel
+            ? new[] { Config.HumanClassifierPreferredModel, Config.HumanClassifierFallbackModel }
+            : new[] { Config.HumanClassifierFallbackModel, Config.HumanClassifierPreferredModel };
+
+        foreach (string modelToTry in orderedModels.Where(m => !string.IsNullOrWhiteSpace(m)).Distinct())
         {
-            string mapName = mapProfileManager?.CurrentProfile?.MapName ?? "de_mirage";
-            var catalog = UtilityEngine.GetCatalogForMap(mapName);
-            string validIds = team == CsTeam.CounterTerrorist
-                ? string.Join(", ", catalog.CtTactics.Select(t => t.TacticId))
-                : string.Join(", ", catalog.TrTactics.Select(t => t.TacticId));
-
-            string prompt = $"Classifique a call de CS2 do jogador ({team}) no mapa {mapName}: \"{humanCommandText}\". " +
-                            $"Responda APENAS JSON: {{\"tactic_id\":\"ID\",\"target_site\":\"A|B|MID\"}} escolhendo 1 ID de: [{validIds}].";
-
-            foreach (string modelToTry in new[] { Config.HumanClassifierPreferredModel, Config.HumanClassifierFallbackModel }.Distinct())
+            try
             {
                 var requestBody = new
                 {
                     model = modelToTry,
+                    system = TacticalDictionaryRetriever.FixedClassifierSystemPrompt,
                     prompt = prompt,
                     stream = false,
                     format = "json",
+                    think = !Config.OllamaDisableThinking,
                     keep_alive = -1,
                     options = new
                     {
-                        temperature = 0.1,
-                        num_predict = 32,
-                        num_ctx = 512
+                        temperature = 0.0,
+                        num_predict = 48,
+                        num_ctx = 1024
                     }
                 };
 
@@ -468,12 +490,15 @@ public class OllamaIglService
 
                 var response = await _httpClient.PostAsJsonAsync(OllamaEndpoint, requestBody, cts.Token);
                 if (!response.IsSuccessStatusCode)
-                    continue; // Se qwen2.5:1.5b não estiver baixado (404), tenta imediatamente qwen2.5:3b!
+                    continue; // Se o modelo primário não estiver baixado (404), tenta imediatamente o fallback!
 
                 var content = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: cts.Token);
                 if (content.TryGetProperty("response", out var rawJsonProp))
                 {
                     string jsonText = CleanMarkdownJson(rawJsonProp.GetString() ?? string.Empty);
+                    if (string.IsNullOrWhiteSpace(jsonText))
+                        continue;
+
                     using var doc = JsonDocument.Parse(jsonText);
                     if (doc.RootElement.TryGetProperty("tactic_id", out var tacticIdProp))
                     {
@@ -500,10 +525,10 @@ public class OllamaIglService
                     }
                 }
             }
-        }
-        catch
-        {
-            // Se o Ollama estiver offline ou exceder o timeout curto, cai silenciosamente para a Camada 3
+            catch
+            {
+                // Timeout, erro de rede ou JSON inválido no modelo atual -> tenta o próximo modelo da cadeia
+            }
         }
 
         // CAMADA 3: Fallback instantâneo via UtilityEngine
@@ -540,12 +565,16 @@ public class OllamaIglService
         string teamTag = isCt ? "CT" : "TR";
         string decisionId = $"DEC-R{(internalRoundId > 0 ? internalRoundId : roundNumber):D2}-{teamTag}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
 
+        string activeTacticalModel = !string.IsNullOrWhiteSpace(Config.TacticalIglModel)
+            ? Config.TacticalIglModel
+            : Config.HumanClassifierFallbackModel;
+
         var callTelemetry = new IglCallTelemetry
         {
             DecisionId = decisionId,
             Side = teamTag,
             Endpoint = OllamaEndpoint,
-            Model = "qwen2.5:3b",
+            Model = activeTacticalModel,
             RequestStartUtc = DateTime.UtcNow
         };
 
@@ -637,10 +666,11 @@ Responda APENAS um JSON válido seguindo esta estrutura:
 
             var requestBody = new
             {
-                model = "qwen2.5:3b",
+                model = activeTacticalModel,
                 prompt = prompt,
                 stream = false,
                 format = "json",
+                think = !Config.OllamaDisableThinking,
                 keep_alive = -1,
                 options = new
                 {
@@ -656,6 +686,32 @@ Responda APENAS um JSON válido seguindo esta estrutura:
             };
 
             var response = await _httpClient.SendAsync(reqMsg, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound &&
+                !string.IsNullOrWhiteSpace(Config.HumanClassifierFallbackModel) &&
+                !string.Equals(activeTacticalModel, Config.HumanClassifierFallbackModel, StringComparison.OrdinalIgnoreCase))
+            {
+                activeTacticalModel = Config.HumanClassifierFallbackModel;
+                callTelemetry.Model = activeTacticalModel;
+                var fallbackRequestBody = new
+                {
+                    model = activeTacticalModel,
+                    prompt = prompt,
+                    stream = false,
+                    format = "json",
+                    think = !Config.OllamaDisableThinking,
+                    keep_alive = -1,
+                    options = new
+                    {
+                        temperature = 0.25,
+                        num_predict = 260
+                    }
+                };
+                using var fallbackReqMsg = new HttpRequestMessage(HttpMethod.Post, OllamaEndpoint)
+                {
+                    Content = JsonContent.Create(fallbackRequestBody)
+                };
+                response = await _httpClient.SendAsync(fallbackReqMsg, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            }
             connectSw.Stop();
             callTelemetry.ConnectMs = (float)connectSw.Elapsed.TotalMilliseconds;
             callTelemetry.HttpStatus = (int)response.StatusCode;

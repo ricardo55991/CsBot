@@ -1,0 +1,35 @@
+{
+  "artifact": "dwell_horizon_simulation",
+  "marco": "2B.10.5",
+  "nature": "REAL",
+  "scope": "PILOT",
+  "horizon_frames": 128,
+  "horizon_seconds": 8.0,
+  "future_step_frames": 4,
+  "spatial_tolerance_units": 180.0,
+  "primary_dwell_frames": 16,
+  "primary_dwell_seconds": 1.0,
+  "simulation": {
+    "8": {
+      "dwell_seconds": 0.5,
+      "supervised_rows": 3363,
+      "supervised_fraction": "3363/37938 (8.8645%)"
+    },
+    "16": {
+      "dwell_seconds": 1.0,
+      "supervised_rows": 3035,
+      "supervised_fraction": "3035/37938 (7.9999%)"
+    },
+    "24": {
+      "dwell_seconds": 1.5,
+      "supervised_rows": 2618,
+      "supervised_fraction": "2618/37938 (6.9007%)"
+    },
+    "32": {
+      "dwell_seconds": 2.0,
+      "supervised_rows": 2028,
+      "supervised_fraction": "2028/37938 (5.3456%)"
+    }
+  },
+  "selection_note": "Nenhum dwell foi fixado como definitivo. A escolha depende da cobertura das 53 classes e da estabilidade entre dwells, o que exige materializacao completa (nao autorizada neste marco)."
+}

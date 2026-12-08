@@ -32,23 +32,28 @@
     <None Update="MapProfiles\**\*.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TacticalCatalogs\**\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.31.0" />
   </ItemGroup>
 
-  <Target Name="DeployPlugin" AfterTargets="Build">
+  <Target Name="DeployPlugin" AfterTargets="Build" Condition="'$(SkipCsBotDeploy)' != 'true'">
     <ItemGroup>
       <PluginFiles Include="$(TargetDir)*.dll" />
       <PluginFiles Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
       <PluginFiles Include="$(TargetDir)*.json" />
       <NativeOnnxFiles Include="$(TargetDir)runtimes\win-x64\native\*.dll" Condition="Exists('$(TargetDir)runtimes\win-x64\native')" />
       <MapProfileFiles Include="$(TargetDir)MapProfiles\**\*.*" />
+      <TacticalCatalogFiles Include="$(TargetDir)TacticalCatalogs\**\*.*" />
     </ItemGroup>
     <Copy SourceFiles="@(PluginFiles)" DestinationFolder="H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(NativeOnnxFiles)" DestinationFolder="H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(MapProfileFiles)" DestinationFolder="H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\MapProfiles\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(TacticalCatalogFiles)" DestinationFolder="H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\TacticalCatalogs\" SkipUnchangedFiles="true" />
   </Target>
 
 </Project>

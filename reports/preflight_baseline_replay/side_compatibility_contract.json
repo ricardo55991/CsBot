@@ -1,0 +1,98 @@
+{
+  "artifact": "side_compatibility_contract",
+  "marco": "2B.10.5",
+  "nature": "REAL",
+  "authority": "spot.side do mirage_spot_catalog_v3.json",
+  "rules": {
+    "CT": {
+      "allowed_catalog_sides": [
+        "CT",
+        "ANY"
+      ],
+      "forbidden": [
+        "TR"
+      ]
+    },
+    "TR": {
+      "allowed_catalog_sides": [
+        "TR",
+        "ANY"
+      ],
+      "forbidden": [
+        "CT"
+      ]
+    }
+  },
+  "forbidden_rules": [
+    "CT -> catalog.side == TR",
+    "TR -> catalog.side == CT",
+    "SpotId.startswith('ct_') como autoridade de lado",
+    "SpotId.startswith('tr_') como autoridade de lado"
+  ],
+  "counts": {
+    "catalog_side_CT": 26,
+    "catalog_side_TR": 11,
+    "catalog_side_ANY": 16,
+    "ct_allowed_spots": 42,
+    "tr_allowed_spots": 27
+  },
+  "prefix_vs_side_conflicts": [],
+  "prefix_conflict_count": 0,
+  "unmapped_policy": "Sem candidato do lado correto dentro de 180 u: CurrentSpotId = UNMAPPED_POSITION. Nunca substituir pelo spot do lado oposto.",
+  "catalog_sha256": "8248adc181a6341929f5d916d9ea98322cc8e791156201f8015563a0d8b293f9",
+  "catalog_order_preserved": [
+    "b_short_pillar_hold_apps",
+    "b_short_pillar_bomb_control",
+    "b_forest_bench_hold_apps",
+    "b_forest_bench_bomb_site",
+    "b_van_behind_bomb_hold",
+    "b_van_behind_apps_hold",
+    "b_site_default_plant_box",
+    "ct_retake_b_kitchen_entry",
+    "ct_retake_b_market_window_site",
+    "ct_retake_b_market_window_tapete",
+    "ct_retake_b_door_exit_straight",
+    "ct_retake_b_door_exit_close_left",
+    "ct_retake_b_door_exit_right_short",
+    "tr_b_tapete_window_market_awp",
+    "tr_b_tapete_window_bomb_curve",
+    "tr_b_forest_hold_short",
+    "tr_b_forest_hold_market",
+    "ct_retake_a_market_to_ctspawn",
+    "ct_retake_a_vents_entry_jungle",
+    "ct_retake_a_mid_clear_under_window",
+    "ct_retake_a_jungle_entry_site",
+    "ct_retake_a_jungle_entry_stairs",
+    "ct_retake_a_stairs_clear_site",
+    "ct_retake_a_ticket_hold_ramp",
+    "ct_retake_a_ramp_clear_site",
+    "ct_retake_a_ramp_clear_sandwich",
+    "ct_retake_a_ramp_clear_tetris",
+    "a_firebox_ninja_hold",
+    "a_triple_box_hold",
+    "a_palace_balcony_tr",
+    "a_palace_deep_room",
+    "a_shadow_under_palace",
+    "mid_window_right_deep",
+    "mid_connector_top_stairs",
+    "mid_connector_bottom",
+    "mid_top_mid_boxes",
+    "mid_underground_sub",
+    "mid_catwalk_short",
+    "tr_b_apps_house_staging",
+    "tr_b_apps_kitchen_control",
+    "ct_b_edward_under_apps",
+    "ct_b_empty_pillar_jail",
+    "ct_b_short_arch_hold_mid",
+    "mid_window_left_awp",
+    "mid_chair_delpan_hold",
+    "mid_ladder_room_control",
+    "a_tetris_top_control",
+    "a_tetris_corner_ramp_palace",
+    "a_default_plant_headshot",
+    "tr_a_ramp_staging_wait",
+    "ct_retake_a_ramp_hold_sand_pit",
+    "mid_connector_top_hold_underpass",
+    "ct_a_sand_pit_under_palace_hold_caverna"
+  ]
+}

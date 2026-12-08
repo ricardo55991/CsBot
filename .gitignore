@@ -85,6 +85,13 @@ AUDITORIA_*.txt
 scratch/
 
 
+# --- Artefatos Voláteis de Hooks / Cache / Plugin de Debug ---
+.agents/audit/last_test_execution.json
+.agents/audit/raw_post_test_stdin.json
+.agents/cache/
+tools/human_debug/plugin/bin/
+tools/human_debug/plugin/obj/
+
 # --- Artefatos Pesados de Execução, Telemetria, Datasets e Treinamento ---
 *.jsonl
 *.parquet

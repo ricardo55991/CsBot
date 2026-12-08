@@ -42,7 +42,7 @@ Um servidor de CS2 opera a 64 ticks por segundo (~15.6 ms por tick). Nenhum mode
 
 | Camada | Tecnologia / Componente | Frequência de Execução | Responsabilidades |
 | :--- | :--- | :--- | :--- |
-| **Cérebro 1: Macro**<br>*(O Capitão / IGL)* | SLM Local via Ollama<br>(**Qwen 2.5 3B Instruct** Q4_K_M) | Apenas em **Eventos**<br>(Freeze Time, mortes críticas, plant/drop da C4, comando de voz) | Lê o estado do jogo (placar, economia, mortes, mapa), interpreta comandos do jogador e retorna um JSON estruturado com os papéis e metas de cada bot para a rodada ou situação. |
+| **Cérebro 1: Macro**<br>*(O Capitão / IGL)* | Pipeline em 3 Camadas:<br>1. Léxico C# (0.01ms)<br>2. **lfm3:1.7b** → **qwen3:1.7b** (`think: false`)<br>3. **qwen3.5:2b** + `TacticalUtilityIglEngine` | Apenas em **Eventos**<br>(Comandos humanos chat/voz, `!rejeitar`, decisões táticas) | Lê o estado do jogo (placar, economia, mortes, mapa), interpreta comandos do jogador em PT-BR e retorna JSON estruturado com `tactic_id` ou plano completo de papéis/metas sem travar o tick de 64Hz. |
 | **Cérebro 2: Micro**<br>*(O Soldado / Mecânica)* | Plugin C# (.NET) no **CounterStrikeSharp** + **BotControllerApi** / Heurísticas | A cada **Tick** (15.6 ms), latência < 1ms na CPU | Traduz as metas em movimentação física no NavMesh (`FollowPath`, `MoveToPoint`), arremesso parabólico de granadas, TraceRay, spray humanizado e strafes. |
 
 ---
@@ -56,8 +56,8 @@ Um servidor de CS2 opera a 64 ticks por segundo (~15.6 ms por tick). Nenhum mode
    - Ponte C# nativa para a Source 2 com suporte a `FollowPath`, `MoveToPoint`, controle de `WaitTimer` e injeção de inputs físicos.
 3. **cs2-WeaponPaints (`Nereziel`)**:
    - Plugin para CounterStrikeSharp que libera todas as skins, facas, luvas e agentes via servidor local com segurança através do banco MariaDB.
-4. **Ollama + Qwen 2.5 3B Instruct (Q4_K_M)**:
-   - Modelo de ~1.9 GB que roda confortavelmente na GPU com tempo de resposta de 200–400ms em modo estruturado (JSON Schema).
+4. **Ollama (`OLLAMA_MODELS=R:\ollama-models`) + `lfm3:1.7b` / `qwen3:1.7b` / `qwen3.5:2b`**:
+   - Modelos locais leves com `think: false` para classificação JSON de baixa latência (`lfm3:1.7b` primário, `qwen3:1.7b` fallback) e planejamento tático completo (`qwen3.5:2b`).
 5. **faster-whisper**:
    - Modelo Whisper (small/base int8) para transcrição de áudio via Push-to-Talk na GPU, capturando comandos em português brasileiro.
 6. **Arsenal Web UI & Launcher Unificado (FastAPI + Vanilla JS)**:

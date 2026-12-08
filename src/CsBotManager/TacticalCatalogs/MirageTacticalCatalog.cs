@@ -36,6 +36,12 @@ public sealed class MirageTacticalCatalog : IMapTacticalCatalog
                 matchedReason = "MirageLexical:FakeB_ExecA";
                 return true;
             }
+
+            // Guarda anti-ambiguidade: frases compostas com sinais de fake/simulação/split vão direto para a Camada 2 semântica
+            bool hasCompoundIntent = ContainsAny(text, "simula", "finge", "barulho", "atrai", "outro lado", "silenciosa", "cerca", "divide");
+            if (hasCompoundIntent)
+                return false;
+
             if (ContainsAny(text, "split b", "meio pro b", "l pro b", "catwalk b"))
             {
                 matchedTacticId = "TR_SPLIT_B_MID_TO_SHORT_CATWALK";
@@ -48,19 +54,19 @@ public sealed class MirageTacticalCatalog : IMapTacticalCatalog
                 matchedReason = "MirageLexical:SplitA";
                 return true;
             }
-            if (ContainsAny(text, "rush b", "exec b", "bora b", "entra b", "tapete", "apartamento"))
+            if (ContainsAny(text, "rush b", "exec b", "bora b", "entra b"))
             {
                 matchedTacticId = "TR_EXEC_B_APARTMENTS_RUSH";
                 matchedReason = "MirageLexical:ExecRushB";
                 return true;
             }
-            if (ContainsAny(text, "rush a", "exec a", "bora a", "entra a", "palacio", "palácio", "rampa a"))
+            if (ContainsAny(text, "rush a", "exec a", "bora a", "entra a"))
             {
                 matchedTacticId = "TR_EXEC_A_PALACE_RAMP_SPLIT";
                 matchedReason = "MirageLexical:ExecA";
                 return true;
             }
-            if (ContainsAny(text, "default", "padrao", "padrão", "lento", "controle", "calma", "espera"))
+            if (ContainsAny(text, "default", "padrao", "padrão", "lento", "calma"))
             {
                 matchedTacticId = "TR_SLOW_DEFAULT_MAP_CONTROL";
                 matchedReason = "MirageLexical:SlowDefault";
@@ -93,7 +99,7 @@ public sealed class MirageTacticalCatalog : IMapTacticalCatalog
                 matchedReason = "MirageLexical:HeavyB";
                 return true;
             }
-            if (ContainsAny(text, "reforça a", "reforca a", "pesado a", "caverna", "palacio", "palácio", "segura a"))
+            if (ContainsAny(text, "reforça a", "reforca a", "pesado a", "segura a"))
             {
                 matchedTacticId = "CT_2_1_2_HEAVY_PALACE_RAMP_A";
                 matchedReason = "MirageLexical:HeavyA";

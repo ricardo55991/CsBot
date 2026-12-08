@@ -8,6 +8,7 @@ using Xunit;
 
 namespace CsBotManager.Tests;
 
+[Collection("OnnxInferenceSerial")]
 public sealed class PositioningContextualV2Tests
 {
     private static readonly string RepoRoot = FindRepoRoot();

@@ -3,7 +3,7 @@
 [![.NET 10.0](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/)
 [![CounterStrikeSharp](https://img.shields.io/badge/CounterStrikeSharp-API%20v300+-blue.svg)](https://github.com/roflmuffin/CounterStrikeSharp)
 [![Source 2](https://img.shields.io/badge/Engine-Source%202-orange.svg)](https://www.counter-strike.net/)
-[![Ollama LLM](https://img.shields.io/badge/LLM-qwen2.5%3A3b-green.svg)](https://ollama.com/)
+[![Ollama LLM](https://img.shields.io/badge/LLM-lfm3%3A1.7b%20%7C%20qwen3%3A1.7b%20%7C%20qwen3.5%3A2b-green.svg)](https://ollama.com/)
 [![Status](https://img.shields.io/badge/Status-Production%20Ready-brightgreen.svg)]()
 
 > **CsBot** é um ecossistema de Inteligência Artificial Competitiva e Orgânica para o **Counter-Strike 2 (Source 2)** desenvolvido em C# sobre o framework **CounterStrikeSharp**. O sistema transforma bots nativos em companheiros de equipe e adversários inteligentes com leitura de jogo Tier-1, sem o uso de hacks ou scripts estáticos, integrando comandos de voz em tempo real e decisões estratégicas geradas por IA local.
@@ -13,7 +13,12 @@
 ## ⚡ Destaques da Arquitetura
 
 * **Controle Físico Real via NavMesh (64Hz):** Conexão direta com a engine via `BotControllerApi.dll`, eliminando o conflito com a IA nativa da Valve e operando com coordenadas tridimensionais reais, ângulos de pitch/yaw e stances táticas (`PASSIVE_HOLD`, `AGGRESSIVE_POKE`, `JIGGLE_INFO`, `ONE_AND_DONE`).
-* **Comandante IGL por LLM Local:** Tomada de decisão tática assíncrona com Ollama local (`qwen2.5:3b` via Vulkan/GPU), aliada a uma Pirâmide de Probabilidade (Tier 1 Padrão, Tier 2 Variações e Tier 3 Cheese Plays).
+* **Comandante IGL em 3 Camadas (Zero Travamento a 64Hz):**
+  - **Camada 1 (0.01 ms):** Roteador léxico em C# (`FastLexicalCommandRouter`) para comandos diretos (`!drop`, `!pos`, `!executar`, `!miou`, `!flash`, `!respawn`, calls padrão).
+  - **Camada 2 (Classificador Rápido Ollama, `think: false`):** **`lfm3:1.7b`** (primário pós-Camada 1, arquitetura híbrida) com failover automático para **`qwen3:1.7b`**.
+  - **Camada 3 (IGL Tático Profundo + Safety Net Determinístico):** **`qwen3.5:2b`** para planos completos (`!rejeitar` / `GetTacticalDecisionAsync`) + **`TacticalUtilityIglEngine`** determinístico como garantia inquebrável caso o Ollama esteja offline.
+* **Painel Tático da Mirage (2ª Tela — `http://localhost:8080/radar`):** Radar 2D em tempo real via WebSocket 20Hz (`abrir_radar.bat`), exibindo posições, cones de visão, callouts calibrados de `de_mirage`, tática ativa, cards de bots por slot/função e botões de ação rápida (`Executar`, `Miou`, `Pop-Flash`, `Pausar/Retomar`).
+* **Motor `PositioningV4` + `CombatThreatDetector` + Human Debug 5v5:** Formações CT/TR reais, detecção imediata de ameaças de combate, bloqueio de pulo de unstuck em chão plano/combate e suíte de debug humano (`Start/Stop/Restore/Collect_CsBot_HumanDebug.bat`) com sync automático de versão do CS2 (`1.42.0.1`).
 * **Ponte de Voz em Tempo Real (Voice IGL):** Listener HTTP local na porta `27080` com reconhecimento de voz via Whisper para comandos instantâneos por microfone (*"Executa"*, *"Miou"*, *"Banga meio"*, *"Me dá drop"*, *"Tô na cabine"*).
 * **Economia Determinística & Setup Double AWP:** Cálculo do Loss Bonus real ($1400 a $3400), trava de gastos em Eco, drops coordenados entre bots mantendo reserva segura ($2000), disciplina da C4 no freeze time, looting de rifles caídos e 35% de chance de Double AWP no CT rico.
 * **Comunicação Orgânica & Callouts:** Chat de equipe e rádio nativo sincronizados para contato visual, alerta instantâneo de rush (3+ inimigos em 3.5s), callout pós-morte com delay humano informando dano ("MUITO MIADO -82 HP") e audição de passos através da parede.
@@ -89,35 +94,34 @@ CsBot/
 - **.NET 10.0 SDK**
 - **Counter-Strike 2** instalado
 - **Servidor Dedicado Isolado** (ex: `H:\CS2_AI_Server`) com **Metamod:Source** e **CounterStrikeSharp**
-- **Ollama** com o modelo `qwen2.5:3b` baixado (`ollama run qwen2.5:3b`)
+- **Ollama (`>= v0.40.12`)** configurado com `OLLAMA_MODELS=R:\ollama-models` e os modelos:
+  ```powershell
+  ollama pull lfm3:1.7b
+  ollama pull qwen3:1.7b
+  ollama pull qwen3.5:2b
+  ```
 
 ### 2. Compilação do Plugin
-O projeto utiliza compilação orientada a compilador (*Compiler-Driven Development*). A compilação implanta automaticamente o binário na pasta de plugins do servidor:
+O projeto utiliza compilação orientada a compilador (*Compiler-Driven Development*). Para compilar sem sobrescrever automaticamente o servidor:
 
 ```powershell
-dotnet build src/CsBotManager/CsBotManager.csproj
+dotnet build src/CsBotManager/CsBotManager.csproj /p:SkipCsBotDeploy=true
 ```
 
-### 3. Inicialização do Servidor
-Execute o inicializador na raiz:
+### 3. Como Jogar (Fluxo Completo em 3 Passos)
+1. **Iniciar Servidor + IA + Voz + Radar:** execute `start_cs2_ai_server.bat` na raiz (sobe MariaDB, Ollama apontando para `R:\ollama-models` com warmup de `lfm3:1.7b`, cliente de voz Faster-Whisper, Painel Web/Radar na porta `8080` e servidor CS2 na porta `27016`).
+2. **Conectar no CS2:** execute `conectar_cs2.bat` ou digite no console do CS2:
+   ```text
+   connect 127.0.0.1:27016
+   ```
+3. **Segunda Tela (Opcional):** execute `abrir_radar.bat` para abrir o **Painel Tático da Mirage** (`http://localhost:8080/radar`) ou `abrir_arsenal_skins.bat` para o **Arsenal Web UI** (`http://localhost:8080`).
 
-```cmd
-start_cs2_ai_server.bat
-```
-
-No console do seu cliente CS2 Vanilla, conecte-se via:
-```text
-connect 127.0.0.1:27016
-```
-
-### 4. Personalização de Skins e Arsenal (Web UI)
-Para abrir o catálogo visual de facas, luvas e skins a qualquer momento:
-
-```cmd
-abrir_arsenal_skins.bat
-```
-
-O launcher verifica a conectividade com o MariaDB, sobe o backend FastAPI na porta `8080` e abre seu navegador padrão automaticamente. No CS2, basta digitar `!wp` no chat para sincronizar suas novas facas e pinturas instantaneamente.
+### 4. Sessões de Debug Humano (5v5 Espectador / Partida Normal)
+Para capturar telemetria forense limpa (com warmup de 120s no modo espectador 5v5, isolamento de `BotState` e sync automático da versão do CS2):
+- `Start_CsBot_HumanDebug.bat` — inicia sessão isolada de debug
+- `Stop_CsBot_HumanDebug.bat` — encerra e sela os logs em `H:\CS2_AI_Server\debug_sessions\`
+- `Collect_CsBot_HumanDebug.bat` — coleta artefatos da sessão
+- `Restore_CsBot_Baseline.bat` — restaura o baseline limpo do servidor
 
 ---
 

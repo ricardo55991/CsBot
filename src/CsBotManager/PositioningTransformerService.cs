@@ -94,6 +94,17 @@ public sealed class PositioningTransformerService : IDisposable
     public int InferenceTimeoutMs { get; set; } = PositioningTransformerContract.DefaultInferenceTimeoutMs;
     public int MaxPendingRequests { get; set; } = PositioningTransformerContract.DefaultMaxPendingRequests;
     public float MinConfidenceThreshold { get; set; } = 0.0f;
+
+    /// <summary>
+    /// MARCO 2B.10.4 §2 — quando habilitado, cada predição carrega os vetores completos
+    /// pós-máscara (state/sector/spot) e as máscaras aplicadas. Desligado por padrão para
+    /// preservar o caminho quente. Habilitado por <c>CSBOT_POSITIONING_JOINT_DECODER_STREAM=true</c>.
+    /// </summary>
+    public static bool CaptureFullProbabilityVectors { get; set; } =
+        string.Equals(
+            Environment.GetEnvironmentVariable("CSBOT_POSITIONING_JOINT_DECODER_STREAM"),
+            "true",
+            StringComparison.OrdinalIgnoreCase);
     public bool IsModelLoaded => _session != null && !_disposed;
     public bool WarmupStarted { get; private set; }
     public bool WarmupSuccess { get; private set; }
@@ -410,10 +421,144 @@ public sealed class PositioningTransformerService : IDisposable
                     continue;
                 }
 
+                long teamIdxVal = (input.TeamIdx.Length == b) ? input.TeamIdx[i] : 2L;
                 long stId = raw.FinalStateId[i];
+                // §3 — state head também passa a usar softmax pós-máscara, preservando OBJECTIVE/RETAKE.
+                float stateTop1 = 0f, stateTop2 = 0f, stateMargin = 0f;
+                int stateTop1Idx = -1, stateTop2Idx = -1;
+                bool captureVectors = CaptureFullProbabilityVectors;
+                bool StateOk(int idx) =>
+                    (idx != (int)PositioningStateKind.OBJECTIVE || input.ObjectiveEligible[i]) &&
+                    (idx != (int)PositioningStateKind.RETAKE || input.RetakeEligible[i]);
+                float[]? stateProbVec = captureVectors ? new float[PositioningTransformerContract.NeuralStateCount] : null;
+                bool[]? stateMaskVec = null;
+                if (raw.FinalStateLogits.Length >= (i + 1) * PositioningTransformerContract.NeuralStateCount)
+                {
+                    if (!ApplyMaskedSoftmax(
+                        raw.FinalStateLogits,
+                        i * PositioningTransformerContract.NeuralStateCount,
+                        PositioningTransformerContract.NeuralStateCount,
+                        StateOk,
+                        stateProbVec,
+                        out int maskedSt, out stateTop1, out stateTop2, out stateTop2Idx, out stateMargin))
+                    {
+                        Interlocked.Increment(ref _fallbackCount);
+                        preds[i] = new PositioningShadowPrediction { InputValid = true, InferenceSuccess = false, SaveFallbackActive = true, FallbackReason = "NEURAL_NO_VALID_CANDIDATE", LatencyMs = latMs };
+                        continue;
+                    }
+                    stId = maskedSt;
+                    stateTop1Idx = maskedSt;
+                    if (captureVectors)
+                    {
+                        stateMaskVec = new bool[PositioningTransformerContract.NeuralStateCount];
+                        for (int k = 0; k < stateMaskVec.Length; k++) stateMaskVec[k] = StateOk(k);
+                    }
+                }
+
                 long secTrId = raw.SectorTransitionId[i];
                 long nextSecId = raw.NextSectorId[i];
+                float secTop1 = 0f, secTop2 = 0f, secMargin = 0f;
+                int secTop1Idx = -1, secTop2Idx = -1;
+                bool SectorOk(int idx) =>
+                    !(teamIdxVal == 0L && idx == (int)NextSectorKind.T) &&
+                    !(teamIdxVal == 1L && idx == (int)NextSectorKind.CT);
+                float[]? sectorProbVec = captureVectors ? new float[5] : null;
+                bool[]? sectorMaskVec = null;
+                if (raw.NextSectorLogits.Length >= (i + 1) * 5)
+                {
+                    // §3 — sector preserva top1/top2/índices/margem (antes eram descartados).
+                    if (!ApplyMaskedSoftmax(
+                        raw.NextSectorLogits,
+                        i * 5,
+                        5,
+                        SectorOk,
+                        sectorProbVec,
+                        out int maskedSec, out secTop1, out secTop2, out secTop2Idx, out secMargin))
+                    {
+                        Interlocked.Increment(ref _fallbackCount);
+                        preds[i] = new PositioningShadowPrediction { InputValid = true, InferenceSuccess = false, SaveFallbackActive = true, FallbackReason = "NEURAL_NO_VALID_CANDIDATE", LatencyMs = latMs };
+                        continue;
+                    }
+                    nextSecId = maskedSec;
+                    secTop1Idx = maskedSec;
+                    if (captureVectors)
+                    {
+                        sectorMaskVec = new bool[5];
+                        for (int k = 0; k < 5; k++) sectorMaskVec[k] = SectorOk(k);
+                    }
+                }
+
+                // §6 Q1 — setor BRUTO (softmax irrestrito): mede a concentração dos logits
+                // antes de qualquer máscara de lado/time.
+                float[]? rawSectorProbVec = null;
+                int rawSecTop1Idx = -1;
+                float rawSecTop1 = 0f;
+                if (captureVectors && raw.NextSectorLogits.Length >= (i + 1) * 5)
+                {
+                    rawSectorProbVec = new float[5];
+                    if (!ApplyMaskedSoftmax(raw.NextSectorLogits, i * 5, 5, _ => true, rawSectorProbVec,
+                        out rawSecTop1Idx, out rawSecTop1, out _, out _, out _))
+                    {
+                        rawSectorProbVec = null;
+                        rawSecTop1Idx = -1;
+                        rawSecTop1 = 0f;
+                    }
+                }
+
                 long spotId = raw.SelectedSpotId[i];
+                float top1Prob = 0f, top2Prob = 0f, spotMargin = 0f;
+                int top1Idx = (int)spotId, top2Idx = -1;
+                float[]? spotProbVec = captureVectors ? new float[PositioningTransformerContract.CandidateSpotCount] : null;
+                bool[]? spotMaskVec = null;
+                bool spotCaptureOutOfRange = false;
+                if (raw.SpotLogits.Length >= (i + 1) * PositioningTransformerContract.CandidateSpotCount)
+                {
+                    int spotBase = i * PositioningTransformerContract.CandidateSpotCount;
+                    bool SpotOk(int idx) => input.CandidateMask[spotBase + idx] && _supervisedSpotMask[idx];
+                    if (!ApplyMaskedSoftmax(
+                        raw.SpotLogits,
+                        spotBase,
+                        PositioningTransformerContract.CandidateSpotCount,
+                        SpotOk,
+                        spotProbVec,
+                        out int maskedSpot, out top1Prob, out top2Prob, out top2Idx, out spotMargin))
+                    {
+                        Interlocked.Increment(ref _fallbackCount);
+                        preds[i] = new PositioningShadowPrediction { InputValid = true, InferenceSuccess = false, SaveFallbackActive = true, FallbackReason = "NEURAL_NO_VALID_CANDIDATE", LatencyMs = latMs };
+                        continue;
+                    }
+                    spotId = maskedSpot;
+                    top1Idx = maskedSpot;
+                    if (captureVectors)
+                    {
+                        spotMaskVec = new bool[PositioningTransformerContract.CandidateSpotCount];
+                        for (int k = 0; k < spotMaskVec.Length; k++) spotMaskVec[k] = SpotOk(k);
+                    }
+                }
+                else
+                {
+                    spotCaptureOutOfRange = captureVectors;
+                }
+
+                // §6 Q1 — spot BRUTO (softmax irrestrito sobre as 53 classes).
+                float[]? rawSpotProbVec = null;
+                int rawSpotTop1Idx = -1;
+                float rawSpotTop1 = 0f;
+                if (captureVectors && raw.SpotLogits.Length >= (i + 1) * PositioningTransformerContract.CandidateSpotCount)
+                {
+                    rawSpotProbVec = new float[PositioningTransformerContract.CandidateSpotCount];
+                    if (!ApplyMaskedSoftmax(raw.SpotLogits,
+                        i * PositioningTransformerContract.CandidateSpotCount,
+                        PositioningTransformerContract.CandidateSpotCount,
+                        _ => true, rawSpotProbVec,
+                        out rawSpotTop1Idx, out rawSpotTop1, out _, out _, out _))
+                    {
+                        rawSpotProbVec = null;
+                        rawSpotTop1Idx = -1;
+                        rawSpotTop1 = 0f;
+                    }
+                }
+
                 long transId = raw.TransitionId[i];
                 long trigId = raw.ExitTriggerId[i];
 
@@ -502,6 +647,49 @@ public sealed class PositioningTransformerService : IDisposable
                     Transition = (TransitionKind)transId,
                     ExitTrigger = (ExitTriggerKind)trigId,
                     ConfidenceByHead = conf,
+                    // §2 — brutos preservados, nunca sobrescritos
+                    RawStateHeadConfidence = conf.Length > PositioningTransformerContract.HeadIndexState ? conf[PositioningTransformerContract.HeadIndexState] : 0f,
+                    RawSectorHeadConfidence = conf.Length > PositioningTransformerContract.HeadIndexNextSector ? conf[PositioningTransformerContract.HeadIndexNextSector] : 0f,
+                    RawSpotHeadConfidence = conf.Length > PositioningTransformerContract.HeadIndexSpot ? conf[PositioningTransformerContract.HeadIndexSpot] : 0f,
+                    // §3 — pós-máscara nas três cabeças
+                    MaskedStateTop1Index = stateTop1Idx,
+                    MaskedStateTop2Index = stateTop2Idx,
+                    MaskedStateTop1Probability = stateTop1,
+                    MaskedStateTop2Probability = stateTop2,
+                    MaskedStateMargin = stateMargin,
+                    MaskedSectorTop1Index = secTop1Idx,
+                    MaskedSectorTop2Index = secTop2Idx,
+                    MaskedSectorTop1Probability = secTop1,
+                    MaskedSectorTop2Probability = secTop2,
+                    MaskedSectorMargin = secMargin,
+                    MaskedSpotTop1Index = top1Idx,
+                    MaskedSpotTop2Index = top2Idx,
+                    MaskedSpotTop1Probability = top1Prob,
+                    MaskedSpotTop2Probability = top2Prob,
+                    MaskedSpotMargin = spotMargin,
+                    // MARCO 2B.10.4 §2 — vetores completos pós-máscara (apenas em modo diagnóstico).
+                    MaskedStateProbabilities = spotCaptureOutOfRange ? null : stateProbVec,
+                    MaskedSectorProbabilities = spotCaptureOutOfRange ? null : sectorProbVec,
+                    MaskedSpotProbabilities = spotCaptureOutOfRange ? null : spotProbVec,
+                    StateEligibilityMask = spotCaptureOutOfRange ? null : stateMaskVec,
+                    SectorEligibilityMask = spotCaptureOutOfRange ? null : sectorMaskVec,
+                    SpotEligibilityMask = spotCaptureOutOfRange ? null : spotMaskVec,
+                    // §6 Q1 — vetores BRUTOS (antes das máscaras).
+                    RawSectorProbabilities = rawSectorProbVec,
+                    RawSpotProbabilities = rawSpotProbVec,
+                    RawSectorTop1Index = rawSecTop1Idx,
+                    RawSectorTop1Probability = rawSecTop1,
+                    RawSpotTop1Index = rawSpotTop1Idx,
+                    RawSpotTop1Probability = rawSpotTop1,
+                    ConfidenceSemanticUsedForThresholds = PositioningTransformerContract.ThresholdConfidenceSemantic,
+                    // Legados: espelham o spot
+                    Top1Probability = top1Prob,
+                    Top2Probability = top2Prob,
+                    Top1Index = top1Idx,
+                    Top2Index = top2Idx,
+                    SpotMargin = spotMargin,
+                    SectorMargin = secMargin,
+                    MarginSource = raw.SpotLogits.Length > 0 ? "MASKED_SOFTMAX" : "NO_SPOT_LOGITS",
                     SaveFallbackActive = true,
                     FallbackReason = "SAVE_FALLBACK_ACTIVE",
                     LatencyMs = latMs
@@ -519,6 +707,122 @@ public sealed class PositioningTransformerService : IDisposable
             if (lockAcquired) _sessionGate.Release();
             Interlocked.Decrement(ref _pendingRequests);
         }
+    }
+
+    public static bool ApplyMaskedArgmax(
+        float[] logits,
+        int offset,
+        int count,
+        Func<int, bool> isEligible,
+        out int bestIndex,
+        out float margin)
+    {
+        bestIndex = -1;
+        margin = 0f;
+        float bestVal = float.NegativeInfinity;
+        float secondVal = float.NegativeInfinity;
+        for (int idx = 0; idx < count; idx++)
+        {
+            float val = isEligible(idx) ? logits[offset + idx] : float.NegativeInfinity;
+            if (float.IsNegativeInfinity(val) || float.IsNaN(val)) continue;
+            if (val > bestVal)
+            {
+                secondVal = bestVal;
+                bestVal = val;
+                bestIndex = idx;
+            }
+            else if (val > secondVal)
+            {
+                secondVal = val;
+            }
+        }
+        if (bestIndex < 0) return false;
+        margin = float.IsNegativeInfinity(secondVal) ? 1.0f : (bestVal - secondVal);
+        return true;
+    }
+
+    public static bool ApplyMaskedSoftmaxMargin(
+        float[] logits,
+        int offset,
+        int count,
+        Func<int, bool> isEligible,
+        out int bestIndex,
+        out float top1Prob,
+        out float top2Prob,
+        out int top2Index,
+        out float margin)
+    {
+        return ApplyMaskedSoftmax(logits, offset, count, isEligible, null, out bestIndex, out top1Prob, out top2Prob, out top2Index, out margin);
+    }
+
+    /// <summary>
+    /// MARCO 2B.10.4 §2 — variante que materializa o vetor completo de probabilidades
+    /// pós-máscara (classes inelegíveis = 0.0f; soma = 1 sobre as elegíveis).
+    /// Mesma matemática de <see cref="ApplyMaskedSoftmaxMargin"/>: softmax estável (max-subtract)
+    /// restrito às classes elegíveis.
+    /// </summary>
+    public static bool ApplyMaskedSoftmax(
+        float[] logits,
+        int offset,
+        int count,
+        Func<int, bool> isEligible,
+        float[]? dest,
+        out int bestIndex,
+        out float top1Prob,
+        out float top2Prob,
+        out int top2Index,
+        out float margin)
+    {
+        bestIndex = -1;
+        top2Index = -1;
+        top1Prob = 0f;
+        top2Prob = 0f;
+        margin = 0f;
+        if (dest != null) Array.Clear(dest, 0, dest.Length);
+
+        float maxLogit = float.NegativeInfinity;
+        for (int idx = 0; idx < count; idx++)
+        {
+            if (!isEligible(idx)) continue;
+            float v = logits[offset + idx];
+            if (!float.IsNaN(v) && !float.IsInfinity(v) && v > maxLogit) maxLogit = v;
+        }
+        if (float.IsNegativeInfinity(maxLogit)) return false;
+
+        double sumExp = 0.0;
+        var probs = new double[count];
+        for (int idx = 0; idx < count; idx++)
+        {
+            if (!isEligible(idx)) continue;
+            float v = logits[offset + idx];
+            if (float.IsNaN(v) || float.IsInfinity(v)) continue;
+            double e = Math.Exp(v - maxLogit);
+            probs[idx] = e;
+            sumExp += e;
+        }
+        if (sumExp <= 0.0) return false;
+
+        for (int idx = 0; idx < count; idx++)
+        {
+            if (!isEligible(idx)) continue;
+            float p = (float)(probs[idx] / sumExp);
+            if (dest != null && idx < dest.Length) dest[idx] = p;
+            if (p > top1Prob)
+            {
+                top2Prob = top1Prob;
+                top2Index = bestIndex;
+                top1Prob = p;
+                bestIndex = idx;
+            }
+            else if (p > top2Prob)
+            {
+                top2Prob = p;
+                top2Index = idx;
+            }
+        }
+        if (bestIndex < 0) return false;
+        margin = top1Prob - top2Prob;
+        return true;
     }
 
     public PositioningRawParityOutputs RunRawOutputsForParity(PositioningShadowInferenceInput input)

@@ -1,0 +1,31 @@
+{
+  "artifact": "current_spot_vs_next_spot_analysis",
+  "marco": "2B.10.5",
+  "nature": "REAL",
+  "scope": "PILOT",
+  "rows_materialized": 37938,
+  "rows_with_next_target": 3035,
+  "next_equals_current": 0,
+  "next_equals_current_fraction": "0/3035 (0.0000%)",
+  "rows_with_entry_frame_at_or_before_label": 0,
+  "entry_offset_frames": {
+    "min": 4,
+    "p50": 48,
+    "p90": 100,
+    "max": 112
+  },
+  "dwell_frames": {
+    "min": 17,
+    "p50": 33,
+    "max": 125
+  },
+  "current_spot_mapped": "16304/37938",
+  "unmapped_current": 21634,
+  "semantics": {
+    "CurrentSpotId": "spot de lado compativel mais proximo no frame atual; contexto/diagnostico.",
+    "NextTacticalSpotId": "spot estavel futuro (entry_frame > label_frame) com dwell minimo; unico target da cabeca.",
+    "temporal_guarantee": "ESTRUTURAL: scan_spot_runs varre apenas frames > label_frame (passo 4) e pick_target so aceita runs medidos nesse futuro; NextTacticalSpotEntryFrame > label_frame por construcao.",
+    "origin_rule": "pick_target ignora o run do proprio CurrentSpotId SOMENTE quando o macro-setor do spot atual difere de next_sector (origem nao e destino). Quando o setor nao muda, o run do spot atual pode ser escolhido — nesse caso NextTacticalSpotId == CurrentSpotId e possivel.",
+    "next_equals_current_status": "MEDIDO, nao imposto: next_equals_current e contado em next_equals_current (0/3035)."
+  }
+}

@@ -93,7 +93,7 @@ public class TrGeometricPatch2B86Tests
     {
         var wps = GeometricTransitionCatalog.BuildTransitionsForTrRoute("B_APPS", "tr_b_apps_kitchen_control", -1111.7f, 687.0f, -80.0f);
         Assert.Contains(wps, w => w.Name == "t_b_house_entry");
-        Assert.Contains(wps, w => w.Name == "t_b_apps_house_staging");
+        Assert.Contains(wps, w => w.Name == "t_b_apps_house_staging_approach");
         Assert.Contains(wps, w => w.Name == "t_b_apps_kitchen_doorway");
         Assert.Contains(wps, w => w.Name == "t_b_apps_kitchen_hall");
     }
@@ -199,8 +199,10 @@ public class TrGeometricPatch2B86Tests
     [Fact]
     public void ContinuousJumpIsImpossible()
     {
+        // Marco 2B.8.10 (tr_step_up_stabilization_v1): AllowJumpPulse permitido exclusivamente em STEP_UP single-pulse com cooldown anti-jump-contínuo.
         var wps = GeometricTransitionCatalog.BuildTransitionsForTrRoute("A_PALACE", "a_palace_deep_room", -19.4f, -2060.0f, -36.0f);
-        Assert.All(wps, w => Assert.False(w.AllowJumpPulse));
+        Assert.All(wps.Where(w => w.TransitionType != TransitionWaypointType.STEP_UP), w => Assert.False(w.AllowJumpPulse));
+        Assert.All(wps.Where(w => w.AllowJumpPulse), w => Assert.Equal(TransitionMovementAction.STEP_UP_JUMP_PULSE, w.MovementAction));
     }
 
     [Fact]
@@ -220,7 +222,8 @@ public class TrGeometricPatch2B86Tests
             ("A_Palace", "A_PALACE", "a_palace_deep_room", "Palace", -19.4f, -2060.0f, -36.0f, "A"),
             ("A_Ramp", "A_RAMP", "tr_a_ramp_staging_wait", "Rampa A", 320.0f, -1590.0f, -168.0f, "A"),
             ("B_House", "B_APPS", "tr_b_apps_house_staging", "Apartamentos B", -764.4f, 522.1f, -77.0f, "B"),
-            ("B_Kitchen", "B_APPS", "tr_b_apps_kitchen_control", "Apartamentos B", -1111.7f, 687.0f, -80.0f, "B"),
+            // Marco 2B.9.9/2B.9.12 removeu tr_b_apps_kitchen_control da allowlist TR; usa tr_b_tapete_window_market_awp (allowlisted, mesmo corredor B_APPS/Kitchen).
+            ("B_Kitchen", "B_APPS", "tr_b_tapete_window_market_awp", "Apartamentos B", -1590.2f, 708.2f, -48.0f, "B"),
         };
 
         var byGroup = new Dictionary<string, object>();

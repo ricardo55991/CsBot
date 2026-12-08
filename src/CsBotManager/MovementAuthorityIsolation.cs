@@ -311,7 +311,8 @@ public static unsafe class NativeCcsBotLocomotionBridge
         float goalZ,
         bool forceRepath,
         bool isolateExternalBotState = true,
-        bool applyStepUpJumpImpulse = false)
+        bool applyStepUpJumpImpulse = false,
+        bool useInternalNavSteerFallback = true)
     {
         if (bot == null) return false;
         nint botHandle = bot.Handle;
@@ -325,8 +326,8 @@ public static unsafe class NativeCcsBotLocomotionBridge
                 controller.HasBeenControlledByPlayerThisRound = true;
             }
 
-            // Impede que o CCSBot entre em HuntState ou pânico de sniper durante a rota de abertura
-            bot.SafeTime = 25.0f;
+            // Mantem o bot atento a inimigos (SafeTime = 0 evita que passe reto por inimigos ao lado)
+            bot.SafeTime = 0.0f;
             bot.HasVisitedEnemySpawn = false;
             bot.IsEnemySniperVisible = false;
             bot.SawEnemySniperTimer.Duration = 0f;
@@ -378,7 +379,7 @@ public static unsafe class NativeCcsBotLocomotionBridge
                 float rawDx = goalX - pos.X;
                 float rawDy = goalY - pos.Y;
                 float rawDist2D = MathF.Sqrt(rawDx * rawDx + rawDy * rawDy);
-                if (isolateExternalBotState && rawDist2D > 120.0f && NavMeshGraph.Default != null &&
+                if (useInternalNavSteerFallback && isolateExternalBotState && rawDist2D > 120.0f && NavMeshGraph.Default != null &&
                     NavMeshGraph.Default.TryGetNextSteerTargetAlongPath(pos.X, pos.Y, pos.Z, goalX, goalY, goalZ, out float navX, out float navY))
                 {
                     steerX = navX;
@@ -895,9 +896,12 @@ public sealed class MovementAuthorityLeaseManager
 
         try
         {
-            restoreAction?.Invoke(lease);
-            lease.FallbackRestored = true;
-            _fallbackRestorations++;
+            if (!lease.FallbackRestored)
+            {
+                restoreAction?.Invoke(lease);
+                lease.FallbackRestored = true;
+                _fallbackRestorations++;
+            }
         }
         catch
         {
