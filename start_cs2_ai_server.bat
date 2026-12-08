@@ -42,7 +42,7 @@ echo.
 set "OLLAMA_MODELS=R:\ollama-models"
 set "CSBOT_POSITIONING_SHADOW_DISABLED=true"
 
-"game\bin\win64\cs2.exe" -dedicated -insecure +sv_lan 1 -port 27016 +game_type 0 +game_mode 1 +map de_mirage +bot_quota 10 +bot_quota_mode fill +exec ai_competitive.cfg
+"game\bin\win64\cs2.exe" -dedicated -insecure +sv_lan 1 -port 27016 +game_type 0 +game_mode 1 +map de_mirage +bot_quota 10 +bot_quota_mode fill +mp_spectators_max 4 +exec ai_competitive.cfg
 
 echo.
 echo [!] O servidor CS2 foi encerrado.
