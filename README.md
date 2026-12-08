@@ -13,9 +13,11 @@
 ## ⚡ Destaques da Arquitetura
 
 * **Controle Físico Real via NavMesh (64Hz):** Conexão direta com a engine via `BotControllerApi.dll`, eliminando o conflito com a IA nativa da Valve e operando com coordenadas tridimensionais reais, ângulos de pitch/yaw e stances táticas (`PASSIVE_HOLD`, `AGGRESSIVE_POKE`, `JIGGLE_INFO`, `ONE_AND_DONE`).
-* **Comandante IGL em 3 Camadas (Zero Travamento a 64Hz):**
-  - **Camada 1 (0.01 ms):** Roteador léxico em C# (`FastLexicalCommandRouter`) para comandos diretos (`!drop`, `!pos`, `!executar`, `!miou`, `!flash`, `!respawn`, calls padrão).
-  - **Camada 2 (Classificador Rápido Ollama, `think: false`):** **`lfm3:1.7b`** (primário pós-Camada 1, arquitetura híbrida) com failover automático para **`qwen3:1.7b`**.
+* **Comandante IGL em 3 Camadas + Dicionário Vetorizado (Zero Travamento a 64Hz):**
+  - **Camada 1 Cirúrgica (0.01 ms):** Roteador léxico em C# apenas para comandos explícitos/inequívocos (`!drop`, `!pos`, `!executar`, `!miou`, `!flash`, `!respawn`, `rush b`, `split a`, `fake a`, `2-1-2`), com guarda anti-ambiguidade (zero falso positivo).
+  - **Camada 2 Híbrida por Confiança Vetorial (`TacticalDictionaryRetriever` `< 0.5 ms` + `cs2_tactical_dictionary.json` multi-mapa + `think: false`):**
+    - Alta confiança vetorial (`top1 >= 0.25`) → **`lfm3:1.7b`** (primário, `20/20` em calls naturais PT-BR, `~570 ms` P50, `113 tok/s`).
+    - Frases muito indiretas/baixa confiança (`top1 < 0.25`) → **`qwen3:1.7b`** (`18/20` no Holdout Difícil), com failover mútuo.
   - **Camada 3 (IGL Tático Profundo + Safety Net Determinístico):** **`qwen3.5:2b`** para planos completos (`!rejeitar` / `GetTacticalDecisionAsync`) + **`TacticalUtilityIglEngine`** determinístico como garantia inquebrável caso o Ollama esteja offline.
 * **Painel Tático da Mirage (2ª Tela — `http://localhost:8080/radar`):** Radar 2D em tempo real via WebSocket 20Hz (`abrir_radar.bat`), exibindo posições, cones de visão, callouts calibrados de `de_mirage`, tática ativa, cards de bots por slot/função e botões de ação rápida (`Executar`, `Miou`, `Pop-Flash`, `Pausar/Retomar`).
 * **Motor `PositioningV4` + `CombatThreatDetector` + Human Debug 5v5:** Formações CT/TR reais, detecção imediata de ameaças de combate, bloqueio de pulo de unstuck em chão plano/combate e suíte de debug humano (`Start/Stop/Restore/Collect_CsBot_HumanDebug.bat`) com sync automático de versão do CS2 (`1.42.0.1`).

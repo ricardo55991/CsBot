@@ -71,9 +71,9 @@ Para sessões de debug forense isolado (5v5 Espectador com warmup de 120s ou Par
 
 ## 2. Guia de Comandos de Voz (Voice IGL & Microfone)
 
-O servidor possui uma ponte de reconhecimento de voz ativa na porta `27080` (`H:\CS2_AI_Server\voice_client\voice_igl_client.py`) conectada ao **Faster-Whisper** local e integrada à arquitetura IGL em **3 camadas**:
-- **Camada 1 (0.01 ms — C# Léxico):** comandos diretos (`Executa`, `Miou`, `Banga`, `Drop`, `Pos`, `Respawn`, `Pausar/Retomar`, `Nota`, calls padrão) executam instantaneamente sem HTTP.
-- **Camada 2 (Ollama Rápido — `lfm3:1.7b` → failover `qwen3:1.7b`, `think: false`):** frases livres em português são classificadas em JSON estruturado (`tactic_id` + `target_site`) em baixa latência.
+O servidor possui uma ponte de reconhecimento de voz ativa na porta `27080` (`H:\CS2_AI_Server\voice_client\voice_igl_client.py`) conectada ao **Faster-Whisper** local e integrada à arquitetura IGL em **3 camadas com dicionário multi-mapa (`cs2_tactical_dictionary.json`)**:
+- **Camada 1 Cirúrgica (0.01 ms — C# Léxico):** comandos diretos e inequívocos (`Executa`, `Miou`, `Banga`, `Drop`, `Pos`, `Respawn`, `Pausar/Retomar`, `Nota`, `rush b`, `split a`, `fake a`, `2-1-2`) executam instantaneamente sem HTTP e sem falsos positivos em frases compostas.
+- **Camada 2 Híbrida por Confiança Vetorial (`< 0.5 ms` TF-IDF + Ollama `think: false`):** consulta o contexto global + o mapa ativo (`de_mirage`, extensível para novos mapas). Calls naturais/gírias conhecidas (`top1 >= 0.25`) vão para **`lfm3:1.7b`** (`~570 ms`); frases muito indiretas (`top1 < 0.25`) vão para **`qwen3:1.7b`**, com failover mútuo.
 - **Camada 3 (`qwen3.5:2b` + `TacticalUtilityIglEngine`):** planos táticos completos (`!rejeitar`) usam `qwen3.5:2b`, e o motor determinístico C# garante resposta instantânea mesmo se o Ollama estiver offline.
 
 ### Principais Intenções e Sinônimos Reconhecidos:
