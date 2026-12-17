@@ -10,13 +10,25 @@ echo ===========================================================================
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\check_env.ps1"
 
+if exist "game\csgo\addons\counterstrikesharp\plugins\BotState" (
+    echo [*] Desativando plugin conflitante BotState...
+    if exist "game\csgo\addons\counterstrikesharp\plugins\BotState.disabled" (
+        rmdir /s /q "game\csgo\addons\counterstrikesharp\plugins\BotState"
+    ) else (
+        move /y "game\csgo\addons\counterstrikesharp\plugins\BotState" "game\csgo\addons\counterstrikesharp\plugins\BotState.disabled" >nul
+    )
+)
+
+set "CSBOT_PY=E:\CS2_AI_Server\.venv\Scripts\python.exe"
+if not exist "%CSBOT_PY%" set "CSBOT_PY=python"
+
 echo.
 echo [*] Iniciando Voice IGL Client (Push-to-Talk via Faster-Whisper)...
-start "CsBot Voice IGL (PTT: Segure V)" cmd /k "cd /d E:\CS2_AI_Server\voice_client && python voice_igl_client.py"
+start "CsBot Voice IGL (PTT: Segure V)" cmd /k "cd /d E:\CS2_AI_Server\voice_client && %CSBOT_PY% voice_igl_client.py"
 
 echo.
 echo [*] Iniciando Arsenal Web UI (Painel de Skins, Luvas e Facas Doppler)...
-start "CsBot Arsenal Web UI" /min cmd /c "cd /d E:\CS2_AI_Server\arsenal_web && python app.py"
+start "CsBot Arsenal Web UI" /min cmd /c "cd /d E:\CS2_AI_Server\arsenal_web && %CSBOT_PY% app.py"
 
 echo.
 echo ================================================================================

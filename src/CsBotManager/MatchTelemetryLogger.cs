@@ -942,14 +942,40 @@ public class MatchTelemetryLogger
         }
     }
 
-    public string GetRoundClockFormatted()
+    public void OnRoundFreezeEnd(float currentTime)
     {
-        float currentTime = SafeCurrentTime;
-        float elapsed = currentTime - _roundStartTime;
-        float remaining = Math.Max(0.0f, 115.0f - elapsed);
+        if (currentTime > 0f)
+        {
+            _roundStartTime = currentTime;
+            RecordMainThreadTick(SafeTickCount, currentTime);
+        }
+    }
+
+    public static string FormatRoundClock(float locRemaining, float currentTime, float roundStartTime)
+    {
+        float remaining;
+        if (locRemaining > 0.01f && locRemaining <= 116.0f)
+        {
+            remaining = locRemaining;
+        }
+        else
+        {
+            float elapsed = (currentTime > 0f && currentTime >= roundStartTime)
+                ? (currentTime - roundStartTime)
+                : 0.0f;
+            remaining = Math.Clamp(115.0f - elapsed, 0.0f, 115.0f);
+        }
         int mins = (int)(remaining / 60.0f);
         int secs = (int)(remaining % 60.0f);
         return $"{mins:D2}:{secs:D2}";
+    }
+
+    public string GetRoundClockFormatted()
+    {
+        return FormatRoundClock(
+            _locomotionDriver?.RoundTimeRemaining ?? -1f,
+            SafeCurrentTime,
+            _roundStartTime);
     }
 
     private static (string Primary, string Secondary, string Nades, string ArmorKit) GetPlayerEquipmentStrings(CCSPlayerController player)

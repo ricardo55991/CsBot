@@ -117,6 +117,7 @@ public class BotLocomotionDriver
     private bool _isTacticalSaveActive = false;
     private float _lastTickTime = 0f;
     private readonly ConcurrentDictionary<int, float> _grenadeHoldStartTime = new();
+    private readonly ConcurrentDictionary<int, float> _badPitchSinceBySlot = new();
 
     public SiteClearAndPlantController? PlantController { get; set; }
     public CtRetakeAndDefuseBrain? RetakeBrain { get; set; }
@@ -436,6 +437,8 @@ public class BotLocomotionDriver
         _waypointBlacklistUntil.Clear();
         _waypointFailureCounts.Clear();
         _grenadeHoldStartTime.Clear();
+        _badPitchSinceBySlot.Clear();
+        _lastHurtTime.Clear();
         SpotTelemetryTracker?.OnRoundEnd();
         MicroMoveEngine?.ResetRound(api);
     }
@@ -459,6 +462,8 @@ public class BotLocomotionDriver
             }
         }
         _lastAppliedLogicalIntentBySlot.TryRemove(slot, out _);
+        _badPitchSinceBySlot.TryRemove(slot, out _);
+        _lastHurtTime.TryRemove(slot, out _);
         _botStates.TryRemove(slot, out _);
         Arbitrator.ClearBotState(slot, BotApi);
     }
@@ -907,6 +912,24 @@ public class BotLocomotionDriver
                 _grenadeHoldStartTime.TryRemove(slot, out _);
             }
 
+            // Watchdog anti -60° Pitch (Round 11): se não está com granada e o pitch travou olhando para o céu/chão, limpa LookAtSpot e restaura horizontal
+            if (!IsGrenadeWeapon(currentWpName) && !bot.IsEnemyVisible && pawn.EyeAngles != null && MathF.Abs(pawn.EyeAngles.X) > 35.0f)
+            {
+                bot.LookAtSpotDuration = 0f;
+                bot.LookAtSpotTimestamp = 0f;
+                bot.LookAtSpotClearIfClose = true;
+                float since = _badPitchSinceBySlot.GetOrAdd(slot, currentTime);
+                if (MathF.Abs(pawn.EyeAngles.X) > 45.0f && (currentTime - since) >= 0.35f)
+                {
+                    pawn.Teleport(null, new QAngle(0f, pawn.EyeAngles.Y, 0f), null);
+                    _badPitchSinceBySlot[slot] = currentTime;
+                }
+            }
+            else
+            {
+                _badPitchSinceBySlot.TryRemove(slot, out _);
+            }
+
             // =========================================================================
             // 1. PRIORIDADE MÁXIMA DE OBJETIVO - C4 PLANT (TR) & C4 DEFUSE/SAVE (CT)
             // =========================================================================
@@ -993,6 +1016,17 @@ public class BotLocomotionDriver
                     try { isDefusing = pawn.IsDefusing; } catch { }
                     if (isDefusing) controller.ExecuteClientCommand("-use; slot1");
 
+                    float? saveLookX = null;
+                    float? saveLookY = null;
+                    float? saveLookZ = null;
+                    if (!bot.IsEnemyVisible)
+                    {
+                        bool bombOnB = _bombPosition != null && _bombPosition.Y > -1000.0f;
+                        saveLookX = bombOnB ? -1780.0f : -1280.0f;
+                        saveLookY = bombOnB ? -760.0f : -2150.0f;
+                        saveLookZ = curZ + 56.0f;
+                    }
+
                     Arbitrator.PublishIntent(new MovementIntent
                     {
                         BotSlot = slot,
@@ -1004,7 +1038,12 @@ public class BotLocomotionDriver
                         Reason = "CT_TacticalSave_Hold",
                         ExpiresAtTime = currentTime + 0.25f,
                         IsStopping = true,
-                        WaitDurationSeconds = 0.8f
+                        WaitDurationSeconds = 0.8f,
+                        LookX = saveLookX,
+                        LookY = saveLookY,
+                        LookZ = saveLookZ,
+                        LookDuration = 1.0f,
+                        LookTolerance = 5.0f
                     });
                     objectivePublished = true;
                 }
@@ -1233,15 +1272,23 @@ public class BotLocomotionDriver
             // =========================================================================
             // 3. HOLD EXPLICITO COM TETO DE DURAÇÃO (quebrado imediatamente se houver inimigo ou bomba plantada para CT)
             // =========================================================================
+            // Se ha ameaca imediata/lateral, combate visivel ou dano recente, nao forcar transito cego: virar e duelar!
             Vector? immediateThreatPos = null;
             bool immediateThreatNow = !isCanarySlot && CombatThreatDetector.FindImmediateThreat(controller, out _, out immediateThreatPos);
-            if (immediateThreatNow)
+            bool recentCombatDamage = !isCanarySlot && _lastHurtTime.TryGetValue(slot, out float lastHurtAt) && (currentTime - lastHurtAt) <= 1.2f;
+            if (immediateThreatNow || bot.IsEnemyVisible || recentCombatDamage)
             {
                 state.LastEnemyVisibleTime = currentTime;
                 bot.SafeTime = 0.0f;
                 if (state.HoldDurationRemaining > 0f)
                 {
                     state.HoldDurationRemaining = 0f;
+                }
+                if (bot.IsEnemyVisible)
+                {
+                    bot.LookAtSpotDuration = 0f;
+                    bot.LookAtSpotTimestamp = 0f;
+                    bot.LookAtSpotClearIfClose = true;
                 }
             }
             if (_isBombPlanted && controller.Team == CsTeam.CounterTerrorist && state.HoldDurationRemaining > 0f)
@@ -1361,16 +1408,25 @@ public class BotLocomotionDriver
             // =========================================================================
             // 5. INTENÇÃO DE NAVEGAÇÃO TÁTICA (EM TRÂNSITO vs. NO SPOT)
             // =========================================================================
-            // Se ha ameaca imediata/lateral (inimigo visivel ou colado), nao forcar transito cego: virar e duelar!
-            if (!isCanarySlot && immediateThreatNow && state.Priority < BotOrderPriority.Absolute_PlantOrDefuse)
+            // Se ha ameaca imediata/lateral, combate ativo ou dano recente, nao forcar transito cego: virar e duelar!
+            if (!isCanarySlot && (immediateThreatNow || bot.IsEnemyVisible || recentCombatDamage) && state.Priority < BotOrderPriority.Absolute_PlantOrDefuse)
             {
                 bot.SafeTime = 0.0f;
                 bot.IsStopping = false;
-                if (!bot.IsEnemyVisible && immediateThreatPos != null)
+                if (bot.IsEnemyVisible)
                 {
-                    bot.LookAtSpot[0] = immediateThreatPos.X;
-                    bot.LookAtSpot[1] = immediateThreatPos.Y;
-                    bot.LookAtSpot[2] = immediateThreatPos.Z;
+                    bot.LookAtSpotDuration = 0f;
+                    bot.LookAtSpotTimestamp = 0f;
+                    bot.LookAtSpotClearIfClose = true;
+                }
+                else if (immediateThreatPos != null && pawn.AbsOrigin != null &&
+                         MovementArbitrator.TrySanitizeLookAtTarget(
+                             immediateThreatPos.X, immediateThreatPos.Y, immediateThreatPos.Z + 56.0f,
+                             curX, curY, curZ, false, out float sX, out float sY, out float sZ))
+                {
+                    bot.LookAtSpot[0] = sX;
+                    bot.LookAtSpot[1] = sY;
+                    bot.LookAtSpot[2] = sZ;
                     bot.LookAtSpotDuration = 0.45f;
                     bot.LookAtSpotTimestamp = currentTime;
                     bot.LookAtSpotAngleTolerance = 6.0f;
@@ -1628,7 +1684,13 @@ public class BotLocomotionDriver
         Arbitrator.EndTick();
     }
 
-    public void AlertNearbyTeammatesOfThreat(Vector threatPos, int victimSlot, CsTeam team, float radius = 950f)
+    public static bool ShouldAlertTeammateForTrade(float distToThreat, float radius, float? distToVictim = null, float victimRadius = 950f)
+    {
+        if (distToThreat <= radius) return true;
+        return distToVictim.HasValue && distToVictim.Value <= victimRadius;
+    }
+
+    public void AlertNearbyTeammatesOfThreat(Vector threatPos, int victimSlot, CsTeam team, float radius = 1100f, Vector? victimPos = null, float victimRadius = 950f)
     {
         float now = Server.CurrentTime;
         int tick = Server.TickCount;
@@ -1639,45 +1701,82 @@ public class BotLocomotionDriver
             var pawn = p.PlayerPawn.Value;
             if (pawn?.AbsOrigin == null) continue;
 
-            float dist = (pawn.AbsOrigin - threatPos).Length();
-            if (dist <= radius)
-            {
-                if (_botStates.TryGetValue(p.Slot, out var state))
-                {
-                    state.LookX = threatPos.X;
-                    state.LookY = threatPos.Y;
-                    state.LookZ = threatPos.Z + 64.0f;
-                    state.TargetX = threatPos.X;
-                    state.TargetY = threatPos.Y;
-                    state.TargetZ = threatPos.Z;
-                    state.Stance = EngagementStance.AGGRESSIVE_POKE;
-                    state.HoldDurationRemaining = 0f;
-                    state.Hurry = true;
-                }
+            float distToThreat = (pawn.AbsOrigin - threatPos).Length();
+            float? distToVictim = victimPos != null ? (pawn.AbsOrigin - victimPos).Length() : (float?)null;
+            if (!ShouldAlertTeammateForTrade(distToThreat, radius, distToVictim, victimRadius)) continue;
 
-                Arbitrator.PublishIntent(new MovementIntent
+            var bot = pawn.Bot;
+            float lookZ = threatPos.Z + 56.0f;
+            if (MovementArbitrator.TrySanitizeLookAtTarget(
+                    threatPos.X, threatPos.Y, lookZ,
+                    pawn.AbsOrigin.X, pawn.AbsOrigin.Y, pawn.AbsOrigin.Z,
+                    false, out float safeX, out float safeY, out float safeZ))
+            {
+                lookZ = safeZ;
+                if (bot != null && !bot.IsEnemyVisible)
                 {
-                    BotSlot = p.Slot,
-                    BotName = p.PlayerName,
-                    GameTick = tick,
-                    CurrentTime = now,
-                    Source = MovementIntentSource.EmergencyFallback,
-                    Kind = MovementCommandKind.NavigateNavMesh,
-                    Reason = "AlertNearbyTeammatesOfThreat_TradeFocus",
-                    ExpiresAtTime = now + 0.30f,
-                    GoalX = threatPos.X,
-                    GoalY = threatPos.Y,
-                    GoalZ = threatPos.Z,
-                    ForceRepath = true,
-                    Hurry = true,
-                    IsStopping = false,
-                    LookX = threatPos.X,
-                    LookY = threatPos.Y,
-                    LookZ = threatPos.Z + 64.0f,
-                    LookDuration = 3.0f,
-                    LookTolerance = 4.0f
-                });
+                    bot.SafeTime = 0.0f;
+                    bot.IsStopping = false;
+                    bot.WaitTimer.Duration = 0f;
+                    bot.WaitTimer.Timestamp = 0f;
+                    bot.LookAtSpot[0] = safeX;
+                    bot.LookAtSpot[1] = safeY;
+                    bot.LookAtSpot[2] = safeZ;
+                    bot.LookAtSpotDuration = 1.5f;
+                    bot.LookAtSpotTimestamp = now;
+                    bot.LookAtSpotAngleTolerance = 5.0f;
+                    bot.LookAtSpotClearIfClose = false;
+
+                    if (pawn.EyeAngles != null)
+                    {
+                        float desiredYaw = MathF.Atan2(safeY - pawn.AbsOrigin.Y, safeX - pawn.AbsOrigin.X) * (180.0f / MathF.PI);
+                        float diff = desiredYaw - pawn.EyeAngles.Y;
+                        while (diff > 180f) diff -= 360f;
+                        while (diff < -180f) diff += 360f;
+                        if (MathF.Abs(diff) > 60f)
+                        {
+                            pawn.Teleport(null, new QAngle(0f, desiredYaw, 0f), null);
+                        }
+                    }
+                }
             }
+
+            if (_botStates.TryGetValue(p.Slot, out var state))
+            {
+                state.LookX = threatPos.X;
+                state.LookY = threatPos.Y;
+                state.LookZ = lookZ;
+                state.TargetX = threatPos.X;
+                state.TargetY = threatPos.Y;
+                state.TargetZ = threatPos.Z;
+                state.Stance = EngagementStance.AGGRESSIVE_POKE;
+                state.Priority = BotOrderPriority.High_CombatFallback;
+                state.HoldDurationRemaining = 0f;
+                state.Hurry = true;
+            }
+
+            Arbitrator.PublishIntent(new MovementIntent
+            {
+                BotSlot = p.Slot,
+                BotName = p.PlayerName,
+                GameTick = tick,
+                CurrentTime = now,
+                Source = MovementIntentSource.EmergencyFallback,
+                Kind = MovementCommandKind.NavigateNavMesh,
+                Reason = "AlertNearbyTeammatesOfThreat_TradeFocus",
+                ExpiresAtTime = now + 1.50f,
+                GoalX = threatPos.X,
+                GoalY = threatPos.Y,
+                GoalZ = threatPos.Z,
+                ForceRepath = true,
+                Hurry = true,
+                IsStopping = false,
+                LookX = threatPos.X,
+                LookY = threatPos.Y,
+                LookZ = lookZ,
+                LookDuration = 1.5f,
+                LookTolerance = 5.0f
+            });
         }
     }
 
@@ -1789,7 +1888,20 @@ public class BotLocomotionDriver
                     }
                 }
             });
-            // Re-equipa arma de fogo apenas APÓS o arremesso completo da utilitária (1.35s)
+            // Limpa LookAtSpot parabólico e re-equipa arma de fogo APÓS o arremesso completo da utilitária (1.35s)
+            _plugin?.AddRoundTimer(1.30f, () =>
+            {
+                if (controller.IsValid && controller.PawnIsAlive)
+                {
+                    var b = controller.PlayerPawn.Value?.Bot;
+                    if (b != null)
+                    {
+                        b.LookAtSpotDuration = 0f;
+                        b.LookAtSpotTimestamp = 0f;
+                        b.LookAtSpotClearIfClose = true;
+                    }
+                }
+            });
             _plugin?.AddRoundTimer(1.35f, () =>
             {
                 if (controller.IsValid && controller.PawnIsAlive)
@@ -1819,6 +1931,19 @@ public class BotLocomotionDriver
                     {
                         if (controller.IsValid) controller.ExecuteClientCommand("-attack");
                     });
+                }
+            });
+            _plugin?.AddRoundTimer(1.35f, () =>
+            {
+                if (controller.IsValid && controller.PawnIsAlive)
+                {
+                    var b = controller.PlayerPawn.Value?.Bot;
+                    if (b != null)
+                    {
+                        b.LookAtSpotDuration = 0f;
+                        b.LookAtSpotTimestamp = 0f;
+                        b.LookAtSpotClearIfClose = true;
+                    }
                 }
             });
             _plugin?.AddRoundTimer(1.40f, () =>

@@ -973,6 +973,7 @@ public partial class CsBotManagerPlugin : BasePlugin
         }
 
         float currentTime = Server.CurrentTime;
+        MatchTelemetryLogger.RecordMainThreadTick(Server.TickCount, currentTime);
 
         if (_spotTestRunner != null && !_spotTestRunner.IsActive && Server.TickCount % 64 == 0)
         {
@@ -1463,6 +1464,7 @@ public partial class CsBotManagerPlugin : BasePlugin
         _lifecycle.TryTransitionToActivePhase(Server.TickCount);
         _isFreezeTime = false;
         _roundFreezeEndTime = Server.CurrentTime;
+        _telemetryLogger?.OnRoundFreezeEnd(_roundFreezeEndTime);
 
         // MARCO 2B.10.3.1 §2 — o PRIMEIRO FreezeEnd canonico consome o RuntimeRoundInstanceId.
         // Duplicado nao incrementa, nao reescreve relogio, nao reabre janela.
@@ -1882,10 +1884,11 @@ public partial class CsBotManagerPlugin : BasePlugin
         var victim = @event.Userid;
         var killer = @event.Attacker;
 
-        // PONTO 6: Trade Kill e Alerta de Ameaça Imediata para aliados próximos (< 1100u)
+        // PONTO 6: Trade Kill e Alerta de Ameaça Imediata para aliados próximos (< 1100u do killer ou < 950u da vítima)
         if (victim != null && killer != null && killer.IsValid && killer.PlayerPawn.Value?.AbsOrigin != null)
         {
-            _locomotionDriver?.AlertNearbyTeammatesOfThreat(killer.PlayerPawn.Value.AbsOrigin, victim.Slot, victim.Team, 1100f);
+            var victimPos = victim.PlayerPawn.Value?.AbsOrigin;
+            _locomotionDriver?.AlertNearbyTeammatesOfThreat(killer.PlayerPawn.Value.AbsOrigin, victim.Slot, victim.Team, 1100f, victimPos, 950f);
         }
 
         var allTrBots = players.Where(p => p.Team == CsTeam.Terrorist && p.IsBot).ToList();

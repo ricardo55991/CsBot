@@ -155,6 +155,7 @@ public sealed class MovementArbitrator
     private readonly ConcurrentDictionary<int, long> _activeUsercmdHandleBySlot = new();
     private readonly ConcurrentDictionary<int, int> _lastAppliedTickBySlot = new();
     private readonly ConcurrentDictionary<int, int> _lastCanaryJumpTickBySlot = new();
+    private readonly ConcurrentDictionary<int, int> _lastNonCanaryJumpTickBySlot = new();
     private readonly ConcurrentDictionary<int, int> _unconsumedAppliedCanaryJumpTickBySlot = new();
 
     public bool TryConsumeAppliedCanaryJumpTick(int slot, out int appliedTick)
@@ -276,6 +277,7 @@ public sealed class MovementArbitrator
         _queuedIntentsForNextTickBySlot.Clear();
         _lastDecisionsBySlot.Clear();
         _lastAppliedTickBySlot.Clear();
+        _lastNonCanaryJumpTickBySlot.Clear();
         _lastConflictLogTimeBySlot.Clear();
         _lastQueueFullWarnTimeBySlot.Clear();
     }
@@ -286,6 +288,7 @@ public sealed class MovementArbitrator
         _queuedIntentsForNextTickBySlot.TryRemove(slot, out _);
         _lastDecisionsBySlot.TryRemove(slot, out _);
         _lastAppliedTickBySlot.TryRemove(slot, out _);
+        _lastNonCanaryJumpTickBySlot.TryRemove(slot, out _);
         _lastQueueFullWarnTimeBySlot.TryRemove(slot, out _);
         if (_activeUsercmdHandleBySlot.TryRemove(slot, out long handle) && handle != 0 && api != null)
         {
@@ -772,9 +775,29 @@ public sealed class MovementArbitrator
             _lastCanaryJumpTickBySlot[slot] = tick;
             _unconsumedAppliedCanaryJumpTickBySlot[slot] = tick;
         }
-        ulong effectiveButtons = isLeasedCanary
-            ? (allowSingleCanaryJumpPulse ? intent.Buttons : (intent.Buttons & ~0x2UL))
-            : intent.Buttons;
+        ulong effectiveButtons;
+        if (isLeasedCanary)
+        {
+            effectiveButtons = allowSingleCanaryJumpPulse ? intent.Buttons : (intent.Buttons & ~0x2UL);
+        }
+        else
+        {
+            _lastNonCanaryJumpTickBySlot.TryGetValue(slot, out int prevNonCanaryJumpTick);
+            int? lastJumpArg = prevNonCanaryJumpTick > 0 ? prevNonCanaryJumpTick : null;
+            effectiveButtons = FilterNonCanaryButtons(
+                intent.Buttons,
+                bot.IsEnemyVisible,
+                intent.Source,
+                intent.Reason,
+                intent.GoalZ,
+                pawn.AbsOrigin?.Z,
+                tick,
+                lastJumpArg);
+            if ((effectiveButtons & 0x2UL) != 0)
+            {
+                _lastNonCanaryJumpTickBySlot[slot] = tick;
+            }
+        }
         if (effectiveButtons != 0UL && api != null)
         {
             try
@@ -835,6 +858,29 @@ public sealed class MovementArbitrator
                             isolateExternalBotState: isolationMode == CanaryIsolationMode.LeaseIsolated,
                             applyStepUpJumpImpulse: allowSingleCanaryJumpPulse);
                     }
+                    else if (!intent.IsStopping &&
+                             intent.Kind == MovementCommandKind.NavigateNavMesh &&
+                             !bot.IsEnemyVisible &&
+                             intent.Source != MovementIntentSource.Unstuck)
+                    {
+                        bool tacticalApplied = NativeCcsBotLocomotionBridge.ApplyTacticalNavMeshMoveTo(
+                            controller,
+                            bot,
+                            slot,
+                            tick,
+                            valResult.SanitizedGoal.X,
+                            valResult.SanitizedGoal.Y,
+                            valResult.SanitizedGoal.Z,
+                            intent.Hurry,
+                            intent.Sneak,
+                            allowYawAlign: !intent.LookX.HasValue);
+                        if (!tacticalApplied)
+                        {
+                            bot.GoalPosition[0] = valResult.SanitizedGoal.X;
+                            bot.GoalPosition[1] = valResult.SanitizedGoal.Y;
+                            bot.GoalPosition[2] = valResult.SanitizedGoal.Z;
+                        }
+                    }
                     else
                     {
                         bot.GoalPosition[0] = valResult.SanitizedGoal.X;
@@ -870,12 +916,30 @@ public sealed class MovementArbitrator
             bot.SneakTimer.Timestamp = intent.CurrentTime + 1.5f;
         }
 
-        // 5. Aplica LookAtSpot se presente
-        if (intent.LookX.HasValue && intent.LookY.HasValue && intent.LookZ.HasValue)
+        // 5. Aplica LookAtSpot se presente (com sanitização anti -60° e proteção de mira em combate)
+        if (bot.IsEnemyVisible)
         {
-            bot.LookAtSpot[0] = intent.LookX.Value;
-            bot.LookAtSpot[1] = intent.LookY.Value;
-            bot.LookAtSpot[2] = intent.LookZ.Value;
+            bot.LookAtSpotClearIfClose = true;
+            bot.LookAtSpotDuration = 0f;
+            bot.LookAtSpotTimestamp = 0f;
+        }
+        else if (intent.LookX.HasValue && intent.LookY.HasValue && intent.LookZ.HasValue &&
+                 pawn.AbsOrigin != null &&
+                 TrySanitizeLookAtTarget(
+                     intent.LookX.Value,
+                     intent.LookY.Value,
+                     intent.LookZ.Value,
+                     pawn.AbsOrigin.X,
+                     pawn.AbsOrigin.Y,
+                     pawn.AbsOrigin.Z,
+                     bot.IsEnemyVisible,
+                     out float safeLookX,
+                     out float safeLookY,
+                     out float safeLookZ))
+        {
+            bot.LookAtSpot[0] = safeLookX;
+            bot.LookAtSpot[1] = safeLookY;
+            bot.LookAtSpot[2] = safeLookZ;
             bot.LookAtSpotDuration = intent.LookDuration;
             bot.LookAtSpotTimestamp = intent.CurrentTime;
             bot.LookAtSpotAngleTolerance = intent.LookTolerance;
@@ -888,6 +952,70 @@ public sealed class MovementArbitrator
             bot.LookAtSpotTimestamp = 0f;
         }
 
+        return true;
+    }
+
+    public static ulong FilterNonCanaryButtons(
+        ulong buttons,
+        bool isEnemyVisible,
+        MovementIntentSource source,
+        string? reason,
+        float? goalZ,
+        float? curZ,
+        int currentTick,
+        int? lastJumpTick)
+    {
+        if ((buttons & 0x2UL) == 0UL) return buttons;
+
+        string r = reason ?? string.Empty;
+        bool isCrouchJump = (buttons & 0x4UL) != 0UL;
+        bool isMicroMove = source == MovementIntentSource.MicroMove;
+        bool isExplicitStepUp = r.Contains("StepUp", StringComparison.OrdinalIgnoreCase)
+            || r.Contains("TransitionStepUp", StringComparison.OrdinalIgnoreCase)
+            || r.Contains("Window", StringComparison.OrdinalIgnoreCase);
+        bool hasVerticalStep = goalZ.HasValue && curZ.HasValue && (goalZ.Value - curZ.Value) >= 20.0f;
+        bool inCooldown = lastJumpTick.HasValue && (currentTick - lastJumpTick.Value) < 96;
+
+        if (isEnemyVisible || isCrouchJump || (isMicroMove && !isExplicitStepUp) || (!isExplicitStepUp && !hasVerticalStep) || inCooldown)
+        {
+            return buttons & ~0x2UL;
+        }
+
+        return buttons;
+    }
+
+    public static bool TrySanitizeLookAtTarget(
+        float rawLookX,
+        float rawLookY,
+        float rawLookZ,
+        float curX,
+        float curY,
+        float curZ,
+        bool isEnemyVisible,
+        out float safeX,
+        out float safeY,
+        out float safeZ)
+    {
+        safeX = rawLookX;
+        safeY = rawLookY;
+        safeZ = rawLookZ;
+
+        if (isEnemyVisible || float.IsNaN(rawLookX) || float.IsNaN(rawLookY) || float.IsNaN(rawLookZ))
+        {
+            return false;
+        }
+
+        float dx = rawLookX - curX;
+        float dy = rawLookY - curY;
+        float dist2D = MathF.Sqrt(dx * dx + dy * dy);
+        if (dist2D < 15.0f || float.IsNaN(dist2D))
+        {
+            return false;
+        }
+
+        float eyeZ = curZ + 64.0f;
+        float maxDz = MathF.Max(40.0f, dist2D * 0.40f);
+        safeZ = Math.Clamp(rawLookZ, eyeZ - maxDz, eyeZ + maxDz);
         return true;
     }
 

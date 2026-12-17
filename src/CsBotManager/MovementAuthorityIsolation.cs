@@ -420,6 +420,97 @@ public static unsafe class NativeCcsBotLocomotionBridge
             return false;
         }
     }
+
+    /// <summary>
+    /// Ponte tática para todos os bots em trânsito (não-Canary) após isolamento do BotState externo.
+    /// Escreve diretamente MoveToState::m_goalPosition e aplica condução horizontal suave via NavMesh,
+    /// cedendo imediatamente ao combate nativo se houver inimigo visível.
+    /// </summary>
+    public static bool ApplyTacticalNavMeshMoveTo(
+        CCSPlayerController? controller,
+        CCSBot? bot,
+        int slot,
+        int currentTick,
+        float goalX,
+        float goalY,
+        float goalZ,
+        bool hurry,
+        bool sneak,
+        bool allowYawAlign)
+    {
+        if (bot == null || controller == null || !controller.IsValid || !controller.PawnIsAlive)
+        {
+            return false;
+        }
+        if (bot.IsEnemyVisible)
+        {
+            return false;
+        }
+
+        nint botHandle = bot.Handle;
+        if (botHandle == 0) return false;
+
+        try
+        {
+            bot.SafeTime = 0.0f;
+            bot.HasVisitedEnemySpawn = false;
+            bot.IsStopping = false;
+            bot.WaitTimer.Duration = 0f;
+            bot.WaitTimer.Timestamp = 0f;
+            bot.TaskEntity.Raw = uint.MaxValue;
+            bot.GoalEntity.Raw = uint.MaxValue;
+
+            *(int*)(botHandle + OffsetPathLength) = 0;
+            *(int*)(botHandle + OffsetPathIndex) = 0;
+            *(float*)(botHandle + OffsetMoveToGoalX) = goalX;
+            *(float*)(botHandle + OffsetMoveToGoalY) = goalY;
+            *(float*)(botHandle + OffsetMoveToGoalZ) = goalZ;
+            *(int*)(botHandle + OffsetMoveToRouteType) = RouteTypeFastest;
+            bot.GoalPosition[0] = goalX;
+            bot.GoalPosition[1] = goalY;
+            bot.GoalPosition[2] = goalZ;
+            bot.RepathTimer.Duration = 1.5f;
+            bot.RepathTimer.Timestamp = Server.CurrentTime + 1.5f;
+
+            var pawn = controller.PlayerPawn.Value;
+            var pos = pawn?.AbsOrigin;
+            float curVz = pawn?.AbsVelocity?.Z ?? 0f;
+
+            if (pawn != null && pos != null && MathF.Abs(curVz) < 35.0f && NavMeshGraph.Default != null)
+            {
+                float rawDx = goalX - pos.X;
+                float rawDy = goalY - pos.Y;
+                float rawDist2D = MathF.Sqrt(rawDx * rawDx + rawDy * rawDy);
+
+                if (rawDist2D > 90.0f &&
+                    NavMeshGraph.Default.TryGetNextSteerTargetAlongPath(pos.X, pos.Y, pos.Z, goalX, goalY, goalZ, out float navX, out float navY))
+                {
+                    float dirX = navX - pos.X;
+                    float dirY = navY - pos.Y;
+                    float dist2D = MathF.Sqrt(dirX * dirX + dirY * dirY);
+                    if (dist2D > 12.0f)
+                    {
+                        float inv = 1.0f / dist2D;
+                        float nx = dirX * inv;
+                        float ny = dirY * inv;
+                        float speedCap = sneak ? 125.0f : (hurry ? 215.0f : 195.0f);
+                        float speedTarget = Math.Min(speedCap, Math.Max(110.0f, rawDist2D * 2.5f));
+                        QAngle? angleArg = allowYawAlign
+                            ? new QAngle(0f, MathF.Atan2(ny, nx) * (180.0f / MathF.PI), 0f)
+                            : null;
+                        pawn.Teleport(null, angleArg, new Vector(nx * speedTarget, ny * speedTarget, curVz));
+                    }
+                }
+            }
+
+            _lastComputePathTickBySlot[slot] = currentTick;
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 }
 
 public sealed class MovementAuthorityLeaseManager

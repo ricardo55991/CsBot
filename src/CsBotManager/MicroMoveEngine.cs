@@ -1056,6 +1056,19 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                 float botYaw = pawn.EyeAngles?.Y ?? 0.0f;
                 var (forwardMove, sideMove) = activeStep.ToBotRelativeMoves(botYaw);
 
+                bool isEnemyVisible = pawn.Bot?.IsEnemyVisible ?? false;
+                bool isCombatTrigger = traj.ActiveBehaviorTag.Contains("Vision_Spotted", StringComparison.OrdinalIgnoreCase)
+                    || traj.ActiveBehaviorTag.Contains("Audio_HeardCue", StringComparison.OrdinalIgnoreCase)
+                    || traj.ActiveBehaviorTag.Contains("CounterStrafe", StringComparison.OrdinalIgnoreCase);
+                float? targetDeltaZ = traj.SuggestedGoalOverride != null
+                    ? (traj.SuggestedGoalOverride.Z - pawn.AbsOrigin.Z)
+                    : (float?)null;
+                ulong safeButtons = StripForbiddenMicroMoveJump(
+                    activeStep.Buttons,
+                    isEnemyVisible,
+                    isCombatTrigger,
+                    targetDeltaZ);
+
                 Arbitrator.PublishIntent(new MovementIntent
                 {
                     BotSlot = slot,
@@ -1069,7 +1082,7 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                     UseUsercmdVelocity = true,
                     ForwardMove = forwardMove,
                     SideMove = sideMove,
-                    Buttons = activeStep.Buttons,
+                    Buttons = safeButtons,
                     ButtonsDurationMs = (int)Math.Clamp(activeStep.DurationMs, 60f, 150f),
                     GoalX = traj.SuggestedGoalOverride?.X,
                     GoalY = traj.SuggestedGoalOverride?.Y,
@@ -1077,6 +1090,22 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                 });
             }
         }
+    }
+
+    public static ulong StripForbiddenMicroMoveJump(
+        ulong buttons,
+        bool isEnemyVisible,
+        bool isCombatTrigger,
+        float? targetDeltaZ)
+    {
+        if ((buttons & BotLocomotionDriver.IN_JUMP) == 0UL) return buttons;
+        bool isCrouched = (buttons & BotLocomotionDriver.IN_DUCK) != 0UL;
+        bool isStepUp = targetDeltaZ.HasValue && targetDeltaZ.Value >= 20.0f && targetDeltaZ.Value <= 64.0f;
+        if (isEnemyVisible || isCombatTrigger || isCrouched || !isStepUp)
+        {
+            return buttons & ~BotLocomotionDriver.IN_JUMP;
+        }
+        return buttons;
     }
 
     public void BuildStandardizedInputTensor(

@@ -355,49 +355,63 @@ public class MidRoundAdapter
         var victim = @event.Userid;
         var killer = @event.Attacker;
 
+        // Só ordena rotação silenciosa se EntryFragger morreu E não há aliado próximo (< 700u) para tentar trade kill
         if (victim != null && victim.IsValid && victim.IsBot && _roleManager.GetBotRole(victim) == BotRole.EntryFragger)
         {
-            var speaker = teamBots.FirstOrDefault(b => b.PawnIsAlive && b.Slot != victim.Slot)?.PlayerName ?? "IGL";
-            UtilityAndClockCoordinator.PrintTeamChat(victim.Team, speaker, "Entry Fragger caiu na entrada! Ataque miou -> Rotação no SHIFT pro outro bomb!");
-            foreach (var bot in teamBots.Where(b => b.PawnIsAlive && b.Slot != victim.Slot))
+            var victimOrigin = victim.PlayerPawn.Value?.AbsOrigin;
+            bool hasTradeTeammateNearby = victimOrigin != null && teamBots.Any(b =>
+                b != null && b.IsValid && b.PawnIsAlive && b.Slot != victim.Slot &&
+                b.PlayerPawn.Value?.AbsOrigin != null &&
+                (b.PlayerPawn.Value.AbsOrigin - victimOrigin).Length() <= 700.0f);
+
+            if (!hasTradeTeammateNearby)
             {
-                ApplyAction(bot, MidRoundAction.ROTATE_SILENT, "Bomb Alternativo");
+                var speaker = teamBots.FirstOrDefault(b => b.PawnIsAlive && b.Slot != victim.Slot)?.PlayerName ?? "IGL";
+                UtilityAndClockCoordinator.PrintTeamChat(victim.Team, speaker, "Entry Fragger caiu sem cobertura! Rotação no SHIFT pro outro bomb!");
+                foreach (var bot in teamBots.Where(b => b.PawnIsAlive && b.Slot != victim.Slot))
+                {
+                    ApplyAction(bot, MidRoundAction.ROTATE_SILENT, "Bomb Alternativo");
+                }
             }
         }
 
-        // Senso de Sobrevivência pós-kill do Bot (Quebra do Trade Kill via NavMesh) (C-01C)
+        // Senso de Sobrevivência pós-kill do Bot (Reposiciona SEM virar as costas e SEM puxar granada no meio de duelo)
         if (killer != null && killer.IsValid && killer.IsBot && killer.PawnIsAlive && killer.PlayerPawn.Value != null)
         {
             var pawn = killer.PlayerPawn.Value;
             var origin = pawn.AbsOrigin;
+            var victimOrigin = victim?.PlayerPawn.Value?.AbsOrigin;
+            bool enemyStillVisible = pawn.Bot?.IsEnemyVisible ?? false;
 
-            // Recua 250 unidades via NavMesh para quebrar o trade kill sem teleporte
-            if (origin != null && pawn.EyeAngles != null)
+            if (!enemyStillVisible && origin != null && pawn.EyeAngles != null)
             {
-                float yawRad = (float)(pawn.EyeAngles.Y * Math.PI / 180.0);
-                float backX = origin.X - (float)Math.Cos(yawRad) * 250.0f;
-                float backY = origin.Y - (float)Math.Sin(yawRad) * 250.0f;
-                _locomotionDriver.NavigateToPosition(killer, backX, backY, origin.Z, hurry: true, stance: EngagementStance.PASSIVE_HOLD);
-                Server.PrintToConsole($"[MidRoundAdapter] {killer.PlayerName} abateu um inimigo e recuou 250u via NavMesh quebrando o trade kill.");
-            }
+                bool anotherEnemyNear = Utilities.GetPlayers().Any(e =>
+                    e != null && e.IsValid && e.PawnIsAlive && e.Team != killer.Team &&
+                    e.Slot != (victim?.Slot ?? -1) &&
+                    e.PlayerPawn.Value?.AbsOrigin != null &&
+                    (e.PlayerPawn.Value.AbsOrigin - origin).Length() <= 750.0f);
 
-            int actionRoll = _random.Next(100);
-            if (actionRoll < 25)
-            {
-                // Pop-flash e repique (F-006: AddRoundTimer)
-                _locomotionDriver.ThrowUtility(killer, 43); // 43 = Flashbang
-                _plugin.AddRoundTimer(1.5f, () =>
+                if (!anotherEnemyNear)
                 {
-                    if (killer.IsValid && killer.PawnIsAlive)
-                    {
-                        ApplyAction(killer, MidRoundAction.JIGGLE_PEEK, null);
-                    }
-                });
-            }
-            else if (actionRoll < 60)
-            {
-                // Lança fogo ou fumaça de contenção
-                _locomotionDriver.ThrowUtility(killer, 46); // 46 = Molotov
+                    float yawRad = (float)(pawn.EyeAngles.Y * Math.PI / 180.0);
+                    float backX = origin.X - (float)Math.Cos(yawRad) * 120.0f;
+                    float backY = origin.Y - (float)Math.Sin(yawRad) * 120.0f;
+                    float? lookX = victimOrigin?.X ?? (origin.X + (float)Math.Cos(yawRad) * 400.0f);
+                    float? lookY = victimOrigin?.Y ?? (origin.Y + (float)Math.Sin(yawRad) * 400.0f);
+                    float? lookZ = (victimOrigin?.Z ?? origin.Z) + 56.0f;
+
+                    _locomotionDriver.NavigateToPosition(
+                        killer,
+                        backX,
+                        backY,
+                        origin.Z,
+                        lookX: lookX,
+                        lookY: lookY,
+                        lookZ: lookZ,
+                        hurry: false,
+                        stance: EngagementStance.AGGRESSIVE_POKE);
+                    Server.PrintToConsole($"[MidRoundAdapter] {killer.PlayerName} reposicionou 120u mantendo mira no angulo apos abate.");
+                }
             }
         }
     }
