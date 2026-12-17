@@ -173,7 +173,7 @@ public class MatchTelemetryLogger
         if (_isEnabled)
         {
 
-            string logDir = @"H:\CS2_AI_Server\debug_logs";
+            string logDir = @"E:\CS2_AI_Server\debug_logs";
 
             if (!Directory.Exists(logDir))
             {
@@ -190,7 +190,7 @@ public class MatchTelemetryLogger
                 typeof(MatchTelemetryLogger).Assembly.Location,
                 Path.Combine(AppContext.BaseDirectory, "CsBotManager.dll"),
                 _plugin?.ModuleDirectory != null ? Path.Combine(_plugin.ModuleDirectory, "CsBotManager.dll") : null,
-                @"H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\CsBotManager.dll",
+                @"E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\CsBotManager.dll",
                 Path.Combine(Directory.GetCurrentDirectory(), "CsBotManager.dll")
             }.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s!).ToArray();
 
@@ -201,10 +201,10 @@ public class MatchTelemetryLogger
             {
                 Path.Combine(MicroMoveEngine.DefaultModelsDir, $"mlmove_{mapClean}.onnx"),
                 Path.Combine(MicroMoveEngine.DefaultModelsDir, "mlmove_de_mirage.onnx"),
-                @"H:\CS2_AI_Server\models\mlmove_de_mirage.onnx",
-                @"H:\CS2_AI_Server\game\csgo\models\mlmove_de_mirage.onnx",
-                @"H:\CS2_AI_Server\game\csgo\models\mlmove_cs2.onnx",
-                @"H:\CS2_AI_Server\models\mlmove_cs2.onnx"
+                @"E:\CS2_AI_Server\models\mlmove_de_mirage.onnx",
+                @"E:\CS2_AI_Server\game\csgo\models\mlmove_de_mirage.onnx",
+                @"E:\CS2_AI_Server\game\csgo\models\mlmove_cs2.onnx",
+                @"E:\CS2_AI_Server\models\mlmove_cs2.onnx"
             };
 
             string modelSha = ResolveFileSha256(modelCandidates, out string resolvedModelPath);
@@ -257,7 +257,7 @@ public class MatchTelemetryLogger
     {
         if (!_isEnabled)
         {
-            string flagFile = @"H:\CS2_AI_Server\debug_logs\auto_debug.flag";
+            string flagFile = @"E:\CS2_AI_Server\debug_logs\auto_debug.flag";
             if (File.Exists(flagFile))
             {
                 ToggleLogging(true);
@@ -343,7 +343,7 @@ public class MatchTelemetryLogger
     {
         if (!_isEnabled)
         {
-            if (File.Exists(@"H:\CS2_AI_Server\debug_logs\auto_debug.flag")) ToggleLogging(true);
+            if (File.Exists(@"E:\CS2_AI_Server\debug_logs\auto_debug.flag")) ToggleLogging(true);
             else return;
         }
 

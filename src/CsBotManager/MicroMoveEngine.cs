@@ -278,7 +278,7 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
     public const int ActionSpaceSize = 97;
     public const string OnnxInputName = "input_state";
     public const string OnnxOutputName = "output_logits";
-    public const string DefaultModelsDir = @"H:\CS2_AI_Server\models";
+    public const string DefaultModelsDir = @"E:\CS2_AI_Server\models";
 
     private readonly MapProfileManager _mapProfileManager;
     private readonly RoleManager _roleManager;

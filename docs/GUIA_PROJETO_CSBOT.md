@@ -56,7 +56,7 @@ Um servidor de CS2 opera a 64 ticks por segundo (~15.6 ms por tick). Nenhum mode
    - Ponte C# nativa para a Source 2 com suporte a `FollowPath`, `MoveToPoint`, controle de `WaitTimer` e injeção de inputs físicos.
 3. **cs2-WeaponPaints (`Nereziel`)**:
    - Plugin para CounterStrikeSharp que libera todas as skins, facas, luvas e agentes via servidor local com segurança através do banco MariaDB.
-4. **Ollama (`OLLAMA_MODELS=R:\ollama-models`) + `lfm3:1.7b` / `qwen3:1.7b` / `qwen3.5:2b`**:
+4. **Ollama (`OLLAMA_MODELS=G:\ollama-models`) + `lfm3:1.7b` / `qwen3:1.7b` / `qwen3.5:2b`**:
    - Modelos locais leves com `think: false` para classificação JSON de baixa latência (`lfm3:1.7b` primário, `qwen3:1.7b` fallback) e planejamento tático completo (`qwen3.5:2b`).
 5. **faster-whisper**:
    - Modelo Whisper (small/base int8) para transcrição de áudio via Push-to-Talk na GPU, capturando comandos em português brasileiro.
@@ -103,7 +103,7 @@ O cálculo econômico **nunca** é delegado ao LLM. O C# avalia as carteiras e o
 ## 7. Status de Implementação das Fases (100% Concluídas)
 
 ### Fase 1 (Concluída): Ambiente Base & Infraestrutura Isolada
-- Servidor Dedicado CS2 local no Windows (`-dedicated -insecure +map de_mirage`) no disco `H:\CS2_AI_Server`.
+- Servidor Dedicado CS2 local no Windows (`-dedicated -insecure +map de_mirage`) no disco `E:\CS2_AI_Server`.
 - Isolamento total da pasta vanilla da Steam (risco ZERO de VAC Ban).
 - Instalação e validação do Metamod:Source e CounterStrikeSharp.
 - Instalação do pacote `WeaponPaints` com banco de dados MariaDB portátil (porta 3306).
@@ -160,7 +160,7 @@ O cálculo econômico **nunca** é delegado ao LLM. O C# avalia as carteiras e o
 - **Módulo 10: Telemetria Forense de Partida sob Demanda (`MatchTelemetryLogger.cs`)**:
   - Ativação sob demanda via comandos `!debug` (`!debug on/off`) e marcadores `!nota <texto>` (com suporte a comando de voz *"Nota de debug: ..."*).
   - 100% desligado por padrão (zero impacto de CPU e I/O).
-  - Gera logs Markdown estruturados em `H:\CS2_AI_Server\debug_logs\` com resumo de round, linha do tempo `[MM:SS]`, utilitárias com origem/mira/destino, snapshots a cada 3.0s e detector automático de anomalias (`[⚠️ AUTO-ANOMALY]`).
+  - Gera logs Markdown estruturados em `E:\CS2_AI_Server\debug_logs\` com resumo de round, linha do tempo `[MM:SS]`, utilitárias com origem/mira/destino, snapshots a cada 3.0s e detector automático de anomalias (`[⚠️ AUTO-ANOMALY]`).
 - **Módulo 11: Macro-Pivô e Inteligência Tática TR de Mid-Round (`TrMacroPivotController.cs`)**:
   - *Brick Wall Pivot*: Diante de contenção massiva por fumaça/fogo ou queda do Entry sem trade na entrada do bomb, o IGL reavalia o plano com 3 saídas estatísticas:
     - **60% `HOLD_AND_RE_EXECUTE`**: O time recua para a Staging Area em `PASSIVE_HOLD` por ~16s aguardando as utilitárias CT dissiparem para repicar.
@@ -184,9 +184,9 @@ O cálculo econômico **nunca** é delegado ao LLM. O C# avalia as carteiras e o
     - *Média / Longa Distância (>= 500u)*: Aborta a exposição, aciona recuo imediato para cobertura furtiva (`MidRoundAction.HIDE_COVER`), recarrega em segurança atrás da parede e repica com Jiggle Peek após o tempo de recarga.
 
 ### Fase 5 (Concluída): Arsenal Web UI (Painel Visual de Skins & Gemas Doppler)
-- **Servidor Web FastAPI (`H:\CS2_AI_Server\arsenal_web\app.py`) & Launcher Unificado**:
+- **Servidor Web FastAPI (`E:\CS2_AI_Server\arsenal_web\app.py`) & Launcher Unificado**:
   - Porta `8080` com inicialização independente via `abrir_arsenal_skins.bat` na raiz do projeto ou automática via `start_cs2_ai_server.bat`.
-  - Verificação e ativação autônoma do serviço MariaDB portátil (`H:\CS2_AI_Server\database\mariadb\bin\mysqld.exe`, porta 3306).
+  - Verificação e ativação autônoma do serviço MariaDB portátil (`E:\CS2_AI_Server\database\mariadb\bin\mysqld.exe`, porta 3306).
   - Conexão direta com MariaDB (`weaponpaints`) nas tabelas `wp_player_knife`, `wp_player_skins`, `wp_player_gloves`.
 - **Catálogo Visual e Mapeamento Completo**:
   - **20 Modelos de Facas**: Karambit, Butterfly, M9 Bayonet, Bayonet, Flip, Gut, Huntsman, Falchion, Shadow Daggers, Bowie, Ursus, Navaja, Stiletto, Talon, Classic Knife, Skeleton, Survival, Nomad, Paracord e Kukri.
@@ -220,7 +220,7 @@ Inspirada no artigo acadêmico *MLMove (Dr. David Durst, Stanford / `csknow`)*, 
     1. *Wall-Hugging / Geometria como Cover*: Ao cruzar chokepoints ou áreas de risco, puxa o vetor de movimento tangencialmente para as bordas/paredes, evitando caminhar exposto no meio do aberto.
     2. *Trade Spacing ($N \times N$ Attention entre Aliados)*: Aplica força de repulsão lateral quando dois aliados estão muito colados (`< 140 unidades`) para evitar bloqueio de strafe e morte dupla no mesmo spray; e posiciona o suporte na janela ideal de **250 a 400 unidades** com abertura escalonada (*Wide Swing* coordenado após `0.6s` de contato do Entry) para garantir o *trade kill*.
     3. *Counter-Strafe no Ápice do Movimento (`Velocity Zeroing`)*: Ao entrar em duelo de tiro com rifle/AWP em movimento (`>= 65 u/s`), injeta em `t=0ms` um pulso reverso de `80ms–120ms` exatamente oposto ao vetor velocidade atual seguido de `StandStill` em `+125ms` e `+250ms`, zerando a velocidade horizontal no disparo.
-  - **Conector Pronto para Modelo Neural `.onnx` (`IMicroMovePredictor`)**: Monta a cada 62.5ms o tensor padronizado `[10, 18]` dos 10 jogadores (Posição normalizada, Velocidade, Direção de Visão, HP, Armor, Categoria da Arma, Role, Estado da C4 e Tempo) e monitora `H:\CS2_AI_Server\models\mlmove_<mapname>.onnx` com hot-swap automático via `FileSystemWatcher`.
+  - **Conector Pronto para Modelo Neural `.onnx` (`IMicroMovePredictor`)**: Monta a cada 62.5ms o tensor padronizado `[10, 18]` dos 10 jogadores (Posição normalizada, Velocidade, Direção de Visão, HP, Armor, Categoria da Arma, Role, Estado da C4 e Tempo) e monitora `E:\CS2_AI_Server\models\mlmove_<mapname>.onnx` com hot-swap automático via `FileSystemWatcher`.
   - **Integração com Telemetria Forense (`!debug`)**: Registra automaticamente eventos de `[MLMOVE - COUNTER-STRAFE]` e `[MLMOVE - TRADE SPACING]` nos logs de partida.
 - **Camada 2 (Minerador e Extrator de Demos Reais a 16Hz — Concluído)**:
   - **Minerador Multi-Fonte (`tools/mlmove_pipeline/real_demo_miner.py`)**:
@@ -228,12 +228,12 @@ Inspirada no artigo acadêmico *MLMove (Dr. David Durst, Stanford / `csknow`)*, 
     * Validação Estrita de Header Source 2 (`PBDEMS2`), rejeitando demos antigas de CS:GO (`HL2DEMO`) e arquivos HTML de erro para proteger o parser.
     * Fonte 1: HuggingFace Datasets (`huggingface_hub`).
     * Fonte 2: Crawler HLTV / Faceit / URLs com `cloudscraper` (download streaming + barra `tqdm`).
-    * Fonte 3: Ingestão de pasta local e gravações CSTV automáticas (`H:\CS2_AI_Server\game\csgo\csbot_*.dem`).
+    * Fonte 3: Ingestão de pasta local e gravações CSTV automáticas (`E:\CS2_AI_Server\game\csgo\csbot_*.dem`).
     * Descompactador seletivo: extrai apenas `*mirage*.dem` de pacotes `.zip`, `.rar`, `.7z`, `.zst` e apaga o arquivo bruto compactado imediatamente.
   - **Extrator `demoparser2` (`tools/mlmove_pipeline/extract_16hz_tensors.py`)**: Extrai a 16Hz tensores `X [N, 10, 18]` (com máscara Fog of War anti-wallhack) e rótulos `Y [N, 10, 3]` (`0..96`).
 - **Camada 3 (Treinamento PyTorch -> Exportação `.onnx` — Concluído)**:
   - Treinador PyTorch (`tools/mlmove_pipeline/train_and_export_onnx.py`) com **Transformer Encoder Multi-Agente** (~5.47M parâmetros, ~21 MB) otimizado com `DirectMLAdamW` na GPU **AMD Radeon RX 6600M** e fallback para CPU multi-thread.
-  - Exportação direta para `H:\CS2_AI_Server\models\mlmove_de_mirage.onnx` com validação de consistência via `onnx.checker` e benchmark de latência.
+  - Exportação direta para `E:\CS2_AI_Server\models\mlmove_de_mirage.onnx` com validação de consistência via `onnx.checker` e benchmark de latência.
 - **Orquestrador em Lotes Contínuo com Limpeza de Disco (`run_mining_and_training_loop.py` e `minerar_e_treinar.bat`)**:
   - Processamento em lotes configuráveis (`--batch-size 25`, `--epochs 15`).
   - Limpeza automática de disco: apaga o arquivo `.dem` de 200MB logo após extrair o `.npz` de ~4MB, economizando dezenas de gigabytes de armazenamento.
@@ -294,5 +294,5 @@ Implementada após a auditoria forense do log `debug_match_20261023_012334.md`, 
 - **GPU**: AMD Radeon RX 6600M (8 GB VRAM dedicado).
 - **Memória RAM**: 32 GB de RAM física do sistema.
 - **Cliente CS2 (Steam - Vanilla)**: Localizado em `H:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive` (100% original, sem mods, risco ZERO de VAC Ban).
-- **Servidor Dedicado e IA (Instância Isolada)**: Localizado em `H:\CS2_AI_Server` (instância segregada, Metamod, CounterStrikeSharp, WeaponPaints, CsBotManager, Voice IGL, Arsenal Web UI e modelos neurais `H:\CS2_AI_Server\models\mlmove_de_mirage.onnx`).
-- **Pipeline Pesado de Demos e Treinamento MLMove (NVMe 1 TB Isolado)**: Localizado em `F:\CS2_MLMove_Pipeline\` (`venv\`, `raw_demos\de_mirage\`, `extracted_tensors\de_mirage\`, `checkpoints\mlmove_de_mirage_best.pt` e atalho `treinar_lote_demos.bat`), mantendo o repositório Git (`tools/mlmove_pipeline/`) leve apenas com código-fonte (`contract_spec.py`, `demo_collector.py`, `extract_16hz_tensors.py`, `model_mlmove.py`, `generate_bootstrap_dataset.py`, `train_and_export_onnx.py` e `validate_e2e_onnx.py`).
+- **Servidor Dedicado e IA (Instância Isolada)**: Localizado em `E:\CS2_AI_Server` (instância segregada, Metamod, CounterStrikeSharp, WeaponPaints, CsBotManager, Voice IGL, Arsenal Web UI e modelos neurais `E:\CS2_AI_Server\models\mlmove_de_mirage.onnx`).
+- **Pipeline Pesado de Demos e Treinamento MLMove (NVMe 1 TB Isolado)**: Localizado em `H:\CS2_MLMove_Pipeline\` (`venv\`, `raw_demos\de_mirage\`, `extracted_tensors\de_mirage\`, `checkpoints\mlmove_de_mirage_best.pt` e atalho `treinar_lote_demos.bat`), mantendo o repositório Git (`tools/mlmove_pipeline/`) leve apenas com código-fonte (`contract_spec.py`, `demo_collector.py`, `extract_16hz_tensors.py`, `model_mlmove.py`, `generate_bootstrap_dataset.py`, `train_and_export_onnx.py` e `validate_e2e_onnx.py`).

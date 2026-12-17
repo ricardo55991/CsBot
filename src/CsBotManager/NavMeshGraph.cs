@@ -378,8 +378,8 @@ public sealed class NavMeshGraph
         }
 
         // Caminho dedicado do servidor CS2 local e subpastas CounterStrikeSharp
-        yield return @"H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\MapProfiles\de_mirage_nav_graph.json";
-        yield return @"c:\Users\ricar\OneDrive\Documentos\Dev\CsBot\src\CsBotManager\MapProfiles\de_mirage_nav_graph.json";
+        yield return @"E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\MapProfiles\de_mirage_nav_graph.json";
+        yield return @"C:\Users\ricar\Documents\Dev\CsBot\src\CsBotManager\MapProfiles\de_mirage_nav_graph.json";
 
         string? rootWalk = !string.IsNullOrWhiteSpace(asmDir) ? asmDir : baseDir;
         if (!string.IsNullOrWhiteSpace(rootWalk))

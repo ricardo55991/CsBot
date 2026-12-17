@@ -477,7 +477,7 @@ public sealed class MovementAuthorityLeaseManager
             return _killSwitchRuntimeOverride.Value;
         }
 
-        const string flagPath = @"H:\CS2_AI_Server\debug_logs\canary_enabled.flag";
+        const string flagPath = @"E:\CS2_AI_Server\debug_logs\canary_enabled.flag";
         try
         {
             if (File.Exists(flagPath))
@@ -509,7 +509,7 @@ public sealed class MovementAuthorityLeaseManager
             return _isolationModeRuntimeOverride.Value;
         }
 
-        const string modeFlagPath = @"H:\CS2_AI_Server\debug_logs\canary_isolation_mode.flag";
+        const string modeFlagPath = @"E:\CS2_AI_Server\debug_logs\canary_isolation_mode.flag";
         try
         {
             if (File.Exists(modeFlagPath))

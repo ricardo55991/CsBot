@@ -17,7 +17,7 @@ echo     - Tempo de Round: 60 minutos
 echo     - Tecla de Voo: [ALT Esquerdo] (Noclip ligado)
 echo.
 echo [*] Iniciando o Servidor CS2 Dedicado na porta 27016...
-start "CsBot Dedicated Server (Gravacao)" /min cmd /c "cd /d H:\CS2_AI_Server && game\bin\win64\cs2.exe -dedicated -insecure +sv_lan 1 -port 27016 +game_type 0 +game_mode 1 +map de_mirage +bot_quota 0 +bot_quota_mode normal +bot_stop 1 +exec spot_recording.cfg +bot_kick"
+start "CsBot Dedicated Server (Gravacao)" /min cmd /c "cd /d E:\CS2_AI_Server && game\bin\win64\cs2.exe -dedicated -insecure +sv_lan 1 -port 27016 +game_type 0 +game_mode 1 +map de_mirage +bot_quota 0 +bot_quota_mode normal +bot_stop 1 +exec spot_recording.cfg +bot_kick"
 
 echo [*] Aguardando 15 segundos para o servidor carregar a Mirage...
 ping -n 16 127.0.0.1 >nul

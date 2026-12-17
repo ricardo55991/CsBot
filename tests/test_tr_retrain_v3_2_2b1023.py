@@ -132,7 +132,7 @@ class TestTrRetrainV32_2B1023(unittest.TestCase):
             self.assertTrue(p.exists(), f"Missing artifact {name}: {p}")
             if name == "csbot_manager_dll_release":
                 # Apos Macrofase 2B.10.24 (wiring cirurgico TR_SINGLE), a DLL anterior fica preservada em bak_pre_2b1024
-                bak_24 = Path(r"H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\CsBotManager.dll.bak_pre_2b1024")
+                bak_24 = Path(r"E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\CsBotManager.dll.bak_pre_2b1024")
                 actual_candidates = {sha256_file(p)}
                 if bak_24.exists():
                     actual_candidates.add(sha256_file(bak_24))

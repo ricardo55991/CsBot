@@ -15,12 +15,12 @@ if %ERRORLEVEL% equ 0 (
     echo [+] MariaDB ja esta ativo na porta 3306.
 ) else (
     echo [*] MariaDB inativo. Inicializando banco portatil...
-    if exist "H:\CS2_AI_Server\database\mariadb\bin\mysqld.exe" (
-        start "" /min "H:\CS2_AI_Server\database\mariadb\bin\mysqld.exe" --defaults-file="H:\CS2_AI_Server\database\my.ini"
+    if exist "E:\CS2_AI_Server\database\mariadb\bin\mysqld.exe" (
+        start "" /min "E:\CS2_AI_Server\database\mariadb\bin\mysqld.exe" --defaults-file="E:\CS2_AI_Server\database\my.ini"
         timeout /t 2 /nobreak >nul
         echo [+] MariaDB inicializado com sucesso.
     ) else (
-        echo [!] Aviso: Executavel do MariaDB nao encontrado em H:\CS2_AI_Server\database.
+        echo [!] Aviso: Executavel do MariaDB nao encontrado em E:\CS2_AI_Server\database.
     )
 )
 
@@ -64,7 +64,7 @@ echo.
 echo [*] Servidor FastAPI em execucao... (Pressione Ctrl+C para encerrar)
 echo.
 
-cd /d "H:\CS2_AI_Server\arsenal_web"
+cd /d "E:\CS2_AI_Server\arsenal_web"
 python app.py
 
 pause

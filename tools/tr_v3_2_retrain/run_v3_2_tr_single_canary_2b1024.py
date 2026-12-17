@@ -51,7 +51,7 @@ EXPECTED_CHECKPOINT_SHA256 = "c2b4bd9312601208a065d43d73d0635cbc0593be6b033d02c5
 EXPECTED_CT_ONNX_SHA256 = "4caad604911b1bf94a12ccc4fbd55277e072cb131314b52f3d17525f2fc7aa9a"
 EXPECTED_PRE_2B1024_DLL_SHA256 = "8d1bb22eed8ed2ab719a7562786663eea4885e2b44dc1f1893725573c646baa7"
 
-SERVER_ROOT = Path(r"H:\CS2_AI_Server")
+SERVER_ROOT = Path(r"E:\CS2_AI_Server")
 SERVER_V32_ONNX = SERVER_ROOT / "models" / "positioning" / "de_mirage_positioning_hybrid_v3_2_tr_candidate.onnx"
 SERVER_V32_DATA = SERVER_ROOT / "models" / "positioning" / "positioning_transformer_hybrid_v3_2_tr_candidate.onnx.data"
 SERVER_CT_ONNX = SERVER_ROOT / "models" / "positioning" / "de_mirage_positioning_hybrid_v3_candidate.onnx"

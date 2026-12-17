@@ -14,7 +14,7 @@ import json
 import unittest
 from pathlib import Path
 
-CONTRACT_PATH = Path(r"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot\docs\fase_1_5\movement_contract_v2.json")
+CONTRACT_PATH = Path(r"C:\Users\ricar\Documents\Dev\CsBot\docs\fase_1_5\movement_contract_v2.json")
 
 
 class TestMovementContractV2(unittest.TestCase):

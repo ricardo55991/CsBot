@@ -8,7 +8,7 @@ print("==================================================")
 print("CS2 BOT MATCH RUNNER & MONITOR (5-8 Rounds)")
 print("==================================================")
 
-logs_dir = r"H:\CS2_AI_Server\debug_logs"
+logs_dir = r"E:\CS2_AI_Server\debug_logs"
 flag_path = os.path.join(logs_dir, "auto_debug.flag")
 with open(flag_path, "w") as f:
     f.write("1")
@@ -19,8 +19,8 @@ existing_logs = set(glob.glob(os.path.join(logs_dir, "debug_match_*.md")))
 print(f"[*] Existing logs count: {len(existing_logs)}")
 
 # Launch CS2 Dedicated Server
-cs2_exe = r"H:\CS2_AI_Server\game\bin\win64\cs2.exe"
-server_dir = r"H:\CS2_AI_Server"
+cs2_exe = r"E:\CS2_AI_Server\game\bin\win64\cs2.exe"
+server_dir = r"E:\CS2_AI_Server"
 args = [
     cs2_exe,
     "-dedicated",

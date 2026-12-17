@@ -30,7 +30,7 @@ from . import (
     write_json_atomic,
 )
 
-DEFAULT_NPZ_DIR = Path(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
+DEFAULT_NPZ_DIR = Path(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
 
 
 def _norm_team(name: str) -> str:
@@ -361,7 +361,7 @@ def run_phase_a_overlap_audit(
         "by_source_classification": {src: dict(cnt) for src, cnt in sorted(by_source_counts.items())},
         "cs2povarchive_overlap_explanation": (
             "As 46 demos de cs2povarchive_cs2_demos constavam inicialmente como 'ineditas' apenas na estimativa "
-            "previa de descoberta porque o baseline anterior (F:/CS2_MLMove_Pipeline) ja as havia minerado sob "
+            "previa de descoberta porque o baseline anterior (H:/CS2_MLMove_Pipeline) ja as havia minerado sob "
             "metadados genericos/placeholder (date='2026-10', event='ESEA / HLTV Competitive CS2 Match', round_count parcial). "
             "A auditoria fisica por trajetoria simultanea de 5 jogadores TR em movimento contra os NPZs 16Hz de baseline "
             "comprova 46/46 correspondencias reais (e 395/395 no total aceito) sem qualquer ambiguidade."

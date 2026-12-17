@@ -12,7 +12,7 @@ from typing import Any
 
 MARCO = "2B.10.21B"
 DATASET_VERSION = "professional_tr_corpus_v3_1_v1"
-DEFAULT_CORPUS_ROOT = r"D:\CsBot_Mirage_Pro_Corpus"
+DEFAULT_CORPUS_ROOT = r"H:\CsBot_Mirage_Pro_Corpus"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CANDIDATE_ROOT = REPO_ROOT / "training_runs" / "positioning_v2_real_temporal" / "positioning_v3_candidate"
 REPO_ARTIFACT_DIR = CANDIDATE_ROOT / "tr_retrain_v3_1_candidate_v1"

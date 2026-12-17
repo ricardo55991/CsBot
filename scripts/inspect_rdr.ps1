@@ -1,4 +1,4 @@
-$bytes = [System.IO.File]::ReadAllBytes('H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\RoundDamageRecap\RoundDamageRecap.dll')
+$bytes = [System.IO.File]::ReadAllBytes('E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\RoundDamageRecap\RoundDamageRecap.dll')
 $text = [System.Text.Encoding]::UTF8.GetString($bytes)
 $idx = $text.IndexOf("FindOverridesDirectory")
 if ($idx -ge 0) {

@@ -14,11 +14,54 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
 CANDIDATE_STEAM_GAME_DIRS = [
-    Path(r"H:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game"),
     Path(r"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game"),
-    Path(r"D:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game"),
     Path(r"E:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game"),
+    Path(r"D:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game"),
+    Path(r"H:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game"),
+    Path(r"C:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game"),
 ]
+
+_TOP_GAME_JUNCTIONS = ("csgo_community_addons", "csgo_lv")
+_CSGO_JUNCTIONS = ("maps", "panorama", "resource", "rpt", "save", "_iconcache")
+
+
+def ensure_junctions(server_game_dir: Path, steam_game_dir: Path) -> list[str]:
+    """Garante que as juncoes de diretorio apontam para o steam_game_dir atual (repara juncoes quebradas apos mudanca de disco)."""
+    repaired: list[str] = []
+    pairs = [
+        (server_game_dir / name, steam_game_dir / name) for name in _TOP_GAME_JUNCTIONS
+    ] + [
+        (server_game_dir / "csgo" / name, steam_game_dir / "csgo" / name) for name in _CSGO_JUNCTIONS
+    ]
+    for dst, src in pairs:
+        if not src.exists():
+            continue
+        is_reparse = dst.is_symlink() or os.path.islink(dst)
+        try:
+            st = os.lstat(dst)
+            is_reparse = bool(getattr(st, "st_reparse_tag", 0))
+        except FileNotFoundError:
+            st = None
+            is_reparse = False
+        needs_fix = False
+        if st is None:
+            needs_fix = True
+        elif is_reparse:
+            try:
+                resolved = str(Path(os.path.realpath(dst))).rstrip("\\/").lower()
+                expected = str(src.resolve()).rstrip("\\/").lower()
+                if not dst.exists() or resolved != expected:
+                    needs_fix = True
+            except Exception:
+                needs_fix = True
+        if needs_fix:
+            if st is not None:
+                subprocess.run(["cmd", "/c", "rmdir", str(dst)], capture_output=True, check=False)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            res = subprocess.run(["cmd", "/c", "mklink", "/J", str(dst), str(src)], capture_output=True, text=True, check=False)
+            if res.returncode == 0:
+                repaired.append(f"{dst} -> {src}")
+    return repaired
 
 
 def parse_steam_inf(path: Path) -> dict[str, str]:
@@ -126,10 +169,12 @@ def sync_server_from_steam(
         return {**status, "synced": False, "check_only": True, "metamod_present": gi_has_mm}
 
     if not status["sync_needed"]:
+        repaired_junctions = ensure_junctions(srv_game, Path(status["steam_game_dir"]))
         mm = ensure_metamod_in_gameinfo(srv_game)
-        return {**status, "synced": False, "vpk_links_updated": 0, "metamod": mm}
+        return {**status, "synced": False, "vpk_links_updated": 0, "junctions_repaired": repaired_junctions, "metamod": mm}
 
     stm_game = Path(status["steam_game_dir"])
+    repaired_junctions = ensure_junctions(srv_game, stm_game)
     print("[CsBot VersionSync] Atualizacao do CS2 detectada na Steam!")
     print(f"    -> Cliente Steam : Patch {status['steam_version']['PatchVersion']} (Build {status['steam_version']['ClientVersion']})")
     print(f"    -> Servidor CS2  : Patch {status['server_version']['PatchVersion']} (Build {status['server_version']['ClientVersion']})")
@@ -190,6 +235,7 @@ def sync_server_from_steam(
         "synced": True,
         "robocopy_codes": rc_codes,
         "vpk_links_updated": vpk_updated,
+        "junctions_repaired": repaired_junctions,
         "metamod": mm,
     }
 

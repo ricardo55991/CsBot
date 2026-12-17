@@ -560,8 +560,8 @@ public sealed class RuntimeRoundIdentity2B103Tests
         const string onnxSha = "72689b2200065a44a8d7e346a7dcc81b6a670f7f7e2797cb94f676f4d17725a4";
         const string onnxDataSha = "bb2506c49dea2ee2ef6ade332b6ef2675d02325c19ba0644562ef8454f49ec69";
 
-        string onnx = @"H:\CS2_AI_Server\models\positioning\de_mirage_positioning_hybrid_v2.onnx";
-        string onnxData = @"H:\CS2_AI_Server\models\positioning\positioning_transformer_hybrid_v2.onnx.data";
+        string onnx = @"E:\CS2_AI_Server\models\positioning\de_mirage_positioning_hybrid_v2.onnx";
+        string onnxData = @"E:\CS2_AI_Server\models\positioning\positioning_transformer_hybrid_v2.onnx.data";
 
         if (File.Exists(onnx) && File.Exists(onnxData))
         {

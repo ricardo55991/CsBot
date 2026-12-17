@@ -19,7 +19,7 @@ from typing import Any
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 SERVER_LOGS = pathlib.Path(
-    r"H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\logs"
+    r"E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\logs"
 )
 NAV_PATH = REPO_ROOT / "src" / "CsBotManager" / "MapProfiles" / "de_mirage_nav_graph.json"
 MAP_PROFILE_PATH = REPO_ROOT / "src" / "CsBotManager" / "MapProfiles" / "de_mirage.json"

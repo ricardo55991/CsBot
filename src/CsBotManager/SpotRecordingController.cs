@@ -19,7 +19,7 @@ public sealed class SpotRecordingController
 {
     private readonly BasePlugin _plugin;
     private readonly string _moduleDirectory;
-    private const string WorkspaceDir = @"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot";
+    private const string WorkspaceDir = @"C:\Users\ricar\Documents\Dev\CsBot";
     private readonly string _recordedLogPath = Path.Combine(WorkspaceDir, "docs", "spot_recording", "recorded_spots_live.json");
 
     private static readonly Regex SpotCommandRegex = new(

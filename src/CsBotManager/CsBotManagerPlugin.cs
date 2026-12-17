@@ -976,7 +976,7 @@ public partial class CsBotManagerPlugin : BasePlugin
 
         if (_spotTestRunner != null && !_spotTestRunner.IsActive && Server.TickCount % 64 == 0)
         {
-            const string flagPath = @"H:\CS2_AI_Server\debug_logs\auto_spottest.flag";
+            const string flagPath = @"E:\CS2_AI_Server\debug_logs\auto_spottest.flag";
             if (System.IO.File.Exists(flagPath))
             {
                 var aliveBots = Utilities.GetPlayers().Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive).ToList();
@@ -1087,7 +1087,7 @@ public partial class CsBotManagerPlugin : BasePlugin
             _trScore = 0;
         }
 
-        string autoDebugFlag = @"H:\CS2_AI_Server\debug_logs\auto_debug.flag";
+        string autoDebugFlag = @"E:\CS2_AI_Server\debug_logs\auto_debug.flag";
         if (!_debugCaptureAdmissionClosed && _debugTargetRounds == 0 && File.Exists(autoDebugFlag))
         {
             try
@@ -1111,7 +1111,7 @@ public partial class CsBotManagerPlugin : BasePlugin
         {
             AddTimer(4.0f, () => Server.ExecuteCommand("mp_warmup_end; mp_freezetime 2;"));
         }
-        if (File.Exists(@"H:\CS2_AI_Server\debug_logs\canary_fast_rounds.flag"))
+        if (File.Exists(@"E:\CS2_AI_Server\debug_logs\canary_fast_rounds.flag"))
         {
             Server.ExecuteCommand("mp_freezetime 12; mp_roundtime 0.45; mp_roundtime_defuse 0.45; mp_round_restart_delay 2;");
             if (isWarmup)
@@ -1797,7 +1797,7 @@ public partial class CsBotManagerPlugin : BasePlugin
                 if (!_matchCompletedFlagWritten)
                 {
                     _matchCompletedFlagWritten = true;
-                    try { File.WriteAllText(@"H:\CS2_AI_Server\debug_logs\match_completed.flag", DateTime.UtcNow.ToString("O")); } catch { }
+                    try { File.WriteAllText(@"E:\CS2_AI_Server\debug_logs\match_completed.flag", DateTime.UtcNow.ToString("O")); } catch { }
                 }
             }
         }
@@ -2544,7 +2544,7 @@ public partial class CsBotManagerPlugin : BasePlugin
         if (!_positioningTransformerService.IsReady)
         {
             string candidate1 = Path.Combine(ModuleDirectory, "models", "positioning", "de_mirage_positioning_hybrid_v2.onnx");
-            string candidate2 = @"H:\CS2_AI_Server\models\positioning\de_mirage_positioning_hybrid_v2.onnx";
+            string candidate2 = @"E:\CS2_AI_Server\models\positioning\de_mirage_positioning_hybrid_v2.onnx";
             string modelPath = File.Exists(candidate1) ? candidate1 : candidate2;
             const string expectedSha256 = "72689b2200065a44a8d7e346a7dcc81b6a670f7f7e2797cb94f676f4d17725a4";
 
@@ -2695,7 +2695,7 @@ public partial class CsBotManagerPlugin : BasePlugin
         if (!string.IsNullOrWhiteSpace(envPath)) candidates.Add(envPath.Trim());
         candidates.Add(Path.Combine(ModuleDirectory, "models", "positioning", PositioningTransformerV3Service.DefaultModelFileName));
         candidates.Add(Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", "..", "..", "models", "positioning", PositioningTransformerV3Service.DefaultModelFileName)));
-        candidates.Add(Path.Combine(@"H:\CS2_AI_Server\models\positioning", PositioningTransformerV3Service.DefaultModelFileName));
+        candidates.Add(Path.Combine(@"E:\CS2_AI_Server\models\positioning", PositioningTransformerV3Service.DefaultModelFileName));
         candidates.Add(Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", "models", "positioning", PositioningTransformerV3Service.DefaultModelFileName)));
 
         foreach (string c in candidates)

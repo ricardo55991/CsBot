@@ -1073,7 +1073,7 @@ def IntermediateNpZContainsNoSyntheticHistory():
     assert _detect_synthetic_history(np.zeros((32, 3)))["synthetic"] is False
 
     # (d) histórico real do corpus profissional (somente leitura)
-    npz_dir = Path("F:/CS2_MLMove_Pipeline/extracted_tensors/de_mirage")
+    npz_dir = Path("H:/CS2_MLMove_Pipeline/extracted_tensors/de_mirage")
     npz_files = sorted(npz_dir.glob("*.npz")) if npz_dir.is_dir() else []
     if not npz_files:
         pytest.skip(

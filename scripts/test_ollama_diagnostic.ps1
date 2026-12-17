@@ -1,8 +1,9 @@
-# Script de Diagnostico Isolado do Ollama (V4.2 Parte 10)
+﻿# Script de Diagnostico Isolado do Ollama (V4.2 Parte 10)
 param(
     [string]$OllamaUrl = "http://localhost:11434/api/generate",
-    [string]$Model = "qwen2.5:1.5b",
-    [int]$TimeoutSeconds = 10
+    [string]$Model = "lfm3:1.7b",
+    [int]$TimeoutSeconds = 10,
+    [bool]$Think = $false
 )
 
 Write-Host "==========================================================" -ForegroundColor Cyan
@@ -20,6 +21,7 @@ function Invoke-OllamaMeasurement {
         model = $Model
         prompt = $PromptText
         stream = $false
+        think = $Think
         options = @{
             temperature = 0.2
             num_predict = 180

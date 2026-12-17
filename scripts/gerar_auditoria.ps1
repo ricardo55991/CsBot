@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 # Script de Auditoria e Consolidacao de Codigo
 # CsBot e CsAIServer
 # =====================================================================
@@ -123,14 +123,14 @@ function Gerar-Auditoria-Projeto {
 }
 
 # 1. Auditoria do CsBot
-$csBotRoot = "C:\Users\ricar\OneDrive\Documentos\Dev\CsBot"
+$csBotRoot = "C:\Users\ricar\Documents\Dev\CsBot"
 if (-not (Test-Path $csBotRoot)) {
     $csBotRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 }
 Gerar-Auditoria-Projeto -NomeProjeto "CsBot" -Root $csBotRoot -NomeArquivoSaida "AUDITORIA_CODIGO_COMPLETO.txt"
 
 # 2. Auditoria do CsAIServer
-$serverRoot = "H:\CS2_AI_Server"
+$serverRoot = "E:\CS2_AI_Server"
 if (-not (Test-Path $serverRoot)) {
     $alt = "C:\Users\ricar\OneDrive\Documentos\Dev\CsAIServer"
     if (Test-Path $alt) { $serverRoot = $alt }

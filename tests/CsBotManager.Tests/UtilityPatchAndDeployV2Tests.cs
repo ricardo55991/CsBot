@@ -161,7 +161,7 @@ public sealed class UtilityPatchAndDeployV2Tests
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(SmokeOutDir, "model_deployment_manifest.json")));
         string expected = doc.RootElement.GetProperty("sha256").GetString()!;
         Assert.Equal(expected, PositioningTransformerService.ComputeFileSha256(DeployRepoV2Path));
-        string srvPath = @"H:\CS2_AI_Server\models\positioning\de_mirage_positioning_hybrid_v2.onnx";
+        string srvPath = @"E:\CS2_AI_Server\models\positioning\de_mirage_positioning_hybrid_v2.onnx";
         if (File.Exists(srvPath))
         {
             Assert.Equal(expected, PositioningTransformerService.ComputeFileSha256(srvPath));

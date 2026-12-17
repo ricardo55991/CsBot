@@ -61,7 +61,7 @@ Disponíveis quando o servidor é iniciado via `Start_CsBot_HumanDebug.bat` (`Cs
 
 ### Como Jogar (Fluxo Completo em 3 Passos — `.bat` da Raiz)
 Você **não precisa** rodar um `.bat` separado para o modelo de IA. Tudo sobe integrado:
-1. **`start_cs2_ai_server.bat`** — sincroniza a versão do CS2 com a Steam, garante Metamod, sobe MariaDB, inicia o **Ollama apontando para `R:\ollama-models`** (com warmup automático de `lfm3:1.7b`), abre o cliente de voz **Faster-Whisper** (tecla `V`), inicia o **Arsenal Web UI + Painel Tático da Mirage** (`http://localhost:8080`) e sobe o servidor CS2 dedicado na porta `27016`.
+1. **`start_cs2_ai_server.bat`** — sincroniza a versão do CS2 com a Steam, garante Metamod, sobe MariaDB, inicia o **Ollama apontando para `G:\ollama-models`** (com warmup automático de `lfm3:1.7b`), abre o cliente de voz **Faster-Whisper** (tecla `V`), inicia o **Arsenal Web UI + Painel Tático da Mirage** (`http://localhost:8080`) e sobe o servidor CS2 dedicado na porta `27016`.
 2. **`conectar_cs2.bat`** — abre seu CS2 e conecta automaticamente em `127.0.0.1:27016` (ou digite `connect 127.0.0.1:27016` no console).
 3. **`abrir_radar.bat`** *(opcional, 2ª tela)* — abre o **Painel Tático da Mirage** em `http://localhost:8080/radar` com radar 2D ao vivo, call tática ativa, cards dos aliados e botões rápidos (`Executar`, `Miou`, `Pop-Flash`, `Pausar/Retomar`).
 
@@ -71,7 +71,7 @@ Para sessões de debug forense isolado (5v5 Espectador com warmup de 120s ou Par
 
 ## 2. Guia de Comandos de Voz (Voice IGL & Microfone)
 
-O servidor possui uma ponte de reconhecimento de voz ativa na porta `27080` (`H:\CS2_AI_Server\voice_client\voice_igl_client.py`) conectada ao **Faster-Whisper** local e integrada à arquitetura IGL em **3 camadas com dicionário multi-mapa (`cs2_tactical_dictionary.json`)**:
+O servidor possui uma ponte de reconhecimento de voz ativa na porta `27080` (`E:\CS2_AI_Server\voice_client\voice_igl_client.py`) conectada ao **Faster-Whisper** local e integrada à arquitetura IGL em **3 camadas com dicionário multi-mapa (`cs2_tactical_dictionary.json`)**:
 - **Camada 1 Cirúrgica (0.01 ms — C# Léxico):** comandos diretos e inequívocos (`Executa`, `Miou`, `Banga`, `Drop`, `Pos`, `Respawn`, `Pausar/Retomar`, `Nota`, `rush b`, `split a`, `fake a`, `2-1-2`) executam instantaneamente sem HTTP e sem falsos positivos em frases compostas.
 - **Camada 2 Híbrida por Confiança Vetorial (`< 0.5 ms` TF-IDF + Ollama `think: false`):** consulta o contexto global + o mapa ativo (`de_mirage`, extensível para novos mapas). Calls naturais/gírias conhecidas (`top1 >= 0.25`) vão para **`lfm3:1.7b`** (`~570 ms`); frases muito indiretas (`top1 < 0.25`) vão para **`qwen3:1.7b`**, com failover mútuo.
 - **Camada 3 (`qwen3.5:2b` + `TacticalUtilityIglEngine`):** planos táticos completos (`!rejeitar`) usam `qwen3.5:2b`, e o motor determinístico C# garante resposta instantânea mesmo se o Ollama estiver offline.
@@ -285,8 +285,8 @@ Para desenvolvedores, analistas de partidas ou jogadores curiosos que desejam au
   - Digite `!nota <texto>` no chat ou fale no microfone *"Anota aí: ..."*.
   - O sistema captura instantaneamente a posição `(X, Y, Z)`, ângulo de mira, vida, arma ativa, postura e anomalias de todos os jogadores naquele exato milissegundo.
 * **Onde os Relatórios Ficam Salvos:**
-  - Telemetria `!debug` do `CsBotManager`: `H:\CS2_AI_Server\debug_logs\match_telemetry_AAAAMMDD_HHMMSS.md`.
-  - Sessões Human Debug (`Start_CsBot_HumanDebug.bat`): `H:\CS2_AI_Server\debug_sessions\<session_id>\` (gravadas fora do OneDrive com I/O assíncrono).
+  - Telemetria `!debug` do `CsBotManager`: `E:\CS2_AI_Server\debug_logs\match_telemetry_AAAAMMDD_HHMMSS.md`.
+  - Sessões Human Debug (`Start_CsBot_HumanDebug.bat`): `E:\CS2_AI_Server\debug_sessions\<session_id>\` (gravadas fora do OneDrive com I/O assíncrono).
   - Contém linha do tempo `[MM:SS]`, inventário e saldo de ambos os times, rastreamento de utilitárias arremessadas (origem, ângulo e destino), matriz de dano e abates, e o detector automático de anomalias (`[⚠️ AUTO-ANOMALY]`).
 
 

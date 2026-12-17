@@ -73,7 +73,7 @@ public class OllamaIglService
     {
         _httpClient = new HttpClient
         {
-            Timeout = TimeSpan.FromSeconds(15.0)
+            Timeout = TimeSpan.FromSeconds(30.0)
         };
     }
 

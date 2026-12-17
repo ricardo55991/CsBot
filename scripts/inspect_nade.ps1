@@ -1,4 +1,4 @@
-$dllPath = "H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\NadeSystem\NadeSystem.dll"
+$dllPath = "E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\NadeSystem\NadeSystem.dll"
 $bytes = [System.IO.File]::ReadAllBytes($dllPath)
 $asm = [System.Reflection.Assembly]::Load($bytes)
 foreach ($t in $asm.GetTypes()) {

@@ -1,7 +1,7 @@
 $dlls = @(
-    "H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\BotState\BotState.dll",
-    "H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\NadeSystem\NadeSystem.dll",
-    "H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\BotControllerImpl\BotControllerImpl.dll"
+    "E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\BotState\BotState.dll",
+    "E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\NadeSystem\NadeSystem.dll",
+    "E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\BotControllerImpl\BotControllerImpl.dll"
 )
 
 foreach ($dll in $dlls) {

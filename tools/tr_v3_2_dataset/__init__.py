@@ -30,8 +30,8 @@ LABEL_CONTRACT_VERSION_V32 = "causal_tr_v3_2_current_spot_contract_v1"
 MASK_CONTRACT_VERSION_V32 = "tr_v3_2_separated_masks_v1"
 
 PORTABLE_ENV_VAR = "CSBOT_TR_V32_DATASET_ROOT"
-DEFAULT_V32_ROOT = r"F:\CsBot_Mirage_Pro_Corpus\dataset_v3_2_unified"
-INTERNAL_CACHE_DIR = Path(r"F:\CS2_MLMove_Pipeline\derived\v3_frame_cache_2b108")
+DEFAULT_V32_ROOT = r"H:\CsBot_Mirage_Pro_Corpus\dataset_v3_2_unified"
+INTERNAL_CACHE_DIR = Path(r"H:\CS2_MLMove_Pipeline\derived\v3_frame_cache_2b108")
 INTERNAL_LABELS_DIR = (
     REPO_ROOT / "training_runs" / "positioning_v2_real_temporal" / "positioning_v3_candidate" / "retrain_offline_v1" / "labels"
 )

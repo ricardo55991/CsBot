@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SERVER_ROOT = Path(r"H:\CS2_AI_Server")
+SERVER_ROOT = Path(r"E:\CS2_AI_Server")
 CS2_EXE = SERVER_ROOT / "game" / "bin" / "win64" / "cs2.exe"
 SERVER_PLUGINS_ROOT = SERVER_ROOT / "game" / "csgo" / "addons" / "counterstrikesharp" / "plugins"
 SERVER_PLUGIN_DIR = SERVER_PLUGINS_ROOT / "CsBotManager"

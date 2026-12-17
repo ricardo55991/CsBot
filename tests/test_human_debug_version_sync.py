@@ -69,11 +69,11 @@ def test_detects_mismatch_syncs_and_reinjects_metamod_preserving_addons(tmp_path
 
 def test_dedicated_server_process_filter_ignores_steam_game_client():
     assert common.is_dedicated_server_process(
-        r"H:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe",
-        r'"H:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe" -steam',
+        r"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe",
+        r'"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe" -steam',
     ) is False
     assert common.is_dedicated_server_process(
-        r"H:\CS2_AI_Server\game\bin\win64\cs2.exe",
-        r'"H:\CS2_AI_Server\game\bin\win64\cs2.exe" -dedicated -console -port 27015',
+        r"E:\CS2_AI_Server\game\bin\win64\cs2.exe",
+        r'"E:\CS2_AI_Server\game\bin\win64\cs2.exe" -dedicated -console -port 27015',
     ) is True
 

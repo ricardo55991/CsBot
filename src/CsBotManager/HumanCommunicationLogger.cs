@@ -35,12 +35,12 @@ public sealed class HumanCommunicationLogEntry
 /// <summary>
 /// Grava de forma permanente todas as comunicações humanas (transcrições de voz e comandos de chat)
 /// tanto em formato estruturado JSONL (para scripts de análise e evolução da Camada 1 FastLexicalCommandRouter)
-/// quanto em formato legível .txt em H:\CS2_AI_Server\debug_logs\.
+/// quanto em formato legível .txt em E:\CS2_AI_Server\debug_logs\.
 /// </summary>
 public static class HumanCommunicationLogger
 {
     private static readonly object _writeLock = new();
-    public static string DefaultLogDirectory { get; set; } = @"H:\CS2_AI_Server\debug_logs";
+    public static string DefaultLogDirectory { get; set; } = @"E:\CS2_AI_Server\debug_logs";
 
     public static void RecordCommunication(
         string channel,

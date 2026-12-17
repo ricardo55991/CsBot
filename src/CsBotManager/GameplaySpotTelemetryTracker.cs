@@ -141,8 +141,8 @@ public sealed class GameplaySpotTelemetryTracker
     private static readonly UTF8Encoding Utf8NoBom = new(false);
     private readonly object _writeLock = new();
 
-    private readonly string _repoLogPath = @"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot\docs\fase_1_6\profile_v2_normal_match_events.jsonl";
-    private readonly string _serverLogPath = @"H:\CS2_AI_Server\debug_logs\profile_v2_normal_match_events.jsonl";
+    private readonly string _repoLogPath = @"C:\Users\ricar\Documents\Dev\CsBot\docs\fase_1_6\profile_v2_normal_match_events.jsonl";
+    private readonly string _serverLogPath = @"E:\CS2_AI_Server\debug_logs\profile_v2_normal_match_events.jsonl";
 
     public GameplaySpotTelemetryTracker(CsBotManagerPlugin? plugin)
     {

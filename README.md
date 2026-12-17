@@ -95,8 +95,8 @@ CsBot/
 - **Windows 10/11 x64**
 - **.NET 10.0 SDK**
 - **Counter-Strike 2** instalado
-- **Servidor Dedicado Isolado** (ex: `H:\CS2_AI_Server`) com **Metamod:Source** e **CounterStrikeSharp**
-- **Ollama (`>= v0.40.12`)** configurado com `OLLAMA_MODELS=R:\ollama-models` e os modelos:
+- **Servidor Dedicado Isolado** (ex: `E:\CS2_AI_Server`) com **Metamod:Source** e **CounterStrikeSharp**
+- **Ollama (`>= v0.40.12`)** configurado com `OLLAMA_MODELS=G:\ollama-models` e os modelos:
   ```powershell
   ollama pull lfm3:1.7b
   ollama pull qwen3:1.7b
@@ -111,7 +111,7 @@ dotnet build src/CsBotManager/CsBotManager.csproj /p:SkipCsBotDeploy=true
 ```
 
 ### 3. Como Jogar (Fluxo Completo em 3 Passos)
-1. **Iniciar Servidor + IA + Voz + Radar:** execute `start_cs2_ai_server.bat` na raiz (sobe MariaDB, Ollama apontando para `R:\ollama-models` com warmup de `lfm3:1.7b`, cliente de voz Faster-Whisper, Painel Web/Radar na porta `8080` e servidor CS2 na porta `27016`).
+1. **Iniciar Servidor + IA + Voz + Radar:** execute `start_cs2_ai_server.bat` na raiz (sobe MariaDB, Ollama apontando para `G:\ollama-models` com warmup de `lfm3:1.7b`, cliente de voz Faster-Whisper, Painel Web/Radar na porta `8080` e servidor CS2 na porta `27016`).
 2. **Conectar no CS2:** execute `conectar_cs2.bat` ou digite no console do CS2:
    ```text
    connect 127.0.0.1:27016
@@ -121,7 +121,7 @@ dotnet build src/CsBotManager/CsBotManager.csproj /p:SkipCsBotDeploy=true
 ### 4. Sessões de Debug Humano (5v5 Espectador / Partida Normal)
 Para capturar telemetria forense limpa (com warmup de 120s no modo espectador 5v5, isolamento de `BotState` e sync automático da versão do CS2):
 - `Start_CsBot_HumanDebug.bat` — inicia sessão isolada de debug
-- `Stop_CsBot_HumanDebug.bat` — encerra e sela os logs em `H:\CS2_AI_Server\debug_sessions\`
+- `Stop_CsBot_HumanDebug.bat` — encerra e sela os logs em `E:\CS2_AI_Server\debug_sessions\`
 - `Collect_CsBot_HumanDebug.bat` — coleta artefatos da sessão
 - `Restore_CsBot_Baseline.bat` — restaura o baseline limpo do servidor
 

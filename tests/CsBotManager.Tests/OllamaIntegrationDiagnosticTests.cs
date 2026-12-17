@@ -68,7 +68,7 @@ public class OllamaIntegrationDiagnosticTests
         var igl = new OllamaIglService();
         var mapMgr = new MapProfileManager();
 
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var plan = await igl.GetTacticalDecisionAsync(
             map: "de_mirage",
             team: CsTeam.CounterTerrorist,

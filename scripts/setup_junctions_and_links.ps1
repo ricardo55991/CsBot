@@ -1,5 +1,5 @@
-$steamGame = "H:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive\game"
-$serverGame = "H:\CS2_AI_Server\game"
+﻿$steamGame = "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game"
+$serverGame = "E:\CS2_AI_Server\game"
 
 Write-Host "=== 1. Criando Junções de Diretórios em game/ ==="
 $gameDirs = @("csgo_community_addons", "csgo_lv")
@@ -8,10 +8,18 @@ foreach ($d in $gameDirs) {
     $dst = Join-Path $serverGame $d
     if (Test-Path $src) {
         if (-not (Test-Path $dst)) {
+            cmd /c "rmdir `"$dst`"" 2>$null | Out-Null
             New-Item -ItemType Junction -Path $dst -Target $src | Out-Null
             Write-Host "Criada Junção: $dst -> $src"
         } else {
-            Write-Host "Já existe: $dst"
+            $item = Get-Item -LiteralPath $dst -Force -ErrorAction SilentlyContinue
+            if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -and (($item.Target | Select-Object -First 1) -ne $src)) {
+                cmd /c "rmdir `"$dst`"" 2>$null | Out-Null
+                New-Item -ItemType Junction -Path $dst -Target $src | Out-Null
+                Write-Host "Reparada Junção: $dst -> $src"
+            } else {
+                Write-Host "Já existe: $dst"
+            }
         }
     }
 }
@@ -23,10 +31,18 @@ foreach ($d in $csgoDirs) {
     $dst = Join-Path (Join-Path $serverGame "csgo") $d
     if (Test-Path $src) {
         if (-not (Test-Path $dst)) {
+            cmd /c "rmdir `"$dst`"" 2>$null | Out-Null
             New-Item -ItemType Junction -Path $dst -Target $src | Out-Null
             Write-Host "Criada Junção: $dst -> $src"
         } else {
-            Write-Host "Já existe: $dst"
+            $item = Get-Item -LiteralPath $dst -Force -ErrorAction SilentlyContinue
+            if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -and (($item.Target | Select-Object -First 1) -ne $src)) {
+                cmd /c "rmdir `"$dst`"" 2>$null | Out-Null
+                New-Item -ItemType Junction -Path $dst -Target $src | Out-Null
+                Write-Host "Reparada Junção: $dst -> $src"
+            } else {
+                Write-Host "Já existe: $dst"
+            }
         }
     }
 }

@@ -43,7 +43,7 @@ V3_2_ONNX_SHA256 = "75ce17e19a660b5b79886df9f17f4ae6e717e1f92228e6d175ad22025436
 V3_2_ONNX_DATA_SHA256 = "a08251b496a03440f2c5a448151c99c6d54f977dc2af37cefdc7fca33cadf89a"
 V3_CT_ONNX_SHA256 = "4caad604911b1bf94a12ccc4fbd55277e072cb131314b52f3d17525f2fc7aa9a"
 
-SERVER_ROOT = Path(r"H:\CS2_AI_Server")
+SERVER_ROOT = Path(r"E:\CS2_AI_Server")
 SERVER_V32_ONNX = SERVER_ROOT / "models" / "positioning" / "de_mirage_positioning_hybrid_v3_2_tr_candidate.onnx"
 SERVER_V32_DATA = SERVER_ROOT / "models" / "positioning" / "positioning_transformer_hybrid_v3_2_tr_candidate.onnx.data"
 SERVER_CT_ONNX = SERVER_ROOT / "models" / "positioning" / "de_mirage_positioning_hybrid_v3_candidate.onnx"

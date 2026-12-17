@@ -4,7 +4,7 @@ import urllib.request
 import concurrent.futures
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL = "qwen2.5:3b"
+MODEL = "lfm3:1.7b"
 TIMEOUT = 12
 
 print("==========================================================")
@@ -17,6 +17,7 @@ def invoke_measurement(test_name, prompt):
         "model": MODEL,
         "prompt": prompt,
         "stream": False,
+        "think": False,
         "options": {
             "temperature": 0.2,
             "num_predict": 120

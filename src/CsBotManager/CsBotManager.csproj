@@ -16,11 +16,11 @@
 
   <ItemGroup>
     <Reference Include="CounterStrikeSharp.API">
-      <HintPath>H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\api\CounterStrikeSharp.API.dll</HintPath>
+      <HintPath>E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\api\CounterStrikeSharp.API.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="BotControllerApi">
-      <HintPath>H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\shared\BotControllerApi\BotControllerApi.dll</HintPath>
+      <HintPath>E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\shared\BotControllerApi\BotControllerApi.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
@@ -50,10 +50,10 @@
       <MapProfileFiles Include="$(TargetDir)MapProfiles\**\*.*" />
       <TacticalCatalogFiles Include="$(TargetDir)TacticalCatalogs\**\*.*" />
     </ItemGroup>
-    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(NativeOnnxFiles)" DestinationFolder="H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(MapProfileFiles)" DestinationFolder="H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\MapProfiles\" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(TacticalCatalogFiles)" DestinationFolder="H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\TacticalCatalogs\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(NativeOnnxFiles)" DestinationFolder="E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(MapProfileFiles)" DestinationFolder="E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\MapProfiles\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(TacticalCatalogFiles)" DestinationFolder="E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\TacticalCatalogs\" SkipUnchangedFiles="true" />
   </Target>
 
 </Project>

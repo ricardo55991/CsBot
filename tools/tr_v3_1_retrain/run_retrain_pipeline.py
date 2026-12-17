@@ -43,7 +43,7 @@ from .test_export_replay import (
 )
 from .train_and_ablate import run_fases_f_to_i
 
-SERVER_MODELS_DIR = Path(r"H:\CS2_AI_Server\models\positioning")
+SERVER_MODELS_DIR = Path(r"E:\CS2_AI_Server\models\positioning")
 TR_V3_LIVE_NAME = "positioning_v3_tr_shadow_telemetry.jsonl"
 TR_V31_LIVE_NAME = "positioning_v3_1_tr_shadow_telemetry.jsonl"
 

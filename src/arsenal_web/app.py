@@ -10,7 +10,7 @@ from pydantic import BaseModel
 import pymysql
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-WEAPON_PAINTS_DATA = r"H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\WeaponPaints\data"
+WEAPON_PAINTS_DATA = r"E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\WeaponPaints\data"
 DEFAULT_STEAMID = "76561198816182970"
 MOCK_STEAMID = "76561198063731155"
 

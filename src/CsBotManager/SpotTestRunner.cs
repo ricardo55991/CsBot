@@ -131,8 +131,8 @@ public sealed class SpotTestRunner
     private Vector _windowStartPos = new(0, 0, 0);
     private int _windowTicks = 0;
 
-    private string _rawJsonlPathServer = @"H:\CS2_AI_Server\debug_logs\raw_spot_test_events.jsonl";
-    private string _rawJsonlPathRepo = @"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot\docs\fase_1_6\raw_spot_test_events.jsonl";
+    private string _rawJsonlPathServer = @"E:\CS2_AI_Server\debug_logs\raw_spot_test_events.jsonl";
+    private string _rawJsonlPathRepo = @"C:\Users\ricar\Documents\Dev\CsBot\docs\fase_1_6\raw_spot_test_events.jsonl";
     private string _dllSha256 = string.Empty;
 
     public bool IsActive => _currentJob != null || _jobQueue.Count > 0;
@@ -154,9 +154,9 @@ public sealed class SpotTestRunner
         string[] candidates = new[]
         {
             typeof(SpotTestRunner).Assembly.Location,
-            @"H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\CsBotManager.dll",
-            @"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot\src\CsBotManager\bin\Release\net10.0\CsBotManager.dll",
-            @"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot\src\CsBotManager\bin\Debug\net10.0\CsBotManager.dll"
+            @"E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\CsBotManager.dll",
+            @"C:\Users\ricar\Documents\Dev\CsBot\src\CsBotManager\bin\Release\net10.0\CsBotManager.dll",
+            @"C:\Users\ricar\Documents\Dev\CsBot\src\CsBotManager\bin\Debug\net10.0\CsBotManager.dll"
         };
         foreach (var c in candidates)
         {
@@ -623,8 +623,8 @@ public sealed class SpotTestRunner
             string[] candidatesV1 = new[]
             {
                 Path.Combine(pluginDir, "MapProfiles", "backups", "de_mirage.v1_backup.json"),
-                @"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot\src\CsBotManager\MapProfiles\backups\de_mirage.v1_backup.json",
-                @"H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\MapProfiles\backups\de_mirage.v1_backup.json"
+                @"C:\Users\ricar\Documents\Dev\CsBot\src\CsBotManager\MapProfiles\backups\de_mirage.v1_backup.json",
+                @"E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\MapProfiles\backups\de_mirage.v1_backup.json"
             };
             foreach (var c in candidatesV1)
             {
@@ -635,8 +635,8 @@ public sealed class SpotTestRunner
         string[] candidatesV2 = new[]
         {
             Path.Combine(pluginDir, "MapProfiles", "de_mirage.json"),
-            @"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot\src\CsBotManager\MapProfiles\de_mirage.json",
-            @"H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\MapProfiles\de_mirage.json"
+            @"C:\Users\ricar\Documents\Dev\CsBot\src\CsBotManager\MapProfiles\de_mirage.json",
+            @"E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\MapProfiles\de_mirage.json"
         };
         foreach (var c in candidatesV2)
         {
@@ -691,7 +691,7 @@ public sealed class SpotTestRunner
     {
         try
         {
-            File.WriteAllText(@"H:\CS2_AI_Server\debug_logs\spottest_completed.flag", DateTime.UtcNow.ToString("O"));
+            File.WriteAllText(@"E:\CS2_AI_Server\debug_logs\spottest_completed.flag", DateTime.UtcNow.ToString("O"));
         }
         catch { }
     }

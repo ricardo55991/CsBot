@@ -1,5 +1,5 @@
-$src = "H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\BotBuy"
-$dstDir = "H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins_disabled"
+$src = "E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\BotBuy"
+$dstDir = "E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins_disabled"
 if (-not (Test-Path $dstDir)) {
     New-Item -ItemType Directory -Path $dstDir | Out-Null
 }

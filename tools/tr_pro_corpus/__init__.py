@@ -15,7 +15,7 @@ from urllib.parse import urlsplit, urlunsplit
 MACROFASE = "2B.10.21A"
 PARSER_VERSION = "tr_pro_corpus_demoparser2_v1.0.0"
 SCHEMA_VERSION = "tr_pro_corpus_schema_v1.0.0"
-DEFAULT_CORPUS_ROOT = r"D:\CsBot_Mirage_Pro_Corpus"
+DEFAULT_CORPUS_ROOT = r"H:\CsBot_Mirage_Pro_Corpus"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REPO_ARTIFACT_DIR = (
     REPO_ROOT

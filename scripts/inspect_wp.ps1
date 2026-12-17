@@ -1,4 +1,4 @@
-$dllPath = "H:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\WeaponPaints\WeaponPaints.dll"
+$dllPath = "E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\WeaponPaints\WeaponPaints.dll"
 $bytes = [System.IO.File]::ReadAllBytes($dllPath)
 $asm = [System.Reflection.Assembly]::Load($bytes)
 try {

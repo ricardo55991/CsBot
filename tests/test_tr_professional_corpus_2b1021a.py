@@ -637,9 +637,9 @@ class TestTrProfessionalCorpus2B1021A(unittest.TestCase):
         self.assertEqual(int((lbl["ExecutabilityClass"] == "UNKNOWN").sum()), 0)
 
     def test_33_ManifestPathsArePortable(self) -> None:
-        p = Path(r"D:\CsBot_Mirage_Pro_Corpus\dataset_v3_1\train\part_0000.parquet")
-        port = to_portable_path(p, Path(r"D:\CsBot_Mirage_Pro_Corpus"), REPO_ROOT)
-        self.assertNotIn("D:", port)
+        p = Path(r"H:\CsBot_Mirage_Pro_Corpus\dataset_v3_1\train\part_0000.parquet")
+        port = to_portable_path(p, Path(r"H:\CsBot_Mirage_Pro_Corpus"), REPO_ROOT)
+        self.assertNotIn("H:", port)
         self.assertEqual(port, "${CSBOT_PRO_MIRAGE_CORPUS_ROOT}/dataset_v3_1/train/part_0000.parquet")
 
     def test_34_RawDeletionIsAuditable(self) -> None:
@@ -730,11 +730,11 @@ class TestTrProfessionalCorpus2B1021A(unittest.TestCase):
         self.assertIn("RESPAWN_WITHIN_ROUND_ANOMALY", q_live_bad.reasons)
 
     def test_37_Extra_RealPilotShardsWhenAvailable(self) -> None:
-        # Quando o PILOT ja tiver sido executado em D:\CsBot_Mirage_Pro_Corpus, audita >= 5 demos reais sem carregar o corpus inteiro
-        c_root = Path(os.environ.get("CSBOT_PRO_MIRAGE_CORPUS_ROOT", r"D:\CsBot_Mirage_Pro_Corpus"))
+        # Quando o PILOT ja tiver sido executado em H:\CsBot_Mirage_Pro_Corpus, audita >= 5 demos reais sem carregar o corpus inteiro
+        c_root = Path(os.environ.get("CSBOT_PRO_MIRAGE_CORPUS_ROOT", r"H:\CsBot_Mirage_Pro_Corpus"))
         proc_m = c_root / "manifests" / "processed_shards_manifest.jsonl"
         if not proc_m.exists():
-            self.skipTest("PILOT ainda nao materializado em D: (esperado no run pre-PILOT).")
+            self.skipTest("PILOT ainda nao materializado em H: (esperado no run pre-PILOT).")
         accepted = [
             json.loads(line)
             for line in proc_m.read_text(encoding="utf-8").splitlines()

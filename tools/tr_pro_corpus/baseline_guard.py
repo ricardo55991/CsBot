@@ -55,8 +55,8 @@ HISTORICAL_DELIVERABLES: dict[str, str] = {
 }
 
 OPTIONAL_EXTERNAL_BASELINE_POINTERS: dict[str, Path] = {
-    "v3_frame_cache_index": Path(r"F:\CS2_MLMove_Pipeline\derived\v3_frame_cache_2b108\index.json"),
-    "massive_miner_state": Path(r"F:\CS2_MLMove_Pipeline\massive_miner_state.json"),
+    "v3_frame_cache_index": Path(r"H:\CS2_MLMove_Pipeline\derived\v3_frame_cache_2b108\index.json"),
+    "massive_miner_state": Path(r"H:\CS2_MLMove_Pipeline\massive_miner_state.json"),
 }
 
 

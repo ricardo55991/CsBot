@@ -23,7 +23,7 @@ public class TrCanaryTests
             }
             dir = dir.Parent;
         }
-        return @"c:\Users\ricar\OneDrive\Documentos\Dev\CsBot";
+        return @"C:\Users\ricar\Documents\Dev\CsBot";
     }
 
     [Fact]

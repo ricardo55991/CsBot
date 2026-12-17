@@ -18,7 +18,7 @@ public class GeometricTransitionPatchTests
                 return dir.FullName;
             dir = dir.Parent;
         }
-        return @"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot";
+        return @"C:\Users\ricar\Documents\Dev\CsBot";
     }
 
     private static NavMeshGraph LoadNavMesh()
