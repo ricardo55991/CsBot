@@ -1,0 +1,2020 @@
+{
+  "schema": "csbot.functional_gaps_validation.v1",
+  "mode": "FUNCTIONAL_GAPS",
+  "generated_at_utc": "2026-12-26T18:55:53.2700652Z",
+  "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+  "total_scenarios": 24,
+  "passed_scenarios": 23,
+  "failed_scenarios": 1,
+  "flash_safety": {
+    "model_data_nature": "REAL_CALIBRATED",
+    "model_calibrated_from_server": true,
+    "model_sample_count": 6,
+    "evaluations_total": 0,
+    "approved_total": 0,
+    "blocked_total": 0,
+    "false_negatives_total": 0,
+    "blocks_by_reason": {},
+    "diagnostic_breakdown": {},
+    "decision_samples_count": 0,
+    "decision_samples": [],
+    "observed_detonation_samples": 0,
+    "mean_prediction_error_3d": null,
+    "max_prediction_error_3d": null,
+    "records": []
+  },
+  "scenarios": [
+    {
+      "ScenarioId": "E1_FullEcoCollective",
+      "Description": "FULL_ECO coletivo sem compras individuais que quebrem a estrat\u00E9gia",
+      "Passed": true,
+      "Summary": "noRifles=True(r=0,smg=0) richEcoPreserved=True smokes=0 totalCashAfter=12700",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "E2_ForceBuyLimited",
+      "Description": "FORCE_BUY coletivo com recursos limitados",
+      "Passed": true,
+      "Summary": "totalSpent=$10650 weapons=1r/4smg smokes=2 flashes=4",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "E3_FullBuyRifleAndUtilDistribution",
+      "Description": "FULL_BUY coletivo com distribui\u00E7\u00E3o de rifles (drop) e utilit\u00E1rias",
+      "Passed": true,
+      "Summary": "rifles=4 awp=0 smokes=5 flashes=4 molotovs=2",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "E4_ExecuteA_SufficientResources",
+      "Description": "Execute A confirmado quando p\u00F3s-compra atinge requisitos m\u00EDnimos",
+      "Passed": true,
+      "Summary": "reqMet=True active=TR_EXEC_A_PALACE_RAMP_SPLIT smokes=5 flashes=5 molotovs=2 weapons=5",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "E5_ExecuteA_InsufficientSmokes",
+      "Description": "Execute A recusado quando p\u00F3s-compra tem 0 smokes",
+      "Passed": true,
+      "Summary": "reqMet=False from=TR_EXEC_A_PALACE_RAMP_SPLIT to=TR_SLOW_DEFAULT_MAP_CONTROL reason=PostBuyDowngrade(smokes=0/2) orders=14",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "E6_PostBuyDowngradeApplied",
+      "Description": "Downgrade autom\u00E1tico p\u00F3s-compra aplicado com novas ordens",
+      "Passed": true,
+      "Summary": "reqMet=False from=TR_EXEC_A_PALACE_RAMP_SPLIT to=TR_SLOW_DEFAULT_MAP_CONTROL reason=PostBuyDowngrade(smokes=0/2) orders=14",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "E7_PostPlantUtilityPreservation",
+      "Description": "Preserva\u00E7\u00E3o de utilit\u00E1rias TR para p\u00F3s-plant sem press\u00E3o imediata",
+      "Passed": true,
+      "Summary": "smoke=False(0.30) molPreserve=False(0.28,PreserveMolotovForPostPlantDefuse) molDefuseDeny=True(0.95) prodPostPlant=True",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "X1_SmokeThrownNotDetonated_EntryWaits",
+      "Description": "Smoke lan\u00E7ada ainda em voo: Entry aguarda cobertura",
+      "Passed": true,
+      "Summary": "thrownTick=1632 actionWhileInFlight=HoldUtilityCommit elapsedCommit=0.14s reason=WaitingSmokeCoverage(covered=0/1,elapsed=0.14s)",
+      "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+      "ThrowerSlot": 4,
+      "TaskEnqueued": true,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": true,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 1.39,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "X2_SmokeDetonatedCoverageConfirmed_EntryAdvances",
+      "Description": "Smoke detonada e cobertura ativa: Entry liberado pela condi\u00E7\u00E3o t\u00E1tica",
+      "Passed": true,
+      "Summary": "detTick=1886 prepS=1.25 commitToThrowS=0.14 flightS=3.97 totalSinceCommitS=4.11/5.50 action=OpenEntryAndTrader openedByTimeout=False subcases=A:True,B:True,C:True,D:True,E:True,F:True",
+      "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+      "ThrowerSlot": 4,
+      "TaskEnqueued": true,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": true,
+      "DetonationConfirmed": true,
+      "TacticalEffectVerified": true,
+      "TacticalEffectDetail": "withinRadius=True(err2D=139u/260u,dz=2u), blocksSightline=True(segDist=92u)",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 3.95,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "X3_SafeFlashSyncedWithEntryAndTrader",
+      "Description": "Flash segura sincronizada com Entry e Trader sem cegar aliados",
+      "Passed": true,
+      "Summary": "DISABLED_WITH_HONEST_FALLBACK: enqRejected=True action=OpenEntryAndTrader reason=CoverageConfirmedAndEntryWindowOpen alliesBlinded=0",
+      "LineupId": "tr_a_entry_flash_over_ramp",
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "X4_FlashCancelled_NoIndefiniteBlock",
+      "Description": "Flash cancelada/falha: equipe n\u00E3o fica bloqueada indefinidamente",
+      "Passed": true,
+      "Summary": "before=TriggerEntryFlash afterFail=OpenEntryAndTrader",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "X5_ThrowerDied_ReassignsWhenSubViable",
+      "Description": "Lan\u00E7ador morto antes de arremessar: reatribui\u00E7\u00E3o para substituto vi\u00E1vel",
+      "Passed": true,
+      "Summary": "primaryDead=4 reassignedTo=5 activeInCoordinator=True diag=victim=4 reassigned=5 enq=True detail=REASSIGN_ENQUEUED cands=[1:NO_LINEUP_IN_RANGE(inv=False,vis=False,lock=True);5:VIABLE(inv=True,vis=False,lock=False);7:NO_LINEUP_IN_RANGE(inv=False,vis=False,lock=False);10:NO_LINEUP_IN_RANGE(inv=False,vis=False,lock=False)]",
+      "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+      "ThrowerSlot": 4,
+      "TaskEnqueued": true,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.42,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "X6_ThrowerDied_NoSub_AdaptsExplicitly",
+      "Description": "Sem substituto vi\u00E1vel: adapta\u00E7\u00E3o expl\u00EDcita (pivot ou contato)",
+      "Passed": true,
+      "Summary": "highTime=AdaptPivotOtherSite lowTime=AdaptContactSlowClear",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+      "Description": "CT avan\u00E7a durante prepara\u00E7\u00E3o: cancela utilit\u00E1ria e recupera arma",
+      "Passed": false,
+      "Summary": "CtAdvanceCancelTimeout",
+      "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+      "ThrowerSlot": 5,
+      "TaskEnqueued": true,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 7,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "D1_IsolatedStepNearB",
+      "Description": "Passo isolado pr\u00F3ximo da B: preserva arma e utilit\u00E1ria",
+      "Passed": true,
+      "Summary": "level=IsolatedStep cues=1 estSrc=1 conf=0.75 action=PreserveKeepWeapon throw=False",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.41,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "D2_MultipleStepsSameEnemy",
+      "Description": "V\u00E1rios passos do mesmo advers\u00E1rio: n\u00E3o escala para rush multi-inimigo",
+      "Passed": true,
+      "Summary": "level=SustainedActivity cues=3 estSrc=1 conf=0.75 action=HoldAngleAlert throw=False",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.41,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "D3_MultipleEnemiesAudio",
+      "Description": "M\u00FAltiplos advers\u00E1rios emitindo som: press\u00E3o elevada e conten\u00E7\u00E3o controlada",
+      "Passed": true,
+      "Summary": "level=ConfirmedRush cues=3 estSrc=3 conf=0.72 action=ContainUrgentUtility throw=True",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.41,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "D4_ConfirmedRushByLegitEvidence",
+      "Description": "Rush confirmado por evid\u00EAncias leg\u00EDtimas: conten\u00E7\u00E3o urgente \u002B apoio Meio",
+      "Passed": true,
+      "Summary": "level=ConfirmedRush cues=3 estSrc=3 conf=0.71 action=ContainUrgentUtility throw=True",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.41,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "D5_FakeAB",
+      "Description": "Fake A/B: press\u00E3o cruzada recente bloqueia rota\u00E7\u00E3o cega",
+      "Passed": true,
+      "Summary": "level=SuspectedFake cues=2 estSrc=2 conf=0.66 action=AntiFakeHoldAll throw=False",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.41,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "D6_CtWithMolotovSurprisedCloseEnemy",
+      "Description": "CT com incendi\u00E1ria equipada surpreendido por inimigo pr\u00F3ximo: recupera arma",
+      "Passed": true,
+      "Summary": "enemyVisible=True elapsed=0.17s action=ForceFirearmSurvival wepBefore=weapon_incgrenade wepAfter=weapon_m4a1",
+      "LineupId": null,
+      "ThrowerSlot": 2,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.17,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "D7_CtWithCoveringAlly",
+      "Description": "CT com companheiro cobrindo: conten\u00E7\u00E3o segura autorizada",
+      "Passed": true,
+      "Summary": "level=ConfirmedRush cues=3 estSrc=3 conf=0.72 action=ContainUrgentUtility throw=True",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.41,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "D8_CtAloneNoCover",
+      "Description": "CT sozinho sem cobertura: sobreviv\u00EAncia com arma prevalece",
+      "Passed": true,
+      "Summary": "level=ConfirmedRush cues=3 estSrc=3 conf=0.69 action=ForceFirearmSurvival throw=False",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.41,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "D9_RotateWithoutAbandoningOppositeSite",
+      "Description": "Rota\u00E7\u00E3o com press\u00E3o em A sem abandonar \u00E2ncora do site oposto B",
+      "Passed": true,
+      "Summary": "action=ContainSingleUtility lockOppositeSite=True allowMidRotate=False",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.41,
+      "DataNature": "REAL"
+    },
+    {
+      "ScenarioId": "D10_PreserveUtilityForRetake",
+      "Description": "Preserva\u00E7\u00E3o de utilit\u00E1ria CT para retake com bomba plantada",
+      "Passed": true,
+      "Summary": "level=ConfirmedRush cues=3 estSrc=3 conf=0.72 action=PreserveForRetake throw=False",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 0.41,
+      "DataNature": "REAL"
+    }
+  ],
+  "detailed_records": [
+    {
+      "scenario_id": "E1_FullEcoCollective",
+      "description": "FULL_ECO coletivo sem compras individuais que quebrem a estrat\u00E9gia",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "noRifles=True(r=0,smg=0) richEcoPreserved=True smokes=0 totalCashAfter=12700",
+      "server_time": 24,
+      "tick": 1536,
+      "transitions": [],
+      "details": {
+        "buy_state": "FULL_ECO",
+        "original_strategy": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+        "min_requirements": {
+          "smokes": 2,
+          "flashes": 1,
+          "rifles_or_smgs": 3
+        },
+        "before": [
+          {
+            "slot": 4,
+            "name": "Mordecai",
+            "role": "EntryFragger",
+            "cash": 1800
+          },
+          {
+            "slot": 5,
+            "name": "Saurak",
+            "role": "Rotator",
+            "cash": 2100
+          },
+          {
+            "slot": 7,
+            "name": "Twitch",
+            "role": "Anchor",
+            "cash": 2400
+          },
+          {
+            "slot": 10,
+            "name": "Vex",
+            "role": "Rotator",
+            "cash": 4500
+          },
+          {
+            "slot": 1,
+            "name": "Kragor",
+            "role": "AWPer",
+            "cash": 1900
+          }
+        ],
+        "after": [
+          {
+            "slot": 4,
+            "name": "Mordecai",
+            "cash_before": 1800,
+            "cash_after": 1800,
+            "spent": 0,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife"
+            ]
+          },
+          {
+            "slot": 5,
+            "name": "Saurak",
+            "cash_before": 2100,
+            "cash_after": 2100,
+            "spent": 0,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife"
+            ]
+          },
+          {
+            "slot": 7,
+            "name": "Twitch",
+            "cash_before": 2400,
+            "cash_after": 2400,
+            "spent": 0,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife"
+            ]
+          },
+          {
+            "slot": 10,
+            "name": "Vex",
+            "cash_before": 4500,
+            "cash_after": 4500,
+            "spent": 0,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife"
+            ]
+          },
+          {
+            "slot": 1,
+            "name": "Kragor",
+            "cash_before": 1900,
+            "cash_after": 1900,
+            "spent": 0,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife"
+            ]
+          }
+        ],
+        "post_snapshot": {
+          "RifleCount": 0,
+          "SmgCount": 0,
+          "SmokeCount": 0,
+          "FlashCount": 0,
+          "MolotovCount": 0,
+          "CashAfterBuy": 12700
+        }
+      }
+    },
+    {
+      "scenario_id": "E2_ForceBuyLimited",
+      "description": "FORCE_BUY coletivo com recursos limitados",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "totalSpent=$10650 weapons=1r/4smg smokes=2 flashes=4",
+      "server_time": 24.016,
+      "tick": 1537,
+      "transitions": [],
+      "details": {
+        "buy_state": "FORCE_BUY",
+        "original_strategy": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+        "after": [
+          {
+            "slot": 4,
+            "name": "Mordecai",
+            "role": "EntryFragger",
+            "cash_before": 2200,
+            "cash_after": 300,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife",
+              "weapon_mac10",
+              "weapon_flashbang"
+            ]
+          },
+          {
+            "slot": 5,
+            "name": "Saurak",
+            "role": "Rotator",
+            "cash_before": 2400,
+            "cash_after": 200,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife",
+              "weapon_smokegrenade",
+              "weapon_flashbang",
+              "weapon_mac10"
+            ]
+          },
+          {
+            "slot": 7,
+            "name": "Twitch",
+            "role": "Anchor",
+            "cash_before": 2600,
+            "cash_after": 400,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife",
+              "weapon_smokegrenade",
+              "weapon_mac10",
+              "weapon_flashbang"
+            ]
+          },
+          {
+            "slot": 10,
+            "name": "Vex",
+            "role": "Rotator",
+            "cash_before": 2500,
+            "cash_after": 50,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife",
+              "weapon_galilar"
+            ]
+          },
+          {
+            "slot": 1,
+            "name": "Kragor",
+            "role": "Rotator",
+            "cash_before": 2300,
+            "cash_after": 400,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife",
+              "weapon_mac10",
+              "weapon_flashbang"
+            ]
+          }
+        ],
+        "post_snapshot": {
+          "RifleCount": 1,
+          "SmgCount": 4,
+          "SmokeCount": 2,
+          "FlashCount": 4,
+          "MolotovCount": 0,
+          "CashAfterBuy": 1350
+        }
+      }
+    },
+    {
+      "scenario_id": "E3_FullBuyRifleAndUtilDistribution",
+      "description": "FULL_BUY coletivo com distribui\u00E7\u00E3o de rifles (drop) e utilit\u00E1rias",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "rifles=4 awp=0 smokes=5 flashes=4 molotovs=2",
+      "server_time": 24.031,
+      "tick": 1538,
+      "transitions": [],
+      "details": {
+        "buy_state": "FULL_BUY",
+        "original_strategy": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+        "after": [
+          {
+            "slot": 4,
+            "name": "Mordecai",
+            "role": "EntryFragger",
+            "cash_before": 5800,
+            "cash_after": 1200,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife",
+              "weapon_ak47",
+              "weapon_smokegrenade",
+              "weapon_flashbang",
+              "weapon_molotov"
+            ]
+          },
+          {
+            "slot": 5,
+            "name": "Saurak",
+            "role": "Rotator",
+            "cash_before": 5200,
+            "cash_after": 700,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife",
+              "weapon_smokegrenade",
+              "weapon_flashbang",
+              "weapon_ak47",
+              "weapon_hegrenade"
+            ]
+          },
+          {
+            "slot": 7,
+            "name": "Twitch",
+            "role": "Anchor",
+            "cash_before": 4900,
+            "cash_after": 300,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife",
+              "weapon_ak47",
+              "weapon_smokegrenade",
+              "weapon_flashbang",
+              "weapon_molotov"
+            ]
+          },
+          {
+            "slot": 10,
+            "name": "Vex",
+            "role": "Rotator",
+            "cash_before": 4600,
+            "cash_after": 100,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife",
+              "weapon_ak47",
+              "weapon_smokegrenade",
+              "weapon_flashbang",
+              "weapon_hegrenade"
+            ]
+          },
+          {
+            "slot": 1,
+            "name": "Kragor",
+            "role": "AWPer",
+            "cash_before": 1400,
+            "cash_after": 100,
+            "inventory": [
+              "weapon_glock",
+              "weapon_knife",
+              "weapon_smokegrenade"
+            ]
+          }
+        ],
+        "post_snapshot": {
+          "RifleCount": 4,
+          "AwpCount": 0,
+          "SmgCount": 0,
+          "SmokeCount": 5,
+          "FlashCount": 4,
+          "MolotovCount": 2,
+          "CashAfterBuy": 2400
+        }
+      }
+    },
+    {
+      "scenario_id": "E4_ExecuteA_SufficientResources",
+      "description": "Execute A confirmado quando p\u00F3s-compra atinge requisitos m\u00EDnimos",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "reqMet=True active=TR_EXEC_A_PALACE_RAMP_SPLIT smokes=5 flashes=5 molotovs=2 weapons=5",
+      "server_time": 24.047,
+      "tick": 1539,
+      "transitions": [],
+      "details": {
+        "original_strategy": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+        "active_strategy": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+        "reason": "RequirementsMet",
+        "requirements_met": true,
+        "post_snapshot": {
+          "RifleCount": 5,
+          "AwpCount": 0,
+          "SmokeCount": 5,
+          "FlashCount": 5,
+          "MolotovCount": 2
+        },
+        "applied_orders": 0
+      }
+    },
+    {
+      "scenario_id": "E5_ExecuteA_InsufficientSmokes",
+      "description": "Execute A recusado quando p\u00F3s-compra tem 0 smokes",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "reqMet=False from=TR_EXEC_A_PALACE_RAMP_SPLIT to=TR_SLOW_DEFAULT_MAP_CONTROL reason=PostBuyDowngrade(smokes=0/2) orders=14",
+      "server_time": 24.062,
+      "tick": 1540,
+      "transitions": [],
+      "details": {
+        "original_strategy": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+        "active_strategy": "TR_SLOW_DEFAULT_MAP_CONTROL",
+        "downgrade_reason": "PostBuyDowngrade(smokes=0/2)",
+        "fallback_used": true,
+        "applied_orders_count": 14,
+        "applied_orders": {
+          "AWPer": {
+            "spot": "tr_staging_top_mid_boxes",
+            "role_action": "Hold Top Mid for Window/Connector pick",
+            "target_area": "Middle"
+          },
+          "EntryFragger": {
+            "spot": "tr_staging_a_ramp",
+            "role_action": "Probe A Ramp and clear close angles",
+            "target_area": "Bombsite A"
+          },
+          "Rotator": {
+            "spot": "tr_staging_t_roof",
+            "role_action": "Protect C4 at T Roof and plant Default A",
+            "target_area": "Bombsite A"
+          },
+          "Anchor_1": {
+            "spot": "tr_staging_palace_room",
+            "role_action": "Control Palace interior and trade A site",
+            "target_area": "Bombsite A"
+          },
+          "Anchor_2": {
+            "spot": "tr_staging_underpass_top",
+            "role_action": "Lurk Underpass/B Apps to cut CT rotations",
+            "target_area": "Bombsite B"
+          },
+          "bot_awper": {
+            "spot": "tr_staging_top_mid_boxes",
+            "role_action": "Hold Top Mid for Window/Connector pick",
+            "target_area": "Middle"
+          },
+          "bot_entry": {
+            "spot": "tr_staging_a_ramp",
+            "role_action": "Probe A Ramp and clear close angles",
+            "target_area": "Bombsite A"
+          },
+          "bot_rotator": {
+            "spot": "tr_staging_t_roof",
+            "role_action": "Protect C4 at T Roof and plant Default A",
+            "target_area": "Bombsite A"
+          },
+          "bot_anchor": {
+            "spot": "tr_staging_palace_room",
+            "role_action": "Control Palace interior and trade A site",
+            "target_area": "Bombsite A"
+          },
+          "slot_4": {
+            "spot": "tr_staging_t_roof",
+            "role_action": "Protect C4 at T Roof and plant Default A",
+            "target_area": "Bombsite A"
+          },
+          "slot_1": {
+            "spot": "tr_staging_top_mid_boxes",
+            "role_action": "Hold Top Mid for Window/Connector pick",
+            "target_area": "Middle"
+          },
+          "slot_5": {
+            "spot": "tr_staging_a_ramp",
+            "role_action": "Probe A Ramp and clear close angles",
+            "target_area": "Bombsite A"
+          },
+          "slot_7": {
+            "spot": "tr_staging_palace_room",
+            "role_action": "Control Palace interior and trade A site",
+            "target_area": "Bombsite A"
+          },
+          "slot_10": {
+            "spot": "tr_staging_underpass_top",
+            "role_action": "Lurk Underpass/B Apps to cut CT rotations",
+            "target_area": "Bombsite B"
+          }
+        },
+        "inventory_smokes": 0,
+        "inventory_flashes": 1,
+        "inventory_molotovs": 0,
+        "inventory_rifles": 5
+      }
+    },
+    {
+      "scenario_id": "E6_PostBuyDowngradeApplied",
+      "description": "Downgrade autom\u00E1tico p\u00F3s-compra aplicado com novas ordens",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "reqMet=False from=TR_EXEC_A_PALACE_RAMP_SPLIT to=TR_SLOW_DEFAULT_MAP_CONTROL reason=PostBuyDowngrade(smokes=0/2) orders=14",
+      "server_time": 24.078,
+      "tick": 1541,
+      "transitions": [],
+      "details": {
+        "original_strategy": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+        "active_strategy": "TR_SLOW_DEFAULT_MAP_CONTROL",
+        "downgrade_reason": "PostBuyDowngrade(smokes=0/2)",
+        "fallback_used": true,
+        "applied_orders_count": 14,
+        "applied_orders": {
+          "AWPer": {
+            "spot": "tr_staging_top_mid_boxes",
+            "role_action": "Hold Top Mid for Window/Connector pick",
+            "target_area": "Middle"
+          },
+          "EntryFragger": {
+            "spot": "tr_staging_a_ramp",
+            "role_action": "Probe A Ramp and clear close angles",
+            "target_area": "Bombsite A"
+          },
+          "Rotator": {
+            "spot": "tr_staging_t_roof",
+            "role_action": "Protect C4 at T Roof and plant Default A",
+            "target_area": "Bombsite A"
+          },
+          "Anchor_1": {
+            "spot": "tr_staging_palace_room",
+            "role_action": "Control Palace interior and trade A site",
+            "target_area": "Bombsite A"
+          },
+          "Anchor_2": {
+            "spot": "tr_staging_underpass_top",
+            "role_action": "Lurk Underpass/B Apps to cut CT rotations",
+            "target_area": "Bombsite B"
+          },
+          "bot_awper": {
+            "spot": "tr_staging_top_mid_boxes",
+            "role_action": "Hold Top Mid for Window/Connector pick",
+            "target_area": "Middle"
+          },
+          "bot_entry": {
+            "spot": "tr_staging_a_ramp",
+            "role_action": "Probe A Ramp and clear close angles",
+            "target_area": "Bombsite A"
+          },
+          "bot_rotator": {
+            "spot": "tr_staging_t_roof",
+            "role_action": "Protect C4 at T Roof and plant Default A",
+            "target_area": "Bombsite A"
+          },
+          "bot_anchor": {
+            "spot": "tr_staging_palace_room",
+            "role_action": "Control Palace interior and trade A site",
+            "target_area": "Bombsite A"
+          },
+          "slot_4": {
+            "spot": "tr_staging_t_roof",
+            "role_action": "Protect C4 at T Roof and plant Default A",
+            "target_area": "Bombsite A"
+          },
+          "slot_1": {
+            "spot": "tr_staging_top_mid_boxes",
+            "role_action": "Hold Top Mid for Window/Connector pick",
+            "target_area": "Middle"
+          },
+          "slot_5": {
+            "spot": "tr_staging_a_ramp",
+            "role_action": "Probe A Ramp and clear close angles",
+            "target_area": "Bombsite A"
+          },
+          "slot_7": {
+            "spot": "tr_staging_palace_room",
+            "role_action": "Control Palace interior and trade A site",
+            "target_area": "Bombsite A"
+          },
+          "slot_10": {
+            "spot": "tr_staging_underpass_top",
+            "role_action": "Lurk Underpass/B Apps to cut CT rotations",
+            "target_area": "Bombsite B"
+          }
+        },
+        "inventory_smokes": 0,
+        "inventory_flashes": 1,
+        "inventory_molotovs": 0,
+        "inventory_rifles": 5
+      }
+    },
+    {
+      "scenario_id": "E7_PostPlantUtilityPreservation",
+      "description": "Preserva\u00E7\u00E3o de utilit\u00E1rias TR para p\u00F3s-plant sem press\u00E3o imediata",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "smoke=False(0.30) molPreserve=False(0.28,PreserveMolotovForPostPlantDefuse) molDefuseDeny=True(0.95) prodPostPlant=True",
+      "server_time": 24.094,
+      "tick": 1542,
+      "transitions": [],
+      "details": {
+        "inventory": [
+          "weapon_glock",
+          "weapon_knife",
+          "weapon_smokegrenade",
+          "weapon_molotov"
+        ],
+        "smoke_decision": {
+          "ShouldThrow": false,
+          "UtilityScore": 0.3,
+          "UtilityKind": "smoke",
+          "TargetSectorId": "a_ct_ticket",
+          "Reason": "LowValue(0.30)"
+        },
+        "molotov_preserve_no_threat": {
+          "ShouldThrow": false,
+          "UtilityScore": 0.28,
+          "UtilityKind": "molotov",
+          "TargetSectorId": "a_default_plant",
+          "Reason": "PreserveMolotovForPostPlantDefuse"
+        },
+        "molotov_defuse_deny": {
+          "ShouldThrow": true,
+          "UtilityScore": 0.95,
+          "UtilityKind": "molotov",
+          "TargetSectorId": "a_default_plant",
+          "Reason": "DefuseThreatConfirmed_MolotovDeny"
+        },
+        "production_post_plant_pipeline": {
+          "no_threat": {
+            "ServerTime": 24.194,
+            "Tick": 1542,
+            "RoundId": 1,
+            "Slot": 4,
+            "BotName": "Mordecai",
+            "Site": "A",
+            "BombTimeRemaining": 39.9,
+            "LegitDefuseThreatHeard": false,
+            "EnemyPressureInSector": false,
+            "SafePostPlantPosition": true,
+            "Score": 0.28,
+            "ShouldThrow": false,
+            "SchedulerReason": "PreserveMolotovForPostPlantDefuse",
+            "Outcome": "PRESERVED",
+            "DistanceToBomb2D": 350
+          },
+          "defuse_heard": true,
+          "defuse_deny": {
+            "ServerTime": 24.294,
+            "Tick": 1542,
+            "RoundId": 1,
+            "Slot": 4,
+            "BotName": "Mordecai",
+            "Site": "A",
+            "BombTimeRemaining": 39.8,
+            "LegitDefuseThreatHeard": true,
+            "EnemyPressureInSector": false,
+            "SafePostPlantPosition": true,
+            "Score": 0.95,
+            "ShouldThrow": true,
+            "SchedulerReason": "DefuseThreatConfirmed_MolotovDeny",
+            "Outcome": "ENQUEUED_POST_PLANT_MOLOTOV",
+            "DistanceToBomb2D": 350
+          },
+          "prod_pipeline_verified": true
+        }
+      }
+    },
+    {
+      "scenario_id": "X1_SmokeThrownNotDetonated_EntryWaits",
+      "description": "Smoke lan\u00E7ada ainda em voo: Entry aguarda cobertura",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "thrownTick=1632 actionWhileInFlight=HoldUtilityCommit elapsedCommit=0.14s reason=WaitingSmokeCoverage(covered=0/1,elapsed=0.14s)",
+      "server_time": 25.5,
+      "tick": 1632,
+      "transitions": [
+        {
+          "transition": "SmokePrepSetupStarted",
+          "server_time": 24.109,
+          "tick": 1543,
+          "detail": "actor=4 sector=ct_a"
+        },
+        {
+          "transition": "SmokeTaskCommittedAndRequested",
+          "server_time": 25.359,
+          "tick": 1623,
+          "detail": "actor=4 sector=ct_a"
+        },
+        {
+          "transition": "SmokeThrown_InFlight",
+          "server_time": 25.5,
+          "tick": 1632,
+          "detail": "pend=1 action=HoldUtilityCommit reason=WaitingSmokeCoverage(covered=0/1,elapsed=0.14s)"
+        }
+      ],
+      "details": {
+        "prep_started_at": 24.109,
+        "utility_commit_started_at": 25.359,
+        "smoke_requested_at": 25.359,
+        "smoke_thrown_at": 25.5,
+        "smoke_throw_tick": 1632,
+        "eval_tick": 1632,
+        "elapsed_since_utility_commit_s": 0.141,
+        "sync_action": "HoldUtilityCommit",
+        "sync_reason": "WaitingSmokeCoverage(covered=0/1,elapsed=0.14s)",
+        "opened_by_timeout": false,
+        "stage": {
+          "ct_a": 5
+        }
+      }
+    },
+    {
+      "scenario_id": "X2_SmokeDetonatedCoverageConfirmed_EntryAdvances",
+      "description": "Smoke detonada e cobertura ativa: Entry liberado pela condi\u00E7\u00E3o t\u00E1tica",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "detTick=1886 prepS=1.25 commitToThrowS=0.14 flightS=3.97 totalSinceCommitS=4.11/5.50 action=OpenEntryAndTrader openedByTimeout=False subcases=A:True,B:True,C:True,D:True,E:True,F:True",
+      "server_time": 29.469,
+      "tick": 1886,
+      "transitions": [
+        {
+          "transition": "X2_EnteredWithSmokeInFlight",
+          "server_time": 25.516,
+          "tick": 1633,
+          "detail": "task=utask_1_2 thrownAt=25.500 throwTick=1632"
+        },
+        {
+          "transition": "SmokeDetonated_CoverageEvaluated",
+          "server_time": 29.469,
+          "tick": 1886,
+          "detail": "tac=True action=OpenEntryAndTrader elapsedCommit=4.11s openedByTimeout=False reason=CoverageConfirmedAndEntryWindowOpen"
+        }
+      ],
+      "details": {
+        "utility_commit_started_at": 25.359,
+        "smoke_requested_at": 25.359,
+        "smoke_thrown_at": 25.5,
+        "smoke_detonated_at": 29.469,
+        "tactical_effect_confirmed_at": 29.469,
+        "entry_window_opened_at": 29.469,
+        "smoke_throw_tick": 1632,
+        "smoke_detonate_tick": 1886,
+        "prep_seconds": 1.25,
+        "commit_to_throw_seconds": 0.141,
+        "smoke_flight_seconds": 3.969,
+        "detonation_to_confirm_seconds": 0,
+        "total_since_utility_commit_seconds": 4.109,
+        "time_to_entry_open_seconds": 4.109,
+        "sync_window_elapsed_s": 4.109,
+        "sync_timeout_threshold_s": 5.5,
+        "tactical_effect_verified": true,
+        "tactical_effect_detail": "withinRadius=True(err2D=139u/260u,dz=2u), blocksSightline=True(segDist=92u)",
+        "landing": [
+          -1110.4,
+          -2382.6,
+          -166
+        ],
+        "sync_action": "OpenEntryAndTrader",
+        "sync_reason": "CoverageConfirmedAndEntryWindowOpen",
+        "opened_by_timeout": false,
+        "x2_subcases": {
+          "x2_a_before_timeout": true,
+          "x2_b_exact_boundary": true,
+          "x2_c_after_timeout": true,
+          "x2_d_thrown_no_detonation": true,
+          "x2_e_detonated_no_coverage": true,
+          "x2_f_dead_before_release": true
+        }
+      }
+    },
+    {
+      "scenario_id": "X3_SafeFlashSyncedWithEntryAndTrader",
+      "description": "Flash segura sincronizada com Entry e Trader sem cegar aliados",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "DISABLED_WITH_HONEST_FALLBACK: enqRejected=True action=OpenEntryAndTrader reason=CoverageConfirmedAndEntryWindowOpen alliesBlinded=0",
+      "server_time": 29.484,
+      "tick": 1887,
+      "transitions": [
+        {
+          "transition": "DisabledFlashSafeFallback",
+          "server_time": 29.484,
+          "tick": 1887,
+          "detail": "enqDisabled=False action=OpenEntryAndTrader reason=CoverageConfirmedAndEntryWindowOpen alliesBlinded=0"
+        }
+      ],
+      "details": {
+        "mode": "DISABLED_WITH_HONEST_FALLBACK",
+        "lineup_enabled": false,
+        "data_nature": "DISABLED_UNSAFE_FLASH_BLINDS_ALLY",
+        "enqueue_blocked": true,
+        "sync_action": "OpenEntryAndTrader",
+        "sync_reason": "CoverageConfirmedAndEntryWindowOpen",
+        "allies_blinded": 0
+      }
+    },
+    {
+      "scenario_id": "X4_FlashCancelled_NoIndefiniteBlock",
+      "description": "Flash cancelada/falha: equipe n\u00E3o fica bloqueada indefinidamente",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "before=TriggerEntryFlash afterFail=OpenEntryAndTrader",
+      "server_time": 29.5,
+      "tick": 1888,
+      "transitions": [
+        {
+          "transition": "FlashRequested_BeforeCancel",
+          "server_time": 29.5,
+          "tick": 1888,
+          "detail": "action=TriggerEntryFlash"
+        },
+        {
+          "transition": "FlashCancelled_AfterFail",
+          "server_time": 29.7,
+          "tick": 1888,
+          "detail": "action=OpenEntryAndTrader reason=CoverageConfirmedAndEntryWindowOpen"
+        }
+      ],
+      "details": {
+        "before": {
+          "Action": 1,
+          "Reason": "SmokesActive-\u003ETriggerEntryFlash",
+          "CoveredSectors": [
+            "a_ct_ticket"
+          ],
+          "FailedSectors": [],
+          "AllCriticalSmokesActive": true,
+          "FlashReadyForEntry": false,
+          "ElapsedSinceUtilityCommitSeconds": 0,
+          "OpenedByTimeout": false
+        },
+        "after": {
+          "Action": 2,
+          "Reason": "CoverageConfirmedAndEntryWindowOpen",
+          "CoveredSectors": [
+            "a_ct_ticket"
+          ],
+          "FailedSectors": [],
+          "AllCriticalSmokesActive": true,
+          "FlashReadyForEntry": true,
+          "ElapsedSinceUtilityCommitSeconds": 0.2,
+          "OpenedByTimeout": false
+        }
+      }
+    },
+    {
+      "scenario_id": "X5_ThrowerDied_ReassignsWhenSubViable",
+      "description": "Lan\u00E7ador morto antes de arremessar: reatribui\u00E7\u00E3o para substituto vi\u00E1vel",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "primaryDead=4 reassignedTo=5 activeInCoordinator=True diag=victim=4 reassigned=5 enq=True detail=REASSIGN_ENQUEUED cands=[1:NO_LINEUP_IN_RANGE(inv=False,vis=False,lock=True);5:VIABLE(inv=True,vis=False,lock=False);7:NO_LINEUP_IN_RANGE(inv=False,vis=False,lock=False);10:NO_LINEUP_IN_RANGE(inv=False,vis=False,lock=False)]",
+      "server_time": 29.938,
+      "tick": 1916,
+      "transitions": [
+        {
+          "transition": "PrimaryTaskEnqueued",
+          "server_time": 29.516,
+          "tick": 1889,
+          "detail": "primary=4 sub=5 ok=True"
+        },
+        {
+          "transition": "PrimaryCommittedSuicide_AwaitingOnPlayerDeathReassign",
+          "server_time": 29.922,
+          "tick": 1915,
+          "detail": "primary=4 sub=5"
+        },
+        {
+          "transition": "ReassignObservedInProductionPipeline",
+          "server_time": 29.938,
+          "tick": 1916,
+          "detail": "reassignedSlot=5 pass=True"
+        }
+      ],
+      "details": {
+        "primary_slot": 4,
+        "expected_sub_slot": 5,
+        "reassigned_active_slot": 5,
+        "production_on_player_death_verified": true,
+        "death_reassign_diag": "victim=4 reassigned=5 enq=True detail=REASSIGN_ENQUEUED cands=[1:NO_LINEUP_IN_RANGE(inv=False,vis=False,lock=True);5:VIABLE(inv=True,vis=False,lock=False);7:NO_LINEUP_IN_RANGE(inv=False,vis=False,lock=False);10:NO_LINEUP_IN_RANGE(inv=False,vis=False,lock=False)]"
+      }
+    },
+    {
+      "scenario_id": "X6_ThrowerDied_NoSub_AdaptsExplicitly",
+      "description": "Sem substituto vi\u00E1vel: adapta\u00E7\u00E3o expl\u00EDcita (pivot ou contato)",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "highTime=AdaptPivotOtherSite lowTime=AdaptContactSlowClear",
+      "server_time": 29.953,
+      "tick": 1917,
+      "transitions": [
+        {
+          "transition": "NoSub_HighTime",
+          "server_time": 29.953,
+          "tick": 1917,
+          "detail": "action=AdaptPivotOtherSite reason=CriticalSmokeFailedNoSub(a_ct_ticket,rem=75s,alive=4)-\u003EPivotOtherSite"
+        },
+        {
+          "transition": "NoSub_LowTime",
+          "server_time": 29.953,
+          "tick": 1917,
+          "detail": "action=AdaptContactSlowClear reason=CriticalSmokeFailedNoSub(a_ct_ticket,rem=22s)-\u003EContactSlowClear"
+        }
+      ],
+      "details": {
+        "high_time_eval": {
+          "Action": 5,
+          "Reason": "CriticalSmokeFailedNoSub(a_ct_ticket,rem=75s,alive=4)-\u003EPivotOtherSite",
+          "CoveredSectors": [],
+          "FailedSectors": [
+            "a_ct_ticket"
+          ],
+          "AllCriticalSmokesActive": false,
+          "FlashReadyForEntry": false,
+          "ElapsedSinceUtilityCommitSeconds": 0,
+          "OpenedByTimeout": false
+        },
+        "low_time_eval": {
+          "Action": 4,
+          "Reason": "CriticalSmokeFailedNoSub(a_ct_ticket,rem=22s)-\u003EContactSlowClear",
+          "CoveredSectors": [],
+          "FailedSectors": [
+            "a_ct_ticket"
+          ],
+          "AllCriticalSmokesActive": false,
+          "FlashReadyForEntry": false,
+          "ElapsedSinceUtilityCommitSeconds": 0,
+          "OpenedByTimeout": false
+        },
+        "alive_tr_count": 4
+      }
+    },
+    {
+      "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+      "description": "CT avan\u00E7a durante prepara\u00E7\u00E3o: cancela utilit\u00E1ria e recupera arma",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": false,
+      "summary": "CtAdvanceCancelTimeout",
+      "server_time": 36.969,
+      "tick": 2366,
+      "transitions": [
+        {
+          "transition": "TrPrepTaskStarted",
+          "server_time": 30.328,
+          "tick": 1941,
+          "detail": "actor=5 ok=True"
+        },
+        {
+          "transition": "CtRevealedInFrontOfTr",
+          "server_time": 30.781,
+          "tick": 1970,
+          "detail": "ct=2 pos=(-343,-1837,-180)"
+        }
+      ],
+      "details": {}
+    },
+    {
+      "scenario_id": "D1_IsolatedStepNearB",
+      "description": "Passo isolado pr\u00F3ximo da B: preserva arma e utilit\u00E1ria",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "level=IsolatedStep cues=1 estSrc=1 conf=0.75 action=PreserveKeepWeapon throw=False",
+      "server_time": 37.391,
+      "tick": 2393,
+      "transitions": [],
+      "details": {
+        "audio_event": "1 footstep TR in b_apartments (range=1100u)",
+        "eligible_observers": [
+          2,
+          3
+        ],
+        "perceived_sector": "b_apartments",
+        "confidence": 0.75,
+        "callout_delay_s": 0.4,
+        "hidden_coords_used": false,
+        "assessment": {
+          "SectorId": "b_apartments",
+          "Site": "B",
+          "CueCount": 1,
+          "EstimatedDistinctSources": 1,
+          "ClosestAudibleDistance": 372.15588,
+          "HasUtilitySound": false,
+          "HasVisualContact": false,
+          "Confidence": 0.75,
+          "PressureLevel": 1,
+          "Reason": "IsolatedCue(cues=1)"
+        },
+        "decision": {
+          "Action": 0,
+          "ShouldThrowUtility": false,
+          "ShouldCancelEquippedGrenade": false,
+          "AllowMidSupportRotate": false,
+          "LockOppositeSiteAnchor": true,
+          "Reason": "LowEvidence(IsolatedStep,cues=1)-\u003EKeepWeaponAndUtility"
+        },
+        "utility_preserved": true,
+        "equipped_weapon": "weapon_m4a1"
+      }
+    },
+    {
+      "scenario_id": "D2_MultipleStepsSameEnemy",
+      "description": "V\u00E1rios passos do mesmo advers\u00E1rio: n\u00E3o escala para rush multi-inimigo",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "level=SustainedActivity cues=3 estSrc=1 conf=0.75 action=HoldAngleAlert throw=False",
+      "server_time": 37.812,
+      "tick": 2420,
+      "transitions": [],
+      "details": {
+        "audio_event": "3 footsteps from SAME TR cluster in b_apartments",
+        "eligible_observers": [
+          2,
+          3
+        ],
+        "perceived_sector": "b_apartments",
+        "confidence": 0.75,
+        "callout_delay_s": 0.4,
+        "hidden_coords_used": false,
+        "assessment": {
+          "SectorId": "b_apartments",
+          "Site": "B",
+          "CueCount": 3,
+          "EstimatedDistinctSources": 1,
+          "ClosestAudibleDistance": 353.5534,
+          "HasUtilitySound": false,
+          "HasVisualContact": false,
+          "Confidence": 0.75,
+          "PressureLevel": 2,
+          "Reason": "SustainedActivitySingleCluster(cues=3)"
+        },
+        "decision": {
+          "Action": 1,
+          "ShouldThrowUtility": false,
+          "ShouldCancelEquippedGrenade": false,
+          "AllowMidSupportRotate": false,
+          "LockOppositeSiteAnchor": true,
+          "Reason": "SustainedSingleActivity(cues=3,estSrc=1)-\u003EHoldAnglePreserveUtility"
+        },
+        "utility_preserved": true,
+        "equipped_weapon": "weapon_m4a1"
+      }
+    },
+    {
+      "scenario_id": "D3_MultipleEnemiesAudio",
+      "description": "M\u00FAltiplos advers\u00E1rios emitindo som: press\u00E3o elevada e conten\u00E7\u00E3o controlada",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "level=ConfirmedRush cues=3 estSrc=3 conf=0.72 action=ContainUrgentUtility throw=True",
+      "server_time": 38.234,
+      "tick": 2447,
+      "transitions": [],
+      "details": {
+        "audio_event": "3 distinct TR audio sources in b_apartments",
+        "eligible_observers": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "perceived_sector": "b_apartments",
+        "confidence": 0.72,
+        "callout_delay_s": 0.4,
+        "hidden_coords_used": false,
+        "assessment": {
+          "SectorId": "b_apartments",
+          "Site": "B",
+          "CueCount": 3,
+          "EstimatedDistinctSources": 3,
+          "ClosestAudibleDistance": 325.57642,
+          "HasUtilitySound": false,
+          "HasVisualContact": false,
+          "Confidence": 0.72,
+          "PressureLevel": 6,
+          "Reason": "MultiEvidenceRush(estSrc=3,util=False,vis=False)"
+        },
+        "decision": {
+          "Action": 3,
+          "ShouldThrowUtility": true,
+          "ShouldCancelEquippedGrenade": false,
+          "AllowMidSupportRotate": true,
+          "LockOppositeSiteAnchor": true,
+          "Reason": "ConfirmedRush(estSrc=3)-\u003EContainUrgentAndMidSupport"
+        },
+        "utility_preserved": false,
+        "equipped_weapon": "weapon_m4a1"
+      }
+    },
+    {
+      "scenario_id": "D4_ConfirmedRushByLegitEvidence",
+      "description": "Rush confirmado por evid\u00EAncias leg\u00EDtimas: conten\u00E7\u00E3o urgente \u002B apoio Meio",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "level=ConfirmedRush cues=3 estSrc=3 conf=0.71 action=ContainUrgentUtility throw=True",
+      "server_time": 38.656,
+      "tick": 2474,
+      "transitions": [],
+      "details": {
+        "audio_event": "4 distinct TR cues (footsteps\u002Bgunfire\u002Butility) in b_apartments",
+        "eligible_observers": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "perceived_sector": "b_apartments",
+        "confidence": 0.71,
+        "callout_delay_s": 0.4,
+        "hidden_coords_used": false,
+        "assessment": {
+          "SectorId": "b_apartments",
+          "Site": "B",
+          "CueCount": 3,
+          "EstimatedDistinctSources": 3,
+          "ClosestAudibleDistance": 347.1311,
+          "HasUtilitySound": false,
+          "HasVisualContact": false,
+          "Confidence": 0.71,
+          "PressureLevel": 6,
+          "Reason": "MultiEvidenceRush(estSrc=3,util=False,vis=False)"
+        },
+        "decision": {
+          "Action": 3,
+          "ShouldThrowUtility": true,
+          "ShouldCancelEquippedGrenade": false,
+          "AllowMidSupportRotate": true,
+          "LockOppositeSiteAnchor": true,
+          "Reason": "ConfirmedRush(estSrc=3)-\u003EContainUrgentAndMidSupport"
+        },
+        "utility_preserved": false,
+        "equipped_weapon": "weapon_m4a1"
+      }
+    },
+    {
+      "scenario_id": "D5_FakeAB",
+      "description": "Fake A/B: press\u00E3o cruzada recente bloqueia rota\u00E7\u00E3o cega",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "level=SuspectedFake cues=2 estSrc=2 conf=0.66 action=AntiFakeHoldAll throw=False",
+      "server_time": 39.078,
+      "tick": 2501,
+      "transitions": [],
+      "details": {
+        "audio_event": "Recent pressure at A \u002B multi cues at B (Anti-Fake)",
+        "eligible_observers": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "perceived_sector": "b_apartments",
+        "confidence": 0.66,
+        "callout_delay_s": 0.4,
+        "hidden_coords_used": false,
+        "assessment": {
+          "SectorId": "b_apartments",
+          "Site": "B",
+          "CueCount": 2,
+          "EstimatedDistinctSources": 2,
+          "ClosestAudibleDistance": 372.15588,
+          "HasUtilitySound": true,
+          "HasVisualContact": false,
+          "Confidence": 0.66,
+          "PressureLevel": 7,
+          "Reason": "PressureDetectedOnBothSitesWithinAntiFakeWindow"
+        },
+        "decision": {
+          "Action": 4,
+          "ShouldThrowUtility": false,
+          "ShouldCancelEquippedGrenade": false,
+          "AllowMidSupportRotate": false,
+          "LockOppositeSiteAnchor": true,
+          "Reason": "SimultaneousCrossSitePressure-\u003EAntiFakeHoldAll"
+        },
+        "utility_preserved": true,
+        "equipped_weapon": "weapon_m4a1"
+      }
+    },
+    {
+      "scenario_id": "D6_CtWithMolotovSurprisedCloseEnemy",
+      "description": "CT com incendi\u00E1ria equipada surpreendido por inimigo pr\u00F3ximo: recupera arma",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "enemyVisible=True elapsed=0.17s action=ForceFirearmSurvival wepBefore=weapon_incgrenade wepAfter=weapon_m4a1",
+      "server_time": 39.266,
+      "tick": 2513,
+      "transitions": [
+        {
+          "transition": "CtEquippedIncendiary_TrVisibleClose",
+          "server_time": 39.094,
+          "tick": 2502,
+          "detail": "ct=2 tr=7 pos=(-480,-2060)-\u003E(-560,-2125)"
+        },
+        {
+          "transition": "D6_Evaluated",
+          "server_time": 39.266,
+          "tick": 2513,
+          "detail": "vis=True elapsed=0.17s wepBefore=weapon_incgrenade wepAfter=weapon_m4a1 action=ForceFirearmSurvival cancelUtil=True"
+        }
+      ],
+      "details": {
+        "enemy_visible_real_engine": true,
+        "elapsed_to_detect_s": 0.17,
+        "weapon_before": "weapon_incgrenade",
+        "weapon_after": "weapon_m4a1",
+        "decision": {
+          "Action": 5,
+          "ShouldThrowUtility": false,
+          "ShouldCancelEquippedGrenade": true,
+          "AllowMidSupportRotate": false,
+          "LockOppositeSiteAnchor": true,
+          "Reason": "EnemyVisibleNow-\u003ESurvivalFirearm"
+        },
+        "hidden_coords_used": false
+      }
+    },
+    {
+      "scenario_id": "D7_CtWithCoveringAlly",
+      "description": "CT com companheiro cobrindo: conten\u00E7\u00E3o segura autorizada",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "level=ConfirmedRush cues=3 estSrc=3 conf=0.72 action=ContainUrgentUtility throw=True",
+      "server_time": 39.688,
+      "tick": 2540,
+      "transitions": [],
+      "details": {
+        "audio_event": "3 distinct TR audio sources in b_apartments",
+        "eligible_observers": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "perceived_sector": "b_apartments",
+        "confidence": 0.72,
+        "callout_delay_s": 0.4,
+        "hidden_coords_used": false,
+        "assessment": {
+          "SectorId": "b_apartments",
+          "Site": "B",
+          "CueCount": 3,
+          "EstimatedDistinctSources": 3,
+          "ClosestAudibleDistance": 325.57642,
+          "HasUtilitySound": false,
+          "HasVisualContact": false,
+          "Confidence": 0.72,
+          "PressureLevel": 6,
+          "Reason": "MultiEvidenceRush(estSrc=3,util=False,vis=False)"
+        },
+        "decision": {
+          "Action": 3,
+          "ShouldThrowUtility": true,
+          "ShouldCancelEquippedGrenade": false,
+          "AllowMidSupportRotate": true,
+          "LockOppositeSiteAnchor": true,
+          "Reason": "ConfirmedRush(estSrc=3)-\u003EContainUrgentAndMidSupport"
+        },
+        "utility_preserved": false,
+        "equipped_weapon": "weapon_m4a1"
+      }
+    },
+    {
+      "scenario_id": "D8_CtAloneNoCover",
+      "description": "CT sozinho sem cobertura: sobreviv\u00EAncia com arma prevalece",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "level=ConfirmedRush cues=3 estSrc=3 conf=0.69 action=ForceFirearmSurvival throw=False",
+      "server_time": 40.109,
+      "tick": 2567,
+      "transitions": [],
+      "details": {
+        "audio_event": "3 distinct TR audio sources in b_apartments",
+        "eligible_observers": [
+          2,
+          8,
+          9
+        ],
+        "perceived_sector": "b_apartments",
+        "confidence": 0.69,
+        "callout_delay_s": 0.4,
+        "hidden_coords_used": false,
+        "assessment": {
+          "SectorId": "b_apartments",
+          "Site": "B",
+          "CueCount": 3,
+          "EstimatedDistinctSources": 3,
+          "ClosestAudibleDistance": 325.57642,
+          "HasUtilitySound": false,
+          "HasVisualContact": false,
+          "Confidence": 0.69,
+          "PressureLevel": 6,
+          "Reason": "MultiEvidenceRush(estSrc=3,util=False,vis=False)"
+        },
+        "decision": {
+          "Action": 5,
+          "ShouldThrowUtility": false,
+          "ShouldCancelEquippedGrenade": false,
+          "AllowMidSupportRotate": true,
+          "LockOppositeSiteAnchor": true,
+          "Reason": "CloseAudioNoCover(260u\u003C=420u)-\u003ESurvivalFirearm"
+        },
+        "utility_preserved": true,
+        "equipped_weapon": "weapon_m4a1"
+      }
+    },
+    {
+      "scenario_id": "D9_RotateWithoutAbandoningOppositeSite",
+      "description": "Rota\u00E7\u00E3o com press\u00E3o em A sem abandonar \u00E2ncora do site oposto B",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "action=ContainSingleUtility lockOppositeSite=True allowMidRotate=False",
+      "server_time": 40.531,
+      "tick": 2594,
+      "transitions": [],
+      "details": {
+        "sector": "a_ramp",
+        "decision": {
+          "Action": 2,
+          "ShouldThrowUtility": true,
+          "ShouldCancelEquippedGrenade": false,
+          "AllowMidSupportRotate": false,
+          "LockOppositeSiteAnchor": true,
+          "Reason": "EstimatedMultiSource(estSrc=2,cover=true)-\u003EContainSingleUtility"
+        },
+        "callout_delay_s": 0.4,
+        "hidden_coords_used": false
+      }
+    },
+    {
+      "scenario_id": "D10_PreserveUtilityForRetake",
+      "description": "Preserva\u00E7\u00E3o de utilit\u00E1ria CT para retake com bomba plantada",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "level=ConfirmedRush cues=3 estSrc=3 conf=0.72 action=PreserveForRetake throw=False",
+      "server_time": 40.953,
+      "tick": 2621,
+      "transitions": [],
+      "details": {
+        "audio_event": "3 distinct TR audio sources in b_apartments",
+        "eligible_observers": [
+          2,
+          3,
+          8,
+          9
+        ],
+        "perceived_sector": "b_apartments",
+        "confidence": 0.72,
+        "callout_delay_s": 0.4,
+        "hidden_coords_used": false,
+        "assessment": {
+          "SectorId": "b_apartments",
+          "Site": "B",
+          "CueCount": 3,
+          "EstimatedDistinctSources": 3,
+          "ClosestAudibleDistance": 325.57642,
+          "HasUtilitySound": false,
+          "HasVisualContact": false,
+          "Confidence": 0.72,
+          "PressureLevel": 6,
+          "Reason": "MultiEvidenceRush(estSrc=3,util=False,vis=False)"
+        },
+        "decision": {
+          "Action": 6,
+          "ShouldThrowUtility": false,
+          "ShouldCancelEquippedGrenade": false,
+          "AllowMidSupportRotate": true,
+          "LockOppositeSiteAnchor": false,
+          "Reason": "BombPlanted-\u003ERetakeUtilityProtocol"
+        },
+        "utility_preserved": true,
+        "equipped_weapon": "weapon_m4a1"
+      }
+    }
+  ]
+}

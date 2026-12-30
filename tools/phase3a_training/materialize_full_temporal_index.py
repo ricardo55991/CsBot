@@ -39,7 +39,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-DEFAULT_NPZ_DIR = Path(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
+DEFAULT_NPZ_DIR = Path(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
 FALLBACK_NPZ_DIR = BASE_DIR / "extracted_tensors"
 
 OUTPUT_DIR = BASE_DIR / "datasets" / "mirage_v2" / "positioning_v2_full_temporal"

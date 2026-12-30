@@ -4,7 +4,7 @@ Fase 3A.3-B - Marco 1: Reconstrução Temporal Canônica e DataLoader Autêntico
 
 Substitui qualquer interpolação artificial (np.linspace, step_drift) e clones de aliados
 por extração direta, exata e determinística dos 444 tensores NPZ autênticos gravados a 16Hz
-em F:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\{demo_id}_16hz.npz.
+em H:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\{demo_id}_16hz.npz.
 
 Garante os invariantes metodológicos inegociáveis:
 1. Janela temporal de 32 timesteps (2.0s a 16Hz) para o jogador alvo [32, 18].
@@ -43,7 +43,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 # Caminho canônico dos tensores brutos NPZ
-DEFAULT_NPZ_DIR = Path(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
+DEFAULT_NPZ_DIR = Path(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
 FALLBACK_NPZ_DIR = BASE_DIR / "extracted_tensors"
 
 # Mapeamentos canônicos compartilhados

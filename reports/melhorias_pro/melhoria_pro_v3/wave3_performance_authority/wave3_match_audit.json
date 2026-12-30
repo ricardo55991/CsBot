@@ -1,0 +1,311 @@
+{
+  "schema": "csbot.wave3_performance_authority.match_audit.v1",
+  "generated_at_utc": "2026-12-27T03:01:15.319944+00:00",
+  "data_nature": "REAL",
+  "build_dll_sha256": "6ebf672303f4dcf3734aac6ca569c903197aeca0bd8c90dbd61c57e3a2d034ea",
+  "match_overview": {
+    "official_rounds": 24,
+    "final_score": {
+      "ct": 12,
+      "tr": 12
+    },
+    "has_match_end_marker": false,
+    "debug_match_file": "debug_match_20261226_232520.md",
+    "by_winner": {
+      "CounterTerrorist": 12,
+      "Terrorist": 12
+    },
+    "by_reason": {
+      "CTsWin": 5,
+      "TargetSaved": 7,
+      "TerroristsWin": 8,
+      "TargetBombed": 4
+    },
+    "exceptions_in_debug_md": 0,
+    "exceptions_in_stdout": 0
+  },
+  "auth_and_leases": {
+    "last_auth_summary": {
+      "round": 24,
+      "weap_ro_queries": 112675,
+      "weap_auth": 3745,
+      "weap_sup": 0,
+      "weap_emerg": 0,
+      "own_eval": 168,
+      "own_double": 0,
+      "own_rel": 52,
+      "own_death_rel": 2,
+      "own_plant_tr_rel": 0,
+      "own_binter_rel": 0
+    },
+    "auth_summary_count": 25,
+    "ct_plans_committed": 24,
+    "ct_plans_completed": 17,
+    "ct_plans_cancelled": 7,
+    "ct_cancellations_by_reason": {
+      "DEGRADED_COVERAGE_UNSAFE_COMBAT_PREEMPTION": 6,
+      "CT_GLOBAL_DEADLINE_EXCEEDED": 1
+    },
+    "ct_concurrent_authority_ticks": 0,
+    "ct_dual_owner_ticks_total": 0,
+    "ct_ownership_gap_ticks_total": 0,
+    "ct_active_leases_remaining": 0,
+    "ct_active_weapon_owners_remaining": 0,
+    "ct_active_safetime_owners_remaining": 0,
+    "ct_cleanup_failures": 0,
+    "ct_suppressed_weapon_writes": null,
+    "tr_plans_committed": 25,
+    "tr_plans_completed": 11,
+    "tr_plans_cancelled": 14,
+    "tr_cancellations_by_reason": {
+      "ENEMY_VISIBLE_INTERRUPTION": 12,
+      "V4_RECOVERY_BUDGET_EXHAUSTED": 2
+    },
+    "tr_concurrent_authority_ticks": 0,
+    "tr_active_leases_remaining": 0,
+    "tr_suppressed_weapon_writes": 0,
+    "tr_unrecovered_stuck": 2,
+    "tr_tick_trace_records_written": 8166,
+    "tr_trace_overflow_count": 0,
+    "tr_trace_write_errors": 0,
+    "tr_trace_integrity": {
+      "exists": true,
+      "size_bytes": 9078323,
+      "lines": 8635,
+      "invalid_json_lines": 0
+    },
+    "ct_by_role": {
+      "A_ANCHOR": {
+        "count": 24,
+        "followed_or_held": 24,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 36.4
+      },
+      "B_ANCHOR": {
+        "count": 24,
+        "followed_or_held": 24,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 149.7
+      },
+      "CONNECTOR_ROTATOR": {
+        "count": 12,
+        "followed_or_held": 12,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 25.6
+      },
+      "FLEX_ROTATOR": {
+        "count": 24,
+        "followed_or_held": 24,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 24.3
+      },
+      "MID_CONTROL": {
+        "count": 12,
+        "followed_or_held": 7,
+        "ratio": 0.5833,
+        "p50_min_dist_2d": 75.8
+      },
+      "SUPPORT": {
+        "count": 12,
+        "followed_or_held": 12,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 24.9
+      },
+      "WINDOW_CONTROL": {
+        "count": 12,
+        "followed_or_held": 9,
+        "ratio": 0.75,
+        "p50_min_dist_2d": 75.8
+      }
+    }
+  },
+  "tac05_decision_ids": {
+    "rounds_parsed": 24,
+    "unique_ct_decision_ids": 24,
+    "unique_tr_decision_ids": 24,
+    "dup_consecutive_ct": [],
+    "dup_consecutive_tr": [],
+    "cheese_rounds_in_md": [
+      {
+        "round": 8,
+        "ct_id": "R10_CT_CHEESE_CHEESE_4_STACK_B_7e98de",
+        "tr_id": "R10_TR_TR_SLOW_DEFAULT_MAP_CONTROL_56fd65"
+      }
+    ]
+  },
+  "utility_and_physics": {
+    "total_requested": 129,
+    "total_confirmed_thrown": 45,
+    "stuck_replay_detected_count": 0,
+    "physical_inconsistency_count": 0,
+    "max_origin_drift_units": 0,
+    "tr_tasks": 43,
+    "tr_thrown": 19,
+    "tr_det": 17,
+    "tr_eff": 10,
+    "tr_allies_blinded": 0,
+    "ct_tasks": 74,
+    "ct_thrown": 26,
+    "ct_allies_blinded": 1,
+    "max_ally_blind_duration_s": 3.79,
+    "flash_false_negatives": 1
+  },
+  "mlmove_and_latency": {
+    "effective_tickrate_hz": 63.85,
+    "total_ticks_measured": 129517,
+    "active_bots_avg": 7.07,
+    "tick_wall_delta_ms": {
+      "mean": 15.6603,
+      "p50": 15.7346,
+      "p95": 18.1418,
+      "p99": 20.3607,
+      "max": 751.0136,
+      "samples": 16384
+    },
+    "overruns": {
+      "ticks_over_budget": 64787,
+      "pct_over_budget": 50.022,
+      "ticks_over_20ms": 1797,
+      "ticks_over_31_25ms": 141,
+      "accumulated_overrun_ms": 115003.569
+    },
+    "gc_and_memory": {
+      "gc_gen0_collections": 6763,
+      "gc_gen1_collections": 760,
+      "gc_gen2_collections": 24,
+      "managed_heap_avg_mb": 40.42,
+      "managed_heap_peak_mb": 65.05
+    },
+    "gc_gen0_per_1k_ticks": 52.22,
+    "cpu": {
+      "cpu_time_ms": 1488171.88,
+      "wall_time_ms": 2027569.63,
+      "cpu_cores_equivalent": 0.734,
+      "cpu_total_host_pct": 3.67,
+      "logical_processors": 20
+    },
+    "spikes_recent_total": 128,
+    "spikes_plugin_gt_20ms": 0,
+    "spikes_plugin_le_10ms": 127,
+    "mlmove_total_inferences": 32374,
+    "mlmove_nan_in": 0,
+    "mlmove_nan_out": 0,
+    "mlmove_latency_ms": {
+      "samples": 8192,
+      "mean": 2.824,
+      "p50": 2.796,
+      "p95": 3.072,
+      "p99": 3.211,
+      "max": 3.875
+    },
+    "components": {
+      "OnTick_Total": {
+        "mean_ms": 3.697,
+        "p50_ms": 3.2497,
+        "p95_ms": 6.9747,
+        "p99_ms": 7.7588,
+        "max_ms": 356.7133
+      },
+      "MovementArbitrator_ResolveAndApply": {
+        "mean_ms": 0.7529,
+        "p50_ms": 0.7461,
+        "p95_ms": 1.3471,
+        "p99_ms": 1.8594,
+        "max_ms": 131.7062
+      },
+      "BotLocomotionDriver_Total": {
+        "mean_ms": 2.4428,
+        "p50_ms": 1.7947,
+        "p95_ms": 5.7407,
+        "p99_ms": 6.6045,
+        "max_ms": 252.7616
+      },
+      "BotLocomotionDriver_NavAndObjectives": {
+        "mean_ms": 0.7016,
+        "p50_ms": 0.7494,
+        "p95_ms": 1.2302,
+        "p99_ms": 1.5933,
+        "max_ms": 120.4966
+      },
+      "PositioningV4_TR": {
+        "mean_ms": 0.0844,
+        "p50_ms": 0.0004,
+        "p95_ms": 0.4023,
+        "p99_ms": 0.4715,
+        "max_ms": 98.0831
+      },
+      "PositioningV4_CT": {
+        "mean_ms": 0.1527,
+        "p50_ms": 0.0003,
+        "p95_ms": 0.8409,
+        "p99_ms": 0.9788,
+        "max_ms": 40.2119
+      },
+      "MicroMoveEngine_OnTick": {
+        "mean_ms": 0.8822,
+        "p50_ms": 0.0423,
+        "p95_ms": 3.5785,
+        "p99_ms": 3.944,
+        "max_ms": 77.052
+      },
+      "RadarTelemetryService": {
+        "mean_ms": 0.3052,
+        "p50_ms": 0.2801,
+        "p95_ms": 0.4594,
+        "p99_ms": 0.9475,
+        "max_ms": 21.8057
+      },
+      "OpeningRouteAndShadow": {
+        "mean_ms": 0.3591,
+        "p50_ms": 0.2875,
+        "p95_ms": 0.6378,
+        "p99_ms": 0.9593,
+        "max_ms": 41.4369
+      },
+      "CombatAdapter": {
+        "mean_ms": 0.0014,
+        "p50_ms": 0.0001,
+        "p95_ms": 0.0085,
+        "p99_ms": 0.0156,
+        "max_ms": 4.5882
+      },
+      "UtilityTaskCoordinator_OnTick": {
+        "mean_ms": 0.0104,
+        "p50_ms": 0.0022,
+        "p95_ms": 0.0365,
+        "p99_ms": 0.0528,
+        "max_ms": 29.9952
+      }
+    }
+  },
+  "duel_and_audio": {
+    "finished_duels": 195,
+    "win_rate": 0.5795,
+    "headshot_kill_ratio": 0.7297,
+    "signed_pitch_err_mean": 0.36,
+    "hidden_enemy_coords_exposed": false,
+    "economy_rounds_recorded": 48
+  },
+  "prior_wave_references": {
+    "wave1_rounds": 19,
+    "wave1_tr_sup": 48964,
+    "wave1_gc0_1k": 139.01,
+    "wave2_rounds": 23,
+    "wave2_tr_sup": 58460,
+    "wave2_arb": {
+      "mean_ms": 1.0678,
+      "p50_ms": 0.8704,
+      "p95_ms": 1.7816,
+      "p99_ms": 6.5174,
+      "max_ms": 150.3748
+    },
+    "wave2_ontick": {
+      "mean_ms": 4.4105,
+      "p50_ms": 3.7499,
+      "p95_ms": 7.9512,
+      "p99_ms": 12.8848,
+      "max_ms": 440.7393
+    },
+    "wave2_gc0_1k": 124.37
+  }
+}

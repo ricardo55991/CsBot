@@ -1,0 +1,50 @@
+{
+  "schema": "csbot.flash_safety_contextual_audit.v1",
+  "generated_at_utc": "2026-12-28T01:01:08.0689063Z",
+  "data_nature": "REAL",
+  "build_dll_sha256": "1dac4814493ff85ea20f582d43f72ac5a73915bfe6d22eaa9c3cc0ee1571e2d9",
+  "records_count": 0,
+  "records": [],
+  "flash_safety_policy": {
+    "model_data_nature": "REAL_CALIBRATED",
+    "model_calibrated_from_server": true,
+    "model_sample_count": 6,
+    "evaluations_total": 1,
+    "approved_total": 0,
+    "blocked_total": 1,
+    "false_negatives_total": 0,
+    "blocks_by_reason": {
+      "FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE": 1
+    },
+    "diagnostic_breakdown": {
+      "blocked_occlusion_returned_null_or_unproven": 1,
+      "blocked_multi_risk_geometry": 1,
+      "risk_flag_cone": 1,
+      "risk_flag_advancing": 1,
+      "caller_Unspecified_blocked": 1
+    },
+    "decision_samples_count": 1,
+    "decision_samples": [
+      {
+        "CallerContext": "Unspecified",
+        "LineupId": null,
+        "ThrowerSlot": 5,
+        "Side": "CT",
+        "Approved": false,
+        "ReasonCode": "FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE",
+        "ClosestAllyDist3D": 429.3,
+        "MaxAllyFacingDot": 0.897,
+        "ExposedAllyCount": 2,
+        "CloseRisk": false,
+        "ConeRisk": true,
+        "AdvancingRisk": true,
+        "OcclusionProofBound": true,
+        "HasAllyWithinMaxDist": true
+      }
+    ],
+    "observed_detonation_samples": 0,
+    "mean_prediction_error_3d": null,
+    "max_prediction_error_3d": null,
+    "records": []
+  }
+}

@@ -1,6 +1,9 @@
+using System.IO;
+using System.Text.Json;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
+using CsBotManager.Utility;
 
 namespace CsBotManager;
 
@@ -14,9 +17,228 @@ public class UtilityAndClockCoordinator
     private readonly Dictionary<string, ChokepointBlockState> _activeBlocks = new(StringComparer.OrdinalIgnoreCase);
     private readonly Random _random = new();
     private float _lastReactiveMolotovTime = -100.0f;
+    private float _bombPlantedAt = -100.0f;
+    private Vector? _plantedBombPos;
+    private string _plantedSiteCode = "";
+    private float _lastLegitDefuseHeardAt = -100.0f;
+    private int _defuseListenerSlot = -1;
+    private float _lastPostPlantMolotovEvalAt = -100.0f;
+    private float _lastPostPlantMolotovThrowAt = -100.0f;
+    private int _currentRoundId;
+    private readonly object _postPlantGate = new();
+    private readonly List<TrPostPlantMolotovDecisionRecord> _postPlantMolotovDecisions = new();
     private bool _hasAnnouncedDesperation = false;
     private bool _hasAnnouncedLateSilence = false;
     private bool _hasAnnouncedSave = false;
+
+    public sealed record TrPostPlantMolotovDecisionRecord(
+        float ServerTime,
+        int Tick,
+        int RoundId,
+        int Slot,
+        string BotName,
+        string Site,
+        float BombTimeRemaining,
+        bool LegitDefuseThreatHeard,
+        bool EnemyPressureInSector,
+        bool SafePostPlantPosition,
+        float Score,
+        bool ShouldThrow,
+        string SchedulerReason,
+        string Outcome,
+        float? DistanceToBomb2D);
+
+    public IReadOnlyList<TrPostPlantMolotovDecisionRecord> GetPostPlantMolotovDecisions()
+    {
+        lock (_postPlantGate) return _postPlantMolotovDecisions.ToList();
+    }
+
+    public void SetCurrentRoundId(int roundId) => _currentRoundId = roundId;
+
+    public void NotifyBombPlanted(float now, Vector? bombPos, string siteCode)
+    {
+        _bombPlantedAt = now;
+        _plantedBombPos = bombPos;
+        _plantedSiteCode = siteCode;
+        _lastLegitDefuseHeardAt = -100.0f;
+        _defuseListenerSlot = -1;
+        _lastPostPlantMolotovEvalAt = -100.0f;
+        _lastPostPlantMolotovThrowAt = -100.0f;
+    }
+
+    public bool NotifyLegitimateDefuseAudioHeard(Vector? bombPos, List<CCSPlayerController> trBots, float now, float audibleRangeUnits = 950.0f)
+    {
+        var refPos = bombPos ?? _plantedBombPos;
+        if (refPos == null) return false;
+        CCSPlayerController? listener = null;
+        float bestDist = float.MaxValue;
+        foreach (var b in trBots)
+        {
+            var o = b?.PlayerPawn.Value?.AbsOrigin;
+            if (b == null || !b.IsValid || !b.PawnIsAlive || o == null) continue;
+            float d = (o - refPos).Length();
+            if (d <= audibleRangeUnits && d < bestDist)
+            {
+                bestDist = d;
+                listener = b;
+            }
+        }
+        if (listener == null) return false;
+        _lastLegitDefuseHeardAt = now;
+        _defuseListenerSlot = listener.Slot;
+        return true;
+    }
+
+    /// <summary>
+    /// Bloco 5: Integra UtilityPlayScheduler.EvaluatePlayValue (pós-plant TR) ao pipeline real de produção.
+    /// Usa exclusivamente informações legítimas: C4 plantada pelos TRs, áudio legítimo de defuse, pressão percebida e segurança local.
+    /// </summary>
+    public TrPostPlantMolotovDecisionRecord? EvaluateTrPostPlantMolotov(
+        List<CCSPlayerController> trBots,
+        float now,
+        bool forceDefuseThreatCheck = false)
+    {
+        if (_bombPlantedAt < 0f || _plantedBombPos == null) return null;
+        if (!forceDefuseThreatCheck && (now - _lastPostPlantMolotovEvalAt) < 1.5f) return null;
+        _lastPostPlantMolotovEvalAt = now;
+
+        var driver = LocomotionDriver;
+        if (driver == null) return null;
+
+        float bombRem = Math.Max(0f, 40.0f - (now - _bombPlantedAt));
+        bool legitDefuseThreat = _lastLegitDefuseHeardAt > 0f && (now - _lastLegitDefuseHeardAt) <= 4.5f;
+        var cp = _mapProfileManager.FindChokepointAt(_plantedBombPos.X, _plantedBombPos.Y, _plantedBombPos.Z);
+        string sectorId = cp?.Id ?? (_plantedSiteCode == "B" ? "b_default_plant" : "a_default_plant");
+        string site = !string.IsNullOrWhiteSpace(_plantedSiteCode) ? _plantedSiteCode : (cp?.AssociatedBomb ?? "A");
+
+        var aliveTrs = trBots.Where(b => b != null && b.IsValid && b.PawnIsAlive && b.PlayerPawn.Value?.AbsOrigin != null).ToList();
+        var origins = new Dictionary<int, CsBotManager.Perception.GroundOrigin>();
+        foreach (var b in aliveTrs)
+        {
+            var o = b.PlayerPawn.Value!.AbsOrigin!;
+            origins[b.Slot] = new CsBotManager.Perception.GroundOrigin(o.X, o.Y, o.Z);
+        }
+
+        var audioAssessment = driver.PerceptionService.EvaluateSectorAudioPressure(
+            CsTeam.Terrorist, sectorId, site, origins, now, hasOtherSitePressureRecent: false);
+        bool enemyPressure = audioAssessment.PressureLevel >= AudioPressureLevel.SustainedActivity;
+        var activeEffects = driver.UtilityLifecycle.GetActiveEffects(now);
+
+        int trMolotovDef = UtilityLineupTaskCoordinator.ResolveDefIndex("molotov", CsTeam.Terrorist);
+        var molotovHolders = aliveTrs
+            .Where(b => BotLocomotionDriver.HasUtilityDefIndexInInventory(b, trMolotovDef))
+            .OrderBy(b => (b.PlayerPawn.Value!.AbsOrigin! - _plantedBombPos).Length())
+            .ToList();
+
+        TrPostPlantMolotovDecisionRecord? lastRec = null;
+        foreach (var bot in molotovHolders)
+        {
+            var pos = bot.PlayerPawn.Value!.AbsOrigin!;
+            float dx = _plantedBombPos.X - pos.X;
+            float dy = _plantedBombPos.Y - pos.Y;
+            float dist2D = MathF.Sqrt(dx * dx + dy * dy);
+            bool enemyVisible = bot.PlayerPawn.Value?.Bot?.IsEnemyVisible ?? false;
+            bool hasCoveringAlly = aliveTrs.Any(other =>
+                other.Slot != bot.Slot &&
+                (other.PlayerPawn.Value!.AbsOrigin! - pos).Length() <= TacticalUtilityTuningConfig.Default.CoveringAllyMaxDistanceUnits);
+            bool safePostPlantPos = !enemyVisible || hasCoveringAlly;
+
+            var playDecision = UtilityPlayScheduler.EvaluatePlayValue(
+                "molotov", sectorId, CsTeam.Terrorist,
+                isAttackExecutePhase: false,
+                hasConfirmedEnemyPressureInSector: enemyPressure,
+                roundTimeRemaining: driver.RoundTimeRemaining,
+                activeEffects,
+                now,
+                isBombPlanted: true,
+                isDefuseThreatConfirmed: legitDefuseThreat,
+                bombTimeRemaining: bombRem,
+                isThrowerInSafePostPlantPosition: safePostPlantPos);
+
+            float estTimeToFireSec = EstimatePostPlantMolotovTimeToFireSeconds(dist2D);
+            const float minAssumedDefuseWindowSec = 5.0f; // assume possibilidade conservadora de kit
+
+            string outcome;
+            if (!playDecision.ShouldThrow)
+            {
+                outcome = "PRESERVED";
+            }
+            else if (enemyVisible && !hasCoveringAlly)
+            {
+                outcome = "BLOCKED_CLOSE_CONTACT_NO_COVER";
+            }
+            else if (legitDefuseThreat && estTimeToFireSec >= (minAssumedDefuseWindowSec - 0.5f))
+            {
+                outcome = $"OUTCOME_TOO_LATE_CONTEST_FIREARM(ttf={estTimeToFireSec:F2}s)";
+            }
+            else if ((now - _lastPostPlantMolotovThrowAt) < 7.5f)
+            {
+                outcome = "COOLDOWN_ACTIVE";
+            }
+            else if (driver.UtilityTaskCoordinator.IsSlotActive(bot.Slot) ||
+                     driver.UtilityTaskCoordinator.IsSlotObjectiveOrLeaseLocked(bot.Slot, out _))
+            {
+                outcome = "BLOCKED_SLOT_BUSY_OR_LOCKED";
+            }
+            else if (dist2D > 950.0f || dist2D < 140.0f)
+            {
+                outcome = $"HONEST_FALLBACK_NO_VALID_RANGE(dist2D={dist2D:F0}u)";
+            }
+            else
+            {
+                bool enq = driver.UtilityTaskCoordinator.TryEnqueueContextualThrowTask(
+                    bot.Slot, trMolotovDef,
+                    _plantedBombPos.X, _plantedBombPos.Y, _plantedBombPos.Z,
+                    "TrPostPlantMolotovDeny", out _, out var rejCat, out var rejDet);
+                if (enq)
+                {
+                    _lastPostPlantMolotovThrowAt = now;
+                    outcome = "ENQUEUED_POST_PLANT_MOLOTOV";
+                }
+                else
+                {
+                    outcome = $"ENQUEUE_REJECTED({rejCat}:{rejDet})";
+                }
+            }
+
+            var rec = new TrPostPlantMolotovDecisionRecord(
+                MathF.Round(now, 3),
+                Server.TickCount,
+                _currentRoundId,
+                bot.Slot,
+                bot.PlayerName ?? $"Slot{bot.Slot}",
+                site,
+                MathF.Round(bombRem, 2),
+                legitDefuseThreat,
+                enemyPressure,
+                safePostPlantPos,
+                MathF.Round(playDecision.UtilityScore, 2),
+                playDecision.ShouldThrow,
+                playDecision.Reason,
+                outcome,
+                MathF.Round(dist2D, 1));
+            lock (_postPlantGate)
+            {
+                if (_postPlantMolotovDecisions.Count < 256) _postPlantMolotovDecisions.Add(rec);
+            }
+            lastRec = rec;
+            if (outcome == "ENQUEUED_POST_PLANT_MOLOTOV") break;
+        }
+        return lastRec;
+    }
+
+    public static float EstimatePostPlantMolotovTimeToFireSeconds(float dist2DUnits)
+    {
+        // Física conservadora CS2: molotov explode em voo após ~2.0s (~1440u máx de arremesso direto).
+        // Acima de 1440u o lançador precisa se deslocar (~215u/s) antes de entrar em alcance útil.
+        const float maxDirectThrowRangeUnits = 1440.0f;
+        float approachSec = dist2DUnits > maxDirectThrowRangeUnits
+            ? (dist2DUnits - maxDirectThrowRangeUnits) / 215.0f
+            : 0.0f;
+        float effectiveThrowDist = Math.Min(dist2DUnits, maxDirectThrowRangeUnits);
+        float flightSec = Math.Clamp(effectiveThrowDist / 720.0f, 0.25f, 2.0f);
+        return approachSec + 0.90f + 0.70f + flightSec + 0.35f; // approach + equip + prep/aim + flight + ignition
+    }
 
     public UtilityAndClockCoordinator(BasePlugin plugin, MapProfileManager mapProfileManager, RoleManager roleManager)
     {
@@ -29,6 +251,13 @@ public class UtilityAndClockCoordinator
     {
         _activeBlocks.Clear();
         _lastReactiveMolotovTime = -100.0f;
+        _bombPlantedAt = -100.0f;
+        _plantedBombPos = null;
+        _plantedSiteCode = "";
+        _lastLegitDefuseHeardAt = -100.0f;
+        _defuseListenerSlot = -1;
+        _lastPostPlantMolotovEvalAt = -100.0f;
+        _lastPostPlantMolotovThrowAt = -100.0f;
         _hasAnnouncedDesperation = false;
         _hasAnnouncedLateSilence = false;
         _hasAnnouncedSave = false;
@@ -110,22 +339,38 @@ public class UtilityAndClockCoordinator
         // Cooldown de 8 segundos entre molotovs reativas
         if (now - _lastReactiveMolotovTime < 8.0f) return;
 
-        // Procura um bot CT próximo do chokepoint com postura de âncora ou rotador
+        // Item 17/21: Exige posse real de molotov/incendiary (defIndex 46/48) e valor positivo no scheduler
+        var driver = LocomotionDriver;
+        if (driver != null)
+        {
+            var activeEffects = driver.UtilityLifecycle.GetActiveEffects(now);
+            var playDecision = CsBotManager.Utility.UtilityPlayScheduler.EvaluatePlayValue(
+                "molotov", cp.Id, CsTeam.CounterTerrorist,
+                isAttackExecutePhase: false,
+                hasConfirmedEnemyPressureInSector: true,
+                roundTimeRemaining: driver.RoundTimeRemaining,
+                activeEffects,
+                now);
+            if (!playDecision.ShouldThrow) return;
+        }
+
+        // Procura bot CT próximo que realmente possua Incendiary/Molotov (CT=48, TR=46) no inventário e não esteja bloqueado
+        int ctMolotovDef = CsBotManager.Utility.UtilityLineupTaskCoordinator.ResolveDefIndex("molotov", CsTeam.CounterTerrorist);
         var candidateBot = ctBots
-            .Where(b => b.PawnIsAlive && b.PlayerPawn.Value != null)
+            .Where(b => b.PawnIsAlive && b.PlayerPawn.Value?.AbsOrigin != null &&
+                        (driver == null || (!driver.UtilityTaskCoordinator.IsSlotActive(b.Slot) && !driver.UtilityTaskCoordinator.IsSlotObjectiveOrLeaseLocked(b.Slot, out _))) &&
+                        BotLocomotionDriver.HasUtilityDefIndexInInventory(b, ctMolotovDef))
             .OrderBy(b => (b.PlayerPawn.Value!.AbsOrigin! - new Vector(cp.X, cp.Y, cp.Z)).Length())
             .FirstOrDefault();
 
-        if (candidateBot != null && candidateBot.PlayerPawn.Value != null)
+        if (candidateBot != null && candidateBot.PlayerPawn.Value?.AbsOrigin != null)
         {
-            float dist = (candidateBot.PlayerPawn.Value.AbsOrigin! - new Vector(cp.X, cp.Y, cp.Z)).Length();
+            float dist = (candidateBot.PlayerPawn.Value.AbsOrigin - new Vector(cp.X, cp.Y, cp.Z)).Length();
             if (dist < 1200.0f)
             {
                 _lastReactiveMolotovTime = now;
-                candidateBot.ExecuteClientCommand("use weapon_molotov; use weapon_incgrenade; +attack; -attack");
-                RegisterUtilityDetonation(cp.X, cp.Y, cp.Z, "Molotov", candidateBot.Slot);
-
-                Server.PrintToChatAll($" {ChatColors.Gold}[Contra-Execução CT]{ChatColors.Default} {candidateBot.PlayerName} lançou {ChatColors.Red}MOLOTOV REATIVA{ChatColors.Default} na boca de {ChatColors.Green}{cp.Name}{ChatColors.Default} para quebrar a execução!");
+                // Dispara exclusivamente pela fila controlada do Driver; NUNCA registra detonação antes de EventInfernoStartburn!
+                driver?.ThrowUtility(candidateBot, ctMolotovDef, cp.X, cp.Y, cp.Z);
             }
         }
     }
@@ -142,6 +387,7 @@ public class UtilityAndClockCoordinator
             {
                 LocomotionDriver?.NotifySaveState(plan.IsTacticalSaveActive);
             }
+            EvaluateTrPostPlantMolotov(trBots, Server.CurrentTime, forceDefuseThreatCheck: false);
             return;
         }
 

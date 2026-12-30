@@ -52,23 +52,35 @@ public sealed record SuppressedWeaponWriteRecord(
 /// </summary>
 public sealed class PositioningV4WeaponAuthorityLease
 {
+    public const int MaxSuppressedHistory = 512;
     private readonly HashSet<int> _ownedSlots = new();
+    private int _pairSlotA = -1;
+    private int _pairSlotB = -1;
     private readonly List<SuppressedWeaponWriteRecord> _suppressed = new();
+    private int _suppressedCount;
     private readonly HashSet<int> _competingWriteFlaggedSlots = new();
 
     public int ActiveLeaseCount => _ownedSlots.Count;
-    public int SuppressedCompetingWritesCount => _suppressed.Count;
+    public int SuppressedCompetingWritesCount => _suppressedCount;
     public IReadOnlyList<SuppressedWeaponWriteRecord> SuppressedWrites => _suppressed;
 
     public void AcquireForPair(int slotA, int slotB, int tick)
     {
         _ownedSlots.Clear();
         _competingWriteFlaggedSlots.Clear();
+        _pairSlotA = slotA;
+        _pairSlotB = slotB;
         _ownedSlots.Add(slotA);
         _ownedSlots.Add(slotB);
     }
 
     public bool IsExclusiveOwner(int botSlot) => _ownedSlots.Contains(botSlot);
+
+    /// <summary>
+    /// Consulta pura (AUTH-03): não incrementa contadores nem adiciona registros em _suppressed.
+    /// </summary>
+    public bool CanExternalWriterModify(int botSlot, bool isCombatEmergency) =>
+        !_ownedSlots.Contains(botSlot) || isCombatEmergency;
 
     public bool TryAuthorizeExternalWriter(int botSlot, string writerId, bool isCombatEmergency, int tick)
     {
@@ -81,16 +93,38 @@ public sealed class PositioningV4WeaponAuthorityLease
             return true;
         }
 
+        _suppressedCount++;
+        if (_suppressed.Count >= MaxSuppressedHistory)
+        {
+            _suppressed.RemoveAt(0);
+        }
         _suppressed.Add(new SuppressedWeaponWriteRecord(botSlot, tick, writerId, "SUPPRESSED_BY_V4_WEAPON_AUTHORITY_LEASE"));
         return false;
     }
 
     public bool ConsumeCompetingWriteFlag(int botSlot) => _competingWriteFlaggedSlots.Remove(botSlot);
 
+    public void SuspendSlot(int botSlot, int tick)
+    {
+        _ownedSlots.Remove(botSlot);
+        _competingWriteFlaggedSlots.Remove(botSlot);
+    }
+
+    public bool ResumeSlot(int botSlot, int tick)
+    {
+        if (botSlot != _pairSlotA && botSlot != _pairSlotB)
+            return false;
+        _ownedSlots.Add(botSlot);
+        _competingWriteFlaggedSlots.Remove(botSlot);
+        return true;
+    }
+
     public void ReleaseAll(int tick)
     {
         _ownedSlots.Clear();
         _competingWriteFlaggedSlots.Clear();
+        _pairSlotA = -1;
+        _pairSlotB = -1;
     }
 }
 

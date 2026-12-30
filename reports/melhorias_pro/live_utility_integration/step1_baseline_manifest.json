@@ -1,0 +1,40 @@
+{
+  "generated_at_utc": "2026-12-18T12:06:37.299347+00:00",
+  "lineups_src_sha256": "468eaca2435479e47aff086864d1eb53c8a5f1cad3873e75f6d510c524861486",
+  "lineups_deployed_sha256": "468eaca2435479e47aff086864d1eb53c8a5f1cad3873e75f6d510c524861486",
+  "deployed_csbotmanager_dll_sha256": "d5e19240678fafe7ba6d78f10303b799e71f3ed50b9d6ef8763ebf1b2e21d375",
+  "native_binaries": {
+    "BotController.dll": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\BotController\\bin\\win64\\BotController.dll",
+      "expected": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "actual": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "match": true
+    },
+    "BotControllerApi.dll": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\shared\\BotControllerApi\\BotControllerApi.dll",
+      "expected": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "actual": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "match": true
+    },
+    "BotControllerImpl.dll": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\BotControllerImpl\\BotControllerImpl.dll",
+      "expected": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "actual": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "match": true
+    }
+  },
+  "stage4_rejection_forensic_note": {
+    "source_artifacts": [
+      "reports/melhorias_pro/deterministic_utility/live_match/utility_throw_audit_20261218_112614.json",
+      "reports/melhorias_pro/deterministic_utility/live_match/utility_throw_audit_20261218_112835.json"
+    ],
+    "observed_counts": {
+      "round_1_3_started": 1,
+      "round_1_3_rejected_precondition": 0,
+      "round_4_rejected_precondition": 1,
+      "round_5_rejected_precondition_cumulative": 5,
+      "total_requested": 6
+    },
+    "gap": "Pre-instrumentation RejectPrecondition only incremented TotalRejectedPrecondition without persisting per-event records in recent_attempts; exact causes cannot be inferred retroactively and will be captured live via UtilityThrowRejectionReason taxonomy."
+  }
+}

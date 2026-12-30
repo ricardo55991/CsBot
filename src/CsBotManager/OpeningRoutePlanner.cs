@@ -588,7 +588,7 @@ public sealed class OpeningRoutePlanner
     {
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        using var sw = new StreamWriter(path, append: false);
+        using var sw = new StreamWriter(path, append: false, new System.Text.UTF8Encoding(false));
         foreach (var s in _allSuggestions)
         {
             sw.WriteLine(JsonSerializer.Serialize(s));

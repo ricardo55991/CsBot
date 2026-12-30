@@ -1,0 +1,125 @@
+{
+  "schema": "csbot.tactical_arch_audit.baseline.v1",
+  "generated_at_utc": "2026-12-26T17:03:20.551931+00:00",
+  "mode": "READ_ONLY_FORENSIC_AUDIT",
+  "review_label": "AGENT_REVIEWED",
+  "data_nature": "REAL",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) CPU E5-2660 v3 @ 2.60GHz",
+    "cores": 10,
+    "threads": 20,
+    "ram_gb": 32,
+    "gpu": "AMD Radeon RX 6600M (8 GB)",
+    "server_root": "E:\\CS2_AI_Server"
+  },
+  "runtime_flags": {
+    "CSBOT_POSITIONING_SHADOW_DISABLED": "true",
+    "CSBOT_POSITIONING_V4_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_FULL_ROUTE_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_TR_TWO_BOT_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_FULL_TEAM_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_FIVE_BOT_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_ROTATION_ENABLED": "true",
+    "mlmove_hz": 16,
+    "map": "de_mirage",
+    "format": "MR12"
+  },
+  "running_dedicated_cs2": 0,
+  "running_client_cs2": 0,
+  "local_equals_server_dll": true,
+  "protected_ok": 6,
+  "protected_total": 6,
+  "mismatches": [],
+  "git_status_dirty_count_at_start": 166,
+  "git_status_snapshot_path": "reports/melhorias_pro/melhoria_pro_v3/tactical_arch_audit/git_status_start.txt",
+  "hashes": {
+    "csbot_dll_local": {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+      "exists": true,
+      "size_bytes": 5158400,
+      "sha256": "296a8f9f5d572f98a64ae7156091399b0f4d936e3f76d9808ffc60f2ad6ba1af",
+      "expected": "296a8f9f5d572f98a64ae7156091399b0f4d936e3f76d9808ffc60f2ad6ba1af",
+      "match": true
+    },
+    "csbot_dll_server": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll",
+      "exists": true,
+      "size_bytes": 5158400,
+      "sha256": "296a8f9f5d572f98a64ae7156091399b0f4d936e3f76d9808ffc60f2ad6ba1af",
+      "expected": "296a8f9f5d572f98a64ae7156091399b0f4d936e3f76d9808ffc60f2ad6ba1af",
+      "match": true
+    },
+    "bot_aim_improver_active": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\BotAimImprover\\BotAimImprover.dll",
+      "exists": true,
+      "size_bytes": 15872,
+      "sha256": "2bf55530fb85ff7ad5c6750fb7984309f4e0e6f0e6b09c9963eb0409d5077cd6",
+      "expected": "2bf55530fb85ff7ad5c6750fb7984309f4e0e6f0e6b09c9963eb0409d5077cd6",
+      "match": true
+    },
+    "server_dll": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\bin\\win64\\server.dll",
+      "exists": true,
+      "size_bytes": 34572952,
+      "sha256": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026",
+      "expected": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026",
+      "match": true
+    },
+    "ai_competitive_cfg": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\cfg\\ai_competitive.cfg",
+      "exists": true,
+      "size_bytes": 1491,
+      "sha256": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+      "expected": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+      "match": true
+    },
+    "protected_bot_controller_dll": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\BotController\\bin\\win64\\BotController.dll",
+      "exists": true,
+      "size_bytes": 2197504,
+      "sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "expected": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "match": true
+    },
+    "protected_bot_controller_api_dll": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\shared\\BotControllerApi\\BotControllerApi.dll",
+      "exists": true,
+      "size_bytes": 9216,
+      "sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "expected": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "match": true
+    },
+    "protected_bot_controller_impl_dll": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\BotControllerImpl\\BotControllerImpl.dll",
+      "exists": true,
+      "size_bytes": 27136,
+      "sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "expected": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "match": true
+    },
+    "protected_mlmove_onnx": {
+      "path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+      "exists": true,
+      "size_bytes": 22004817,
+      "sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "expected": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "match": true
+    },
+    "protected_flash_ballistics": {
+      "path": "src/CsBotManager/MapProfiles/cs2_flash_ballistics.json",
+      "exists": true,
+      "size_bytes": 427,
+      "sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+      "expected": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+      "match": true
+    },
+    "protected_mirage_lineups": {
+      "path": "src/CsBotManager/MapProfiles/de_mirage_lineups.json",
+      "exists": true,
+      "size_bytes": 7775,
+      "sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+      "expected": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+      "match": true
+    }
+  }
+}

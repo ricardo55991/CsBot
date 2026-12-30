@@ -60,7 +60,7 @@ def main() -> int:
 
     cs2_count = common.count_cs2_processes()
     if cs2_count > 0:
-        print(f"ERRO[3]: Existe(m) {cs2_count} processo(s) cs2.exe em execucao. Execute Stop_CsBot_HumanDebug.bat ou Restore_CsBot_Baseline.bat primeiro.", file=sys.stderr)
+        print(f"ERRO[3]: Existe(m) {cs2_count} processo(s) cs2.exe em execucao. Execute 'python tools/human_debug/stop_human_debug.py' ou 'python tools/human_debug/restore_baseline.py' primeiro.", file=sys.stderr)
         return 3
 
     if not common.R8_IMMUTABLE_BACKUP.exists():
@@ -76,7 +76,7 @@ def main() -> int:
         return 6
     server_sha_before = common.sha256_file(common.SERVER_DLL)
     if server_sha_before != common.R8_EXPECTED_SHA256:
-        print(f"ERRO[7]: DLL ativa no servidor nao corresponde a baseline R8 ({server_sha_before}). Execute Restore_CsBot_Baseline.bat.", file=sys.stderr)
+        print(f"ERRO[7]: DLL ativa no servidor nao corresponde a baseline R8 ({server_sha_before}). Execute 'python tools/human_debug/restore_baseline.py'.", file=sys.stderr)
         return 7
 
     if not common.CANDIDATE_DLL.exists():
@@ -210,9 +210,12 @@ def main() -> int:
         env["CSBOT_HUMAN_DEBUG_MODE"] = args.mode
         env["CSBOT_DEBUG_WARMUP_SECONDS"] = str(warmup_s)
         env["CSBOT_POSITIONING_SHADOW_DISABLED"] = "true"
+        env["CSBOT_POSITIONING_V4_ENABLED"] = "true"
+        env["CSBOT_POSITIONING_V4_FULL_ROUTE_ENABLED"] = "true"
+        env["CSBOT_POSITIONING_V4_TR_TWO_BOT_ENABLED"] = "true"
         env["CSBOT_POSITIONING_V4_CT_FULL_TEAM_ENABLED"] = "true"
         env["CSBOT_POSITIONING_V4_CT_FIVE_BOT_ENABLED"] = "true"
-        env["CSBOT_POSITIONING_V4_TR_TWO_BOT_ENABLED"] = "true"
+        env["CSBOT_POSITIONING_V4_CT_ROTATION_ENABLED"] = "true"
         if args.smoke_trigger:
             env["CSBOT_HUMAN_DEBUG_SMOKE_TRIGGER"] = "1"
         else:
@@ -319,7 +322,7 @@ def main() -> int:
         else:
             print(f"  Warmup           : {warmup_s} segundos | MR12 Competitivo 5v5 (vitoria 13 rounds)")
         print("  Comandos         : !csbot help | !csbot status | !csbot debug team | !csbot bug <cat> <desc>")
-        print("  Encerrar         : Execute Stop_CsBot_HumanDebug.bat apos a partida.")
+        print("  Encerrar         : Execute 'python tools/human_debug/stop_human_debug.py' apos a partida.")
         print("==========================================================================")
         return 0
 

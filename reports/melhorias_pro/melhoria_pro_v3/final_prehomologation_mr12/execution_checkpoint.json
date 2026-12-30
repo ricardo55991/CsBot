@@ -1,0 +1,56 @@
+{
+  "schema": "csbot_checkpoint_v1",
+  "mission": "FINAL_PREHOMOLOGATION_MR12_DE_MIRAGE",
+  "generated_at_utc": "2026-12-30T13:25:52.052817+00:00",
+  "verdict": "FINAL_PREHOMOLOGATION_PARTIAL",
+  "data_nature": "REAL",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NONE",
+  "code_modified": false,
+  "config_modified": false,
+  "second_match_started": false,
+  "running_dedicated_after_stop": 0,
+  "active_subagents_after": 0,
+  "auto_advance_blocked_rule08": true,
+  "client_capture_status": "CLIENT_CAPTURE_UNAVAILABLE",
+  "baseline_dll": {
+    "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "bytes": 5954560,
+    "sha256": "e95426d0eb8c057933a0128c003b3f5bca37b3cbdbe783369f2463d3dfcb3b2b",
+    "deploy_parity": true
+  },
+  "protected_artifacts": "20/20",
+  "match": {
+    "match_id": "match_20261230_125757",
+    "ct_score": 5,
+    "tr_score": 13,
+    "official_rounds": 18,
+    "elapsed_sec": 1493.47,
+    "termination_signal": "MATCH_COMPLETED_FLAG",
+    "terminated_naturally": true
+  },
+  "deliverables": {
+    "report_md": {
+      "path": "CsBot_MR12_Final_PreHomologacao.md",
+      "sha256": "29e7c3006d6860b07056da2f73372eb0f5103920e566ff0f353593624a3dfaa7"
+    },
+    "evidence_matrix_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/phase_evidence_matrix.json",
+      "sha256": "9c424b0aa17c33730e86f3baf131e2d8386cd4f6c8b81fc4f880925a8e4a8e2e"
+    },
+    "forensic_audit_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/forensic_audit_report.json",
+      "sha256": "a3293de9b1c9915373641dfe0a5d6c236651cdc90cdaaea0d33f2b7750114739"
+    },
+    "perf10_correlation_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/perf10_correlation_report.json",
+      "sha256": "ab18e3bf72bb2fc907b0f2a2d2b8061b3a354779c4934cd502a635cb2eedc51f"
+    },
+    "skeptic_audit_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/skeptic_audit_report.json",
+      "sha256": "a797313378aef6266f804420837e7161e902700097127b7e12556ea565bdaa13",
+      "verdict": "PASS"
+    }
+  }
+}

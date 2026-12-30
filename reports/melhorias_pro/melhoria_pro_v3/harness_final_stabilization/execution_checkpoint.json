@@ -1,0 +1,53 @@
+{
+  "schema": "csbot_checkpoint_v1",
+  "mission": "ESTABILIZACAO_FINAL_HARNESS",
+  "generated_at_utc": "2026-12-29T23:00:00Z",
+  "verdict": "HARNESS_PARTIAL",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NENHUM",
+  "mr12_executed": false,
+  "auto_advance_blocked_rule08": true,
+  "baseline_dll": {
+    "path": "reports/melhorias_pro/melhoria_pro_v3/harness_final_stabilization/backup_rule06/CsBotManager.dll.pre_harness_baseline.bak",
+    "bytes": 5928448,
+    "sha256": "fdb97ce45310989e9648ad1f87831c306bc0cd050a262e32e7ebe17dde370e61"
+  },
+  "final_dll": {
+    "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "bytes": 5931008,
+    "sha256": "eb0b6cd644290b7260a47d22a6b09608440a31c49171e693cd2c69e3ed01ade9",
+    "deploy_parity": true
+  },
+  "protected_artifacts_intact": "20/20",
+  "running_dedicated_after": 0,
+  "unit_validation": {
+    "release_build_errors": 0,
+    "xunit_classes": 17,
+    "xunit_passed": 164,
+    "xunit_total": 164,
+    "python_perf10_passed": 8,
+    "python_perf10_total": 8
+  },
+  "matrix_summary": {
+    "path": "reports/melhorias_pro/melhoria_pro_v3/harness_final_stabilization/harness_final_matrix_summary.json",
+    "sha256": "d9c3b5dc6cb94a0c153ab56213d533ec23c318481ed05ed60eaf35c2772b9964",
+    "total_runs": 48,
+    "total_exceptions": 0,
+    "total_elapsed_s": 2421.8,
+    "b405_repetitions": "10/10 PASS",
+    "b408_repetitions": "3/10 PASS (3 HE_ALLY_SPLASH_RISK, 4 MOL_REJ:CONTEXTUAL_THROW_WALL_OBSTRUCTION)",
+    "x7_repetitions": "6/10 PASS (3 activeWep empty for 500ms after PlayerHurtDuringThrow, 1 CtAdvanceCancelTimeout)",
+    "b407_repetitions": "10/10 PASS (7 native+perc, 3 enemyVis=False at Z=-119 ledge blocked by FLASH_THROWER_EXPOSED_OPEN_LOS)",
+    "regressions_total": "60/63",
+    "failed_regression_scenarios": [
+      "BLOCK4_UTILITY_SUITE: B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+      "BLOCK4_UTILITY_SUITE: B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+      "BLOCK1_MOV01_SUITE: B1_M1_M2_PORTAL_723_722 (NO_CERTIFIED_PATH)"
+    ]
+  },
+  "deliverables": {
+    "report_md": "CsBot_Estabilizacao_Final_Harness.md",
+    "tracker_md": "CsBot_Master_Issues_Tracker.md"
+  }
+}

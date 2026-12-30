@@ -1,0 +1,349 @@
+{
+  "schema_version": "csbot_checkpoint_v1",
+  "updated_at": "2026-12-29T14:26:00-03:00",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NENHUM",
+  "verdict": "P1_CONTROLLED_PASS",
+  "baseline_and_hashes": {
+    "git_head": "b629cdc5f2eceb617a481a8fe2e6f1971cacab14",
+    "baseline_dll_sha256": "20d66698a94e6e7bc065580d9ad5b3dd080d96d092af35284cdaf7a6d9c9d187",
+    "baseline_dll_bytes": 5821440,
+    "rule06_backup_path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/backup_rule06/CsBotManager.dll.block5_baseline.bak",
+    "rule06_backup_sha256": "20d66698a94e6e7bc065580d9ad5b3dd080d96d092af35284cdaf7a6d9c9d187",
+    "baseline_manifest_path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/baseline_manifest.json",
+    "baseline_manifest_sha256": "91d00313bfe93d49d0958344a51e1b4a4d5671f09dd19d9ab6c2314cd96236c2",
+    "dll_local_path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "dll_local_bytes": 5859328,
+    "dll_sha256": "ebafd86978f6458bf4d4f2f3cd49b6834612c2ed754f6b60baa3c97d5dc753d3",
+    "prior_same_source_dll_sha256_note": "ca4e24b1329ad7c56c84ecc444149a817895a3074d0b589cb876fd1fa7bfef14 (executou p1_tr04_mov01_suite_report.json a8 antes do rebuild automatico do dotnet test em run_consolidated_regression.py; zero arquivos-fonte editados apos 2026-12-29 14:09:21.032; P1_TR04_MOV01_SUITE foi reexecutada diretamente sobre ebafd869... no a9)",
+    "deploy_parity": true,
+    "protected_artifacts_intact": "20/20"
+  },
+  "frozen_invariants": {
+    "MaxRecoveriesPerPhase": 1,
+    "MaxRecoveriesGlobal": 2,
+    "MaxBodyBlockYieldTicks": 38,
+    "StuckContinuousTicksThreshold": 64,
+    "FlashSafetyPolicy.MaxSafeAllyBlindDurationSeconds": 0.75,
+    "positional_teleports_added": 0,
+    "mirage_hardcodes_added_in_prod": 0
+  },
+  "mission_objective": {
+    "authorized_scope": [
+      "TR-04 (P1): protecao consistente de freeze-time no produtor e no consumidor de comandos de movimento, preservando planejamento durante freeze e comandos legitimos apos FreezeEnd",
+      "MOV-01 (P1): investigacao e correcao compartilhada dos portais 722->724 [1232.1,138.6,-166.6], 747->709, 723->722 e 205->230 sem aumentar budgets, teleportar bots ou inserir hardcodes de Mirage",
+      "Validacao Release, xUnit direcionado, cenarios fisicos controlados de freeze-time e navegacao, regressao dos Blocos 1-5, FUNCTIONAL_GAPS, revisao independente e paridade SHA-256 de deploy"
+    ],
+    "out_of_scope": [
+      "Partida MR12 completa nesta missao",
+      "Promocao de TR-04 ou MOV-01 a RUNTIME_PROVEN antes de validacao organica MR12",
+      "Alteracao dos invariantes congelados (1/2/38/64 e 0.75f)",
+      "Homologacao humana (APPROVED_BY_USER)"
+    ],
+    "target_verdict": "P1_CONTROLLED_PASS"
+  },
+  "changes_made": [
+    {
+      "path": "src/CsBotManager/MovementAuthorityIsolation.cs",
+      "category": "TR-04",
+      "summary": "Guarda volatil IsFreezeTimeActive em ApplyIsolatedMoveTo, ApplyTacticalNavMeshMoveTo (zera saidas) e ApplyWalkableUtilityPortalDrive."
+    },
+    {
+      "path": "src/CsBotManager/MovementArbitrator.cs",
+      "category": "TR-04",
+      "summary": "Campos IsFreezeTimeThisTick e FreezeTimeMovementSuppressedCount; BeginTick(..., isFreezeTime), SuppressAndCloseTickForFreeze, ClearPendingIntentsForFreeze e defesa em profundidade em ApplyWinningIntent, ApplyStandaloneAntiFlashLookIfEligible e ApplyDefensiveWatchLookIfEligible."
+    },
+    {
+      "path": "src/CsBotManager/BotLocomotionDriver.cs",
+      "category": "TR-04",
+      "summary": "ShouldPublishPhysicalLocomotionIntents; caminho de freeze em UpdateTick/UpdateTickCore preservando planejamento sem publicar intencoes fisicas, micro-move, recovery C4 ou watchdog; guarda em BadPitchWatchdog."
+    },
+    {
+      "path": "src/CsBotManager/CsBotManagerPlugin.cs",
+      "category": "TR-04",
+      "summary": "IsEngineFreezePeriod, ResolveEffectiveFreezeTime, IsControlledRunnerActive, SetFreezeTimeState, IsEffectiveFreezeTime e ScenarioFreezeTimeOverride (internal, null em producao); isolamento de cenario no OnTick e sincronizacao em auto_spottest.flag, OnRoundStart, OnAnnouncePhaseEnd, OnRoundAnnounceMatchStart, OnRoundFreezeEnd, OnRoundEnd e Unload."
+    },
+    {
+      "path": "src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs",
+      "category": "TR-04",
+      "summary": "Guarda de freeze-time em ApplyIsolatedHoldStop antes de pawn.Teleport de velocidade."
+    },
+    {
+      "path": "src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs",
+      "category": "TR-04",
+      "summary": "Guarda de freeze-time em ApplyIsolatedHoldStop (CT) antes de pawn.Teleport de velocidade."
+    },
+    {
+      "path": "src/CsBotManager/PositioningV4/PositioningV4CertifiedPortalTraversalController.cs",
+      "category": "MOV-01",
+      "summary": "Struct RecentObstacleMemory, IsLineClearForSteering, Passo A proativo (alternativas de aresta ponderadas +0.15 para areas[idx+2]) e Passo B (desvio simetrico de 2 pernas com 12 offsets no corredor + vizinhos 1-hop validando adjacencia, EvaluateDirectedEdgeTraversability, MinPortalWidthUnits e dz<=20u + retorno de bolso fora de rota via avSrc.Centroid), hitRadius adaptativo 8..18u, guarda hull-clear em foundWp e foundEdgeAlt, e ancoragem de PortalPlaneSignedDistU/LateralPortalCoordU."
+    },
+    {
+      "path": "src/CsBotManager/PositioningV4/PositioningV4CorridorSteeringController.cs",
+      "category": "MOV-01",
+      "summary": "Repasse de tryTraceWall, tryTraceNavHull e recentObstacleMemory ao controlador de travessia certificada."
+    },
+    {
+      "path": "src/CsBotManager/PositioningV4/PositioningV4TeamPlannerAndCoordinator.cs",
+      "category": "MOV-01",
+      "summary": "RecentObstacle, cache proativo com limpeza na expiracao e bypass em OffRouteOvershootRejoin/OFF_ROUTE_RETURN_TO_SRC, ConsecutivePhysicalWallContactTicks/LastSteerDirX/Y/LastTickWasHoldStop com reset nos 7 pontos de HoldStop:true e transicoes (injeta memoria de obstaculo a cada 10 ticks contra props invisiveis a PlayerSolidBrushOnly) e ancoragem canonica no ponto medio do portal para remainingNavDistU."
+    },
+    {
+      "path": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.P1Tr04Mov01.cs",
+      "category": "TESTS_AND_SCENARIOS",
+      "summary": "6 cenarios fisicos CS2 (P1_TR04_MOV01_SUITE) com estacionamento de bots extras, pista limpa para trNoC4, validacao dos 3 metodos da ponte retornando false durante freeze, espera nativa via WaitTimer (SetScenarioNativeBotWait) e criterio moved>=50.0f em 205->230."
+    },
+    {
+      "path": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.cs",
+      "category": "TESTS_AND_SCENARIOS",
+      "summary": "Registro de P1_TR04_MOV01_SUITE e limpeza defensiva de ScenarioFreezeTimeOverride/IsFreezeTimeActive em FinishAndExport()."
+    },
+    {
+      "path": "tests/CsBotManager.Tests/P1Tr04AndMov01ClosureTests.cs",
+      "category": "TESTS_AND_SCENARIOS",
+      "summary": "11 testes unitarios xUnit cobrindo TR-04 (freeze guards) e MOV-01 (steering proativo, memoria de obstaculo, hull-clear e ancoragem de progresso)."
+    }
+  ],
+  "independent_reviews": [
+    {
+      "reviewer_role": "P1 TR-04 & MOV-01 Code Reviewer",
+      "mode": "read_only",
+      "round_1": "CHANGES_REQUESTED",
+      "round_2": "APPROVED",
+      "review_label": "AGENT_REVIEWED",
+      "active_after": false
+    },
+    {
+      "reviewer_role": "P1 Delta Code Reviewer",
+      "mode": "read_only",
+      "round_1": "CHANGES_REQUESTED",
+      "round_2": "APPROVED",
+      "review_label": "AGENT_REVIEWED",
+      "active_after": false
+    },
+    {
+      "reviewer_role": "Final Anchor Delta Reviewer",
+      "mode": "read_only",
+      "round_1": "APPROVED",
+      "review_label": "AGENT_REVIEWED",
+      "active_after": false
+    }
+  ],
+  "tests_executed": [
+    {
+      "suite": "xUnit_Consolidated_15_Classes",
+      "kind": "UNIT_TEST",
+      "command": "python tools/run_consolidated_regression.py --profile full --output-dir reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure",
+      "passed": 147,
+      "total": 147,
+      "status": "PASS"
+    },
+    {
+      "suite": "P1Tr04AndMov01ClosureTests",
+      "kind": "UNIT_TEST",
+      "command": "dotnet test tests/CsBotManager.Tests/CsBotManager.Tests.csproj -c Release --no-build --filter \"FullyQualifiedName~P1Tr04AndMov01ClosureTests\" --verbosity minimal -- RunConfiguration.MaxCpuCount=1",
+      "passed": 11,
+      "total": 11,
+      "status": "PASS"
+    },
+    {
+      "suite": "P1_TR04_MOV01_SUITE_verify_a9",
+      "kind": "CONTROLLED_SERVER_SCENARIO",
+      "report_path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/p1_tr04_mov01_suite_verify_report.json",
+      "passed": 6,
+      "total": 6,
+      "stdout_exceptions": 0,
+      "elapsed_s": 54.8,
+      "status": "PASS"
+    },
+    {
+      "suite": "BLOCK4_UTILITY_SUITE",
+      "kind": "CONTROLLED_SERVER_SCENARIO",
+      "report_path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block4_utility_suite_report.json",
+      "passed": 8,
+      "total": 8,
+      "stdout_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "suite": "WAVE4_FLASH_SUITE",
+      "kind": "CONTROLLED_SERVER_SCENARIO",
+      "report_path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/wave4_flash_suite_report.json",
+      "passed": 4,
+      "total": 4,
+      "stdout_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "suite": "BLOCK1_MOV01_SUITE",
+      "kind": "CONTROLLED_SERVER_SCENARIO",
+      "report_path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block1_mov01_suite_report.json",
+      "passed": 5,
+      "total": 5,
+      "stdout_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "suite": "BLOCK2_TR02_SUITE",
+      "kind": "CONTROLLED_SERVER_SCENARIO",
+      "report_path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block2_tr02_suite_report.json",
+      "passed": 5,
+      "total": 5,
+      "stdout_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "suite": "BLOCK3_CT01_SUITE",
+      "kind": "CONTROLLED_SERVER_SCENARIO",
+      "report_path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block3_ct01_suite_report.json",
+      "passed": 5,
+      "total": 5,
+      "stdout_exceptions": 0,
+      "status": "PASS"
+    },
+    {
+      "suite": "FUNCTIONAL_GAPS_verify_a3",
+      "kind": "CONTROLLED_SERVER_SCENARIO",
+      "report_path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/functional_gaps_verify_report.json",
+      "passed": 24,
+      "total": 24,
+      "stdout_exceptions": 0,
+      "elapsed_s": 52.9,
+      "status": "PASS",
+      "flake_disclosure": "FLAKY_NATIVE_PERCEPTION_OBSERVED em consolidated_regression_report.json: a1=23/24 (X7 CtAdvanceCancelTimeout, passou em a2/a3) e a2=23/24 (D6 enemyVisible=False, passou em a1/a3). Arquivo consolidated_regression_report.json preservado intacto."
+    }
+  ],
+  "evidence": [
+    {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+      "bytes": 5859328,
+      "sha256": "ebafd86978f6458bf4d4f2f3cd49b6834612c2ed754f6b60baa3c97d5dc753d3",
+      "data_nature": "REAL"
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/backup_rule06/CsBotManager.dll.block5_baseline.bak",
+      "bytes": 5821440,
+      "sha256": "20d66698a94e6e7bc065580d9ad5b3dd080d96d092af35284cdaf7a6d9c9d187",
+      "data_nature": "REAL"
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/p1_tr04_mov01_suite_verify_report.json",
+      "bytes": 12455,
+      "sha256": "1b2b5d22d31ed83e168df2b172d8d65121e76e0d0d79e08800a0337c10d4f638",
+      "data_nature": "REAL",
+      "key_metrics": { "passed": 6, "total": 6, "stdout_exceptions": 0, "freeze_disp_c4_tr_ct_u": "0.00/0.00/0.00", "suppressed_a1": 120, "suppressed_a2": 447 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/p1_tr04_mov01_suite_report.json",
+      "bytes": 12450,
+      "sha256": "c3acb9d5fb9336b024f83c2852be55994bd879cf119e4ce2a7e573e216fea850",
+      "data_nature": "REAL",
+      "key_metrics": { "passed": 6, "total": 6, "note": "attempt 8, mesma fonte antes do rebuild automatico dotnet test" }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/consolidated_regression_report.json",
+      "bytes": 20124,
+      "sha256": "7f3048c9afaa0412b7ba862b25ebea24c2410e08e1fdad2df1ea9d395da6f51d",
+      "data_nature": "REAL",
+      "key_metrics": { "suites_total_passed": 50, "suites_total_scenarios": 51, "stdout_exceptions_total": 0, "classes_covered": "24/24", "functional_gaps_a1": "23/24 (X7)", "functional_gaps_a2": "23/24 (D6)" }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/functional_gaps_report_a1.json",
+      "bytes": 72551,
+      "sha256": "b7ab5444155e0d173670ec5bcbe5de194b476a1ab89cf813f6bfab408dbe39b2",
+      "data_nature": "REAL",
+      "key_metrics": { "passed": 23, "total": 24, "failed": ["X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon"] }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/functional_gaps_report_a2.json",
+      "bytes": 73151,
+      "sha256": "926f6267129cc01a46c3787aa898cd15b21befed56426c746f26f5e2a0adb999",
+      "data_nature": "REAL",
+      "key_metrics": { "passed": 23, "total": 24, "failed": ["D6_CtWithMolotovSurprisedCloseEnemy"] }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/functional_gaps_verify_report.json",
+      "bytes": 73082,
+      "sha256": "cd2d8244036966c84c2810f960a8abd29ad86cee082c06d95acbeb1527086abf",
+      "data_nature": "REAL",
+      "key_metrics": { "passed": 24, "total": 24, "stdout_exceptions": 0, "elapsed_s": 52.9 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block4_utility_suite_report.json",
+      "bytes": 15570,
+      "sha256": "8d23f72f920f179441b0dcf13678cff0ac79c0eb6d481dc972ecb2951d389234",
+      "data_nature": "REAL",
+      "key_metrics": { "passed": 8, "total": 8 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/wave4_flash_suite_report.json",
+      "bytes": 14542,
+      "sha256": "2e4b891d07145dd5d9f011b7c8f7a74ce9b41b30622a8fe2e3c2179c0830acd3",
+      "data_nature": "REAL",
+      "key_metrics": { "passed": 4, "total": 4 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block1_mov01_suite_report.json",
+      "bytes": 10704,
+      "sha256": "61deb8b1f3d705a6ba7e5f717f0e909c4eeb246bf30742ea4ccfe75aa4b6eea8",
+      "data_nature": "REAL",
+      "key_metrics": { "passed": 5, "total": 5 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block2_tr02_suite_report.json",
+      "bytes": 9563,
+      "sha256": "2163d78bdfb0653f0bbc46ba4699f73a1e01703bccae9b7a59f886c4e0827f7e",
+      "data_nature": "REAL",
+      "key_metrics": { "passed": 5, "total": 5 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block3_ct01_suite_report.json",
+      "bytes": 355077,
+      "sha256": "1a980077b925cb9c997776a8bd7508a54f85c1d08f66184232d018f995717c5e",
+      "data_nature": "REAL",
+      "key_metrics": { "passed": 5, "total": 5 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block5_server_tick_latency_audit.json",
+      "bytes": 13370,
+      "sha256": "69cb5b1792f276b3982a2eae69e06e8e5332e90646dde773f8342f33247d2ea0",
+      "data_nature": "REAL",
+      "key_metrics": { "effective_tickrate_hz": 61.72, "total_ticks": 3455, "p50_ms": 15.6031, "p95_ms": 16.9773, "p99_ms": 27.5864, "note": "janela controlada curta (BLOCK4_UTILITY_SUITE), nao benchmark MR12" }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block5_component_latency_audit.json",
+      "bytes": 5887,
+      "sha256": "ff82fe7e3c8d195d4fef8504097cd9143407384047fe8eade295900717a92d32",
+      "data_nature": "REAL",
+      "key_metrics": { "OnTick_Total_p99_ms": 8.7612, "MovementArbitrator_ResolveAndApply_p99_ms": 1.8849, "MicroMoveEngine_OnTick_p99_ms": 4.062, "BotLocomotionDriver_NavAndObjectives_p99_ms": 1.2834 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block5_mlmove_latency_audit.json",
+      "bytes": 1223,
+      "sha256": "3b4434ea0adb56089f8ffe26268c9a420776b99d0740547ab48d6491cb220690",
+      "data_nature": "REAL",
+      "key_metrics": { "enabled_effectively": true, "is_neural_model_loaded": true, "total_onnx_inferences": 0, "input_nan_or_inf": 0, "output_nan_or_inf": 0, "warmup_latency_ms": 3.03 }
+    }
+  ],
+  "problems_found": [
+    {
+      "tracker_id": "FUNCTIONAL_GAPS_FLAKE",
+      "severity": "P3",
+      "description": "FLAKY_NATIVE_PERCEPTION_OBSERVED em consolidated_regression_report.json: a1=23/24 (X7 CtAdvanceCancelTimeout) e a2=23/24 (D6 enemyVisible=False). Reexecucao limpa a3 (functional_gaps_verify_report.json) aprovou 24/24 (exc=0).",
+      "status": "DISCLOSED"
+    }
+  ],
+  "pending_items": [
+    "TR-04: FIXED_AND_CONTROLLED_VALIDATED / ORGANIC_VALIDATION_PENDING (nao promover a RUNTIME_PROVEN antes de MR12 nao-scriptada)",
+    "MOV-01: FIXED_AND_CONTROLLED_VALIDATED / ORGANIC_VALIDATION_PENDING (portais 722->724, 723->722, 747->709, 205->230 validados em cenarios fisicos; 510->573, 1468->1496 e 1139->1219 seguem pendentes de exercicio organico MR12)",
+    "TR-02, UTL-01, CT-01, UTL-02, OBS-01, ARC-02 preservados no CsBot_Master_Issues_Tracker.md",
+    "HUMAN_HOMOLOGATED = NENHUM (APPROVED_BY_USER = FALSE)"
+  ],
+  "next_action": {
+    "requires_user_approval": true,
+    "recommended_step": "Encerrar turno e aguardar autorizacao humana (Regra 08) para executar nova partida MR12 completa e nao-scriptada visando validar organicamente TR-04 e MOV-01.",
+    "specialists_needed": ["CENTRAL_INTEGRATOR", "NAVIGATION", "TACTICS", "UTILITIES"],
+    "entry_gate": "GATE_E"
+  }
+}

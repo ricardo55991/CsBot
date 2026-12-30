@@ -4,6 +4,32 @@ using CounterStrikeSharp.API.Modules.Utils;
 
 namespace CsBotManager;
 
+public enum PlantCoverageVerdict
+{
+    Unsafe = 0,
+    Covered = 1,
+    UnknownCoverage = 2,
+    ElapsedFallback = 3,
+    ClockForced = 4
+}
+
+public sealed record PlantAllyCoverageCandidate(
+    int Slot,
+    float X,
+    float Y,
+    float Z,
+    float EyeYawDeg,
+    bool HasReadyFirearm,
+    bool IsBlind,
+    float DistanceToPlanterUnits);
+
+public sealed record PlantSafetyEvaluation(
+    bool CanPlant,
+    PlantCoverageVerdict Verdict,
+    int? CoveringAllySlot,
+    float BestDotAlignment,
+    string Reason);
+
 public class SiteClearAndPlantController
 {
     private readonly BasePlugin _plugin;
@@ -12,9 +38,14 @@ public class SiteClearAndPlantController
     private readonly BotLocomotionDriver _locomotionDriver;
 
     private float _siteEntryTime = 0.0f;
+    private int _lastCarrierSlot = -1;
     private float _lastDamageInSiteTime = -100.0f;
     private bool _hasAnnouncedPlant = false;
     private bool _isClearingActive = false;
+    public PlantSafetyEvaluation? LastEvaluation { get; private set; }
+    public const float MinCoveringAllyDistanceUnits = 140.0f;
+    public const float MaxCoveringAllyDistanceUnits = 900.0f;
+    public const float MinCoveringAngleCos = 0.819f; // cos(35°)
 
     public bool IsClearingActive => _isClearingActive;
     public bool HasAnnouncedPlant => _hasAnnouncedPlant;
@@ -35,9 +66,11 @@ public class SiteClearAndPlantController
     public void OnRoundStart()
     {
         _siteEntryTime = 0.0f;
+        _lastCarrierSlot = -1;
         _lastDamageInSiteTime = -100.0f;
         _hasAnnouncedPlant = false;
         _isClearingActive = false;
+        LastEvaluation = null;
     }
 
     public void OnPlayerHurt(EventPlayerHurt @event)
@@ -57,6 +90,85 @@ public class SiteClearAndPlantController
         }
     }
 
+    public static bool EvaluateAngularPlantSafety(
+        bool recentSiteDamage,
+        bool visibleEnemyInSite,
+        bool hasCoveringAllyInAngle,
+        float roundTimeRemaining,
+        float dwellSeconds)
+    {
+        if (roundTimeRemaining <= 12.0f) return true;
+        if (recentSiteDamage || visibleEnemyInSite) return false;
+        return hasCoveringAllyInAngle || dwellSeconds >= 3.5f;
+    }
+
+    /// <summary>
+    /// A03: Verifica cobertura angular real (distância 140–900u, arma pronta com munição, não cego,
+    /// e direção de olhar do aliado alinhada para um ponto de ameaça/rotação do bombsite).
+    /// Sem prova geométrica de linha limpa (RayTrace), distingue Covered de UnknownCoverage.
+    /// </summary>
+    public static PlantSafetyEvaluation EvaluateAngularPlantCoverage(
+        IReadOnlyList<PlantAllyCoverageCandidate> allies,
+        IReadOnlyList<(float X, float Y, float Z)> threatChokepoints,
+        bool recentSiteDamage,
+        bool visibleEnemyInSite,
+        float roundTimeRemaining,
+        float dwellSeconds,
+        bool hasReliableOcclusionProof = false)
+    {
+        if (roundTimeRemaining <= 12.0f)
+        {
+            return new PlantSafetyEvaluation(true, PlantCoverageVerdict.ClockForced, null, 0f, "RoundTime<=12s");
+        }
+        if (recentSiteDamage || visibleEnemyInSite)
+        {
+            return new PlantSafetyEvaluation(false, PlantCoverageVerdict.Unsafe, null, 0f,
+                visibleEnemyInSite ? "VisibleEnemyInSite" : "RecentDamageInSite");
+        }
+
+        int? bestSlot = null;
+        float bestDot = -1f;
+        foreach (var ally in allies)
+        {
+            if (!ally.HasReadyFirearm || ally.IsBlind) continue;
+            if (ally.DistanceToPlanterUnits < MinCoveringAllyDistanceUnits || ally.DistanceToPlanterUnits > MaxCoveringAllyDistanceUnits) continue;
+
+            float rad = ally.EyeYawDeg * (MathF.PI / 180f);
+            float fx = MathF.Cos(rad);
+            float fy = MathF.Sin(rad);
+            foreach (var tp in threatChokepoints)
+            {
+                float tx = tp.X - ally.X;
+                float ty = tp.Y - ally.Y;
+                float len = MathF.Sqrt(tx * tx + ty * ty);
+                if (len < 16f) continue;
+                float dot = (fx * tx + fy * ty) / len;
+                if (dot > bestDot)
+                {
+                    bestDot = dot;
+                    if (dot >= MinCoveringAngleCos)
+                    {
+                        bestSlot = ally.Slot;
+                    }
+                }
+            }
+        }
+
+        if (bestSlot.HasValue)
+        {
+            var verdict = hasReliableOcclusionProof ? PlantCoverageVerdict.Covered : PlantCoverageVerdict.UnknownCoverage;
+            return new PlantSafetyEvaluation(true, verdict, bestSlot, MathF.Round(bestDot, 3),
+                hasReliableOcclusionProof ? "AllyAlignedWithThreatAngle" : "AllyAlignedWithoutRayTraceOcclusionProof");
+        }
+        if (dwellSeconds >= 3.5f)
+        {
+            return new PlantSafetyEvaluation(true, PlantCoverageVerdict.ElapsedFallback, null, MathF.Round(MathF.Max(0f, bestDot), 3),
+                $"DwellElapsedFallback({dwellSeconds:F1}s)");
+        }
+        return new PlantSafetyEvaluation(false, PlantCoverageVerdict.Unsafe, null, MathF.Round(MathF.Max(0f, bestDot), 3),
+            "NoReadyAllyCoveringThreatAngle");
+    }
+
     // ==============================================================================
     // Validação de Segurança para Plantar (IsSiteSafeToPlant)
     // ==============================================================================
@@ -65,56 +177,114 @@ public class SiteClearAndPlantController
         if (carrierBot == null || !carrierBot.IsValid || !carrierBot.PawnIsAlive) return false;
 
         float now = Server.CurrentTime;
-
-        // 1. DESESPERO DE TEMPO (< 12s): Força o plant imediato independente de risco
         if (roundTimeRemaining <= 12.0f)
         {
+            LastEvaluation = new PlantSafetyEvaluation(true, PlantCoverageVerdict.ClockForced, null, 0f, "RoundTime<=12s");
             return true;
         }
 
         var botPawn = carrierBot.PlayerPawn.Value;
-        if (botPawn == null || botPawn.AbsOrigin == null) return false;
+        if (botPawn?.AbsOrigin == null) return false;
 
         var botPos = botPawn.AbsOrigin;
-        var cp = _mapProfileManager.FindChokepointAt(botPos.X, botPos.Y, botPos.Z);
-        string bombId = cp?.AssociatedBomb ?? "A";
-
-        // Inicia contagem de tempo de varredura se estiver entrando agora
-        if (_siteEntryTime <= 0.0f)
+        if (_siteEntryTime <= 0.0f || _lastCarrierSlot != carrierBot.Slot)
         {
             _siteEntryTime = now;
+            _lastCarrierSlot = carrierBot.Slot;
             _isClearingActive = true;
         }
 
-        // a) Condição: Nenhum dano sofrido por aliados no bomb nos últimos 2.0s
-        if (now - _lastDamageInSiteTime < 2.0f)
-        {
-            return false;
-        }
-
-        // b) Condição: Nenhum CT perceptível de forma legítima na área imediata do bomb (F-009 / Bloco 1)
+        bool recentDamage = (now - _lastDamageInSiteTime) < 2.0f;
         bool enemyInSite = allPlayers
             .Where(p => p != null && p.IsValid && p.PawnIsAlive && p.Team == CsTeam.CounterTerrorist)
             .Any(enemy => TacticalCalloutSystem.CanBotPerceiveEnemy(carrierBot, enemy, CalloutSystem, _mapProfileManager));
 
-        if (enemyInSite)
+        var carrierCp = _mapProfileManager.FindChokepointAt(botPos.X, botPos.Y, botPos.Z);
+        string siteCode = carrierCp?.AssociatedBomb ?? "A";
+        var threats = _mapProfileManager.CurrentProfile?.Chokepoints?
+            .Where(c => string.Equals(c.AssociatedBomb, siteCode, StringComparison.OrdinalIgnoreCase) && c.Id != carrierCp?.Id)
+            .Select(c => (c.X, c.Y, c.Z))
+            .ToList() ?? new List<(float X, float Y, float Z)>();
+        if (threats.Count == 0 && siteCode == "A") threats.Add((100f, -2100f, -160f));
+        else if (threats.Count == 0 && siteCode == "B") threats.Add((-1750f, -350f, -160f));
+
+        var allyCands = new List<PlantAllyCoverageCandidate>();
+        foreach (var p in allPlayers)
         {
-            return false;
+            if (p == null || !p.IsValid || !p.PawnIsAlive || p.Team != CsTeam.Terrorist || p.Slot == carrierBot.Slot) continue;
+            var ap = p.PlayerPawn.Value;
+            if (ap?.AbsOrigin == null) continue;
+            var activeWep = ap.WeaponServices?.ActiveWeapon.Value;
+            string wn = activeWep?.DesignerName ?? string.Empty;
+            bool readyFirearm = activeWep != null && activeWep.IsValid &&
+                                !BotLocomotionDriver.IsGrenadeWeapon(wn) &&
+                                !wn.Contains("knife", StringComparison.OrdinalIgnoreCase) &&
+                                activeWep.Clip1 > 0;
+            float flashProp = 0f;
+            try { flashProp = ap.FlashDuration; } catch { }
+            bool blind = _locomotionDriver.PerceptionService.IsObserverBlind(p.Slot, flashProp, now);
+            float dist = (ap.AbsOrigin - botPos).Length();
+            allyCands.Add(new PlantAllyCoverageCandidate(
+                p.Slot, ap.AbsOrigin.X, ap.AbsOrigin.Y, ap.AbsOrigin.Z,
+                ap.EyeAngles?.Y ?? 0f, readyFirearm, blind, dist));
         }
 
-        // c) Condição: Pelo menos 1 aliado vivo cobrindo a entrada OU 3.5s de varredura sem contato
+        bool directLosEnemy = botPawn.Bot?.IsEnemyVisible ?? false;
+        bool calloutEnemy = !directLosEnemy && enemyInSite;
         float timeInSite = now - _siteEntryTime;
-        bool hasAlliesCovering = allPlayers
-            .Where(p => p != null && p.IsValid && p.PawnIsAlive && p.Team == CsTeam.Terrorist && p.Slot != carrierBot.Slot)
-            .Any(p => p.PlayerPawn.Value?.AbsOrigin != null &&
-                      (p.PlayerPawn.Value.AbsOrigin - botPos).Length() <= 900.0f);
+        var eval = EvaluateAngularPlantCoverage(
+            allyCands,
+            threats,
+            recentDamage,
+            visibleEnemyInSite: directLosEnemy || (calloutEnemy && timeInSite < 5.0f),
+            roundTimeRemaining,
+            timeInSite,
+            hasReliableOcclusionProof: false);
+        LastEvaluation = eval;
+        return eval.CanPlant;
+    }
 
-        if (hasAlliesCovering || timeInSite >= 3.5f)
+    public void AssignPlantProtectionEscort(CCSPlayerController planter, string site, List<CCSPlayerController> trBots)
+    {
+        if (planter == null || !planter.IsValid || planter.PlayerPawn.Value?.AbsOrigin == null) return;
+        string sector = site.Equals("B", StringComparison.OrdinalIgnoreCase) ? "Bombsite B" : "Bombsite A";
+        var coverSpots = _mapProfileManager.GetSpotsForSector(sector, "TR");
+        int idx = 0;
+        foreach (var escort in trBots.Where(b => b.IsValid && b.PawnIsAlive && b.Slot != planter.Slot).Take(2))
         {
-            return true;
+            if (coverSpots.Count > 0)
+            {
+                var spot = coverSpots[idx % coverSpots.Count];
+                _locomotionDriver.NavigateToSpot(escort, spot, hurry: false, EngagementStance.AGGRESSIVE_POKE);
+                idx++;
+            }
         }
+    }
 
-        return false;
+    public CCSPlayerController? AssignBombDropRecovery(Vector? dropPos, List<CCSPlayerController> trBots)
+    {
+        var aliveTrs = trBots.Where(b => b.IsValid && b.PawnIsAlive && b.PlayerPawn.Value?.AbsOrigin != null).ToList();
+        if (aliveTrs.Count == 0) return null;
+
+        CCSPlayerController retriever = dropPos != null
+            ? aliveTrs.OrderBy(b => (b.PlayerPawn.Value!.AbsOrigin! - dropPos).Length()).First()
+            : aliveTrs.First();
+
+        if (dropPos != null)
+        {
+            _locomotionDriver.NavigateToPosition(
+                retriever,
+                dropPos.X,
+                dropPos.Y,
+                dropPos.Z,
+                null,
+                null,
+                null,
+                hurry: true,
+                stance: EngagementStance.AGGRESSIVE_POKE,
+                priority: BotOrderPriority.Absolute_PlantOrDefuse);
+        }
+        return retriever;
     }
 
     // ==============================================================================

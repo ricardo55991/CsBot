@@ -40,7 +40,7 @@ CONTRACTS_DIR = DS_DIR / "contracts"
 OLD_DATASET_DIR = DS_DIR / "positioning_v2_full_temporal"
 V2_DIR = DS_DIR / "positioning_v2_spot_target_v2"
 RUN_DIR = REPO / "training_runs" / "positioning_v2_real_temporal" / "spot_target_repair_v1"
-NPZ_DIR = Path("F:/CS2_MLMove_Pipeline/extracted_tensors/de_mirage")
+NPZ_DIR = Path("H:/CS2_MLMove_Pipeline/extracted_tensors/de_mirage")
 
 # --------------------------------------------------------------------------- contract
 SPOT_TOLERANCE_UNITS = 180.0

@@ -43,7 +43,7 @@ PILOT_2B105 = REPO / "datasets/mirage_v2/positioning_v2_spot_target_v2/pilot/pil
 CONTRACT_SPEC = REPO / "tools/mlmove_pipeline/contract_spec.py"
 EXTRACTOR = REPO / "tools/mlmove_pipeline/extract_16hz_tensors.py"
 NAV_GRAPH = REPO / "src/CsBotManager/MapProfiles/de_mirage_nav_graph.json"
-NPZ_DIR = Path("F:/CS2_MLMove_Pipeline/extracted_tensors/de_mirage")
+NPZ_DIR = Path("H:/CS2_MLMove_Pipeline/extracted_tensors/de_mirage")
 
 TARGET_TESTS = [
     (1, "PositionScaleMatchesNpzProducerContract"),
@@ -246,7 +246,7 @@ def position_scale_audit(m) -> tuple[dict[str, Any], dict[str, Any]]:
         },
         "original_positions_available": False,
         "original_unavailable_reason": (
-            "Nenhum arquivo .dem permanece em F:/CS2_MLMove_Pipeline/raw_demos/de_mirage (0 arquivos); "
+            "Nenhum arquivo .dem permanece em H:/CS2_MLMove_Pipeline/raw_demos/de_mirage (0 arquivos); "
             "D:/CS2_MLMove_Pipeline/raw_demos/de_mirage nao existe. Sem .dem nao e possivel reexecutar "
             "o demoparser e obter a posicao original independente."
         ),

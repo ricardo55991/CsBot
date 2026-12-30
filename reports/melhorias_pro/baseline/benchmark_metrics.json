@@ -1,0 +1,132 @@
+{
+  "schema": "csbot.melhorias_pro.benchmark.v1",
+  "stage": "baseline",
+  "generated_at_utc": "2026-12-17T22:00:23.342765+00:00",
+  "data_nature": "REAL",
+  "command": "E:\\CS2_AI_Server\\game\\bin\\win64\\cs2.exe -dedicated -insecure +sv_lan 1 -port 27016 +game_type 0 +game_mode 1 +map de_mirage +bot_quota 10 +bot_quota_mode fill +exec benchmark_headless.cfg",
+  "cfg": "benchmark_headless.cfg",
+  "elapsed_sec": 262.03,
+  "server_dll": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll",
+  "server_dll_sha256": "08d490e97dcbf0173027d841fc04c5cc4c7c51e292e324da3c8d35e409589365",
+  "mlmove_model": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+  "mlmove_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+  "console_log": "reports\\melhorias_pro\\baseline\\server_console.log",
+  "console_log_sha256": "f5ce7b65b29f3a807d407b92372d0d24cb0584d5d5feacda753dc605cb9f9706",
+  "match_summary": {
+    "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_185612.md",
+    "log_size_bytes": 124730,
+    "log_sha256": "6163d12717d44758bfad4cc6e0c3ca71a60977dbd943fbe282b0b4655649632e",
+    "header_dll_sha256": "08d490e97dcbf0173027d841fc04c5cc4c7c51e292e324da3c8d35e409589365",
+    "header_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+    "header_motor_mlmove": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 0.85ms)",
+    "round_headers_count": 2,
+    "fim_rounds_count": 3,
+    "official_fim_rounds_count": 1,
+    "ct_wins": 1,
+    "tr_wins": 0,
+    "kills_total": 3,
+    "headshots": 1,
+    "headshot_ratio_num": 1,
+    "headshot_ratio_den": 3,
+    "mlmove_onnx_events": 59,
+    "mlmove_counter_strafe_events": 0,
+    "mlmove_trade_spacing_events": 9,
+    "jump_events": 0,
+    "invalid_jump_events": 0,
+    "utility_requests": 0,
+    "utility_thrown": 0,
+    "utility_detonated": 0,
+    "trade_alerts": 0,
+    "abandoned_post_events": 0,
+    "abrupt_turns": 0,
+    "bomb_plants": 0,
+    "bomb_defuse_starts": 0,
+    "bomb_defuses": 0,
+    "auto_anomalies": 25,
+    "snapshot_ct_samples": 186,
+    "snapshot_tr_samples": 168,
+    "snapshot_bad_pitch_over_35deg": 0,
+    "snapshot_standstill_zero_samples": 262,
+    "snapshot_standstill_ratio_num": 262,
+    "snapshot_standstill_ratio_den": 354,
+    "snapshot_ct_sectors_top10": [
+      [
+        "Bomb A",
+        109
+      ],
+      [
+        "CT Spawn",
+        48
+      ],
+      [
+        "Conector",
+        16
+      ],
+      [
+        "Beco",
+        6
+      ],
+      [
+        "Underpass",
+        4
+      ],
+      [
+        "Jungle",
+        1
+      ],
+      [
+        "Meio",
+        1
+      ],
+      [
+        "Apartamentos B",
+        1
+      ]
+    ],
+    "snapshot_tr_sectors_top10": [
+      [
+        "Beco",
+        62
+      ],
+      [
+        "Catwalk / Short",
+        59
+      ],
+      [
+        "Apartamentos B",
+        35
+      ],
+      [
+        "TR Spawn",
+        7
+      ],
+      [
+        "Van",
+        2
+      ],
+      [
+        "Bomb B",
+        2
+      ],
+      [
+        "Top Mid",
+        1
+      ]
+    ],
+    "category_counts": {
+      "MLMOVE - ONNX 16HZ": 59,
+      "COMBATE": 11,
+      "MLMOVE - TRADE SPACING": 9,
+      "FIM_ROUND": 3,
+      "MORTE": 3,
+      "PIVOT TÁTICO TR - REJEITADO": 1
+    },
+    "fim_rounds_raw": [
+      "internal_round_id=1 | round_oficial=1 | Vencedor: Spectator | Motivo: `GameCommencing` (16) — Início da partida oficial (Fim do Warmup) | Placar: CT 0 x 0 TR | tick=74",
+      "internal_round_id=2 | round_oficial=0 | Vencedor: None | Motivo: `GameCommencing` (16) — Transição de Warmup para Partida Oficial (Live) | Placar: CT 0 x 0 TR | tick=330",
+      "internal_round_id=3 | round_oficial=1 | Vencedor: CounterTerrorist | Motivo: `TargetSaved` (12) — Tempo do round esgotado (Bombsite salvo pelos Contraterroristas) | Placar: CT 1 x 0 TR | tick=9066"
+    ]
+  },
+  "runtime_audit_artifacts": {},
+  "reparsed_at_utc": "2026-12-17T22:01:14.509767+00:00"
+}

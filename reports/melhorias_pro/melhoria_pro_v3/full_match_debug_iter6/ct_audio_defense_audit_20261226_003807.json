@@ -1,0 +1,67 @@
+{
+  "schema": "csbot.ct_audio_defense_audit.v1",
+  "generated_at_utc": "2026-12-26T00:38:07.7713043Z",
+  "data_nature": "REAL",
+  "hidden_enemy_coordinates_exposed": false,
+  "total_evaluations": 2,
+  "counts_by_classification": {
+    "DECISION_OBSERVED": 2
+  },
+  "counts_by_pressure_level": {
+    "IsolatedStep": 2
+  },
+  "counts_by_decision_action": {
+    "PreserveKeepWeapon": 2
+  },
+  "records_count": 2,
+  "records": [
+    {
+      "ServerTime": 96.312,
+      "Tick": 6163,
+      "RoundId": 1,
+      "ListenerSlot": 1,
+      "ListenerName": "Braum",
+      "PerceivedSectorId": "caverna",
+      "Site": "A",
+      "EventKind": "Footstep",
+      "Confidence": 0.56,
+      "EstimatedDistinctSources": 1,
+      "PressureLevel": "IsolatedStep",
+      "DecisionAction": "PreserveKeepWeapon",
+      "DecisionReason": "LowEvidence(IsolatedStep,cues=1)-\u003EKeepWeaponAndUtility",
+      "HasCoveringAlly": false,
+      "EnemyVisible": false,
+      "HasGrenadeEquipped": false,
+      "UtilityAction": "PRESERVED",
+      "RotationAuthorized": false,
+      "ObservedOutcome": "DecisionOnly",
+      "Classification": "DECISION_OBSERVED",
+      "CueId": "cue_1_1",
+      "Actions": []
+    },
+    {
+      "ServerTime": 97.219,
+      "Tick": 6222,
+      "RoundId": 1,
+      "ListenerSlot": 1,
+      "ListenerName": "Braum",
+      "PerceivedSectorId": "caverna",
+      "Site": "A",
+      "EventKind": "Footstep",
+      "Confidence": 0.56,
+      "EstimatedDistinctSources": 1,
+      "PressureLevel": "IsolatedStep",
+      "DecisionAction": "PreserveKeepWeapon",
+      "DecisionReason": "LowEvidence(IsolatedStep,cues=2)-\u003EKeepWeaponAndUtility",
+      "HasCoveringAlly": false,
+      "EnemyVisible": false,
+      "HasGrenadeEquipped": false,
+      "UtilityAction": "PRESERVED",
+      "RotationAuthorized": false,
+      "ObservedOutcome": "DecisionOnly",
+      "Classification": "DECISION_OBSERVED",
+      "CueId": "cue_1_2",
+      "Actions": []
+    }
+  ]
+}

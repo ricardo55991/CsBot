@@ -1,0 +1,9 @@
+{
+  "schema": "csbot.sensitive_artifact_authorization.v1",
+  "target_file": "src/CsBotManager/MapProfiles/de_mirage.json",
+  "previous_sha256": "2f305ddd8b6a69632f1ba9eda3374e3dc2b956ee5e76e7088b96695f04f58715",
+  "backup_path": "reports/melhorias_pro/phase6/backups/de_mirage.json.bak",
+  "planned_diff": "Append top-level additive 'plant_spots' array with 4 Mirage plant spots (A Safe Triple, A Open Caverna/Palacio, B Safe Default/Van, B Open Apps/L) including exposed_angles, cover_sectors and data_nature, preserving all existing chokepoints and spots untouched.",
+  "rollback_procedure": "Copy reports/melhorias_pro/phase6/backups/de_mirage.json.bak back to src/CsBotManager/MapProfiles/de_mirage.json and re-verify SHA-256 equals 2f305ddd8b6a69632f1ba9eda3374e3dc2b956ee5e76e7088b96695f04f58715, then rebuild CsBotManager.dll.",
+  "technical_justification": "Item 23 requires explicit safe vs open plant coordinates with angular exposure metadata so SiteClearAndPlantController validates cover angles before planting and assigns escort angles cleanly."
+}

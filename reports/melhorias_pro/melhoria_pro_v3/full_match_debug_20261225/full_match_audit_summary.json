@@ -1,0 +1,50 @@
+{
+  "schema": "csbot.full_match_debug_audit.v1",
+  "data_nature": "REAL",
+  "official_rounds": 20,
+  "motivos": {
+    "GameCommencing": 2,
+    "TargetSaved": 7,
+    "BombDefused": 3,
+    "CTsWin": 2,
+    "TargetBombed": 4,
+    "TerroristsWin": 2
+  },
+  "standstill_alerts": 10,
+  "exceptions": 0,
+  "nan_in_md": 0,
+  "plants": 9,
+  "defuse_wins": 3,
+  "mlmove_inferences": 27780,
+  "mlmove_nan_inf": 0,
+  "v4_ct_committed": 19,
+  "v4_ct_completed": 9,
+  "v4_tr_committed": 19,
+  "v4_tr_completed": 6,
+  "v4_concurrent_ticks": 0,
+  "readiness_state_counts": {
+    "ARRIVED": 59631,
+    "UNKNOWN": 19768,
+    "WEAPON_READY": 7795,
+    "FACING_SECTOR": 786,
+    "MOVING": 17,
+    "INTERRUPTED": 83
+  },
+  "nav_progress_classification_counts": {
+    "INSUFFICIENT_EVIDENCE": 123,
+    "LATERAL_MOVEMENT": 19258,
+    "PROGRESSING": 15805,
+    "BUDDY_BLOCK": 815,
+    "WORLD_BLOCK": 357,
+    "LEGITIMATE_HOLD": 2292
+  },
+  "utilities": {
+    "tasks": 120,
+    "thrown": 41,
+    "detonated": 39,
+    "effect_verified": 31,
+    "blind_any": 2,
+    "blind_ge_075": 2,
+    "replays_stuck": 0
+  }
+}

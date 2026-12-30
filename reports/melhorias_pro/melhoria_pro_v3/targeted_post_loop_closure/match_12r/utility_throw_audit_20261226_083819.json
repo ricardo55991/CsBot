@@ -1,0 +1,50 @@
+{
+  "schema": "csbot.utility_throw_audit.v2",
+  "generated_at_utc": "2026-12-26T08:38:19.8799926Z",
+  "data_nature": "REAL",
+  "total_requested": 1,
+  "total_started": 0,
+  "total_rejected_precondition": 1,
+  "rejections_by_reason": {
+    "MOVING_TOO_FAST": 0,
+    "OUTSIDE_LINEUP_ORIGIN": 0,
+    "WEAPON_NOT_READY": 0,
+    "INVENTORY_MISSING": 0,
+    "PHYSICAL_STATE_INVALID": 0,
+    "COMBAT_INTERRUPTION": 0,
+    "OBJECTIVE_LOCK": 1,
+    "REPLAY_PRECONDITION": 0,
+    "OTHER": 0
+  },
+  "total_confirmed_by_event_grenade_thrown": 0,
+  "total_cancelled_by_enemy_visible": 0,
+  "total_cancelled_by_damage": 0,
+  "total_cancelled_by_death": 0,
+  "total_cancelled_by_round_end": 0,
+  "total_cancelled_by_timeout": 0,
+  "total_cancelled_by_replay_ended_without_throw": 0,
+  "stuck_replay_detected_count": 0,
+  "physical_inconsistency_count": 0,
+  "max_origin_drift_units": 0,
+  "active_slot_count": 0,
+  "recent_rejections": [
+    {
+      "Slot": 8,
+      "BotName": "Kaelen",
+      "WeaponDefIndex": 45,
+      "LineupId": "ct_b_apps_smoke_from_van",
+      "ReservationId": "util_1_1",
+      "reason_category": "OBJECTIVE_LOCK",
+      "RawDetail": "BombObjective:TacticalSave",
+      "CallerSource": "TacticalLineupScheduler",
+      "Timestamp": 120.15625,
+      "Speed2D": null,
+      "VelZ": null,
+      "OnGround": null,
+      "MoveType": null,
+      "DistToStandSpot2D": 111.3,
+      "BotActiveWeaponDef": null
+    }
+  ],
+  "recent_attempts": []
+}

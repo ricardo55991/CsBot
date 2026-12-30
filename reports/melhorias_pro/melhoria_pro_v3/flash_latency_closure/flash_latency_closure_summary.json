@@ -1,0 +1,724 @@
+{
+  "schema": "csbot.flash_latency_closure_summary.v1",
+  "generated_at_utc": "2026-12-26T16:53:08.041515+00:00",
+  "data_nature": "REAL",
+  "review_label": "AGENT_REVIEWED",
+  "verdict": "FLASH_LATENCY_PARTIALLY_PROVEN",
+  "verdict_note": "Client CS2 was headless (CLIENT_LATENCY_NOT_MEASURED), so visual latency indicator correlation in rendered client remains pending human check; server/plugin/MLMOVE/flash/persistence gates evaluated strictly from REAL artifacts.",
+  "build": {
+    "csbot_dll_local_sha256": "296a8f9f5d572f98a64ae7156091399b0f4d936e3f76d9808ffc60f2ad6ba1af",
+    "csbot_dll_server_sha256": "296a8f9f5d572f98a64ae7156091399b0f4d936e3f76d9808ffc60f2ad6ba1af",
+    "dll_parity": true,
+    "protected_ok": 6,
+    "protected_checks": {
+      "protected_bot_controller_dll": {
+        "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\BotController\\bin\\win64\\BotController.dll",
+        "sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+        "expected": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+        "match": true
+      },
+      "protected_bot_controller_api_dll": {
+        "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\shared\\BotControllerApi\\BotControllerApi.dll",
+        "sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+        "expected": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+        "match": true
+      },
+      "protected_bot_controller_impl_dll": {
+        "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\BotControllerImpl\\BotControllerImpl.dll",
+        "sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+        "expected": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+        "match": true
+      },
+      "protected_mlmove_onnx": {
+        "path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+        "sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+        "expected": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+        "match": true
+      },
+      "protected_flash_ballistics": {
+        "path": "src/CsBotManager/MapProfiles/cs2_flash_ballistics.json",
+        "sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+        "expected": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+        "match": true
+      },
+      "protected_mirage_lineups": {
+        "path": "src/CsBotManager/MapProfiles/de_mirage_lineups.json",
+        "sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+        "expected": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+        "match": true
+      }
+    },
+    "bot_aim_improver_sha256": "2bf55530fb85ff7ad5c6750fb7984309f4e0e6f0e6b09c9963eb0409d5077cd6",
+    "server_dll_sha256": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026"
+  },
+  "controlled_suites": {
+    "functional_gaps": {
+      "passed": 24,
+      "total": 24,
+      "sha256": "1f8c181075c9cdbdbf95ecbfaee77a69e8ac784ecad5f35892cd1073581922c1"
+    },
+    "utility_and_catwalk": {
+      "passed": 3,
+      "total": 20,
+      "note": "V4 CT/TR leases active in harness caused OBJECTIVE_LOCK rejections",
+      "sha256": "f12bc6887c83e3afd17e512baf3916b653e8006c3e55a6d33622b0b61e2af7a0"
+    }
+  },
+  "match_mr12": {
+    "official_rounds": 19,
+    "final_score": {
+      "ct": 13,
+      "tr": 6
+    },
+    "artifacts_copied": 188,
+    "stdout": {
+      "lines": 104258,
+      "exceptions": 0,
+      "nullrefs": 0,
+      "trace_errors": 0,
+      "aim_override_active": true,
+      "sha256": "3d348ba4402ad049d0c399e9632bd418e743d95a06613a00f357229831f869af"
+    },
+    "debug_md": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/debug_match_20261226_132747.md",
+      "sha256": "ab606d7735b0c7192913d68b0b7c26f1126c48a07f3dd851ef036f7482e55378",
+      "stall_count": 0,
+      "bomb_defused": 1,
+      "target_bombed": 5,
+      "target_saved": 3,
+      "he_friendly_dmg": 0,
+      "he_friendly_events": 0,
+      "trade_mentions": 100,
+      "execute_mentions": 4,
+      "has_fim_partida": true
+    },
+    "aim": null,
+    "utility_tasks": {
+      "build_dll_sha256": "296a8f9f5d572f98a64ae7156091399b0f4d936e3f76d9808ffc60f2ad6ba1af",
+      "schema": "csbot.utility_task_audit.v3",
+      "tasks_planned": 112,
+      "tasks_accepted": 85,
+      "throws_confirmed": 36,
+      "detonations_confirmed": 34,
+      "tactical_effects_verified": 27,
+      "anti_flash_turn_away_count": 0,
+      "allies_blinded_in_match": 0,
+      "max_ally_blind_duration_in_match": 0,
+      "he_contextual_audit_summary": {
+        "evaluations_total": 7,
+        "approved_total": 4,
+        "blocked_total": 3,
+        "blocks_by_reason": {
+          "HE_TRAJECTORY_OBSTRUCTED_PRESERVED": 2,
+          "HE_EARLY_WALL_BOUNCE_RISK": 1
+        },
+        "buffer_cap": 512
+      },
+      "he_recent_evaluations_persisted_count": 7,
+      "flash_contextual_evaluations_persisted_count": 0,
+      "round_summaries_count": 18,
+      "flash_safety_summary": {
+        "model_data_nature": "REAL_CALIBRATED",
+        "model_calibrated_from_server": true,
+        "model_sample_count": 6,
+        "evaluations_total": 10,
+        "approved_total": 0,
+        "blocked_total": 10,
+        "false_negatives_total": 0,
+        "blocks_by_reason": {
+          "FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE": 4,
+          "FLASH_SELF_BLIND_RISK": 6
+        },
+        "diagnostic_breakdown": {
+          "blocked_occlusion_returned_null_or_unproven": 4,
+          "blocked_front_cone_only": 6,
+          "risk_flag_cone": 7,
+          "caller_Gate1_Contextual_blocked": 10,
+          "blocked_non_geometry_reason": 3,
+          "blocked_multi_risk_geometry": 1,
+          "risk_flag_advancing": 1
+        },
+        "decision_samples_count": 10,
+        "observed_detonation_samples": 0,
+        "mean_prediction_error_3d": null,
+        "max_prediction_error_3d": null
+      },
+      "flash_safety_records": []
+    },
+    "utility_throw": {
+      "schema": "csbot.utility_throw_audit.v2",
+      "generated_at_utc": "2026-12-26T16:52:25.7520646Z",
+      "data_nature": "REAL",
+      "total_requested": 112,
+      "total_started": 40,
+      "total_rejected_precondition": 72,
+      "rejections_by_reason": {
+        "MOVING_TOO_FAST": 1,
+        "OUTSIDE_LINEUP_ORIGIN": 0,
+        "WEAPON_NOT_READY": 0,
+        "INVENTORY_MISSING": 0,
+        "PHYSICAL_STATE_INVALID": 5,
+        "COMBAT_INTERRUPTION": 36,
+        "OBJECTIVE_LOCK": 5,
+        "REPLAY_PRECONDITION": 3,
+        "OTHER": 22
+      },
+      "total_confirmed_by_event_grenade_thrown": 36,
+      "total_cancelled_by_enemy_visible": 0,
+      "total_cancelled_by_damage": 3,
+      "total_cancelled_by_death": 0,
+      "total_cancelled_by_round_end": 1,
+      "total_cancelled_by_timeout": 0,
+      "total_cancelled_by_replay_ended_without_throw": 0,
+      "stuck_replay_detected_count": 0,
+      "physical_inconsistency_count": 0,
+      "max_origin_drift_units": 0,
+      "active_slot_count": 0
+    },
+    "mlmove": {
+      "schema": "csbot.mlmove_audit.v2",
+      "generated_at_utc": "2026-12-26T16:52:25.8812204Z",
+      "data_nature": "REAL",
+      "tag": "on",
+      "enabled_by_config": true,
+      "enabled_effectively": true,
+      "disable_flag_exists": false,
+      "model_path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+      "model_exists": true,
+      "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "native_onnxruntime_loaded": false,
+      "session_created": true,
+      "is_neural_model_loaded": true,
+      "backend_name": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 2.82ms)",
+      "input_tensor_shape": [
+        2,
+        10,
+        18
+      ],
+      "input_total_elements": 8259480,
+      "input_nonzero_elements": 3054252,
+      "input_nonzero_ratio": 0.3698,
+      "input_nan_or_inf_count": 0,
+      "total_onnx_inferences": 22941,
+      "observed_inference_hz": 16,
+      "latency_ms": {
+        "p50": 2.845,
+        "p95": 3.149,
+        "max": 4.042
+      },
+      "output_nan_or_inf_count": 0,
+      "valid_outputs_count": 22941,
+      "triggers_count": {
+        "None_SafeTransitGps": 139821,
+        "Audio_HeardCue": 4696,
+        "Hotzone_PreMapped": 6423,
+        "Vision_Spotted": 6963
+      },
+      "intents_published_by_mlmove": 34465,
+      "intents_published_usercmd_vector": 23091,
+      "intents_published_holdstop_standstill": 11374,
+      "holdstop_suppressed_in_safe_transit": 0,
+      "standstill_classifications": {
+        "Airborne": 373,
+        "CombatHold": 7760,
+        "AuthorizedHold": 1549,
+        "GeometryBlock": 1692
+      },
+      "jumps_requested_by_mlmove": 1194,
+      "physical_avg_speed2d_when_publishing": 79.43,
+      "micromove_reconciliation": {
+        "published": 27723,
+        "direct_wins": 16473,
+        "suppressed": 11250,
+        "hysteresis_reapplied": 2768,
+        "same_tick_skipped": 0,
+        "applied": 19241,
+        "residual_published_minus_wins_plus_suppressed": 0,
+        "residual_applied_minus_wins_plus_hyst_minus_skip": 0
+      }
+    },
+    "mlmove_latency": {
+      "schema": "csbot.mlmove_latency_audit.v1",
+      "generated_at_utc": "2026-12-26T16:52:25.9147359Z",
+      "data_nature": "REAL",
+      "bench_mode": "standard",
+      "build_dll_sha256": "296a8f9f5d572f98a64ae7156091399b0f4d936e3f76d9808ffc60f2ad6ba1af",
+      "enabled_effectively": true,
+      "is_neural_model_loaded": true,
+      "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "execution_mode": "SYNCHRONOUS_MAIN_THREAD",
+      "execution_provider": "CPUExecutionProvider",
+      "intra_op_num_threads": 1,
+      "inter_op_num_threads": 1,
+      "allow_spinning": false,
+      "warmup_latency_ms": 3.007,
+      "total_onnx_inferences": 22941,
+      "valid_outputs_count": 22941,
+      "input_nan_or_inf_count": 0,
+      "output_nan_or_inf_count": 0,
+      "observed_inference_hz": 16,
+      "inferences_per_tick_max": 1,
+      "latency_ms": {
+        "samples": 8192,
+        "mean": 2.873,
+        "p50": 2.843,
+        "p95": 3.128,
+        "p99": 3.319,
+        "max": 8.153
+      },
+      "histogram": {
+        "le_2ms": 0,
+        "ms_2_to_5": 22940,
+        "ms_5_to_10": 1,
+        "ms_10_to_20": 0,
+        "ms_20_to_40": 0,
+        "gt_40ms": 0
+      },
+      "gc_during_inference": {
+        "gen0": 1,
+        "gen1": 0,
+        "gen2": 0
+      },
+      "spikes_over_10ms_total": 0,
+      "recent_spikes_over_10ms": []
+    },
+    "server_tick_latency": {
+      "schema": "csbot.server_tick_latency_audit.v1",
+      "generated_at_utc": "2026-12-26T16:52:25.8907759Z",
+      "data_nature": "REAL",
+      "bench_mode": "standard",
+      "build_dll_sha256": "296a8f9f5d572f98a64ae7156091399b0f4d936e3f76d9808ffc60f2ad6ba1af",
+      "thread_identity": "server_main_thread",
+      "nominal_tick_interval_s": 0.015625,
+      "nominal_tickrate_hz": 64,
+      "tick_budget_ms": 15.625,
+      "observed_wall_session_s": 1476.46,
+      "effective_tickrate_hz": 62.17,
+      "total_ticks_measured": 91790,
+      "active_bots_avg": 7.11,
+      "tick_wall_delta_ms": {
+        "mean": 16.0851,
+        "p50": 15.4655,
+        "p95": 18.1428,
+        "p99": 27.3273,
+        "max": 2645.9521,
+        "samples": 16384
+      },
+      "overruns": {
+        "ticks_over_budget": 45479,
+        "pct_over_budget": 49.547,
+        "ticks_over_20ms": 2786,
+        "ticks_over_31_25ms": 447,
+        "accumulated_overrun_ms": 129187.786
+      },
+      "process_cpu_vs_wall": {
+        "cpu_time_ms": 1158921.88,
+        "wall_time_ms": 1476229.43,
+        "cpu_cores_equivalent": 0.785,
+        "cpu_total_host_pct": 3.93,
+        "logical_processors": 20
+      },
+      "gc_and_memory": {
+        "gc_gen0_collections": 11936,
+        "gc_gen1_collections": 539,
+        "gc_gen2_collections": 17,
+        "managed_heap_avg_mb": 40.91,
+        "managed_heap_peak_mb": 65.04
+      },
+      "profiler_overhead": {
+        "total_self_ms": 68.204,
+        "avg_self_us_per_tick": 0.743
+      }
+    },
+    "csbot_component_latency": {
+      "schema": "csbot.csbot_component_latency_audit.v1",
+      "generated_at_utc": "2026-12-26T16:52:25.9031468Z",
+      "data_nature": "REAL",
+      "bench_mode": "standard",
+      "build_dll_sha256": "296a8f9f5d572f98a64ae7156091399b0f4d936e3f76d9808ffc60f2ad6ba1af",
+      "thread_identity": "server_main_thread",
+      "total_ticks_measured": 91791,
+      "active_bots_avg": 7.11,
+      "tick_budget_ms": 15.625,
+      "components": [
+        {
+          "Name": "OnTick_Total",
+          "Thread": "server_main_thread",
+          "CallsTotal": 91791,
+          "CallsPerTick": 1,
+          "TotalMs": 411978.931,
+          "MeanMs": 4.4882,
+          "P50Ms": 3.9717,
+          "P95Ms": 8.5557,
+          "P99Ms": 19.8232,
+          "MaxMs": 431.4421,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "UtilityThrowCoordinator",
+          "Thread": "server_main_thread",
+          "CallsTotal": 91791,
+          "CallsPerTick": 1,
+          "TotalMs": 183.587,
+          "MeanMs": 0.002,
+          "P50Ms": 0.0012,
+          "P95Ms": 0.013,
+          "P99Ms": 0.0179,
+          "MaxMs": 3.6347,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "PositioningV4_TR",
+          "Thread": "server_main_thread",
+          "CallsTotal": 87568,
+          "CallsPerTick": 0.954,
+          "TotalMs": 9676.259,
+          "MeanMs": 0.1105,
+          "P50Ms": 0.0004,
+          "P95Ms": 0.7216,
+          "P99Ms": 0.9267,
+          "MaxMs": 109.6241,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "PositioningV4_CT",
+          "Thread": "server_main_thread",
+          "CallsTotal": 87568,
+          "CallsPerTick": 0.954,
+          "TotalMs": 15376.006,
+          "MeanMs": 0.1756,
+          "P50Ms": 0.0003,
+          "P95Ms": 0.7815,
+          "P99Ms": 0.9253,
+          "MaxMs": 39.135,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "OpeningRouteAndShadow",
+          "Thread": "server_main_thread",
+          "CallsTotal": 87568,
+          "CallsPerTick": 0.954,
+          "TotalMs": 31342.2,
+          "MeanMs": 0.3579,
+          "P50Ms": 0.2871,
+          "P95Ms": 0.6359,
+          "P99Ms": 0.9849,
+          "MaxMs": 41.8406,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "UtilityTaskCoordinator_Schedule",
+          "Thread": "server_main_thread",
+          "CallsTotal": 79267,
+          "CallsPerTick": 0.8636,
+          "TotalMs": 6341.803,
+          "MeanMs": 0.08,
+          "P50Ms": 0.0008,
+          "P95Ms": 0.0016,
+          "P99Ms": 1.5313,
+          "MaxMs": 52.2038,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "MobilityController",
+          "Thread": "server_main_thread",
+          "CallsTotal": 87568,
+          "CallsPerTick": 0.954,
+          "TotalMs": 555.586,
+          "MeanMs": 0.0063,
+          "P50Ms": 0.0003,
+          "P95Ms": 0.0758,
+          "P99Ms": 0.1033,
+          "MaxMs": 8.2873,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "CombatAdapter",
+          "Thread": "server_main_thread",
+          "CallsTotal": 87568,
+          "CallsPerTick": 0.954,
+          "TotalMs": 132.834,
+          "MeanMs": 0.0015,
+          "P50Ms": 0.0001,
+          "P95Ms": 0.0098,
+          "P99Ms": 0.0149,
+          "MaxMs": 4.3467,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "PacingController",
+          "Thread": "server_main_thread",
+          "CallsTotal": 87568,
+          "CallsPerTick": 0.954,
+          "TotalMs": 41.406,
+          "MeanMs": 0.0005,
+          "P50Ms": 0.0001,
+          "P95Ms": 0.0003,
+          "P99Ms": 0.0005,
+          "MaxMs": 6.3232,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "BotLocomotionDriver_Total",
+          "Thread": "server_main_thread",
+          "CallsTotal": 91791,
+          "CallsPerTick": 1,
+          "TotalMs": 289127.881,
+          "MeanMs": 3.1498,
+          "P50Ms": 2.555,
+          "P95Ms": 7.0826,
+          "P99Ms": 17.3644,
+          "MaxMs": 329.6974,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "UtilityTaskCoordinator_OnTick",
+          "Thread": "server_main_thread",
+          "CallsTotal": 91792,
+          "CallsPerTick": 1,
+          "TotalMs": 945.797,
+          "MeanMs": 0.0103,
+          "P50Ms": 0.0027,
+          "P95Ms": 0.0439,
+          "P99Ms": 0.0576,
+          "MaxMs": 29.6615,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "MicroMoveEngine_OnTick",
+          "Thread": "server_main_thread",
+          "CallsTotal": 91792,
+          "CallsPerTick": 1,
+          "TotalMs": 84141.531,
+          "MeanMs": 0.9167,
+          "P50Ms": 0.044,
+          "P95Ms": 3.7651,
+          "P99Ms": 4.0722,
+          "MaxMs": 78.2313,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "BotLocomotionDriver_NavAndObjectives",
+          "Thread": "server_main_thread",
+          "CallsTotal": 91792,
+          "CallsPerTick": 1,
+          "TotalMs": 99685.144,
+          "MeanMs": 1.086,
+          "P50Ms": 1.1003,
+          "P95Ms": 1.9265,
+          "P99Ms": 5.8589,
+          "MaxMs": 180.9984,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "MovementArbitrator_ResolveAndApply",
+          "Thread": "server_main_thread",
+          "CallsTotal": 91792,
+          "CallsPerTick": 1,
+          "TotalMs": 95248.048,
+          "MeanMs": 1.0377,
+          "P50Ms": 0.9036,
+          "P95Ms": 1.7368,
+          "P99Ms": 6.126,
+          "MaxMs": 147.8767,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "PerceptionAndIntelService",
+          "Thread": "server_main_thread",
+          "CallsTotal": 0,
+          "CallsPerTick": 0,
+          "TotalMs": 0,
+          "MeanMs": 0,
+          "P50Ms": 0,
+          "P95Ms": 0,
+          "P99Ms": 0,
+          "MaxMs": 0,
+          "SampleCount": 0
+        },
+        {
+          "Name": "RadarTelemetryService",
+          "Thread": "server_main_thread",
+          "CallsTotal": 91792,
+          "CallsPerTick": 1,
+          "TotalMs": 28033.556,
+          "MeanMs": 0.3054,
+          "P50Ms": 0.2802,
+          "P95Ms": 0.4353,
+          "P99Ms": 0.9306,
+          "MaxMs": 24.7972,
+          "SampleCount": 16384
+        },
+        {
+          "Name": "OnRoundEnd_AuditExport",
+          "Thread": "server_main_thread",
+          "CallsTotal": 19,
+          "CallsPerTick": 0.0002,
+          "TotalMs": 1.493,
+          "MeanMs": 0.0786,
+          "P50Ms": 0.0788,
+          "P95Ms": 0.1016,
+          "P99Ms": 0.1016,
+          "MaxMs": 0.1016,
+          "SampleCount": 19
+        }
+      ]
+    },
+    "positioning_v4": {
+      "authority_stage_counts": {
+        "PlanningRequested": 38,
+        "CandidateGenerated": 38,
+        "PlanValidated": 38,
+        "PlanCommitted": 38,
+        "OrdersPublished": 133,
+        "OrdersConsumed": 133,
+        "Arrived": 99,
+        "FacingSector": 92,
+        "MovementObserved": 133,
+        "Progressing": 133,
+        "Held": 84,
+        "Terminal_Held": 39,
+        "Terminal_Cancelled": 20
+      },
+      "authority_stage_counts_by_team": {
+        "TR:PlanningRequested": 19,
+        "TR:CandidateGenerated": 19,
+        "TR:PlanValidated": 19,
+        "TR:PlanCommitted": 19,
+        "CT:PlanningRequested": 19,
+        "CT:CandidateGenerated": 19,
+        "CT:PlanValidated": 19,
+        "CT:PlanCommitted": 19,
+        "TR:OrdersPublished": 38,
+        "TR:OrdersConsumed": 38,
+        "CT:OrdersPublished": 95,
+        "CT:OrdersConsumed": 95,
+        "CT:Arrived": 83,
+        "CT:FacingSector": 76,
+        "TR:MovementObserved": 38,
+        "CT:MovementObserved": 95,
+        "TR:Progressing": 38,
+        "CT:Progressing": 95,
+        "CT:Held": 72,
+        "TR:Arrived": 16,
+        "TR:FacingSector": 16,
+        "TR:Held": 12,
+        "CT:Terminal_Held": 39,
+        "CT:Terminal_Cancelled": 20
+      },
+      "bot_tracks_count": 133,
+      "bot_tracks_with_movement_observed": 133,
+      "arrivals_count": 99,
+      "facing_sector_count": 92,
+      "ct_concurrent_authority_ticks": 0,
+      "tr_concurrent_authority_ticks": 0
+    },
+    "economy_records_count": 38,
+    "ct_audio_hidden_exposed": false,
+    "perception_summary": {
+      "schema": "csbot.perception_audit.v1",
+      "generated_at_utc": "2026-12-26T16:52:25.7481357Z",
+      "data_nature": "REAL",
+      "spotted_by_mask_checked_samples": 1563764,
+      "spotted_by_slot_hits": 24725,
+      "spotted_by_index_minus_one_hits": 24725,
+      "spotted_mask_slot_vs_index_mismatches": 0,
+      "visual_confirmed_count": 24171,
+      "native_visible_yield_count": 7949,
+      "smoke_occluded_count": 29398,
+      "blind_blocked_count": 0,
+      "target_switches_total": 79,
+      "target_switches_hysteresis_prevented": 338
+    }
+  },
+  "previous_match_mr12_ref": {
+    "utility_tasks_allies_blinded": 4,
+    "utility_tasks_max_ally_blind": 2.53,
+    "flash_false_negatives": 2,
+    "he_recent_evals_persisted": 0,
+    "flash_ctx_evals_persisted": 0,
+    "mlmove_inferences": 21617,
+    "mlmove_latency": {
+      "p50": 1.646,
+      "p95": 1.837,
+      "max": 44.627
+    },
+    "aim_summary": null
+  },
+  "client_latency_status": "CLIENT_LATENCY_NOT_MEASURED",
+  "gates": {
+    "build_zero_errors": true,
+    "unit_tests_225_of_225_pass": true,
+    "functional_gaps_24_of_24": true,
+    "zero_crashes_exceptions_nullref": true,
+    "zero_stuck_replays_phys_incons": true,
+    "zero_nan_inf_mlmove": true,
+    "zero_concurrent_v4_authority": true,
+    "zero_hidden_info_leak": true,
+    "protected_hashes_6_of_6": true,
+    "dll_parity": true,
+    "telemetry_persistence_verified": false,
+    "zero_flash_false_negatives": true,
+    "client_latency_measured": false
+  },
+  "artifact_hashes": {
+    "baseline_hashes.json": "4ff1e13fba34719b4c85194410b449fd9f5d907386c4b5e7de4637b3f17f1144",
+    "perf_before_abcd.json": "7d260b2b1e7a32dc0c17c3a0fa32ffaced68c547d345b0c3090f8938bae4b004",
+    "perf_after_abcd.json": "4e589bdadc62d5fc96d495b1e2f4526c583dd37ca8b07b0d577f26e6a1c41318",
+    "performance_comparison.json": "c3ecc749e95511c8bfc66a8abbc560c7293715a8f0b8bdc33672bd5105d12b00",
+    "functional_gaps_report.json": "1f8c181075c9cdbdbf95ecbfaee77a69e8ac784ecad5f35892cd1073581922c1",
+    "flash_controlled_report.json": "f12bc6887c83e3afd17e512baf3916b653e8006c3e55a6d33622b0b61e2af7a0",
+    "flash_safety_contextual_audit.json": "0d3a0b633fba9b7524ecaf291937623b083658379696258f22eb153dcf4fcacf",
+    "server_tick_latency_audit.json": "13aa40844605928ead8f2d061c053639883fd3efa351b2f2da67cf70edd7cca2",
+    "csbot_component_latency_audit.json": "f14f1ac59a3cd5badf7f9c6f282fefe560d822ca2b0bd5417040298b9c7000e9",
+    "mlmove_latency_audit.json": "b3735e77fe63f738d6f12182a4a84ceb59ee1f84d354d4dc8103c551f7d65a1f",
+    "match_mr12_duel_telemetry": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/duel_telemetry_20261226_165225.json",
+      "sha256": "69116c31c076ce2d320ed4aca4de7e190a12d56d336aec810c0f08fd49c79985"
+    },
+    "match_mr12_utility_task_audit": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/utility_task_audit_20261226_165225.json",
+      "sha256": "ef21fbc7a0fd3cf8ab79a2ab92ef5fa8a22f970f459aa170610c21fe6397f420"
+    },
+    "match_mr12_utility_throw_audit": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/utility_throw_audit_20261226_165225.json",
+      "sha256": "a64661278215a482310ed427d244713829ee01e7e7baf6406611f0128adc1afe"
+    },
+    "match_mr12_mlmove_audit": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/mlmove_audit_on_20261226_165225.json",
+      "sha256": "44726bc8b74532ed017d0c6ea7078ec3f89914401d42fbc0990eb9128c5ee6d7"
+    },
+    "match_mr12_economy_audit": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/economy_audit_20261226_165225.json",
+      "sha256": "a8260db4c2443b9e3988d85cc942e300f87ae050b2d3dbb93e5c735fd9d02af3"
+    },
+    "match_mr12_pos_v4_authority": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/positioning_v4_authority_audit_20261226_165225.json",
+      "sha256": "8e65fca83c83096892347c74c9ba69b503b7acaafbab9b5ef6efba88636ba9ca"
+    },
+    "match_mr12_pos_v4_ct": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/positioning_v4_ct_full_team_summary.json",
+      "sha256": "d0f9f4372d69fa4d31b46fa0a297ac2c4d94150835c477c402d03327aadd7d06"
+    },
+    "match_mr12_pos_v4_tr": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/positioning_v4_full_route_summary.json",
+      "sha256": "79edec6200de764f6d9f289bc99d4520ab1d2cf6cc29824e87156627e473db0f"
+    },
+    "match_mr12_ct_audio": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/ct_audio_defense_audit_20261226_165225.json",
+      "sha256": "82350bdcd6e027358b2218e8678c91c7b25b332b880f967cd68f3beb9ab939d0"
+    },
+    "match_mr12_perception": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/perception_audit_20261226_165225.json",
+      "sha256": "37609582cf80f82a33f21c849a5550192c7578261a9c86b18a5a829caa750aa4"
+    },
+    "match_mr12_debug_md": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/debug_match_20261226_132747.md",
+      "sha256": "ab606d7735b0c7192913d68b0b7c26f1126c48a07f3dd851ef036f7482e55378"
+    },
+    "match_mr12_stdout_log": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/flash_latency_closure/match_mr12/cs2_live_match_stdout.log",
+      "sha256": "3d348ba4402ad049d0c399e9632bd418e743d95a06613a00f357229831f869af"
+    }
+  }
+}

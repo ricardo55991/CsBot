@@ -5,6 +5,14 @@ using CounterStrikeSharp.API.Core.Attributes.Registration;
 using CounterStrikeSharp.API.Modules.Commands;
 using CounterStrikeSharp.API.Modules.Timers;
 using CounterStrikeSharp.API.Modules.Utils;
+using CsBotManager.Combat;
+using CsBotManager.Commands;
+using CsBotManager.Domain;
+using CsBotManager.Perception;
+using CsBotManager.Serialization;
+using CsBotManager.Tactics;
+using CsBotManager.Telemetry;
+using CsBotManager.Utility;
 
 using CsTimer = CounterStrikeSharp.API.Modules.Timers.Timer;
 
@@ -37,6 +45,58 @@ public partial class CsBotManagerPlugin : BasePlugin
     private readonly MapProfileManager _mapProfileManager = new();
     private readonly TacticalProbabilityEngine _probabilityEngine = new();
     private readonly BotLocomotionDriver _locomotionDriver = new();
+    private readonly CsBotManager.Diagnostics.ServerTickAndPluginLatencyProfiler _latencyProfiler = new();
+    private string _buildDllSha256 = string.Empty;
+    private string _benchMode = "standard";
+    private float _autoBenchDurationSec = 0f;
+    private float _benchActiveStartTime = -1f;
+    private bool _benchCompletedExported;
+    private bool _benchTickInitDone;
+    private int _lastAliveBotCountForProfiler;
+    private volatile bool _flagSpotTestExists;
+    private volatile bool _flagLineupCalibExists;
+    private volatile bool _flagUtilityScenExists;
+    private volatile bool _flagIntegratedVerifExists;
+    private long _lastFlagPollUtcTicks;
+    private int _flagPollInFlight;
+    private readonly object _auditExportGate = new();
+    private Task _lastAuditExportTask = Task.CompletedTask;
+    private int _cachedPlayersTick = -1;
+    private List<CCSPlayerController> _cachedTickPlayers = new(16);
+
+    private List<CCSPlayerController> GetTickPlayersCached(int tickCount)
+    {
+        if (_cachedPlayersTick == tickCount && _cachedTickPlayers.Count > 0)
+        {
+            return _cachedTickPlayers;
+        }
+        _cachedPlayersTick = tickCount;
+        _cachedTickPlayers = Utilities.GetPlayers();
+        return _cachedTickPlayers;
+    }
+
+    private void PollScenarioFlagsAsyncIfDue()
+    {
+        long nowTicks = DateTime.UtcNow.Ticks;
+        if ((nowTicks - Interlocked.Read(ref _lastFlagPollUtcTicks)) < TimeSpan.TicksPerSecond) return;
+        if (Interlocked.CompareExchange(ref _flagPollInFlight, 1, 0) != 0) return;
+        Interlocked.Exchange(ref _lastFlagPollUtcTicks, nowTicks);
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                _flagSpotTestExists = File.Exists(@"E:\CS2_AI_Server\debug_logs\auto_spottest.flag");
+                _flagLineupCalibExists = File.Exists(UtilityLineupCalibrationRunner.FlagPath);
+                _flagUtilityScenExists = File.Exists(UtilityCoordinationScenarioRunner.FlagPath);
+                _flagIntegratedVerifExists = File.Exists(IntegratedLineupVerificationRunner.FlagPath);
+            }
+            catch { }
+            finally
+            {
+                Interlocked.Exchange(ref _flagPollInFlight, 0);
+            }
+        });
+    }
 
     private PacingAndFallbackController? _pacingController;
     private CtDefenseController? _ctController;
@@ -44,6 +104,7 @@ public partial class CsBotManagerPlugin : BasePlugin
     private PlayerIntentTracker? _intentTracker;
     private VoiceCommandBridge? _voiceBridge;
     private UtilityAndClockCoordinator? _utilityCoordinator;
+    internal UtilityAndClockCoordinator? UtilityCoordinator => _utilityCoordinator;
     private TacticalCalloutSystem? _calloutSystem;
     private ContextualSmokeAndAudioBrain? _smokeAudioBrain;
     private SiteClearAndPlantController? _clearAndPlantController;
@@ -54,6 +115,20 @@ public partial class CsBotManagerPlugin : BasePlugin
     private CombatAdapter? _combatAdapter;
     private MicroMoveEngine? _microMoveEngine;
     private SpotTestRunner? _spotTestRunner;
+    private UtilityLineupCalibrationRunner? _lineupCalibrationRunner;
+    private IntegratedLineupVerificationRunner? _integratedLineupVerifier;
+    private sealed class TeamObservedEnemyDamage
+    {
+        public int DamageDealtByTeam { get; set; }
+        public float LastSeenX { get; set; }
+        public float LastSeenY { get; set; }
+        public float LastSeenZ { get; set; }
+        public float LastSeenAt { get; set; }
+    }
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(CsTeam Team, int VictimSlot), TeamObservedEnemyDamage> _teamObservedEnemyDamage = new();
+    private float _lastLowHpHeCheckAt = -999f;
+
+    private UtilityCoordinationScenarioRunner? _utilityScenarioRunner;
     private GameplaySpotTelemetryTracker? _spotTelemetryTracker;
     private SpotRecordingController? _spotRecorder;
     private PositioningTransformerService? _positioningTransformerService;
@@ -65,6 +140,62 @@ public partial class CsBotManagerPlugin : BasePlugin
     private PositioningV3ForcedEmptyMaskDiagnostic? _positioningV3ForcedEmptyMask;
     private readonly PositioningV3CtSingleAuthorityCoordinator _positioningV3AuthorityCoordinator = new();
     private PositioningV3CtSingleAuthorityLogger? _positioningV3AuthorityLogger;
+    private SessionJsonlAsyncWriter? _openingLifecycleWriter;
+    private SessionJsonlAsyncWriter? _diagnosticReplayRejectWriter;
+    private string _legacyJsonlSessionId = string.Empty;
+
+    private string GetLegacyJsonlSessionId()
+    {
+        if (!string.IsNullOrWhiteSpace(_legacyJsonlSessionId)) return _legacyJsonlSessionId;
+        string raw = !string.IsNullOrWhiteSpace(_v4AuthorityAudit.MatchId) ? _v4AuthorityAudit.MatchId : _runId;
+        _legacyJsonlSessionId = CsBotManager.PositioningV4.PositioningV4TelemetryLogger.SanitizeOrCreateSessionId(raw);
+        return _legacyJsonlSessionId;
+    }
+
+    private SessionJsonlAsyncWriter EnsureOpeningLifecycleWriter()
+    {
+        if (_openingLifecycleWriter != null) return _openingLifecycleWriter;
+        string logDir = Path.Combine(ModuleDirectory, "logs");
+        string path = Path.Combine(logDir, $"opening_assignment_lifecycle_{GetLegacyJsonlSessionId()}.jsonl");
+        _openingLifecycleWriter = new SessionJsonlAsyncWriter(path, append: false);
+        return _openingLifecycleWriter;
+    }
+
+    private SessionJsonlAsyncWriter EnsureDiagnosticReplayRejectWriter()
+    {
+        if (_diagnosticReplayRejectWriter != null) return _diagnosticReplayRejectWriter;
+        string logDir = Path.Combine(ModuleDirectory, "logs");
+        string path = Path.Combine(logDir, $"diagnostic_replay_events_{GetLegacyJsonlSessionId()}.jsonl");
+        _diagnosticReplayRejectWriter = new SessionJsonlAsyncWriter(path, append: false);
+        return _diagnosticReplayRejectWriter;
+    }
+
+    private void RotateLegacyJsonlWritersForNewSession(string newSessionId)
+    {
+        _legacyJsonlSessionId = CsBotManager.PositioningV4.PositioningV4TelemetryLogger.SanitizeOrCreateSessionId(newSessionId);
+        string logDir = Path.Combine(ModuleDirectory, "logs");
+        try { _openingLifecycleWriter?.Dispose(); } catch { }
+        _openingLifecycleWriter = null;
+        try { _diagnosticReplayRejectWriter?.Dispose(); } catch { }
+        _diagnosticReplayRejectWriter = null;
+        try { _positioningOneBotCanary.ConfigureLogPath(logDir, _legacyJsonlSessionId); } catch { }
+        if (_diagnosticReplay.Enabled)
+        {
+            try
+            {
+                _diagnosticReplay.ConfigureSink(Path.Combine(logDir, $"diagnostic_replay_ticks_{_legacyJsonlSessionId}.jsonl"));
+                _diagnosticReplay.ConfigureTrace(Path.Combine(logDir, $"diagnostic_replay_events_{_legacyJsonlSessionId}.jsonl"));
+            }
+            catch { }
+        }
+        try
+        {
+            _positioningV3AuthorityCoordinator.AttachLogger(null);
+            _positioningV3AuthorityLogger?.Dispose();
+            _positioningV3AuthorityLogger = null;
+        }
+        catch { }
+    }
     // Marco 2B.10.18 - Shadow TR_SINGLE: telemetria e escopo de reserva proprio (isolamento por time).
     private PositioningV3TrShadowTelemetryLogger? _positioningV3TrShadow;
     private readonly PositioningV3TrReservationScope _positioningV3TrReservationScope = new();
@@ -93,6 +224,98 @@ public partial class CsBotManagerPlugin : BasePlugin
 
     private TacticalPlan _currentTrPlan = new();
     private TacticalPlan _currentCtPlan = new();
+    private readonly TeamPlanStore _teamPlanStore = new();
+    private readonly RuntimeEventAuditTracker _runtimeEventAudit = new();
+    private DecisionTraceAuditLogger? _decisionTraceAudit;
+    private FreezeTimeC4AuditLogger? _freezeTimeAudit;
+    private CsBotManager.Diagnostics.LatencyAlertCorrelationBuffer? _perf10Buffer;
+
+    public TeamPlanStore TeamPlanStore => _teamPlanStore;
+    public RuntimeEventAuditTracker RuntimeEventAudit => _runtimeEventAudit;
+    public DecisionTraceAuditLogger? DecisionTraceAudit => _decisionTraceAudit;
+    public FreezeTimeC4AuditLogger? FreezeTimeAudit => _freezeTimeAudit;
+    public CsBotManager.Diagnostics.LatencyAlertCorrelationBuffer? Perf10LatencyBuffer => _perf10Buffer;
+
+    private bool _botProfilesDumpedThisMatch = false;
+
+    public static bool IsTeamControlledByCsBot(CsTeam team)
+    {
+        try
+        {
+            string flagPath = @"E:\CS2_AI_Server\debug_logs\csbot_control_team.flag";
+            if (!File.Exists(flagPath)) return true;
+            string mode = File.ReadAllText(flagPath).Trim().ToUpperInvariant();
+            if (mode == "CT") return team == CsTeam.CounterTerrorist;
+            if (mode == "TR" || mode == "T") return team == CsTeam.Terrorist;
+            if (mode == "NONE") return false;
+            return true;
+        }
+        catch
+        {
+            return true;
+        }
+    }
+
+    private void DumpBotProfilesAuditOnce(List<CCSPlayerController> players)
+    {
+        if (_botProfilesDumpedThisMatch || IsEngineWarmup()) return;
+        _botProfilesDumpedThisMatch = true;
+        try
+        {
+            var api = _locomotionDriver.BotApi;
+            var entries = new List<object>();
+            foreach (var p in players.Where(p => p.IsValid && p.IsBot).OrderBy(p => p.Slot))
+            {
+                bool hasProfile = false;
+                int diff = -1;
+                float skill = -1f, agg = -1f, react = -1f, delay = -1f, teamwork = -1f;
+                if (api != null && api.GetBotProfile(p.Slot, out var prof))
+                {
+                    hasProfile = true;
+                    diff = prof.Difficulty;
+                    skill = prof.Skill;
+                    agg = prof.Aggression;
+                    react = prof.ReactionTime;
+                    delay = prof.AttackDelay;
+                    teamwork = prof.Teamwork;
+                }
+                entries.Add(new
+                {
+                    slot = p.Slot,
+                    name = p.PlayerName,
+                    team = p.Team.ToString(),
+                    controlled_by_csbot = IsTeamControlledByCsBot(p.Team),
+                    has_native_profile = hasProfile,
+                    difficulty = diff,
+                    skill,
+                    aggression = agg,
+                    reaction_time = react,
+                    attack_delay = delay,
+                    teamwork
+                });
+            }
+            string dir = @"E:\CS2_AI_Server\debug_logs";
+            Directory.CreateDirectory(dir);
+            string path = Path.Combine(dir, $"bot_profiles_audit_{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
+            File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(new
+            {
+                schema = "csbot.bot_profiles_audit.v1",
+                generated_at_utc = DateTime.UtcNow.ToString("O"),
+                data_nature = "REAL",
+                control_ct = IsTeamControlledByCsBot(CsTeam.CounterTerrorist),
+                control_tr = IsTeamControlledByCsBot(CsTeam.Terrorist),
+                bots = entries
+            }, CsBotJsonOptions.Indented));
+        }
+        catch { }
+    }
+
+    public TacticalPlan GetIsolatedPlanForTeam(CsTeam team)
+    {
+        var stored = _teamPlanStore.GetPlanForTeam(team);
+        if (stored != null) return stored;
+        return team == CsTeam.Terrorist ? _currentTrPlan : _currentCtPlan;
+    }
 
     // V4: ciclo de vida idempotente de rounds e captura limitada por rounds
     private readonly RoundLifecycleManager _lifecycle = new();
@@ -157,6 +380,53 @@ public partial class CsBotManagerPlugin : BasePlugin
         catch { return false; }
     }
 
+    private static bool IsEngineFreezePeriod()
+    {
+        try
+        {
+            var rules = Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules").FirstOrDefault()?.GameRules;
+            return rules?.FreezePeriod ?? false;
+        }
+        catch { return false; }
+    }
+
+    internal static bool ResolveEffectiveFreezeTime(
+        bool pluginFreezeFlag,
+        bool engineFreezePeriod,
+        bool scenarioOrSpotTestActive,
+        bool? scenarioFreezeOverride = null)
+    {
+        if (scenarioOrSpotTestActive)
+        {
+            return scenarioFreezeOverride ?? false;
+        }
+        return pluginFreezeFlag || engineFreezePeriod;
+    }
+
+    private bool IsControlledRunnerActive() =>
+        (_spotTestRunner?.IsActive == true)
+        || (_utilityScenarioRunner?.IsActive == true)
+        || (_lineupCalibrationRunner?.IsActive == true)
+        || (_integratedLineupVerifier?.IsActive == true);
+
+    private void SetFreezeTimeState(bool value)
+    {
+        _isFreezeTime = value;
+        NativeCcsBotLocomotionBridge.IsFreezeTimeActive = value;
+    }
+
+    private bool IsEffectiveFreezeTime()
+    {
+        bool scenarioActive = IsControlledRunnerActive();
+        bool engineFreeze = scenarioActive ? false : IsEngineFreezePeriod();
+        return ResolveEffectiveFreezeTime(_isFreezeTime, engineFreeze, scenarioActive, ScenarioFreezeTimeOverride);
+    }
+
+    /// <summary>
+    /// TR-04: Usado exclusivamente por cenarios controlados para exercitar o guard de freeze time. Sempre null em producao.
+    /// </summary>
+    internal bool? ScenarioFreezeTimeOverride { get; set; }
+
     /// <summary>Verifica admissão do evento no round atual. Eventos atrasados vão para a auditoria separada.</summary>
     private bool AdmitEvent(string eventName, string details)
     {
@@ -183,12 +453,121 @@ public partial class CsBotManagerPlugin : BasePlugin
     public SiteClearAndPlantController? SiteClearController => _clearAndPlantController;
     internal bool IsBombPlantedState => _isBombPlanted;
     internal bool IsFreezeTimeState => _isFreezeTime;
+    internal EconomyManager EconomyManager => _economyManager;
+    internal CtDefenseController? CtController => _ctController;
+    internal TacticalUtilityIglEngine? TacticalIglEngine => _iglService?.UtilityEngine;
+    internal string LastDeathReassignDiag { get; private set; } = string.Empty;
     private int _currentRound = 0;
     private int _ctScore = 0;
     private int _trScore = 0;
     private bool _isFreezeTime = false;
+    private int _lastRoundStartServerTick = -1;
+    private bool _isPostRoundRestartDelay = false;
     private bool _isBombPlanted = false;
+    internal bool IsGameManuallyPaused => _isGameManuallyPaused;
+    internal bool IsDebugCaptureActive => _telemetryLogger?.IsEnabled == true;
+
+    internal bool SetDebugCaptureFromRadar(bool enable)
+    {
+        if (!enable)
+        {
+            _debugTargetRounds = 0;
+            _debugCaptureAdmissionClosed = true;
+            try
+            {
+                const string autoFlag = @"E:\CS2_AI_Server\debug_logs\auto_debug.flag";
+                if (File.Exists(autoFlag)) File.Delete(autoFlag);
+            }
+            catch { }
+
+            if (_telemetryLogger != null && _telemetryLogger.IsEnabled)
+            {
+                _telemetryLogger.CloseCapture(CaptureEndReason.MANUAL_STOP, _lifecycle);
+            }
+        }
+        else if (_telemetryLogger != null && !_telemetryLogger.IsEnabled)
+        {
+            _debugCaptureAdmissionClosed = false;
+            _telemetryLogger.ToggleLogging(true);
+        }
+
+        bool activeNow = _telemetryLogger?.IsEnabled == true;
+        _radarTelemetryService?.UpdateDebugStateImmediate(activeNow);
+        return activeNow;
+    }
+
+    internal (string Mode, string LockedSector, string LockedLabel, string AssignedSector, string Detail) GetHumanPositionSnapshotForRadar()
+    {
+        var human = GetActivePlayers().FirstOrDefault(p => !p.IsBot);
+        var humanTeam = (human != null && (human.Team == CsTeam.CounterTerrorist || human.Team == CsTeam.Terrorist))
+            ? human.Team
+            : CsTeam.CounterTerrorist;
+        string teamStr = humanTeam == CsTeam.Terrorist ? "TR" : "CT";
+        var plan = GetIsolatedPlanForTeam(humanTeam);
+        string? autoLabel = null;
+        if (!_roleManager.IsHumanPositionLocked && human != null && plan != null &&
+            plan.TryGetOrderForBot(human.Slot, _roleManager.GetBotRole(human), out var ho) && ho != null)
+        {
+            var spot = _mapProfileManager.GetSpotById(plan.CurrentPhase == RoundPhase.Executing ? ho.ExecuteSpotId : ho.StagingSpotId);
+            autoLabel = spot?.Name ?? ho.TargetArea;
+        }
+        var res = CsBotManager.Domain.HumanCtPositionPolicy.EvaluateForRound(
+            _roleManager.IsHumanPositionLocked,
+            _roleManager.LockedSectorName,
+            plan?.SelectedTactic,
+            plan?.TacticName,
+            autoLabel,
+            teamStr);
+        return (res.Mode, _roleManager.IsHumanPositionLocked ? res.LockedKey : string.Empty, res.LockedLabel, res.AssignedSector, res.Detail);
+    }
+
+    internal CsBotManager.Domain.HumanPositionResolution SetHumanPositionFromRadar(string rawArg)
+    {
+        var human = GetActivePlayers().FirstOrDefault(p => !p.IsBot);
+        var humanTeam = (human != null && (human.Team == CsTeam.CounterTerrorist || human.Team == CsTeam.Terrorist))
+            ? human.Team
+            : CsTeam.CounterTerrorist;
+        string teamStr = humanTeam == CsTeam.Terrorist ? "TR" : "CT";
+        var plan = GetIsolatedPlanForTeam(humanTeam);
+
+        if (CsBotManager.Domain.HumanCtPositionPolicy.TryResolveOption(rawArg, out var opt))
+        {
+            if (opt.Key == CsBotManager.Domain.HumanCtPositionPolicy.AutoKey)
+            {
+                _roleManager.UnlockHumanPosition();
+            }
+            else
+            {
+                _roleManager.LockHumanPosition(opt.Key);
+                if (human != null && humanTeam == CsTeam.CounterTerrorist && plan != null &&
+                    !CsBotManager.Domain.HumanCtPositionPolicy.IsStackOrGambleTactic(plan.SelectedTactic, plan.TacticName, out _))
+                {
+                    var teamBots = GetActivePlayers().Where(p => p.IsBot && p.Team == humanTeam).ToList();
+                    _roleManager.ClaimPositionForPlayer(human, opt.CanonicalSector, teamBots, plan, _mapProfileManager);
+                }
+            }
+        }
+
+        _radarTelemetryService?.UpdateHumanPositionStateImmediate(
+            _roleManager.IsHumanPositionLocked,
+            _roleManager.LockedSectorName,
+            plan?.SelectedTactic,
+            plan?.TacticName,
+            teamStr);
+
+        return CsBotManager.Domain.HumanCtPositionPolicy.EvaluateForRound(
+            _roleManager.IsHumanPositionLocked,
+            _roleManager.LockedSectorName,
+            plan?.SelectedTactic,
+            plan?.TacticName,
+            autoFallbackLabel: null,
+            currentTeam: teamStr);
+    }
     private bool _isGameManuallyPaused = false;
+    private float _manualPauseStartedAt = 0.0f;
+    private readonly Dictionary<int, (MoveType_t MoveType, bool TakesDamage)> _pausedPawnSnapshots = new();
+    private readonly HumanChatTacticalDispatcher _chatTacticalDispatcher = new();
+    private readonly Dictionary<CsTeam, BuyState> _humanRequestedBuyStateByTeam = new();
     private bool _isHudEnabled = false;
     private LiveRadarTelemetryService? _radarTelemetryService;
     private float _roundFreezeEndTime = 0.0f;
@@ -264,6 +643,46 @@ public partial class CsBotManagerPlugin : BasePlugin
     private int _cachedHumanSlot = -1;
     private readonly Dictionary<int, float> _lastHurtThreatAlertTime = new();
 
+    private static (int RoundsPerHalf, int OvertimeRoundsPerHalf) GetMatchFormatSettings()
+    {
+        int roundsPerHalf = 12;
+        int overtimeRoundsPerHalf = 3;
+        try
+        {
+            var maxRoundsCv = CounterStrikeSharp.API.Modules.Cvars.ConVar.Find("mp_maxrounds");
+            if (maxRoundsCv != null)
+            {
+                int mr = maxRoundsCv.GetPrimitiveValue<int>();
+                if (mr >= 2) roundsPerHalf = Math.Max(1, mr / 2);
+            }
+            var otMaxCv = CounterStrikeSharp.API.Modules.Cvars.ConVar.Find("mp_overtime_maxrounds");
+            if (otMaxCv != null)
+            {
+                int ot = otMaxCv.GetPrimitiveValue<int>();
+                if (ot >= 2) overtimeRoundsPerHalf = Math.Max(1, ot / 2);
+            }
+        }
+        catch { }
+        return (roundsPerHalf, overtimeRoundsPerHalf);
+    }
+
+    private CombatActorPopulation ResolveCombatActorPopulation(CCSPlayerController? player)
+    {
+        if (player == null || !player.IsValid) return CombatActorPopulation.UnknownActor;
+        if (!player.IsBot) return CombatActorPopulation.HumanPlayer;
+        return IsTeamControlledByCsBot(player.Team)
+            ? CombatActorPopulation.ControlledBot
+            : CombatActorPopulation.NativeBot;
+    }
+
+    private static float? TryComputePlayerDistance(CCSPlayerController? a, CCSPlayerController? b)
+    {
+        var pa = a?.PlayerPawn.Value?.AbsOrigin;
+        var pb = b?.PlayerPawn.Value?.AbsOrigin;
+        if (pa == null || pb == null) return null;
+        return (pa - pb).Length();
+    }
+
     public int GetLossBonus(int streak) => Math.Clamp(1400 + (streak - 1) * 500, 1400, 3400);
 
     public CounterStrikeSharp.API.Modules.Timers.Timer AddRoundTimer(float delay, Action callback, TimerFlags flags = 0)
@@ -313,6 +732,7 @@ public partial class CsBotManagerPlugin : BasePlugin
     public override void Load(bool hotReload)
     {
         base.Load(hotReload);
+        CsBotManager.Domain.Maps.NavGraphFileLocator.RegisterSearchDirectory(ModuleDirectory);
         _processId = Environment.ProcessId;
         _pluginInstanceId = Guid.NewGuid().ToString("N")[..8];
         _runStartedUtc = DateTime.UtcNow.ToString("O");
@@ -327,8 +747,10 @@ public partial class CsBotManagerPlugin : BasePlugin
             }
         }
         catch { }
+        _legacyJsonlSessionId = CsBotManager.PositioningV4.PositioningV4TelemetryLogger.SanitizeOrCreateSessionId(
+            !string.IsNullOrWhiteSpace(_v4AuthorityAudit.MatchId) ? _v4AuthorityAudit.MatchId : _runId);
         EmitRunMarker("RUN_STARTED", cleanShutdown: false);
-        _positioningOneBotCanary.ConfigureLogPath(Path.Combine(ModuleDirectory, "logs"));
+        _positioningOneBotCanary.ConfigureLogPath(Path.Combine(ModuleDirectory, "logs"), _legacyJsonlSessionId);
         _calibrationRecorder.ConfigureLogPath(Path.Combine(ModuleDirectory, "logs"));
         if (_calibrationRecorder.Enabled)
         {
@@ -747,36 +1169,198 @@ public partial class CsBotManagerPlugin : BasePlugin
         _mobilityController = new MobilityController(this, _mapProfileManager, _locomotionDriver);
         _combatAdapter = new CombatAdapter(this, _locomotionDriver, _midRoundAdapter);
         _spotTestRunner = new SpotTestRunner(this, _mapProfileManager, _locomotionDriver);
+        _lineupCalibrationRunner = new UtilityLineupCalibrationRunner(this, _mapProfileManager, _locomotionDriver);
+        _integratedLineupVerifier = new IntegratedLineupVerificationRunner(this, _mapProfileManager, _locomotionDriver);
+        _utilityScenarioRunner = new UtilityCoordinationScenarioRunner(this, _mapProfileManager, _locomotionDriver);
         _spotTelemetryTracker = new GameplaySpotTelemetryTracker(this);
         _locomotionDriver.SpotTelemetryTracker = _spotTelemetryTracker;
         _microMoveEngine = new MicroMoveEngine(_mapProfileManager, _roleManager)
         {
             TelemetryLogger = _telemetryLogger, CalloutSystem = _calloutSystem, Plugin = this
         };
+        _buildDllSha256 = ComputeLoadedPluginSha256();
+        _latencyProfiler.BuildDllSha256 = _buildDllSha256;
+        _locomotionDriver.UtilityTaskCoordinator.BuildDllSha256 = _buildDllSha256;
+        try
+        {
+            string obsMatchId = !string.IsNullOrWhiteSpace(_v4AuthorityAudit.MatchId) ? _v4AuthorityAudit.MatchId : _positioningMatchId;
+            _decisionTraceAudit = new DecisionTraceAuditLogger(@"E:\CS2_AI_Server\debug_logs", obsMatchId);
+            _freezeTimeAudit = new FreezeTimeC4AuditLogger(@"E:\CS2_AI_Server\debug_logs", obsMatchId, registerAsGlobalActive: true);
+            _perf10Buffer = new CsBotManager.Diagnostics.LatencyAlertCorrelationBuffer(@"E:\CS2_AI_Server\debug_logs", obsMatchId);
+            _locomotionDriver.Arbitrator.OnIntentTrace = (slot, intentSrc, prio, leaseOwner, winWriter, actionKind, resultStatus, detail, dedup) =>
+            {
+                var pInt = Utilities.GetPlayerFromSlot(slot);
+                string iTeam = pInt != null && pInt.IsValid
+                    ? (pInt.Team == CsTeam.CounterTerrorist ? "CT" : (pInt.Team == CsTeam.Terrorist ? "TR" : ""))
+                    : "";
+                bool iHasC4 = pInt != null && pInt.IsValid && BotLocomotionDriver.HasC4(pInt);
+                string effLease = leaseOwner != "NONE"
+                    ? leaseOwner
+                    : (_positioningV4Coordinator?.IsSlotControlledByV4(slot) == true
+                        ? "V4_TR"
+                        : (_positioningV4CtCoordinator?.IsSlotControlledByCtV4(slot) == true ? "V4_CT" : "NONE"));
+                int rId = Math.Max(1, _currentRound);
+                int tNowCnt = Server.TickCount;
+                _decisionTraceAudit?.Record(
+                    rId, tNowCnt, Server.CurrentTime, slot, iTeam, iHasC4,
+                    DecisionTraceStage.INTENT,
+                    DecisionTraceSubsystem.MOVEMENT_ARBITRATOR,
+                    $"intent_{rId}_{slot}_{intentSrc}",
+                    intentSrc,
+                    winWriter,
+                    effLease,
+                    actionKind,
+                    resultStatus,
+                    $"prio={prio}{(string.IsNullOrEmpty(detail) ? "" : $" {detail}")}",
+                    dedupByTransition: dedup);
+            };
+            _locomotionDriver.Arbitrator.OnArbitrationTransition = (slot, winSource, actionKind, isStopping, tNow, tickNow) =>
+            {
+                string leaseOwner = _openingCanaryGuard.LeaseManager.IsSlotLeasedByCanary(slot)
+                    ? "CanaryLease"
+                    : (_positioningV4Coordinator?.IsSlotControlledByV4(slot) == true
+                        ? "V4_TR"
+                        : (_positioningV4CtCoordinator?.IsSlotControlledByCtV4(slot) == true ? "V4_CT" : "NONE"));
+                var pObs = Utilities.GetPlayerFromSlot(slot);
+                string pTeam = pObs != null && pObs.IsValid
+                    ? (pObs.Team == CsTeam.CounterTerrorist ? "CT" : (pObs.Team == CsTeam.Terrorist ? "TR" : ""))
+                    : "";
+                bool pHasC4 = pObs != null && pObs.IsValid && BotLocomotionDriver.HasC4(pObs);
+                _decisionTraceAudit?.Record(
+                    Math.Max(1, _currentRound), tickNow, tNow, slot, pTeam, pHasC4,
+                    DecisionTraceStage.AUTHORITY,
+                    DecisionTraceSubsystem.MOVEMENT_ARBITRATOR,
+                    $"arb_{slot}_{tickNow}",
+                    winSource,
+                    winSource,
+                    leaseOwner,
+                    actionKind,
+                    isStopping ? "HOLD_STOP" : "MOVING",
+                    "",
+                    dedupByTransition: true);
+            };
+            _locomotionDriver.UtilityTaskCoordinator.OnUtilityDecisionTrace = (stageStr, slot, teamStr, corrId, actionKind, status, detail, tNow) =>
+            {
+                var st = stageStr switch
+                {
+                    "PHYSICAL_ACTION" => DecisionTraceStage.PHYSICAL_ACTION,
+                    "RESULT" => DecisionTraceStage.RESULT,
+                    "INTENT" => DecisionTraceStage.INTENT,
+                    "AUTHORITY" => DecisionTraceStage.AUTHORITY,
+                    _ => DecisionTraceStage.DECISION
+                };
+                var pUtil = Utilities.GetPlayerFromSlot(slot);
+                bool uHasC4 = pUtil != null && pUtil.IsValid && BotLocomotionDriver.HasC4(pUtil);
+                _decisionTraceAudit?.Record(
+                    Math.Max(1, _currentRound), Server.TickCount, tNow, slot, teamStr, uHasC4,
+                    st, DecisionTraceSubsystem.UTILITY, corrId,
+                    "UtilityLineupTaskCoordinator", actionKind, "", actionKind, status, detail,
+                    dedupByTransition: false);
+            };
+        }
+        catch { }
+        _locomotionDriver.UtilityTaskCoordinator.GetExecuteEntryTraderSlots = team =>
+        {
+            if (team == CsTeam.Terrorist && _currentTrPlan != null)
+            {
+                var st = _currentTrPlan.ExecuteCoordination;
+                if (st != null)
+                {
+                    int? entrySlot = st.EntrySlot >= 0 ? st.EntrySlot : null;
+                    int? traderSlot = st.TraderSlot >= 0 ? st.TraderSlot : null;
+                    return (entrySlot, traderSlot);
+                }
+            }
+            return (null, null);
+        };
+        _locomotionDriver.LatencyProfiler = _latencyProfiler;
+        _microMoveEngine.OnInferenceLatencyMeasured = ms => _latencyProfiler.SetLastMlMoveInferenceMs(ms);
+        ReadBenchFlagsAtStartup();
         _iglService.TelemetryLogger = _telemetryLogger;
         _microMoveEngine.TryLoadMapModel(Server.MapName);
         InitializePositioningShadowMode(Server.MapName);
 
         _locomotionDriver.PlantController = _clearAndPlantController;
         _locomotionDriver.RetakeBrain = _retakeAndDefuseBrain;
+        _locomotionDriver.UtilityTaskCoordinator.OnTaskThrowConfirmed = (taskId, resId, slot, throwId, now) =>
+        {
+            _retakeAndDefuseBrain?.SmokeCoverage.RecordGrenadeThrown(slot, taskId, resId, throwId, now);
+        };
+        _locomotionDriver.UtilityTaskCoordinator.OnTaskCancelled = (taskId, resId, slot, utilKind, rejectCat, reasonDetail, now) =>
+        {
+            if (string.Equals(utilKind, "smoke", StringComparison.OrdinalIgnoreCase))
+            {
+                _retakeAndDefuseBrain?.SmokeCoverage.RecordTaskCancelled(taskId, resId, slot, $"{rejectCat}:{reasonDetail}", now);
+            }
+        };
+        _locomotionDriver.UtilityTaskCoordinator.OnTaskDetonationLinked = (taskId, resId, throwId, slot, entityId, x, y, z, now) =>
+        {
+            _retakeAndDefuseBrain?.SmokeCoverage.RecordSmokeDetonated(slot, entityId, x, y, z, now, taskId, resId, throwId);
+        };
         _locomotionDriver.MicroMoveEngine = _microMoveEngine;
         _locomotionDriver.LeaseManager = _openingCanaryGuard.LeaseManager;
         _locomotionDriver.Arbitrator.LeaseManager = _openingCanaryGuard.LeaseManager;
         _locomotionDriver.GetCurrentRoundId = () => Math.Max(1, _ctScore + _trScore + 1);
         InitPositioningV4FullRouteCoordinator();
         InitPositioningV4CtFullTeamCoordinator();
+        if (_telemetryLogger != null)
+        {
+            _telemetryLogger.IsSlotInV4Hold = slot =>
+                (_positioningV4CtCoordinator?.IsSlotHoldingOrAnchored(slot) == true) ||
+                (_positioningV4Coordinator?.IsSlotHoldingOrAnchored(slot) == true);
+        }
         _locomotionDriver.IsOpeningCanaryActiveSlot = slot =>
             !_isFreezeTime && (_openingCanaryGuard.IsSlotActiveCanary(Math.Max(1, _ctScore + _trScore + 1), slot)
             || (_positioningV4Coordinator?.IsSlotControlledByV4(slot) == true));
         _locomotionDriver.IsV4ControlledSlot = slot =>
             _positioningV4Coordinator?.IsSlotControlledByV4(slot) == true;
+        _locomotionDriver.IsSlotInActiveV4Plan = slot =>
+            _positioningV4Coordinator?.IsSlotInActiveV4Plan(slot) == true;
+        _locomotionDriver.IsCtV4ControlledSlot = slot =>
+            _positioningV4CtCoordinator?.IsSlotControlledByCtV4(slot) == true;
         _locomotionDriver.TryAuthorizeExternalWeaponWriterForV4 = (slot, writerId, isEmergency) =>
-            _positioningV4Coordinator == null || _positioningV4Coordinator.TryAuthorizeExternalWeaponWriter(slot, writerId, isEmergency, Server.TickCount);
+        {
+            bool trOk = _positioningV4Coordinator == null || _positioningV4Coordinator.TryAuthorizeExternalWeaponWriter(slot, writerId, isEmergency, Server.TickCount);
+            bool ctOk = _positioningV4CtCoordinator == null || _positioningV4CtCoordinator.TryAuthorizeExternalWeaponWriter(slot, writerId, isEmergency, Server.TickCount);
+            return trOk && ctOk;
+        };
+        _locomotionDriver.CanExternalWriterModifyWeaponForV4 = (slot, writerId, isEmergency) =>
+            _locomotionDriver.WeaponAuthorityGate.CanExternalWriterModify(slot, writerId, isEmergency);
+        _locomotionDriver.WeaponAuthorityGate.CanTrV4ExternalWrite = (slot, isEmergency) =>
+            _positioningV4Coordinator == null || _positioningV4Coordinator.CanExternalWriterModifyWeapon(slot, isEmergency);
+        _locomotionDriver.WeaponAuthorityGate.CanCtV4ExternalWrite = (slot, isEmergency) =>
+            _positioningV4CtCoordinator == null || _positioningV4CtCoordinator.CanExternalWriterModifyWeapon(slot, isEmergency);
+        _locomotionDriver.WeaponAuthorityGate.TryAuthorizeV4ExternalWrite = _locomotionDriver.TryAuthorizeExternalWeaponWriterForV4;
+        _locomotionDriver.WeaponAuthorityGate.IsUtilityThrowOrBrakeLocked = slot =>
+            _locomotionDriver.UtilityThrowCoordinator.IsSlotActive(slot) || _locomotionDriver.UtilityTaskCoordinator.IsSlotBrakingOrThrowing(slot);
+        EconomyManager.ExternalWeaponWriteAllowedCheck = slot =>
+            _locomotionDriver.WeaponAuthorityGate.CanExternalWriterModify(slot, "ECONOMY_MANAGER_EQUIP_BEST", false);
         _locomotionDriver.SetPlugin(this);
+        _locomotionDriver.UtilityTaskCoordinator.GetPostPlantMolotovAuditRecords = () =>
+            _utilityCoordinator?.GetPostPlantMolotovDecisions().Cast<object>().ToList() ?? new List<object>();
+        // RayTrace nativo CS2 (CounterStrikeSharp.API.Modules.Utils.Trace.TraceEndShape) sem alterar BotController v0.7.1.
+        _locomotionDriver.UtilityTaskCoordinator.FlashSafety.TryCheckReliableWallOcclusion = (ax, ay, az, bx, by, bz) =>
+            TryTraceSolidWallBetween(ax, ay, az, bx, by, bz, minClearFraction: 0.985f);
+        _locomotionDriver.UtilityTaskCoordinator.TryCheckContextualLaunchRayBlocked = (ax, ay, az, bx, by, bz) =>
+            TryTraceSolidWallBetween(ax, ay, az, bx, by, bz, minClearFraction: 0.95f);
+        _locomotionDriver.IsTeamControlledByCsBot = IsTeamControlledByCsBot;
+        _locomotionDriver.GetIntegratedVerifierHeldOpposingTeam = () =>
+            _integratedLineupVerifier?.IsActive == true ? _integratedLineupVerifier.OpposingTeamHeldInSpawn : null;
+        if (!string.IsNullOrWhiteSpace(Server.MapName))
+        {
+            _locomotionDriver.LineupCatalog.LoadFromJsonFile(Path.Combine(ModuleDirectory, "MapProfiles", $"{Server.MapName}_lineups.json"));
+        }
 
         RegisterListener<Listeners.OnMapStart>(mapName =>
         {
+            if (Interlocked.Exchange(ref _v4MapStartSeen, 1) != 0)
+            {
+                RotatePositioningV4LoggersForNewSession("MAP_START");
+            }
+            ReleaseAllTransientSlotOwners(Server.TickCount, "MAP_START");
+            _locomotionDriver.ResetRound();
             _mapProfileManager.LoadProfile(mapName, ModuleDirectory);
+            _locomotionDriver.LineupCatalog.LoadFromJsonFile(Path.Combine(ModuleDirectory, "MapProfiles", $"{mapName}_lineups.json"));
             _microMoveEngine?.TryLoadMapModel(mapName);
             _positioningRingBuffer.ResetAll("MAP_CHANGE");
             InitializePositioningShadowMode(mapName);
@@ -787,6 +1371,134 @@ public partial class CsBotManagerPlugin : BasePlugin
         });
         _locomotionDriver.UtilityCoordinator = _utilityCoordinator;
         _locomotionDriver.MapProfileManager = _mapProfileManager;
+        _locomotionDriver.UtilityTaskCoordinator.SetMapProfileManager(_mapProfileManager);
+        _locomotionDriver.UtilityTaskCoordinator.NavDistanceProvider = (x1, y1, z1, x2, y2, z2) =>
+            (float?)NavMeshGraph.Default?.GetNavDistance(x1, y1, z1, x2, y2, z2, 120f);
+        _locomotionDriver.UtilityTaskCoordinator.GetTeammatesFlashSnapshot = (throwerSlot, team) =>
+        {
+            var list = new List<FlashAllyStateSnapshot>();
+            foreach (var p in Utilities.GetPlayers())
+            {
+                if (p == null || !p.IsValid || !p.PawnIsAlive || p.Team != team) continue;
+                var pawn = p.PlayerPawn.Value;
+                if (pawn == null || !pawn.IsValid || pawn.AbsOrigin == null)
+                {
+                    list.Add(new FlashAllyStateSnapshot(p.Slot, p.PlayerName ?? $"slot_{p.Slot}", team, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, false, StateReliable: false));
+                    continue;
+                }
+                var o = pawn.AbsOrigin;
+                var v = pawn.AbsVelocity;
+                var eye = pawn.EyeAngles;
+                bool ducked = false;
+                try { ducked = (pawn.MovementServices as CCSPlayer_MovementServices)?.Ducked ?? false; } catch { }
+                bool reliable = eye != null && float.IsFinite(o.X) && float.IsFinite(o.Y) && float.IsFinite(o.Z);
+                list.Add(new FlashAllyStateSnapshot(
+                    p.Slot, p.PlayerName ?? $"slot_{p.Slot}", team,
+                    o.X, o.Y, o.Z,
+                    v?.X ?? 0f, v?.Y ?? 0f, v?.Z ?? 0f,
+                    eye?.Y ?? 0f, eye?.X ?? 0f,
+                    ducked, reliable));
+            }
+            return list;
+        };
+        _locomotionDriver.UtilityTaskCoordinator.GetKnownEnemyThreatsForTeam = (team, maxAgeSeconds) =>
+        {
+            var aliveSlots = new List<int>(5);
+            foreach (var p in Utilities.GetPlayers())
+            {
+                if (p != null && p.IsValid && p.PawnIsAlive && p.Team == team)
+                    aliveSlots.Add(p.Slot);
+            }
+            return _locomotionDriver.PerceptionService.GetTeamRecentLegitimateThreats(aliveSlots, maxAgeSeconds, Server.CurrentTime);
+        };
+        _locomotionDriver.UtilityTaskCoordinator.GetBotTacticalContext = slot =>
+        {
+            var bot = Utilities.GetPlayerFromSlot(slot);
+            if (bot == null || !bot.IsValid || _roleManager == null) return ("", false, false);
+            var role = _roleManager.GetBotRole(bot);
+            if (role == null) return ("", false, false);
+            string? v4CtSpotId = bot.Team == CsTeam.CounterTerrorist
+                ? _positioningV4CtCoordinator?.ActivePlan?.Members.FirstOrDefault(m => m.Slot == slot)?.TargetSpotId
+                : null;
+            var navSpot = _locomotionDriver.GetNavState(slot)?.TargetSpot;
+            var plan = GetIsolatedPlanForTeam(bot.Team);
+            string? legacyArea = null;
+            if (plan != null && plan.TryGetOrderForBot(slot, role, out var order) && !string.IsNullOrEmpty(order.TargetArea))
+            {
+                legacyArea = order.TargetArea;
+            }
+            string assignedSite = ResolveEffectiveAssignedSite(
+                v4CtSpotId,
+                navSpot?.Id,
+                navSpot?.Sector,
+                legacyArea,
+                _mapProfileManager);
+            bool isAnchor = role.Value is BotRole.Anchor;
+            bool isEntry = role.Value is BotRole.EntryFragger;
+            return (assignedSite, isAnchor, isEntry);
+        };
+        _locomotionDriver.UtilityTaskCoordinator.OnPendingTaskAccepted = assignment =>
+            _locomotionDriver.PlayScheduler.TrackPending(assignment);
+        _locomotionDriver.UtilityTaskCoordinator.OnPendingTaskReleased = slot =>
+            _locomotionDriver.PlayScheduler.MarkReleased(slot);
+        _locomotionDriver.UtilityTaskCoordinator.OnContextualFlashWarning = (throwerSlot, team, popX, popY, popZ, fuseSeconds, now, taskId) =>
+        {
+            // Frente A: Aviso preventivo de anti-flash para TODOS os aliados BOTS dentro de 1750u 3D do pop previsto.
+            // 1) Remove o piso bugado md < 420f (que deixou slot 6 a 394.8u sem aviso em utask_12_57);
+            // 2) Usa MovementArbitrator.SetAntiFlashLookOverride (vence EmergencyFallback/TacticalNavigation no look);
+            // 3) NUNCA altera câmera ou ângulos de jogador humano (!mate.IsBot);
+            // 4) Cede imediatamente a combate visual ou objetivo crítico (C4/defuse).
+            float expiresAt = now + 0.45f + MathF.Max(0.8f, fuseSeconds) + 0.15f;
+            foreach (var mate in Utilities.GetPlayers())
+            {
+                if (mate == null || !mate.IsValid || !mate.IsBot || !mate.PawnIsAlive || mate.Team != team || mate.Slot == throwerSlot) continue;
+                var mp = mate.PlayerPawn.Value;
+                var mb = mp?.Bot;
+                var mo = mp?.AbsOrigin;
+                if (mp == null || mb == null || mo == null || mb.IsEnemyVisible) continue;
+                bool mateDefusing = false;
+                try { mateDefusing = mp.IsDefusing; } catch { }
+                if (mateDefusing || _locomotionDriver.UtilityThrowCoordinator.IsSlotActive(mate.Slot)) continue;
+                if (_locomotionDriver.UtilityTaskCoordinator.IsSlotObjectiveOrLeaseLocked(mate.Slot, out _)) continue;
+                float eyeZ = mo.Z + 64f;
+                float dpx = popX - mo.X;
+                float dpy = popY - mo.Y;
+                float dpz = popZ - eyeZ;
+                float dist3D = MathF.Sqrt(dpx * dpx + dpy * dpy + dpz * dpz);
+                if (dist3D > 1750f) continue;
+                float len2D = MathF.Sqrt(dpx * dpx + dpy * dpy);
+                if (len2D <= 1e-3f) continue;
+                float awayX = mo.X - (dpx / len2D) * 400f;
+                float awayY = mo.Y - (dpy / len2D) * 400f;
+                float awayZ = mo.Z + 12f;
+                _locomotionDriver.Arbitrator.SetAntiFlashLookOverride(mate.Slot, awayX, awayY, awayZ, expiresAt, throwerSlot, taskId);
+                if (MovementArbitrator.TrySanitizeLookAtTarget(awayX, awayY, awayZ, mo.X, mo.Y, mo.Z, mb.IsEnemyVisible, out float sAfX, out float sAfY, out float sAfZ))
+                {
+                    mb.LookAtSpot[0] = sAfX;
+                    mb.LookAtSpot[1] = sAfY;
+                    mb.LookAtSpot[2] = sAfZ;
+                    mb.LookAtSpotDuration = MathF.Max(0.35f, expiresAt - now);
+                    mb.LookAtSpotTimestamp = now;
+                    mb.LookAtSpotAngleTolerance = 6.0f;
+                    mb.LookAtSpotClearIfClose = false;
+                }
+            }
+        };
+        _locomotionDriver.UtilityTaskCoordinator.OnConfirmedThrowChat = (slot, team, botName, utilKind, sectorId) =>
+        {
+            if (string.IsNullOrEmpty(sectorId)) return;
+            string msg = utilKind switch
+            {
+                "smoke" => $"Smoke lançada em {sectorId.ToUpper()}!",
+                "molotov" => $"Molotov/Incendiária lançada em {sectorId.ToUpper()}!",
+                "flashbang" => $"FLASH NO AR em {sectorId.ToUpper()}!",
+                "hegrenade" => $"HE lançada em {sectorId.ToUpper()}!",
+                _ => $"Utilitária lançada em {sectorId.ToUpper()}!"
+            };
+            MatchTelemetryLogger.SafePrintToConsole($"[Utility] {botName}: {msg}");
+        };
+        string flashModelPath = Path.Combine(ModuleDirectory, "MapProfiles", "cs2_flash_ballistics.json");
+        _locomotionDriver.UtilityTaskCoordinator.FlashSafety.SetModel(FlashBallisticModel.LoadOrDefault(flashModelPath));
         if (_utilityCoordinator != null)
         {
             _utilityCoordinator.LocomotionDriver = _locomotionDriver;
@@ -794,6 +1506,10 @@ public partial class CsBotManagerPlugin : BasePlugin
         _clearAndPlantController.CalloutSystem = _calloutSystem;
         _combatAdapter.CalloutSystem = _calloutSystem;
         _combatAdapter.MapProfileManager = _mapProfileManager;
+        _calloutSystem.PerceptionService = _locomotionDriver.PerceptionService;
+        _calloutSystem.CtDefenseController = _ctController;
+        _calloutSystem.GetCtPlan = () => GetIsolatedPlanForTeam(CsTeam.CounterTerrorist);
+        _calloutSystem.IsBombPlanted = () => _isBombPlanted;
 
         _voiceBridge = new VoiceCommandBridge(
             this,
@@ -813,7 +1529,10 @@ public partial class CsBotManagerPlugin : BasePlugin
             _economyManager,
             _pacingController,
             team => team == CsTeam.CounterTerrorist ? CurrentCtPlan : CurrentTrPlan,
-            _voiceBridge);
+            _voiceBridge)
+        {
+            IsDebugActiveProvider = () => _telemetryLogger?.IsEnabled == true
+        };
         _voiceBridge.RadarTelemetry = _radarTelemetryService;
         _voiceBridge.Start();
 
@@ -825,6 +1544,9 @@ public partial class CsBotManagerPlugin : BasePlugin
         RegisterEventHandler<EventRoundStart>(OnRoundStart);
         RegisterEventHandler<EventRoundFreezeEnd>(OnRoundFreezeEnd);
         RegisterEventHandler<EventRoundEnd>(OnRoundEnd);
+        RegisterEventHandler<EventAnnouncePhaseEnd>(OnAnnouncePhaseEnd);
+        RegisterEventHandler<EventRoundAnnounceMatchStart>(OnRoundAnnounceMatchStart);
+        RegisterEventHandler<EventCsWinPanelMatch>(OnCsWinPanelMatch);
         RegisterEventHandler<EventPlayerHurt>(OnPlayerHurt);
         RegisterEventHandler<EventPlayerDeath>(OnPlayerDeath);
         RegisterEventHandler<EventPlayerFootstep>(OnPlayerFootstep);
@@ -833,9 +1555,32 @@ public partial class CsBotManagerPlugin : BasePlugin
         RegisterEventHandler<EventBombBegindefuse>(OnBombBeginDefuse);
         RegisterEventHandler<EventSmokegrenadeDetonate>(OnSmokeGrenadeDetonate);
 
+        // Fase 0: Eventos nativos reais auditados em runtime (Utilitarias, C4, Economia)
+        RegisterEventHandler<EventGrenadeThrown>(OnGrenadeThrown);
+        RegisterEventHandler<EventSmokegrenadeExpired>(OnSmokeGrenadeExpired);
+        RegisterEventHandler<EventFlashbangDetonate>(OnFlashbangDetonate);
+        RegisterEventHandler<EventPlayerBlind>(OnPlayerBlind);
+        RegisterEventHandler<EventHegrenadeDetonate>(OnHeGrenadeDetonate);
+        RegisterEventHandler<EventInfernoStartburn>(OnInfernoStartburn);
+        RegisterEventHandler<EventInfernoExpire>(OnInfernoExpire);
+        RegisterEventHandler<EventInfernoExtinguish>(OnInfernoExtinguish);
+        RegisterEventHandler<EventBombBeginplant>(OnBombBeginPlant);
+        RegisterEventHandler<EventBombAbortplant>(OnBombAbortPlant);
+        RegisterEventHandler<EventBombAbortdefuse>(OnBombAbortDefuse);
+        RegisterEventHandler<EventBombDefused>(OnBombDefused);
+        RegisterEventHandler<EventBombDropped>(OnBombDropped);
+        RegisterEventHandler<EventBombPickup>(OnBombPickup);
+        RegisterEventHandler<EventBombExploded>(OnBombExploded);
+        RegisterEventHandler<EventItemPickup>(OnItemPickup);
+        RegisterEventHandler<EventItemPurchase>(OnItemPurchase);
+        RegisterEventHandler<EventBuytimeEnded>(OnBuytimeEnded);
+
         RegisterListener<Listeners.OnTick>(OnTick);
 
         AddCommand("tatica", "Define uma call tatica para os bots", CommandTatica);
+        AddCommand("rush", "Ordena rush ou entrada rapida para um bombsite", CommandRush);
+        AddCommand("eco", "Ordena economia (Full Eco) para o time", CommandEco);
+        AddCommand("force", "Ordena compra forcada (Force Buy) para o time", CommandForce);
         AddCommand("rejeitar", "Pede uma tatica alternativa para a IA", CommandRejeitar);
         AddCommand("drop", "Pede arma para o bot mais rico", CommandDrop);
         AddCommand("pos", "Assume um setor e os bots cedem a posicao", CommandPos);
@@ -844,7 +1589,6 @@ public partial class CsBotManagerPlugin : BasePlugin
         AddCommand("flash", "Pede pop-flash em dupla para o bot mais proximo", CommandFlash);
         AddCommand("miou", "Dispara rotacao silenciosa no shift para o outro bomb", CommandMiou);
         AddCommand("respawn", "Faz os bots jogarem de acordo com a proximidade do spawn", CommandRespawn);
-        AddCommand("debug", "Liga ou desliga a telemetria forense da partida (!debug on/off)", CommandDebug);
         AddCommand("nota", "Registra uma nota do jogador no log de debug com snapshot instantâneo", CommandNota);
         AddCommand("pause", "Pausa o jogo completamente sem limite de tempo", CommandPause);
         AddCommand("pausar", "Pausa o jogo completamente sem limite de tempo", CommandPause);
@@ -861,8 +1605,57 @@ public partial class CsBotManagerPlugin : BasePlugin
         Server.PrintToConsole("================================================================================");
     }
 
+    public static string ResolveEffectiveAssignedSite(
+        string? v4CtTargetSpotId,
+        string? activeNavSpotId,
+        string? activeNavCallout,
+        string? legacyTargetArea,
+        MapProfileManager? mapProfile)
+    {
+        static string ToSiteCode(ResolvedSite site) => site switch
+        {
+            ResolvedSite.B => "B",
+            ResolvedSite.Mid => "Mid",
+            ResolvedSite.A => "A",
+            _ => ""
+        };
+
+        static string InferFromText(string? text, MapProfileManager? mp)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return "";
+            if (mp != null)
+            {
+                string mapped = ToSiteCode(MapSiteResolver.Resolve(text, mp).Site);
+                if (!string.IsNullOrEmpty(mapped)) return mapped;
+            }
+            string t = text.ToLowerInvariant();
+            if (t.Contains("_b_") || t.StartsWith("b_") || t.Contains("bomb b") || t.Contains("bombsite b") ||
+                t.Contains("mercado") || t.Contains("market") || t.Contains("tapete") || t.Contains("van") || t.Contains("bench"))
+                return "B";
+            if (t.Contains("_mid_") || t.StartsWith("mid_") || t.Contains("middle") || t.Contains("connector") ||
+                t.Contains("window") || t.Contains("short") || t.Contains("catwalk") || t.Contains("underpass") || t.Trim() == "mid")
+                return "Mid";
+            if (t.Contains("_a_") || t.StartsWith("a_") || t.Contains("bomb a") || t.Contains("bombsite a") ||
+                t.Contains("ramp") || t.Contains("palace") || t.Contains("jungle") || t.Contains("stairs") ||
+                t.Contains("ticket") || t.Contains("caverna"))
+                return "A";
+            return "";
+        }
+
+        string s = InferFromText(v4CtTargetSpotId, mapProfile);
+        if (!string.IsNullOrEmpty(s)) return s;
+        s = InferFromText(activeNavSpotId, mapProfile);
+        if (!string.IsNullOrEmpty(s)) return s;
+        s = InferFromText(activeNavCallout, mapProfile);
+        if (!string.IsNullOrEmpty(s)) return s;
+        return InferFromText(legacyTargetArea, mapProfile);
+    }
+
     public override void Unload(bool hotReload)
     {
+        _isFreezeTime = false;
+        ScenarioFreezeTimeOverride = null;
+        NativeCcsBotLocomotionBridge.IsFreezeTimeActive = false;
         _openingCanaryGuard.LeaseManager.OnPluginUnload(Server.TickCount, lease =>
         {
             var bot = Utilities.GetPlayerFromSlot(lease.BotSlot);
@@ -882,8 +1675,7 @@ public partial class CsBotManagerPlugin : BasePlugin
                 _positioningOneBotCanary.ReleaseLease(_runId, (int)_runtimeRound.ActiveInstanceId, activeNeuralUnload.BotSlot, Server.TickCount, "PLUGIN_UNLOAD");
             }
         }
-        _positioningV4Coordinator?.OnRoundEndOrUnload(Server.TickCount, "PLUGIN_UNLOAD");
-        _positioningV4CtCoordinator?.OnRoundEndOrUnload(Server.TickCount, "PLUGIN_UNLOAD");
+        ReleaseAllTransientSlotOwners(Server.TickCount, "PLUGIN_UNLOAD");
         foreach (var pkv in _pendingCanaryFollowers.ToList())
         {
             var (cand, fa) = pkv.Value;
@@ -922,9 +1714,56 @@ public partial class CsBotManagerPlugin : BasePlugin
         _fullTeamScheduleByRound.Clear();
         _lastCanaryEvalTickBySlot.Clear();
         _voiceBridge?.Stop();
+        if (_isGameManuallyPaused)
+        {
+            _isGameManuallyPaused = false;
+            RestorePausedPawns();
+        }
+        try { _spotTelemetryTracker?.FlushAndStopAsync().GetAwaiter().GetResult(); } catch { }
         _lifecycle.NotifyPluginShutdown(Server.TickCount);
         _telemetryLogger?.CloseCapture(CaptureEndReason.PLUGIN_UNLOAD, _lifecycle);
+        try { _lastAuditExportTask.Wait(TimeSpan.FromSeconds(5)); } catch { }
+        try { _runtimeEventAudit.ExportJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _latencyProfiler.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _microMoveEngine?.ExportLatencyAuditJson(@"E:\CS2_AI_Server\debug_logs", null, _buildDllSha256, _benchMode); } catch { }
+        try { _locomotionDriver.PerceptionService.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _locomotionDriver.UtilityLifecycle.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _locomotionDriver.UtilityThrowCoordinator.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _locomotionDriver.UtilityTaskCoordinator.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _locomotionDriver.ProDuelController.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _v4AuthorityAudit.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _economyManager.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _ctController?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { ExportWeaponAuthorityAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try
+        {
+            if (_locomotionDriver != null)
+            {
+                _locomotionDriver.Arbitrator.OnArbitrationTransition = null;
+                _locomotionDriver.Arbitrator.OnIntentTrace = null;
+                _locomotionDriver.UtilityTaskCoordinator.OnUtilityDecisionTrace = null;
+            }
+            _freezeTimeAudit?.FinalizeAndRecordRoundSummary(Server.TickCount, Server.CurrentTime, "PLUGIN_UNLOAD");
+            _freezeTimeAudit?.Flush();
+            _freezeTimeAudit?.ExportSummaryJson();
+            _freezeTimeAudit?.Dispose();
+            _freezeTimeAudit = null;
+            _decisionTraceAudit?.Flush();
+            _decisionTraceAudit?.Dispose();
+            _decisionTraceAudit = null;
+            _perf10Buffer?.FlushPendingNow(Server.TickCount);
+            _perf10Buffer?.Dispose();
+            _perf10Buffer = null;
+        }
+        catch { }
+        try { if (_microMoveEngine != null) _microMoveEngine.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs", _locomotionDriver.Arbitrator, _microMoveEngine.IsEffectiveEnabled() ? "on" : "off"); } catch { }
         EmitRunMarker("RUN_FINISHED", cleanShutdown: true);
+        _positioningOneBotCanary.DisposeLogWriter();
+        _diagnosticReplay.DisposeTraceWriter();
+        _diagnosticReplayRejectWriter?.Dispose();
+        _diagnosticReplayRejectWriter = null;
+        _openingLifecycleWriter?.Dispose();
+        _openingLifecycleWriter = null;
         _createdTeamSchedules.Clear();
         _scheduledAssignments.Clear();
         _terminatedAssignments.Clear();
@@ -957,34 +1796,147 @@ public partial class CsBotManagerPlugin : BasePlugin
         base.Unload(hotReload);
     }
 
+    private string ComputeLoadedPluginSha256()
+    {
+        try
+        {
+            string dllPath = Path.Combine(ModuleDirectory, "CsBotManager.dll");
+            if (!File.Exists(dllPath))
+            {
+                dllPath = typeof(CsBotManagerPlugin).Assembly.Location;
+            }
+            if (!string.IsNullOrEmpty(dllPath) && File.Exists(dllPath))
+            {
+                return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(dllPath))).ToLowerInvariant();
+            }
+        }
+        catch { }
+        return string.Empty;
+    }
+
+    private void ReadBenchFlagsAtStartup()
+    {
+        const string modeFlag = @"E:\CS2_AI_Server\debug_logs\bench_mode.flag";
+        const string durFlag = @"E:\CS2_AI_Server\debug_logs\auto_bench_seconds.flag";
+        _benchMode = "standard";
+        _autoBenchDurationSec = 0f;
+        _benchActiveStartTime = -1f;
+        _benchCompletedExported = false;
+        _benchTickInitDone = false;
+        try
+        {
+            if (File.Exists(modeFlag))
+            {
+                string m = File.ReadAllText(modeFlag).Trim().ToLowerInvariant();
+                if (!string.IsNullOrEmpty(m)) _benchMode = m;
+            }
+            if (File.Exists(durFlag) && float.TryParse(File.ReadAllText(durFlag).Trim(), out float sec) && sec > 5f)
+            {
+                _autoBenchDurationSec = sec;
+            }
+        }
+        catch { }
+        Server.PrintToConsole($"[CsBotBench] mode={_benchMode} auto_bench_seconds={_autoBenchDurationSec:F0} dll_sha256={_buildDllSha256}");
+    }
+
+    private void CheckAutoBenchCompletion(float currentTime)
+    {
+        if (_autoBenchDurationSec <= 0f || _benchCompletedExported) return;
+        if (IsEngineWarmup() || _isFreezeTime) return;
+        if (_benchActiveStartTime < 0f)
+        {
+            _benchActiveStartTime = currentTime;
+            _latencyProfiler.Reset(_benchMode, Server.TickInterval);
+            _latencyProfiler.BuildDllSha256 = _buildDllSha256;
+            Console.WriteLine($"[CsBotBench] BENCH_WINDOW_STARTED mode={_benchMode} duration={_autoBenchDurationSec:F0}s tickrate_hz={_latencyProfiler.NominalTickrateHz:F2}");
+            return;
+        }
+        if ((currentTime - _benchActiveStartTime) >= _autoBenchDurationSec)
+        {
+            _benchCompletedExported = true;
+            try { _latencyProfiler.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs", _benchMode); } catch { }
+            try { _latencyProfiler.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+            try { _microMoveEngine?.ExportLatencyAuditJson(@"E:\CS2_AI_Server\debug_logs", _benchMode, _buildDllSha256, _benchMode); } catch { }
+            try { _microMoveEngine?.ExportLatencyAuditJson(@"E:\CS2_AI_Server\debug_logs", null, _buildDllSha256, _benchMode); } catch { }
+            try { if (_microMoveEngine != null) _microMoveEngine.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs", _locomotionDriver.Arbitrator, _microMoveEngine.IsEffectiveEnabled() ? "on" : "off"); } catch { }
+            try { File.WriteAllText(@"E:\CS2_AI_Server\debug_logs\bench_completed.flag", $"{_benchMode}|{DateTime.UtcNow:O}"); } catch { }
+            Console.WriteLine($"[CsBotBench] BENCH_WINDOW_COMPLETED mode={_benchMode} ticks={_latencyProfiler.TotalTicksObserved}");
+        }
+    }
+
     private void OnTick()
     {
+        if (!_benchTickInitDone)
+        {
+            _benchTickInitDone = true;
+            _latencyProfiler.Reset(_benchMode, Server.TickInterval);
+            _latencyProfiler.BuildDllSha256 = _buildDllSha256;
+            if (_benchMode == "full_detailed_telemetry" && _telemetryLogger != null && !_telemetryLogger.IsEnabled)
+            {
+                _telemetryLogger.ToggleLogging(true);
+            }
+        }
+
+        if (_benchMode == "base_server")
+        {
+            int activeBotsBase = _lastAliveBotCountForProfiler;
+            if ((Server.TickCount & 31) == 0)
+            {
+                activeBotsBase = 0;
+                foreach (var p in Utilities.GetPlayers())
+                {
+                    if (p != null && p.IsValid && p.IsBot && p.PawnIsAlive) activeBotsBase++;
+                }
+                _lastAliveBotCountForProfiler = activeBotsBase;
+            }
+            long tBase = _latencyProfiler.OnServerTickEnter(Server.TickCount, activeBotsBase);
+            CheckAutoBenchCompletion(Server.CurrentTime);
+            _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.OnTickTotal, tBase);
+            return;
+        }
+
         if (_isGameManuallyPaused)
         {
+            EnforceManualPauseFreezeTick();
+            _radarTelemetryService?.UpdateTick(
+                Server.CurrentTime,
+                Server.TickCount,
+                Math.Max(1, _currentRound),
+                _ctScore,
+                _trScore,
+                IsEngineWarmup(),
+                _isFreezeTime,
+                isPaused: true);
+
             if (_cachedHumanSlot != -1)
             {
                 var human = Utilities.GetPlayerFromSlot(_cachedHumanSlot);
                 if (human != null && human.IsValid && !human.IsBot)
                 {
-                    human.PrintToCenterHtml("<font color='#FF4444' size='5'><b>[JOGO PAUSADO]</b></font><br><font color='#DDDDDD'>Digite <b>!continue</b> no chat para retomar</font>");
+                    human.PrintToCenterHtml("<font color='#FF4444' size='5'><b>[JOGO PAUSADO]</b></font><br><font color='#DDDDDD'>Digite <b>!continue</b> no chat ou clique em Retomar no Radar</font>");
                 }
             }
             return;
         }
 
         float currentTime = Server.CurrentTime;
+        long _tOnTickEnter = _latencyProfiler.OnServerTickEnter(Server.TickCount, _lastAliveBotCountForProfiler);
         MatchTelemetryLogger.RecordMainThreadTick(Server.TickCount, currentTime);
+        CheckAutoBenchCompletion(currentTime);
+        PollScenarioFlagsAsyncIfDue();
+        var tickPlayersCached = GetTickPlayersCached(Server.TickCount);
 
-        if (_spotTestRunner != null && !_spotTestRunner.IsActive && Server.TickCount % 64 == 0)
+        if (_spotTestRunner != null && !_spotTestRunner.IsActive && _flagSpotTestExists && Server.TickCount % 64 == 0)
         {
             const string flagPath = @"E:\CS2_AI_Server\debug_logs\auto_spottest.flag";
             if (System.IO.File.Exists(flagPath))
             {
-                var aliveBots = Utilities.GetPlayers().Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive).ToList();
+                var aliveBots = tickPlayersCached.Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive).ToList();
                 if (aliveBots.Count >= 2)
                 {
                     try { System.IO.File.Delete(flagPath); } catch { }
-                    _isFreezeTime = false;
+                    _flagSpotTestExists = false;
+                    SetFreezeTimeState(false);
                     _spotTestRunner.EnqueueSpotTests("all", "all", 3, ModuleDirectory, clearFile: true);
                 }
                 else
@@ -994,40 +1946,251 @@ public partial class CsBotManagerPlugin : BasePlugin
             }
         }
 
+        if (_lineupCalibrationRunner != null && !_lineupCalibrationRunner.IsActive && _flagLineupCalibExists && Server.TickCount % 64 == 0 &&
+            System.IO.File.Exists(UtilityLineupCalibrationRunner.FlagPath))
+        {
+            var aliveBots = tickPlayersCached.Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive).ToList();
+            if (aliveBots.Count >= 2 && !IsEngineWarmup() && !_isFreezeTime)
+            {
+                _lineupCalibrationRunner.TryStartIfFlagPresent();
+            }
+            else if (IsEngineWarmup() || _isFreezeTime)
+            {
+                Server.ExecuteCommand("bot_quota 10; mp_warmup_end; mp_freezetime 1;");
+            }
+        }
+
+        if (_lineupCalibrationRunner != null && _lineupCalibrationRunner.IsActive)
+        {
+            long _tThrowCalib = _latencyProfiler.BeginSpan();
+            _locomotionDriver.UtilityThrowCoordinator.OnTick(currentTime);
+            _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.UtilityThrowCoordinator, _tThrowCalib);
+            _lineupCalibrationRunner.OnTick(currentTime);
+            return;
+        }
+
+        if (_utilityScenarioRunner != null && !_utilityScenarioRunner.IsActive && _flagUtilityScenExists && Server.TickCount % 64 == 0 &&
+            System.IO.File.Exists(UtilityCoordinationScenarioRunner.FlagPath))
+        {
+            var aliveBots = tickPlayersCached.Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive).ToList();
+            if (aliveBots.Count >= 4 && !IsEngineWarmup() && !_isFreezeTime)
+            {
+                _utilityScenarioRunner.TryStartIfFlagPresent();
+            }
+            else if (IsEngineWarmup() || _isFreezeTime)
+            {
+                Server.ExecuteCommand("bot_quota 10; mp_warmup_end; mp_freezetime 1;");
+            }
+        }
+
+        if (_utilityScenarioRunner != null && _utilityScenarioRunner.IsActive)
+        {
+            bool scenFreezeBefore = IsEffectiveFreezeTime();
+            NativeCcsBotLocomotionBridge.IsFreezeTimeActive = scenFreezeBefore;
+            if (!scenFreezeBefore)
+            {
+                long _tThrowScen = _latencyProfiler.BeginSpan();
+                _locomotionDriver.UtilityThrowCoordinator.OnTick(currentTime);
+                _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.UtilityThrowCoordinator, _tThrowScen);
+            }
+            _locomotionDriver.Arbitrator.BeginTick(Server.TickCount, currentTime, isFreezeTime: scenFreezeBefore);
+            _utilityScenarioRunner.OnTick(currentTime);
+            bool scenFreezeAfter = IsEffectiveFreezeTime();
+            NativeCcsBotLocomotionBridge.IsFreezeTimeActive = scenFreezeAfter;
+            if (!scenFreezeAfter)
+            {
+                _locomotionDriver.UpdateTick(currentTime, null, isFreezeTime: false);
+            }
+            else if (_locomotionDriver.Arbitrator.CurrentPhase != ArbitrationWindowPhase.Closed)
+            {
+                _locomotionDriver.UpdateTick(currentTime, null, isFreezeTime: true);
+            }
+            return;
+        }
+
+        if (_integratedLineupVerifier != null && !_integratedLineupVerifier.IsActive && _flagIntegratedVerifExists && Server.TickCount % 64 == 0 &&
+            System.IO.File.Exists(IntegratedLineupVerificationRunner.FlagPath))
+        {
+            var aliveBots = tickPlayersCached.Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive).ToList();
+            if (aliveBots.Count >= 2 && !IsEngineWarmup() && !_isFreezeTime)
+            {
+                _integratedLineupVerifier.TryStartIfFlagPresent();
+            }
+            else if (IsEngineWarmup() || _isFreezeTime)
+            {
+                Server.ExecuteCommand("bot_quota 10; mp_warmup_end; mp_freezetime 1;");
+            }
+        }
+
+        long _tThrow = _latencyProfiler.BeginSpan();
+        _locomotionDriver.UtilityThrowCoordinator.OnTick(currentTime);
+        _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.UtilityThrowCoordinator, _tThrow);
+
         if (_spotTestRunner != null && _spotTestRunner.IsActive)
         {
             _locomotionDriver.Arbitrator.BeginTick(Server.TickCount, currentTime);
             _spotTestRunner.OnTick();
-            _locomotionDriver?.UpdateTick(currentTime);
+            _locomotionDriver?.UpdateTick(currentTime, tickPlayersCached);
             return;
         }
 
-        _locomotionDriver.Arbitrator.BeginTick(Server.TickCount, currentTime);
+        bool effectiveFreeze = IsEffectiveFreezeTime();
+        NativeCcsBotLocomotionBridge.IsFreezeTimeActive = effectiveFreeze;
+        _locomotionDriver.Arbitrator.BeginTick(Server.TickCount, currentTime, isFreezeTime: effectiveFreeze);
 
         bool isShadowSampleTick = (Server.TickCount % PositioningFeatureContract.CollectionTickInterval) == 0;
-        if (!_isFreezeTime)
+        bool v4TrHeld = _integratedLineupVerifier?.IsActive == true && _integratedLineupVerifier.OpposingTeamHeldInSpawn == CsTeam.Terrorist;
+        bool v4CtHeld = _integratedLineupVerifier?.IsActive == true && _integratedLineupVerifier.OpposingTeamHeldInSpawn == CsTeam.CounterTerrorist;
+        if (!effectiveFreeze)
         {
             // Etapas 1 a 5 do Tick Order Contract: Coleta mundo, checa gatilhos de interrupção do Canary,
             // valida MovementAuthorityLease e publica intenção do Canary ANTES de writers concorrentes
-            UpdatePositioningV4FullRouteTick();
-            UpdatePositioningV4CtFullTeamTick();
+            if (!v4TrHeld)
+            {
+                long _tV4Tr = _latencyProfiler.BeginSpan();
+                UpdatePositioningV4FullRouteTick(tickPlayersCached);
+                _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.PositioningV4Tr, _tV4Tr);
+            }
+            if (!v4CtHeld)
+            {
+                long _tV4Ct = _latencyProfiler.BeginSpan();
+                UpdatePositioningV4CtFullTeamTick(tickPlayersCached);
+                _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.PositioningV4Ct, _tV4Ct);
+            }
+            long _tOpen = _latencyProfiler.BeginSpan();
             UpdateOpeningRouteControlAndShadowTick(runShadowSampling: isShadowSampleTick);
+            _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.OpeningRouteAndShadow, _tOpen);
+
+            _aliveBotsTickBuffer.Clear();
+            for (int i = 0; i < tickPlayersCached.Count; i++)
+            {
+                var p = tickPlayersCached[i];
+                if (p != null && p.IsValid && p.IsBot && p.PawnIsAlive)
+                    _aliveBotsTickBuffer.Add(p);
+            }
+            var aliveBots = _aliveBotsTickBuffer;
+            _lastAliveBotCountForProfiler = aliveBots.Count;
+
+            if (_integratedLineupVerifier != null && _integratedLineupVerifier.IsActive)
+            {
+                bool v4Active = (_positioningV4Coordinator?.IsActive == true) || (_positioningV4CtCoordinator?.IsActive == true);
+                _integratedLineupVerifier.OnTick(currentTime, v4Active);
+            }
+            else if (!IsEngineWarmup() && !_isPostRoundRestartDelay)
+            {
+                ResolvedSite plantedSiteResolved = _currentTrPlan.BombObjectiveState.PlantedSite switch
+                {
+                    BombsiteTarget.A => ResolvedSite.A,
+                    BombsiteTarget.B => ResolvedSite.B,
+                    _ => ResolvedSite.Unknown
+                };
+                float roundElapsed = Math.Max(0f, currentTime - _roundFreezeEndTime);
+                long _tSched = _latencyProfiler.BeginSpan();
+                _locomotionDriver?.UtilityTaskCoordinator.TryScheduleTeamLineupTasks(
+                    currentTime,
+                    _isBombPlanted,
+                    plantedSiteResolved,
+                    _locomotionDriver.RoundTimeRemaining,
+                    roundElapsed,
+                    GetIsolatedPlanForTeam(CsTeam.CounterTerrorist),
+                    GetIsolatedPlanForTeam(CsTeam.Terrorist),
+                    aliveBots);
+                _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.UtilityTaskCoordinatorSchedule, _tSched);
+            }
 
             // Etapa 4: Writers concorrentes avaliam apenas slots não-isolados (ou são suprimidos no slot com lease ativo)
-            var aliveBots = Utilities.GetPlayers().Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive).ToList();
             foreach (var b in aliveBots)
             {
+                if (_integratedLineupVerifier?.IsActive == true && _integratedLineupVerifier.OpposingTeamHeldInSpawn == b.Team)
+                {
+                    var ob = b.PlayerPawn.Value?.Bot;
+                    if (ob != null) ob.IsStopping = true;
+                    continue;
+                }
                 _locomotionDriver?.CheckGrenadeEquipWatchdog(b, currentTime);
             }
-            _mobilityController?.UpdateTick(currentTime, _currentPlan, aliveBots);
-            _combatAdapter?.UpdateTick(currentTime, aliveBots);
+            List<CCSPlayerController> freeAliveBots;
+            if (_integratedLineupVerifier?.IsActive == true && _integratedLineupVerifier.OpposingTeamHeldInSpawn != null)
+            {
+                _freeAliveBotsTickBuffer.Clear();
+                var heldTeam = _integratedLineupVerifier.OpposingTeamHeldInSpawn;
+                for (int i = 0; i < aliveBots.Count; i++)
+                {
+                    if (aliveBots[i].Team != heldTeam)
+                        _freeAliveBotsTickBuffer.Add(aliveBots[i]);
+                }
+                freeAliveBots = _freeAliveBotsTickBuffer;
+            }
+            else
+            {
+                freeAliveBots = aliveBots;
+            }
+            long _tMob = _latencyProfiler.BeginSpan();
+            _mobilityController?.UpdateTick(currentTime, _currentPlan, freeAliveBots);
+            _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.MobilityController, _tMob);
+            long _tCombat = _latencyProfiler.BeginSpan();
+            _combatAdapter?.UpdateTick(currentTime, freeAliveBots, tickPlayersCached);
+            _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.CombatAdapter, _tCombat);
         }
 
         // Etapas 6 e 7: Arbitragem e aplicação única à engine (incluindo NativeCcsBotLocomotionBridge no slot com lease)
-        _locomotionDriver?.UpdateTick(currentTime);
+        if (!effectiveFreeze && !_isGameManuallyPaused)
+        {
+            long _tPace = _latencyProfiler.BeginSpan();
+            _pacingController?.UpdateTick(currentTime);
+            if (!_isBombPlanted && _pacingController?.IsExecuting == true && (Server.TickCount % 32 == 0))
+            {
+                var trAliveExec = tickPlayersCached.Where(b => b != null && b.IsValid && b.IsBot && b.PawnIsAlive && b.Team == CsTeam.Terrorist).ToList();
+                _pacingController.UpdateExecuteSupportUtilityTick(currentTime, _isBombPlanted, trAliveExec);
+            }
+            _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.PacingController, _tPace);
+            if (_utilityScenarioRunner?.IsActive != true &&
+                (currentTime < _lastLowHpHeCheckAt || (currentTime - _lastLowHpHeCheckAt) >= 1.0f))
+            {
+                _lastLowHpHeCheckAt = currentTime;
+                TryDispatchLowHpFinisherHe(currentTime);
+            }
+        }
+        _locomotionDriver?.UpdateTick(currentTime, tickPlayersCached, isFreezeTime: effectiveFreeze);
+
+        if (_freezeTimeAudit != null && _freezeTimeAudit.IsObservationWindowActive)
+        {
+            int obsTick = Server.TickCount;
+            var arb = _locomotionDriver?.Arbitrator;
+            for (int i = 0; i < tickPlayersCached.Count; i++)
+            {
+                var p = tickPlayersCached[i];
+                if (p == null || !p.IsValid || !p.PawnIsAlive) continue;
+                var pawn = p.PlayerPawn.Value;
+                var pos = pawn?.AbsOrigin;
+                if (pawn == null || pos == null) continue;
+                var vel = pawn.AbsVelocity;
+                bool hasC4 = BotLocomotionDriver.HasC4(p);
+                string teamStr = p.Team == CsTeam.CounterTerrorist ? "CT" : (p.Team == CsTeam.Terrorist ? "TR" : p.Team.ToString());
+                string winWriter = string.Empty;
+                string moveIntent = string.Empty;
+                if (arb != null && arb.TryGetLastAppliedDecision(p.Slot, out var snap))
+                {
+                    winWriter = snap.WinningSource.ToString();
+                    moveIntent = $"{snap.WinningKind}:{snap.Reason}";
+                }
+                string leaseOwner = _openingCanaryGuard.LeaseManager.IsSlotLeasedByCanary(p.Slot)
+                    ? "CanaryLease"
+                    : (_positioningV4Coordinator?.IsSlotControlledByV4(p.Slot) == true
+                        ? "V4_TR"
+                        : (_positioningV4CtCoordinator?.IsSlotControlledByCtV4(p.Slot) == true ? "V4_CT" : "NONE"));
+                _freezeTimeAudit.ObservePlayerTick(
+                    p.Slot, teamStr, hasC4,
+                    pos.X, pos.Y, pos.Z,
+                    vel?.X ?? 0f, vel?.Y ?? 0f, vel?.Z ?? 0f,
+                    moveIntent, winWriter, leaseOwner,
+                    effectiveFreeze ? "FreezeTime" : "PostFreezeWindow",
+                    obsTick, currentTime, effectiveFreeze);
+            }
+        }
 
         // Etapas 8 e 9: Verificação de goal_end_of_tick e telemetria por tick de autoridade
-        if (!_isFreezeTime)
+        if (!effectiveFreeze)
         {
             VerifyAndRecordCanaryEndOfTickAuthority();
         }
@@ -1043,15 +2206,20 @@ public partial class CsBotManagerPlugin : BasePlugin
         }
 
         // Atualiza a telemetria do radar ao vivo (segunda tela) a cada 3 ticks (~21Hz)
+        bool isWarmupNow = IsEngineWarmup();
+        long _tRadar = _latencyProfiler.BeginSpan();
         _radarTelemetryService?.UpdateTick(
             currentTime,
             Server.TickCount,
             Math.Max(1, _currentRound),
             _ctScore,
             _trScore,
-            IsEngineWarmup(),
+            isWarmupNow,
             _isFreezeTime,
-            _isGameManuallyPaused);
+            _isGameManuallyPaused,
+            force: false,
+            preFetchedPlayers: tickPlayersCached);
+        _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.RadarTelemetryService, _tRadar);
 
         // O-01: Exibe o cache HTML na tela do jogo apenas se ativado manualmente (!hud on)
         if (_isHudEnabled && !string.IsNullOrEmpty(_cachedHudHtml) && _cachedHumanSlot != -1)
@@ -1062,21 +2230,74 @@ public partial class CsBotManagerPlugin : BasePlugin
                 human.PrintToCenterHtml(_cachedHudHtml);
             }
         }
+        _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.OnTickTotal, _tOnTickEnter);
+        int perfTickNow = Server.TickCount;
+        bool isRoundStartTransition = _lastRoundStartServerTick >= 0 && unchecked((uint)(perfTickNow - _lastRoundStartServerTick)) <= 8u;
+        _perf10Buffer?.RecordTick(
+            Math.Max(1, _currentRound),
+            perfTickNow,
+            _latencyProfiler.LastTickDeltaMs,
+            _latencyProfiler.GetLastComponentMs(CsBotManager.Diagnostics.LatencyComponentId.OnTickTotal),
+            _latencyProfiler.GetLastComponentMs(CsBotManager.Diagnostics.LatencyComponentId.MovementArbitratorResolveAndApply),
+            _latencyProfiler.GetLastComponentMs(CsBotManager.Diagnostics.LatencyComponentId.PositioningV4Tr),
+            _latencyProfiler.GetLastComponentMs(CsBotManager.Diagnostics.LatencyComponentId.PositioningV4Ct),
+            _latencyProfiler.GetLastComponentMs(CsBotManager.Diagnostics.LatencyComponentId.BotLocomotionDriverTotal),
+            _latencyProfiler.GetLastComponentMs(CsBotManager.Diagnostics.LatencyComponentId.MicroMoveEngineOnTick),
+            _latencyProfiler.LastGc0Delta,
+            _latencyProfiler.LastGc1Delta,
+            _latencyProfiler.LastGc2Delta,
+            _latencyProfiler.LastCpuPct,
+            _lastAliveBotCountForProfiler,
+            allowAutoTrigger: !isWarmupNow && !_isGameManuallyPaused,
+            isRoundStartTransition: isRoundStartTransition);
+    }
+
+    [ConsoleCommand("csbot_latmark", "PERF-10: registra marcador temporal [-5s, +5s] para correlação de alerta de latência")]
+    [ConsoleCommand("css_latmark", "PERF-10: registra marcador temporal [-5s, +5s] para correlação de alerta de latência")]
+    public void OnLatMarkCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        string detail = command.ArgCount > 1 ? command.ArgString : "manual_hud_alert";
+        string markerId = $"cmd_{Server.TickCount}";
+        bool ok = _perf10Buffer?.TriggerAlertWindow(
+            markerId,
+            caller != null && !caller.IsBot ? "CLIENT_CHAT_MARKER" : "CONSOLE_MARKER",
+            DateTime.UtcNow.Ticks,
+            Math.Max(1, _currentRound),
+            Server.TickCount,
+            detail) ?? false;
+        command.ReplyToCommand(ok
+            ? $"[PERF-10] Marcador '{markerId}' agendado (janela [-5s, +5s]). Nota: servidor nao detecta cor do HUD do cliente."
+            : "[PERF-10] Buffer inativo ou limite de 32 janelas atingido nesta partida.");
     }
 
     private HookResult OnRoundStart(EventRoundStart @event, GameEventInfo info)
     {
+        if (_benchMode == "base_server")
+        {
+            _isFreezeTime = true;
+            if (IsEngineWarmup()) AddTimer(3.0f, () => Server.ExecuteCommand("mp_warmup_end; mp_freezetime 2;"));
+            return HookResult.Continue;
+        }
         if (_spotTestRunner != null && _spotTestRunner.IsActive)
         {
-            _isFreezeTime = false;
+            SetFreezeTimeState(false);
             return HookResult.Continue;
         }
 
         bool isWarmup = IsEngineWarmup();
         if (!_lifecycle.TryBeginRound(isWarmup, Server.TickCount, _ctScore, _trScore, out var roundRecord, out var autoSealed))
         {
-            // Callback duplicado de RoundStart: idempotência V4
+            // TR-04: Callback duplicado de RoundStart (ex.: restart rapido / halftime) so re-sincroniza freeze se engine confirmar ou ja estiver em freeze.
+            if (!isWarmup && !IsControlledRunnerActive() && (IsEngineFreezePeriod() || _isFreezeTime))
+            {
+                SetFreezeTimeState(true);
+                _locomotionDriver?.Arbitrator.ClearPendingIntentsForFreeze(_locomotionDriver?.BotApi);
+            }
             return HookResult.Continue;
+        }
+        if (!isWarmup)
+        {
+            _lastRoundStartServerTick = Server.TickCount;
         }
         if (autoSealed != null)
         {
@@ -1086,10 +2307,38 @@ public partial class CsBotManagerPlugin : BasePlugin
         {
             _ctScore = 0;
             _trScore = 0;
+            _economyManager.PublicEnemyEstimator.ResetMatch();
+        }
+        else if (!isWarmup && roundRecord.OfficialRoundNumber > 1)
+        {
+            int prevCt = _ctScore;
+            int prevTr = _trScore;
+            var (rph, otRph) = GetMatchFormatSettings();
+            bool scheduledSwap = RoundLifecycleManager.ShouldSwapSidesBeforeOfficialRound(roundRecord.OfficialRoundNumber, rph, otRph);
+            if (TrySyncTeamScoresFromEngine(out int engCt, out int engTr) && (engCt + engTr) == (prevCt + prevTr))
+            {
+                _ctScore = engCt;
+                _trScore = engTr;
+                if (scheduledSwap || (engCt == prevTr && engTr == prevCt && prevCt != prevTr))
+                {
+                    _ctLossStreak = 1;
+                    _trLossStreak = 1;
+                }
+            }
+            else if (scheduledSwap)
+            {
+                (_ctScore, _trScore) = (_trScore, _ctScore);
+                _ctLossStreak = 1;
+                _trLossStreak = 1;
+            }
+            roundRecord.OfficialScoreBeforeCt = _ctScore;
+            roundRecord.OfficialScoreBeforeTr = _trScore;
+            roundRecord.OfficialScoreAfterCt = _ctScore;
+            roundRecord.OfficialScoreAfterTr = _trScore;
         }
 
         string autoDebugFlag = @"E:\CS2_AI_Server\debug_logs\auto_debug.flag";
-        if (!_debugCaptureAdmissionClosed && _debugTargetRounds == 0 && File.Exists(autoDebugFlag))
+        if (!_matchCompletedFlagWritten && !_debugCaptureAdmissionClosed && _debugTargetRounds == 0 && File.Exists(autoDebugFlag))
         {
             try
             {
@@ -1108,7 +2357,7 @@ public partial class CsBotManagerPlugin : BasePlugin
             catch { }
         }
 
-        if (isWarmup && File.Exists(autoDebugFlag))
+        if (isWarmup && (File.Exists(autoDebugFlag) || _autoBenchDurationSec > 0f))
         {
             AddTimer(4.0f, () => Server.ExecuteCommand("mp_warmup_end; mp_freezetime 2;"));
         }
@@ -1122,8 +2371,19 @@ public partial class CsBotManagerPlugin : BasePlugin
         }
         _currentRound = isWarmup ? 0 : roundRecord.OfficialRoundNumber;
         var capturedRoundRecord = roundRecord;
-        _isFreezeTime = true;
+        if (!isWarmup && !IsControlledRunnerActive())
+        {
+            SetFreezeTimeState(true);
+            _locomotionDriver?.Arbitrator.ClearPendingIntentsForFreeze(_locomotionDriver?.BotApi);
+        }
+        _isPostRoundRestartDelay = false;
         _isBombPlanted = false;
+        _decisionTraceAudit?.ResetSlotSignatures();
+        _freezeTimeAudit?.OnRoundStart(Math.Max(1, _currentRound), Server.TickCount, Server.CurrentTime);
+        _economyManager.ResetBuyWindowForRound();
+        _locomotionDriver.UtilityLifecycle.ResetForRound(Math.Max(1, _currentRound));
+        _locomotionDriver.SupportFlash.ResetForRound();
+        _locomotionDriver.PlayScheduler.ResetForRound();
         _v3PreparedRouteCache.ClearAll();
         _trAuthorityRouteCache.Clear();
         _v3TrOccupancyAuditEmitted.Clear();
@@ -1219,9 +2479,18 @@ public partial class CsBotManagerPlugin : BasePlugin
         _buyTimer?.Kill();
         _clockTimer?.Kill();
         _pacingController?.ResetRound();
+        ReleaseAllTransientSlotOwners(Server.TickCount, "ROUND_START_CLEANUP");
         _locomotionDriver.ResetRound();
-        _isGameManuallyPaused = false;
+        if (_isGameManuallyPaused)
+        {
+            _isGameManuallyPaused = false;
+            RestorePausedPawns();
+        }
+        _manualPauseStartedAt = 0.0f;
+        _humanRequestedBuyStateByTeam.Clear();
         _lastHurtThreatAlertTime.Clear();
+        _v4CtRecentHostileDamageBySlot.Clear();
+        _v4RecentDamageBySlot.Clear();
         _intentTracker?.OnRoundStart();
         _utilityCoordinator?.OnRoundStart();
         _calloutSystem?.OnRoundStart();
@@ -1229,18 +2498,25 @@ public partial class CsBotManagerPlugin : BasePlugin
         _retakeAndDefuseBrain?.OnRoundStart();
         _trPivotController?.OnRoundStart();
         _economyManager.OnRoundStart();
+        _teamObservedEnemyDamage.Clear();
+        _lastLowHpHeCheckAt = -999f;
         _mobilityController?.OnRoundStart();
         _combatAdapter?.OnRoundStart();
 
-                var currentPlayersList = GetActivePlayers();
+        _teamPlanStore.ResetForRound(capturedRoundRecord.InternalRoundId);
+        _locomotionDriver.PerceptionService.ResetForRound(capturedRoundRecord.InternalRoundId);
+        var currentPlayersList = GetActivePlayers();
+        ApplyFixedTeamBotNames(currentPlayersList);
         _currentPlan.CurrentPhase = RoundPhase.FreezeTime;
 
         _mapProfileManager.LoadProfile(Server.MapName, ModuleDirectory);
 
-        // 0.05s: Higienizacao preventiva de compras frame-0 nativas da Valve
+        // 0.05s: Higienizacao preventiva de compras frame-0 nativas da Valve + garantia de nomes pós-halftime
         AddRoundTimer(0.05f, () =>
         {
-            var pList = GetActivePlayers().Where(p => p.IsBot).ToList();
+            var allNow = GetActivePlayers();
+            ApplyFixedTeamBotNames(allNow);
+            var pList = allNow.Where(p => p.IsBot).ToList();
             _economyManager.SanitizeNativePurchasesAndRefund(pList);
         });
 
@@ -1261,6 +2537,8 @@ public partial class CsBotManagerPlugin : BasePlugin
             var ctBots = players.Where(p => p.Team == CsTeam.CounterTerrorist && p.IsBot).ToList();
             var trBots = players.Where(p => p.Team == CsTeam.Terrorist && p.IsBot).ToList();
 
+            _ctController?.SetCurrentRoundId(Math.Max(1, _currentRound));
+            _utilityCoordinator?.SetCurrentRoundId(Math.Max(1, _currentRound));
             // Item 1: Limpa qualquer arma bloqueada comprada no frame-0 e estorna saldo antes da analise
             _economyManager.SanitizeNativePurchasesAndRefund(players.Where(p => p.IsBot).ToList());
 
@@ -1280,80 +2558,109 @@ public partial class CsBotManagerPlugin : BasePlugin
                 _roleManager.SetEnemyBotSpots(enemySetup);
             }
 
+            var (roundsPerHalf, overtimeRoundsPerHalf) = GetMatchFormatSettings();
             int humanLossBonus = humanTeam == CsTeam.CounterTerrorist ? GetLossBonus(_ctLossStreak) : GetLossBonus(_trLossStreak);
-            var buyState = _economyManager.AnalyzeTeamEconomy(teamMembers, _currentRound, humanLossBonus, humanTeam);
+            var buyState = _economyManager.AnalyzeTeamEconomy(teamMembers, _currentRound, humanLossBonus, humanTeam, roundsPerHalf, overtimeRoundsPerHalf);
 
-            if (_roleManager.IsHumanPositionLocked && human != null && !string.IsNullOrEmpty(_roleManager.LockedSectorName))
+            if (_roleManager.IsHumanPositionLocked && human != null && !string.IsNullOrEmpty(_roleManager.LockedSectorName) &&
+                !CsBotManager.Domain.HumanCtPositionPolicy.IsStackOrGambleTactic(_currentPlan.SelectedTactic, _currentPlan.TacticName, out _))
             {
-                _roleManager.ClaimPositionForPlayer(human, _roleManager.LockedSectorName, teamBots, _currentPlan, _mapProfileManager);
+                string claimSector = CsBotManager.Domain.HumanCtPositionPolicy.TryResolveOption(_roleManager.LockedSectorName, out var lockedOpt) && !string.IsNullOrEmpty(lockedOpt.CanonicalSector)
+                    ? lockedOpt.CanonicalSector
+                    : _roleManager.LockedSectorName;
+                _roleManager.ClaimPositionForPlayer(human, claimSector, teamBots, _currentPlan, _mapProfileManager);
             }
 
             var tacticalDecision = _probabilityEngine.DecidePlayForRound(_currentRound, humanTeam, buyState);
-            _currentPlan.PlayTier = tacticalDecision.Tier;
-            _currentPlan.PlayId = tacticalDecision.PlayId;
 
             var iglBot = teamBots.FirstOrDefault(b => b.PawnIsAlive) ?? teamBots.FirstOrDefault();
             string iglName = iglBot?.PlayerName ?? "Capitão IGL";
 
+            // V4.3: Decisão de início de round 100% síncrona e instantânea (< 0.05ms) na Game Thread via TacticalUtilityIglEngine!
+            // TAC-05: sempre gera planos frescos CT e TR (e registra snapshots/economia), mesmo quando Tier3_Cheese for sorteado.
+            int capturedInternalId = (int)capturedRoundRecord.InternalRoundId;
+
+            var ctMembers = players.Where(p => p.Team == CsTeam.CounterTerrorist).ToList();
+            var trMembers = players.Where(p => p.Team == CsTeam.Terrorist).ToList();
+            int roundNum = Math.Max(1, _currentRound);
+            var ctEcon = _economyManager.CapturePreBuySnapshot(ctMembers, roundNum, GetLossBonus(_ctLossStreak), CsTeam.CounterTerrorist,
+                roundsPerHalf: roundsPerHalf, overtimeRoundsPerHalf: overtimeRoundsPerHalf);
+            var trEcon = _economyManager.CapturePreBuySnapshot(trMembers, roundNum, GetLossBonus(_trLossStreak), CsTeam.Terrorist,
+                roundsPerHalf: roundsPerHalf, overtimeRoundsPerHalf: overtimeRoundsPerHalf);
+
+            // T5: Estima a economia adversária estritamente por fatos públicos; o snapshot real é registrado apenas na auditoria offline.
+            var estTrEconForCt = _economyManager.PublicEnemyEstimator.EstimateForRound(CsTeam.Terrorist, roundNum, roundsPerHalf, overtimeRoundsPerHalf);
+            var estCtEconForTr = _economyManager.PublicEnemyEstimator.EstimateForRound(CsTeam.CounterTerrorist, roundNum, roundsPerHalf, overtimeRoundsPerHalf);
+            _economyManager.RecordEnemyEconomyAuditComparison(estTrEconForCt, trEcon);
+            _economyManager.RecordEnemyEconomyAuditComparison(estCtEconForTr, ctEcon);
+
+            var (ctPlan, trPlan) = _iglService.UtilityEngine.DecideRoundPlans(
+                capturedInternalId,
+                roundNum,
+                ctEcon,
+                trEcon,
+                ctBots,
+                trBots,
+                _mapProfileManager,
+                Server.TickCount,
+                estimatedTrEconomyForCt: estTrEconForCt,
+                estimatedCtEconomyForTr: estCtEconForTr);
+
+            var humanSidePlan = (humanTeam == CsTeam.CounterTerrorist) ? ctPlan : trPlan;
+            humanSidePlan.PlayTier = tacticalDecision.Tier;
+            // TAC-06: preserva PlayId real materializado pelo TacticalUtilityIglEngine (nunca sobrescreve por CT_STANDARD_212).
+            if (string.IsNullOrWhiteSpace(humanSidePlan.PlayId))
+            {
+                humanSidePlan.PlayId = tacticalDecision.PlayId;
+            }
+
             if (tacticalDecision.IsCheesePlay)
             {
-                _currentPlan.TacticName = $"[CHEESE] {tacticalDecision.PlayName}";
-                _currentPlan.TacticSummary = tacticalDecision.Description;
-                _currentPlan.RoundTempo = tacticalDecision.SuggestedTempo;
-                _currentPlan.StagingDurationSeconds = tacticalDecision.StagingDuration;
-
-                if (humanTeam == CsTeam.CounterTerrorist)
-                    _ctController?.OnRoundStart(_currentPlan, ctBots);
-                else
-                    _midRoundAdapter?.OnRoundStart(_currentPlan, trBots, human);
-
-                UtilityAndClockCoordinator.PrintTeamChat(humanTeam, iglName, $"🧀 JOGADA CHEESE: {tacticalDecision.PlayName}! {tacticalDecision.Description}");
+                ApplyCheesePlayOverlayToTeamPlan(humanSidePlan, tacticalDecision, capturedInternalId, humanTeam, Server.TickCount);
+                MatchTelemetryLogger.SafePrintToConsole($"[CsBot IGL] JOGADA CHEESE: {tacticalDecision.PlayName} | {tacticalDecision.Description}");
             }
-            else
+
+            _iglService.RecordTeamTacticUsed(CsTeam.CounterTerrorist, ctPlan.TacticName);
+            _iglService.RecordTeamTacticUsed(CsTeam.Terrorist, trPlan.TacticName);
+
+            _currentCtPlan = ctPlan;
+            _currentTrPlan = trPlan;
+            _teamPlanStore.SetSystemPlan(CsTeam.CounterTerrorist, ctPlan);
+            _teamPlanStore.SetSystemPlan(CsTeam.Terrorist, trPlan);
+            _currentPlan = humanSidePlan;
+            _ctPlanRevision++;
+            _trPlanRevision++;
+            _lastPlanChangeTime = Server.CurrentTime;
+            _decisionTraceAudit?.Record(
+                Math.Max(1, roundNum), Server.TickCount, Server.CurrentTime, -1, "CT", false,
+                DecisionTraceStage.DECISION, DecisionTraceSubsystem.IGL,
+                $"igl_ct_r{roundNum}_rev{_ctPlanRevision}",
+                "TacticalUtilityIglEngine", "IGL", "TeamPlanStore",
+                ctPlan.PlayId ?? ctPlan.SelectedTactic ?? "NONE", "PLAN_COMMITTED", ctPlan.TacticName ?? "");
+            _decisionTraceAudit?.Record(
+                Math.Max(1, roundNum), Server.TickCount, Server.CurrentTime, -1, "TR", false,
+                DecisionTraceStage.DECISION, DecisionTraceSubsystem.IGL,
+                $"igl_tr_r{roundNum}_rev{_trPlanRevision}",
+                "TacticalUtilityIglEngine", "IGL", "TeamPlanStore",
+                trPlan.PlayId ?? trPlan.SelectedTactic ?? "NONE", "PLAN_COMMITTED", trPlan.TacticName ?? "");
+            _currentPlan.CurrentPhase = RoundPhase.FreezeTime;
+            _currentTrPlan.CurrentPhase = RoundPhase.FreezeTime;
+            _currentCtPlan.CurrentPhase = RoundPhase.FreezeTime;
+
+            if (_roleManager.IsHumanPositionLocked && human != null && !string.IsNullOrEmpty(_roleManager.LockedSectorName) &&
+                !CsBotManager.Domain.HumanCtPositionPolicy.IsStackOrGambleTactic(_currentPlan.SelectedTactic, _currentPlan.TacticName, out _))
             {
-                // V4.3: Decisão de início de round 100% síncrona e instantânea (< 0.05ms) na Game Thread via TacticalUtilityIglEngine!
-                int capturedInternalId = (int)capturedRoundRecord.InternalRoundId;
-
-                var ctMembers = players.Where(p => p.Team == CsTeam.CounterTerrorist).ToList();
-                var trMembers = players.Where(p => p.Team == CsTeam.Terrorist).ToList();
-                var ctEcon = _economyManager.CapturePreBuySnapshot(ctMembers, Math.Max(1, _currentRound), GetLossBonus(_ctLossStreak), CsTeam.CounterTerrorist);
-                var trEcon = _economyManager.CapturePreBuySnapshot(trMembers, Math.Max(1, _currentRound), GetLossBonus(_trLossStreak), CsTeam.Terrorist);
-
-                var (ctPlan, trPlan) = _iglService.UtilityEngine.DecideRoundPlans(
-                    capturedInternalId,
-                    Math.Max(1, _currentRound),
-                    ctEcon,
-                    trEcon,
-                    ctBots,
-                    trBots,
-                    _mapProfileManager,
-                    Server.TickCount);
-
-                _iglService.RecordTeamTacticUsed(CsTeam.CounterTerrorist, ctPlan.TacticName);
-                _iglService.RecordTeamTacticUsed(CsTeam.Terrorist, trPlan.TacticName);
-
-                _currentCtPlan = ctPlan;
-                _currentTrPlan = trPlan;
-                _currentPlan = (humanTeam == CsTeam.CounterTerrorist) ? ctPlan : trPlan;
-                _ctPlanRevision++;
-                _trPlanRevision++;
-                _lastPlanChangeTime = Server.CurrentTime;
-                _currentPlan.PlayTier = tacticalDecision.Tier;
-                _currentPlan.CurrentPhase = RoundPhase.FreezeTime;
-                _currentTrPlan.CurrentPhase = RoundPhase.FreezeTime;
-                _currentCtPlan.CurrentPhase = RoundPhase.FreezeTime;
-
-                if (_roleManager.IsHumanPositionLocked && human != null && !string.IsNullOrEmpty(_roleManager.LockedSectorName))
-                {
-                    _roleManager.ClaimPositionForPlayer(human, _roleManager.LockedSectorName, teamBots, _currentPlan, _mapProfileManager);
-                }
-
-                _ctController?.OnRoundStart(ctPlan, ctBots);
-                _midRoundAdapter?.OnRoundStart(trPlan, trBots, human);
-
-                Server.PrintToConsole($"[UTILITY_IGL_DECISION] R{Math.Max(1, _currentRound)} | CT={ctPlan.SelectedTactic} ({ctPlan.LatencyMs:F3}ms) | TR={trPlan.SelectedTactic} ({trPlan.LatencyMs:F3}ms)");
-                UtilityAndClockCoordinator.PrintTeamChat(humanTeam, iglName, $"⚡ Tática: {_currentPlan.TacticName} ({_currentPlan.LatencyMs:F2}ms) | {_currentPlan.TacticSummary}");
+                string claimSector = CsBotManager.Domain.HumanCtPositionPolicy.TryResolveOption(_roleManager.LockedSectorName, out var lockedOpt) && !string.IsNullOrEmpty(lockedOpt.CanonicalSector)
+                    ? lockedOpt.CanonicalSector
+                    : _roleManager.LockedSectorName;
+                _roleManager.ClaimPositionForPlayer(human, claimSector, teamBots, _currentPlan, _mapProfileManager);
             }
+
+            _ctController?.OnRoundStart(ctPlan, ctBots);
+            _midRoundAdapter?.OnRoundStart(trPlan, trBots, human);
+
+            Server.PrintToConsole($"[UTILITY_IGL_DECISION] R{Math.Max(1, _currentRound)} | CT={ctPlan.SelectedTactic} ({ctPlan.LatencyMs:F3}ms) | TR={trPlan.SelectedTactic} ({trPlan.LatencyMs:F3}ms)");
+            MatchTelemetryLogger.SafePrintToConsole($"[CsBot IGL] Tática: {_currentPlan.TacticName} ({_currentPlan.LatencyMs:F2}ms) | {_currentPlan.TacticSummary}");
 
             // O-01: Atualiza o cache HTML da HUD a 1Hz (I-03: permanece ativo durante todo o round)
             _hudTimer = AddTimer(1.0f, () =>
@@ -1383,8 +2690,21 @@ public partial class CsBotManagerPlugin : BasePlugin
             }, TimerFlags.REPEAT);
         });
 
-        // 11.0s: Executa compras determinísticas para AMBOS os times (C-05A)
-        _buyTimer = AddTimer(11.0f, () =>
+        // Bloco 3: Executa compras determinísticas e consolidação ANTES do fim de mp_freezetime (respeita ConVar int/float com fallback seguro)
+        float freezeTimeSeconds = 15.0f;
+        try
+        {
+            var fzCv = CounterStrikeSharp.API.Modules.Cvars.ConVar.Find("mp_freezetime");
+            if (fzCv != null)
+            {
+                try { freezeTimeSeconds = fzCv.GetPrimitiveValue<int>(); }
+                catch { freezeTimeSeconds = fzCv.GetPrimitiveValue<float>(); }
+            }
+        }
+        catch { freezeTimeSeconds = 15.0f; }
+        float buyTimerDelay = Math.Clamp(freezeTimeSeconds - 2.2f, 1.0f, 11.0f);
+        float postConsolidateDelay = Math.Clamp((freezeTimeSeconds - buyTimerDelay) * 0.45f, 0.35f, 0.60f);
+        _buyTimer = AddTimer(buyTimerDelay, () =>
         {
             if (_spotTestRunner != null && _spotTestRunner.IsActive) return;
             var players = GetActivePlayers();
@@ -1397,25 +2717,65 @@ public partial class CsBotManagerPlugin : BasePlugin
 
             var ctBots = players.Where(p => p.Team == CsTeam.CounterTerrorist && p.IsBot).ToList();
 
-            // Compra dos aliados
-            _economyManager.ExecuteDeterministicBuys(teamBots, _economyManager.CurrentBuyState, humanTeam, _roleManager, _currentPlan, _locomotionDriver);
+            // Compra dos aliados e inimigos com plano estritamente do respectivo time (respeitando isolamento CsBot vs Valve Elite)
+            var teamBuyPlan = GetIsolatedPlanForTeam(humanTeam);
+            var enemyBuyPlan = GetIsolatedPlanForTeam(enemyTeam);
+            if (IsTeamControlledByCsBot(humanTeam))
+            {
+                var effectiveHumanBuy = _humanRequestedBuyStateByTeam.TryGetValue(humanTeam, out var reqBuy)
+                    ? reqBuy
+                    : _economyManager.CurrentBuyState;
+                _economyManager.ExecuteDeterministicBuys(teamBots, effectiveHumanBuy, humanTeam, _roleManager, teamBuyPlan, _locomotionDriver);
+            }
 
-            // Setup de Double AWP no CT se economia permitir (Módulo 1)
-            _economyManager.TryCoordinateDoubleAwpSetup(ctBots, _roleManager, _currentPlan, humanTeam);
+            if (IsTeamControlledByCsBot(CsTeam.CounterTerrorist))
+            {
+                _economyManager.TryCoordinateDoubleAwpSetup(ctBots, _roleManager, GetIsolatedPlanForTeam(CsTeam.CounterTerrorist), humanTeam);
+            }
 
-            // C-05A: Compra dos inimigos com IA econômica determinística
-            int enemyLossBonus = enemyTeam == CsTeam.CounterTerrorist ? GetLossBonus(_ctLossStreak) : GetLossBonus(_trLossStreak);
-            var enemyMembers = players.Where(p => p.Team == enemyTeam).ToList();
-            var enemyBuyState = _economyManager.AnalyzeTeamEconomy(enemyMembers, _currentRound, enemyLossBonus, enemyTeam);
-            _economyManager.ExecuteDeterministicBuys(enemyBots, enemyBuyState, enemyTeam, _roleManager, _currentPlan, _locomotionDriver);
+            if (IsTeamControlledByCsBot(enemyTeam))
+            {
+                var (enemyRoundsPerHalf, enemyOtRoundsPerHalf) = GetMatchFormatSettings();
+                int enemyLossBonus = enemyTeam == CsTeam.CounterTerrorist ? GetLossBonus(_ctLossStreak) : GetLossBonus(_trLossStreak);
+                var enemyMembers = players.Where(p => p.Team == enemyTeam).ToList();
+                var enemyBuyState = _humanRequestedBuyStateByTeam.TryGetValue(enemyTeam, out var reqEnemyBuy)
+                    ? reqEnemyBuy
+                    : _economyManager.AnalyzeTeamEconomy(enemyMembers, _currentRound, enemyLossBonus, enemyTeam, enemyRoundsPerHalf, enemyOtRoundsPerHalf);
+                _economyManager.ExecuteDeterministicBuys(enemyBots, enemyBuyState, enemyTeam, _roleManager, enemyBuyPlan, _locomotionDriver);
+            }
 
             // V4: consolida snapshots pós-compra independentes por time e registra cabeçalho forense
             // (RawJson CT e TR nunca são cruzados entre times)
-            AddRoundTimer(0.6f, () =>
+            AddRoundTimer(postConsolidateDelay, () =>
             {
                 var postPlayers = GetActivePlayers();
                 var ctPost = _economyManager.ConsolidatePostBuySnapshot(postPlayers.Where(p => p.Team == CsTeam.CounterTerrorist).ToList(), CsTeam.CounterTerrorist);
                 var trPost = _economyManager.ConsolidatePostBuySnapshot(postPlayers.Where(p => p.Team == CsTeam.Terrorist).ToList(), CsTeam.Terrorist);
+
+                string trOrigTactic = _currentTrPlan?.PlayId ?? _currentTrPlan?.SelectedTactic ?? "NONE";
+                bool trDowngrade = false;
+                string trDowngradeReason = "RequirementsMet";
+
+                // Frente B (Ajuste A): reavalia e adapta/substitui plano TR se inventário real pós-compra não atingir os requisitos mínimos.
+                if (_currentTrPlan != null && IsTeamControlledByCsBot(CsTeam.Terrorist))
+                {
+                    var trPostBots = postPlayers.Where(p => p.Team == CsTeam.Terrorist && p.IsBot).ToList();
+                    var postVal = _iglService.UtilityEngine.ValidateOrDowngradeTrPlanPostBuy(
+                        _currentTrPlan, trPost, trPostBots, _mapProfileManager, Server.TickCount);
+                    if (!postVal.RequirementsMet)
+                    {
+                        trDowngrade = true;
+                        trDowngradeReason = postVal.Reason;
+                        _trPlanRevision++;
+                        MatchTelemetryLogger.SafePrintToConsole(
+                            $"[POST_BUY_DOWNGRADE] {postVal.OriginalTacticId} -> {postVal.ActiveTacticId} | {postVal.Reason} | Adaptando para {_currentTrPlan.TacticName}");
+                    }
+                }
+
+                string ctTactic = _currentCtPlan?.PlayId ?? _currentCtPlan?.SelectedTactic ?? "NONE";
+                string trFinalTactic = _currentTrPlan?.PlayId ?? _currentTrPlan?.SelectedTactic ?? "NONE";
+                _economyManager.RecordRoundEconomyAudit(Math.Max(1, _currentRound), ctPost, Server.CurrentTime, _isFreezeTime, ctTactic, ctTactic, false, "CT_OK");
+                _economyManager.RecordRoundEconomyAudit(Math.Max(1, _currentRound), trPost, Server.CurrentTime, _isFreezeTime, trOrigTactic, trFinalTactic, trDowngrade, trDowngradeReason);
 
                 _telemetryLogger?.OnRoundStartV4(
                     capturedRoundRecord,
@@ -1430,7 +2790,7 @@ public partial class CsBotManagerPlugin : BasePlugin
 
             if (human != null && _currentPlan != null)
             {
-                human.PrintToChat($" {ChatColors.Green}[CsBot IGL]{ChatColors.Default} Tática: {ChatColors.Gold}{_currentPlan.TacticName}{ChatColors.Default} | Ritmo: {ChatColors.LightBlue}{_currentPlan.RoundTempo}{ChatColors.Default}!");
+                MatchTelemetryLogger.SafePrintToConsole($"[CsBot IGL] Tática: {_currentPlan.TacticName} | Ritmo: {_currentPlan.RoundTempo}");
             }
 
             // 11.5s: Disciplina da C4 no Freeze Time e Garantia de Arma em Maos (Correcao 3)
@@ -1446,24 +2806,55 @@ public partial class CsBotManagerPlugin : BasePlugin
 
                 var curHuman = curPlayers.FirstOrDefault(p => !p.IsBot);
                 var curTrBots = curPlayers.Where(p => p.Team == CsTeam.Terrorist && p.IsBot).ToList();
+                var preC4 = curTrBots.FirstOrDefault(b => b != null && b.IsValid && b.PawnIsAlive && BotLocomotionDriver.HasC4(b));
+                _freezeTimeAudit?.RecordC4DisciplineObservation(preC4?.Slot ?? -1, "TR", preC4 != null, "BEFORE_ENFORCE", $"isFreeze={_isFreezeTime}", Server.TickCount, Server.CurrentTime, _isFreezeTime);
                 _economyManager.EnforceC4Discipline(curTrBots, curHuman, _roleManager);
+                var postC4 = curTrBots.FirstOrDefault(b => b != null && b.IsValid && b.PawnIsAlive && BotLocomotionDriver.HasC4(b));
+                _freezeTimeAudit?.RecordC4DisciplineObservation(postC4?.Slot ?? -1, "TR", postC4 != null, "AFTER_ENFORCE", $"isFreeze={_isFreezeTime},changed={(preC4?.Slot ?? -1) != (postC4?.Slot ?? -1)}", Server.TickCount, Server.CurrentTime, _isFreezeTime);
             });
         });
 
         return HookResult.Continue;
     }
 
+    private HookResult OnAnnouncePhaseEnd(EventAnnouncePhaseEnd @event, GameEventInfo info)
+    {
+        if (!IsControlledRunnerActive())
+        {
+            SetFreezeTimeState(true);
+            _locomotionDriver?.Arbitrator.ClearPendingIntentsForFreeze(_locomotionDriver?.BotApi);
+        }
+        return HookResult.Continue;
+    }
+
+    private HookResult OnRoundAnnounceMatchStart(EventRoundAnnounceMatchStart @event, GameEventInfo info)
+    {
+        if (!IsControlledRunnerActive() && (IsEngineFreezePeriod() || _isFreezeTime))
+        {
+            SetFreezeTimeState(true);
+            _locomotionDriver?.Arbitrator.ClearPendingIntentsForFreeze(_locomotionDriver?.BotApi);
+        }
+        return HookResult.Continue;
+    }
+
     private HookResult OnRoundFreezeEnd(EventRoundFreezeEnd @event, GameEventInfo info)
     {
+        if (_benchMode == "base_server")
+        {
+            SetFreezeTimeState(false);
+            return HookResult.Continue;
+        }
         if (_spotTestRunner != null && _spotTestRunner.IsActive)
         {
-            _isFreezeTime = false;
+            SetFreezeTimeState(false);
             return HookResult.Continue;
         }
 
         _lifecycle.TryTransitionToActivePhase(Server.TickCount);
-        _isFreezeTime = false;
+        SetFreezeTimeState(false);
+        _isPostRoundRestartDelay = false;
         _roundFreezeEndTime = Server.CurrentTime;
+        _freezeTimeAudit?.OnRoundFreezeEnd(Math.Max(1, _currentRound), Server.TickCount, _roundFreezeEndTime);
         _telemetryLogger?.OnRoundFreezeEnd(_roundFreezeEndTime);
 
         // MARCO 2B.10.3.1 §2 — o PRIMEIRO FreezeEnd canonico consome o RuntimeRoundInstanceId.
@@ -1557,35 +2948,102 @@ public partial class CsBotManagerPlugin : BasePlugin
         var ctBots = players.Where(p => p.Team == CsTeam.CounterTerrorist && p.IsBot).ToList();
         var trBots = players.Where(p => p.Team == CsTeam.Terrorist && p.IsBot).ToList();
 
+        var isolatedCtPlan = GetIsolatedPlanForTeam(CsTeam.CounterTerrorist);
+        var isolatedTrPlan = GetIsolatedPlanForTeam(CsTeam.Terrorist);
+        var humanSidePlan = GetIsolatedPlanForTeam(humanTeam);
+
+        DumpBotProfilesAuditOnce(players);
+        bool controlCt = IsTeamControlledByCsBot(CsTeam.CounterTerrorist);
+        bool controlTr = IsTeamControlledByCsBot(CsTeam.Terrorist);
+
+        if (!IsEngineWarmup())
+        {
+            bool scenarioRunnerActive = _utilityScenarioRunner?.IsActive == true;
+            bool skipTrStart = scenarioRunnerActive || (_integratedLineupVerifier?.IsActive == true && _integratedLineupVerifier.OpposingTeamHeldInSpawn == CsTeam.Terrorist);
+            bool skipCtStart = scenarioRunnerActive || (_integratedLineupVerifier?.IsActive == true && _integratedLineupVerifier.OpposingTeamHeldInSpawn == CsTeam.CounterTerrorist);
+            if (controlTr && !skipTrStart && trBots.Count >= 2) TryStartPositioningV4FullRouteOnFreezeEnd(trBots);
+            if (controlCt && !skipCtStart && ctBots.Count >= 2) TryStartPositioningV4CtFullTeamOnFreezeEnd(ctBots);
+
+            // A04 / V3-T3: Registra dupla Entry + Trader no BuddyEntryAndTradeCoordinator (nunca força humano com C4 como Entry)
+            if (controlTr)
+            {
+                var trHuman = players.FirstOrDefault(p => p.IsValid && !p.IsBot && p.PawnIsAlive && p.Team == CsTeam.Terrorist && !BotLocomotionDriver.HasC4(p));
+                var trEntry = trHuman ?? trBots.FirstOrDefault(b => b.IsValid && b.PawnIsAlive && _roleManager.GetBotRole(b) == BotRole.EntryFragger && !BotLocomotionDriver.HasC4(b))
+                                      ?? trBots.FirstOrDefault(b => b.IsValid && b.PawnIsAlive && !BotLocomotionDriver.HasC4(b));
+                if (trEntry != null)
+                {
+                    var ep = trEntry.PlayerPawn.Value?.AbsOrigin;
+                    var traderCands = trBots
+                        .Where(b => b.IsValid && b.PawnIsAlive && b.Slot != trEntry.Slot)
+                        .Select(b =>
+                        {
+                            var bo = b.PlayerPawn.Value?.AbsOrigin;
+                            float eta = (ep != null && bo != null && NavMeshGraph.Default != null)
+                                ? NavMeshGraph.Default.EstimatePathTravelTimeSeconds(bo.X, bo.Y, bo.Z, ep.X, ep.Y, ep.Z)
+                                : ((ep != null && bo != null) ? (bo - ep).Length() / 215f : 999f);
+                            string wep = b.PlayerPawn.Value?.WeaponServices?.ActiveWeapon.Value?.DesignerName ?? string.Empty;
+                            bool wepReady = ProDuelAndPreAimController.IsFirearmWeapon(wep);
+                            bool objLock = _locomotionDriver.UtilityTaskCoordinator.IsSlotObjectiveOrLeaseLocked(b.Slot, out _);
+                            bool v4Lock = _locomotionDriver.IsV4ControlledSlot?.Invoke(b.Slot) == true;
+                            return (b.Slot, eta, BotLocomotionDriver.HasC4(b), objLock, wepReady, v4Lock);
+                        })
+                        .ToList();
+                    int chosenTrader = BuddyEntryAndTradeCoordinator.SelectEligibleTraderSlot(trEntry.Slot, traderCands);
+                    if (chosenTrader < 0)
+                    {
+                        var fallbackTrader = trBots
+                            .Where(b => b.IsValid && b.PawnIsAlive && b.Slot != trEntry.Slot && !BotLocomotionDriver.HasC4(b))
+                            .OrderBy(b =>
+                            {
+                                var bp = b.PlayerPawn.Value?.AbsOrigin;
+                                return (ep != null && bp != null) ? (bp - ep).Length() : 9999f;
+                            })
+                            .FirstOrDefault();
+                        chosenTrader = fallbackTrader?.Slot ?? -1;
+                    }
+                    if (chosenTrader >= 0)
+                    {
+                        string corr = isolatedTrPlan?.CurrentTargetSite == "B" ? "b_entry" : "a_entry";
+                        _locomotionDriver.BuddyCoordinator.RegisterPair(trEntry.Slot, chosenTrader, corr, Server.CurrentTime);
+                    }
+                }
+            }
+        }
+
         if (isSpectatorMode)
         {
-            // Modo Espectador: TR executa staging/execute ofensivo; CT executa formacao defensiva 2A-1Mid-2B sem rush
-            if (!IsEngineWarmup())
+            if (controlCt && (_positioningV4CtCoordinator == null || !_positioningV4CtCoordinator.IsActive))
             {
-                TryStartPositioningV4FullRouteOnFreezeEnd(trBots);
-                TryStartPositioningV4CtFullTeamOnFreezeEnd(ctBots);
+                _ctController?.OnRoundFreezeEnd(isolatedCtPlan, ctBots);
             }
-            if (_positioningV4CtCoordinator == null || !_positioningV4CtCoordinator.IsActive)
+            if (controlTr)
             {
-                _ctController?.OnRoundFreezeEnd(_currentPlan, ctBots);
+                _midRoundAdapter?.OnRoundFreezeEnd(isolatedTrPlan, trBots, ctBots, null);
+                _pacingController?.OnRoundFreezeEnd(isolatedTrPlan, trBots, ctBots);
             }
-            _midRoundAdapter?.OnRoundFreezeEnd(_currentTrPlan ?? _currentPlan, trBots, ctBots, null);
-            _pacingController?.OnRoundFreezeEnd(_currentTrPlan ?? _currentPlan, trBots, ctBots);
         }
         else
         {
-            // C-01A & C-01B: Despacha posições físicas via NavMesh para aliados E inimigos
-            _pacingController?.OnRoundFreezeEnd(_currentPlan, teamBots, enemyBots);
-            _ctController?.OnRoundFreezeEnd(_currentPlan, ctBots);
-            _midRoundAdapter?.OnRoundFreezeEnd(_currentPlan, trBots, ctBots, human);
-            _intentTracker?.OnRoundFreezeEnd(_currentPlan, human, teamBots);
+            if (controlCt && (_positioningV4CtCoordinator == null || !_positioningV4CtCoordinator.IsActive))
+            {
+                _ctController?.OnRoundFreezeEnd(isolatedCtPlan, ctBots);
+            }
+            if (controlTr)
+            {
+                _midRoundAdapter?.OnRoundFreezeEnd(isolatedTrPlan, trBots, ctBots, human?.Team == CsTeam.Terrorist ? human : null);
+                _pacingController?.OnRoundFreezeEnd(isolatedTrPlan, trBots, ctBots);
+            }
+            if (IsTeamControlledByCsBot(humanTeam))
+            {
+                _intentTracker?.OnRoundFreezeEnd(humanSidePlan, human, teamBots);
+            }
         }
 
         // Clock Sense Tracker
         _clockTimer?.Kill();
         _clockTimer = AddTimer(0.5f, () =>
         {
-            if (_isFreezeTime) return;
+            if (_isFreezeTime || _isGameManuallyPaused) return;
 
             float elapsed = Server.CurrentTime - _roundFreezeEndTime;
             float remaining = Math.Max(0.0f, 115.0f - elapsed);
@@ -1596,12 +3054,12 @@ public partial class CsBotManagerPlugin : BasePlugin
             var currentCtBots = activePlayers.Where(p => p.IsBot && p.Team == CsTeam.CounterTerrorist).ToList();
             var currentTrBots = activePlayers.Where(p => p.IsBot && p.Team == CsTeam.Terrorist).ToList();
 
-            _utilityCoordinator?.UpdateClockSense(remaining, _isBombPlanted, _currentPlan, currentCtBots, currentTrBots);
+            _utilityCoordinator?.UpdateClockSense(remaining, _isBombPlanted, GetIsolatedPlanForTeam(CsTeam.CounterTerrorist), currentCtBots, currentTrBots);
 
             // Snapshot tático a cada ~3.0s durante round ativo
             if ((int)elapsed > 0 && (int)elapsed % 3 == 0 && Math.Abs(elapsed - (int)elapsed) < 0.55f)
             {
-                _telemetryLogger?.RecordPeriodicSnapshot(activePlayers, _currentPlan);
+                _telemetryLogger?.RecordPeriodicSnapshot(activePlayers, GetIsolatedPlanForTeam(humanTeam));
             }
         }, TimerFlags.REPEAT);
 
@@ -1609,13 +3067,205 @@ public partial class CsBotManagerPlugin : BasePlugin
         return HookResult.Continue;
     }
 
+    private bool TrySyncTeamScoresFromEngine(out int ctScore, out int trScore)
+    {
+        ctScore = 0;
+        trScore = 0;
+        try
+        {
+            var teams = Utilities.FindAllEntitiesByDesignerName<CCSTeam>("cs_team_manager");
+            bool gotCt = false;
+            bool gotTr = false;
+            foreach (var team in teams)
+            {
+                if (team == null || !team.IsValid) continue;
+                if (team.TeamNum == 3)
+                {
+                    ctScore = team.Score;
+                    gotCt = true;
+                }
+                else if (team.TeamNum == 2)
+                {
+                    trScore = team.Score;
+                    gotTr = true;
+                }
+            }
+            return gotCt && gotTr;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private void ExportWeaponAuthorityAuditJson(string outputDir = @"E:\CS2_AI_Server\debug_logs")
+    {
+        try
+        {
+            Directory.CreateDirectory(outputDir);
+            var snap = _locomotionDriver?.WeaponAuthorityGate.GetAuditSnapshot();
+            if (snap == null) return;
+            var payload = new
+            {
+                schema = "csbot.weapon_authority_audit.v1",
+                generated_at_utc = DateTime.UtcNow.ToString("O"),
+                data_nature = "REAL",
+                match_id = _v4AuthorityAudit.MatchId,
+                read_only_queries_total = snap.ReadOnlyQueriesTotal,
+                write_attempts_authorized = snap.WriteAttemptsAuthorized,
+                write_attempts_suppressed = snap.WriteAttemptsSuppressed,
+                combat_emergencies_authorized = snap.CombatEmergenciesAuthorized,
+                authorized_by_writer = snap.AuthorizedByWriter,
+                suppressed_by_writer = snap.SuppressedByWriter,
+                recent_suppressions = snap.RecentSuppressions ?? Array.Empty<BotWeaponSuppressionEvent>()
+            };
+            string path = Path.Combine(outputDir, $"weapon_authority_audit_{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
+            File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented));
+        }
+        catch { }
+    }
+
+    internal static string BuildMatchCompletedFlagPayload(string reason, string matchId, int ctScore, int trScore, int officialRounds, string debugMatchFile)
+    {
+        var payload = new
+        {
+            completed_at_utc = DateTime.UtcNow.ToString("O"),
+            reason = reason ?? "UNKNOWN",
+            match_id = matchId ?? string.Empty,
+            ct_score = ctScore,
+            tr_score = trScore,
+            official_rounds = officialRounds,
+            debug_match_file = debugMatchFile ?? string.Empty
+        };
+        return System.Text.Json.JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented);
+    }
+
+    private void FinalizeAutomatedDebugCaptureAndWriteMatchCompletedFlag(string reason, int officialRounds, int ctScore, int trScore)
+    {
+        if (_matchCompletedFlagWritten) return;
+        _debugCaptureAdmissionClosed = true;
+        _matchCompletedFlagWritten = true;
+        _debugLastAdmittedRoundId = officialRounds;
+        _debugLastAdmittedInstanceId = _runtimeRound.LastIssuedInstanceId > 0 ? _runtimeRound.LastIssuedInstanceId : _debugLastAdmittedInstanceId;
+        _runtimeRound.MarkAdmissionClosed(_debugLastAdmittedInstanceId);
+        _openingCanaryGuard.FinalizeAllOpenSessions("CAPTURE_ENDED", Server.TickCount);
+        if (_runtimeRound.ActiveInstanceId > 0)
+        {
+            var activeNeuralUnload = _positioningOneBotCanary.GetActiveLease((int)_runtimeRound.ActiveInstanceId);
+            if (activeNeuralUnload != null)
+            {
+                _positioningOneBotCanary.ReleaseLease(_runId, (int)_runtimeRound.ActiveInstanceId, activeNeuralUnload.BotSlot, Server.TickCount, "PLUGIN_UNLOAD");
+            }
+        }
+        try { _positioningV4Coordinator?.Telemetry?.FlushTraceQueue(TimeSpan.FromSeconds(2)); } catch { }
+        try { _positioningV4CtCoordinator?.Telemetry?.FlushTraceQueue(TimeSpan.FromSeconds(2)); } catch { }
+        try { _lastAuditExportTask.Wait(TimeSpan.FromSeconds(5)); } catch { }
+        try { _runtimeEventAudit.ExportJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _locomotionDriver.PerceptionService.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _locomotionDriver.UtilityLifecycle.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _locomotionDriver.UtilityThrowCoordinator.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _locomotionDriver.UtilityTaskCoordinator.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _locomotionDriver.ProDuelController.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _v4AuthorityAudit.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _economyManager.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _ctController?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { ExportWeaponAuthorityAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try
+        {
+            _freezeTimeAudit?.FinalizeAndRecordRoundSummary(Server.TickCount, Server.CurrentTime, "MATCH_COMPLETED");
+            _freezeTimeAudit?.Flush();
+            _freezeTimeAudit?.ExportSummaryJson();
+            _decisionTraceAudit?.Flush();
+        }
+        catch { }
+        try { if (_microMoveEngine != null) _microMoveEngine.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs", _locomotionDriver.Arbitrator, _microMoveEngine.IsEffectiveEnabled() ? "on" : "off"); } catch { }
+        try { _latencyProfiler.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { _microMoveEngine?.ExportLatencyAuditJson(@"E:\CS2_AI_Server\debug_logs", null, _buildDllSha256, _benchMode); } catch { }
+        string debugFileName = string.Empty;
+        try { debugFileName = Path.GetFileName(_telemetryLogger?.CurrentFilePath ?? string.Empty); } catch { }
+        _telemetryLogger?.CloseCapture(CaptureEndReason.MATCH_COMPLETED, _lifecycle);
+        FlushOpeningRouteSnapshot();
+        EmitRunMarker("RUN_FINISHED", cleanShutdown: true);
+        _openingLifecycleWriter?.Flush(TimeSpan.FromSeconds(2));
+        _diagnosticReplayRejectWriter?.Flush(TimeSpan.FromSeconds(2));
+        _positioningOneBotCanary.FlushLogWriter(TimeSpan.FromSeconds(2));
+        _diagnosticReplay.FlushTraceWriter(TimeSpan.FromSeconds(2));
+        try
+        {
+            string flagJson = BuildMatchCompletedFlagPayload(reason, _v4AuthorityAudit.MatchId, ctScore, trScore, officialRounds, debugFileName);
+            WriteMatchCompletedFlagAtomic(@"E:\CS2_AI_Server\debug_logs\match_completed.flag", flagJson);
+        }
+        catch { }
+        Console.WriteLine($"[CsBotManager] MATCH_COMPLETED_FLAG_WRITTEN reason={reason} match_id={_v4AuthorityAudit.MatchId} score=CT {ctScore} x {trScore} TR rounds={officialRounds} file={debugFileName}");
+    }
+
+    internal static void WriteMatchCompletedFlagAtomic(string flagPath, string payloadJson)
+    {
+        string? dir = Path.GetDirectoryName(flagPath);
+        if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
+        string tmpFlagPath = $"{flagPath}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            byte[] bytes = new System.Text.UTF8Encoding(false).GetBytes(payloadJson);
+            using (var fs = new FileStream(tmpFlagPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                fs.Write(bytes, 0, bytes.Length);
+                fs.Flush(flushToDisk: true);
+            }
+            File.Move(tmpFlagPath, flagPath, overwrite: true);
+        }
+        catch
+        {
+            try { if (File.Exists(tmpFlagPath)) File.Delete(tmpFlagPath); } catch { }
+            throw;
+        }
+    }
+
+    private HookResult OnCsWinPanelMatch(EventCsWinPanelMatch @event, GameEventInfo info)
+    {
+        if (TrySyncTeamScoresFromEngine(out int engCt, out int engTr) && (engCt + engTr) >= (_ctScore + _trScore))
+        {
+            _ctScore = engCt;
+            _trScore = engTr;
+        }
+        int officialRounds = _ctScore + _trScore;
+        string msg = $"[FIM_PARTIDA] Placar Final: CT {_ctScore} x {_trScore} TR | rounds_oficiais={officialRounds}";
+        Console.WriteLine(msg);
+        _telemetryLogger?.LogEvent("FIM_PARTIDA", msg);
+        try { _positioningV4Coordinator?.Telemetry?.FlushTraceQueue(TimeSpan.FromSeconds(2)); } catch { }
+        try { _positioningV4CtCoordinator?.Telemetry?.FlushTraceQueue(TimeSpan.FromSeconds(2)); } catch { }
+        if (_debugTargetRounds > 0 || (_telemetryLogger != null && _telemetryLogger.IsEnabled))
+        {
+            FinalizeAutomatedDebugCaptureAndWriteMatchCompletedFlag("WIN_PANEL_MATCH", officialRounds, _ctScore, _trScore);
+        }
+        return HookResult.Continue;
+    }
+
     private HookResult OnRoundEnd(EventRoundEnd @event, GameEventInfo info)
     {
-        _isFreezeTime = false;
+        if (_benchMode == "base_server")
+        {
+            return HookResult.Continue;
+        }
+        SetFreezeTimeState(false);
+        _isPostRoundRestartDelay = true;
         int endRoundId = Math.Max(1, _ctScore + _trScore + 1);
         int endTick = Server.TickCount;
-        _positioningV4Coordinator?.OnRoundEndOrUnload(endTick, "ROUND_END_CLEANUP");
-        _positioningV4CtCoordinator?.OnRoundEndOrUnload(endTick, "ROUND_END_CLEANUP");
+        ReleaseAllTransientSlotOwners(endTick, "ROUND_END_CLEANUP");
+        var wAuthSnap = _locomotionDriver?.WeaponAuthorityGate.GetAuditSnapshot();
+        var ownSnap = _locomotionDriver?.OwnershipView.GetAuditSummary();
+        if (wAuthSnap != null && ownSnap != null)
+        {
+            string supDetail = string.Empty;
+            if (wAuthSnap.WriteAttemptsSuppressed > 0 && wAuthSnap.SuppressedByWriter.Count > 0)
+            {
+                supDetail = $" sup_writers=[{string.Join(",", wAuthSnap.SuppressedByWriter.Select(kv => $"{kv.Key}:{kv.Value}"))}]";
+            }
+            _telemetryLogger?.LogEvent("AUTH_SUMMARY",
+                $"round={endRoundId} weap_ro_queries={wAuthSnap.ReadOnlyQueriesTotal} weap_auth={wAuthSnap.WriteAttemptsAuthorized} weap_sup={wAuthSnap.WriteAttemptsSuppressed} weap_emerg={wAuthSnap.CombatEmergenciesAuthorized} own_eval={ownSnap.OwnershipEvaluations} own_double={ownSnap.DoubleOwnershipConflictsDetected} own_rel={ownSnap.LifecycleReleasesCount} own_death_rel={ownSnap.DeathImmediateReleasesCount} own_plant_tr_rel={ownSnap.BombPlantedTrReleasesCount} own_binter_rel={ownSnap.BombInteractReleasesCount}{supDetail}");
+        }
+        _v4CtRecentHostileDamageBySlot.Clear();
+        _v4RecentDamageBySlot.Clear();
         if (_runtimeRound.ActiveInstanceId > 0)
         {
             _positioningV3AuthorityCoordinator.CloseAllLeasesOnRoundEnd(
@@ -1623,12 +3273,6 @@ public partial class CsBotManagerPlugin : BasePlugin
             _positioningV3TrAuthorityCoordinator.CloseAllLeasesOnRoundEnd(
                 _runId, _runtimeRound.ActiveInstanceId, endTick, CreateV3TrAuthorityBackend());
         }
-        _openingCanaryGuard.LeaseManager.OnRoundEnd(endRoundId, endTick, lease =>
-        {
-            var bot = Utilities.GetPlayerFromSlot(lease.BotSlot);
-            NativeCcsBotLocomotionBridge.RestoreSnapshot(bot, bot?.PlayerPawn.Value?.Bot, lease.OriginalState);
-        });
-        _openingCanaryGuard.FinalizeActiveSession(endRoundId, "AUTHORITY_RELEASED", endTick);
 
         // MARCO 2B.10.3.1 §3 — RoundEnd distingue instância ADMITIDA de stub sem FreezeEnd.
         // Stub não consome ID canônico, não conta para a captura e não gera amostra.
@@ -1749,8 +3393,43 @@ public partial class CsBotManagerPlugin : BasePlugin
         }
 
         _telemetryLogger?.LogRoundSealed(sealedRec);
+        long _tReExport = _latencyProfiler.BeginSpan();
+        // Frente C/D: despacha gravação/serialização de disco em fila sequencial em background (sem travar a thread principal do servidor).
+        var arbRef = _locomotionDriver.Arbitrator;
+        var mmRef = _microMoveEngine;
+        string mmTag = mmRef != null && mmRef.IsEffectiveEnabled() ? "on" : "off";
+        string shaRef = _buildDllSha256;
+        string modeRef = _benchMode;
+        // Snapshot do resumo de freeze time na thread principal (evita acesso cross-thread a Server.* e corridas com OnRoundStart).
+        try { _freezeTimeAudit?.FinalizeAndRecordRoundSummary(Server.TickCount, Server.CurrentTime, "ROUND_END"); } catch { }
+        lock (_auditExportGate)
+        {
+            var prev = _lastAuditExportTask;
+            _lastAuditExportTask = Task.Run(() =>
+            {
+                try { prev.Wait(TimeSpan.FromSeconds(5)); } catch { }
+                try { _runtimeEventAudit.ExportJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { _locomotionDriver.PerceptionService.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { _locomotionDriver.UtilityLifecycle.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { _locomotionDriver.UtilityThrowCoordinator.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { _locomotionDriver.UtilityTaskCoordinator.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { _locomotionDriver.ProDuelController.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { _v4AuthorityAudit.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { _economyManager.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { _ctController?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { ExportWeaponAuthorityAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { _freezeTimeAudit?.Flush(); _freezeTimeAudit?.ExportSummaryJson(); } catch { }
+                try { _decisionTraceAudit?.Flush(); } catch { }
+                try { mmRef?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs", arbRef, mmTag); } catch { }
+                try { _latencyProfiler.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { mmRef?.ExportLatencyAuditJson(@"E:\CS2_AI_Server\debug_logs", null, shaRef, modeRef); } catch { }
+            });
+        }
+        _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.OnRoundEndAuditExport, _tReExport);
 
         int survivingWinners = activePlayers.Count(p => p.PawnIsAlive && p.Team == winner);
+        int ctSurvivorsEnd = activePlayers.Count(p => p.PawnIsAlive && p.Team == CsTeam.CounterTerrorist);
+        int trSurvivorsEnd = activePlayers.Count(p => p.PawnIsAlive && p.Team == CsTeam.Terrorist);
         string? plantedSiteStr = _currentTrPlan.BombObjectiveState.PlantedSite != BombsiteTarget.None
             ? _currentTrPlan.BombObjectiveState.PlantedSite.ToString()
             : null;
@@ -1758,6 +3437,19 @@ public partial class CsBotManagerPlugin : BasePlugin
             ?? (_currentTrPlan.BombObjectiveState.CommittedSite != BombsiteTarget.None
                 ? _currentTrPlan.BombObjectiveState.CommittedSite.ToString()
                 : (_currentTrPlan.RealTargetSite ?? "None"));
+
+        var (endRoundsPerHalf, endOtRoundsPerHalf) = GetMatchFormatSettings();
+        int endedRoundNum = Math.Max(1, _currentRound);
+        var endFmt = MatchFormatContext.Resolve(endedRoundNum, endRoundsPerHalf, endOtRoundsPerHalf);
+        _economyManager.PublicEnemyEstimator.RecordPublicRoundEnd(new PublicRoundEconomyObservation(
+            RoundNumber: endedRoundNum,
+            Winner: winner,
+            BombPlanted: !string.IsNullOrEmpty(plantedSiteStr),
+            CtSurvivorsCount: ctSurvivorsEnd,
+            TrSurvivorsCount: trSurvivorsEnd,
+            RoundsPerHalf: endRoundsPerHalf,
+            OvertimeRoundsPerHalf: endOtRoundsPerHalf,
+            IsOvertime: endFmt.IsOvertime));
 
         _iglService.RecordRoundResult(
             _currentRound,
@@ -1778,29 +3470,9 @@ public partial class CsBotManagerPlugin : BasePlugin
             _debugRoundsSealed = _runtimeRound.AdmittedEndedCount;
             if (_debugRoundsSealed >= _debugTargetRounds)
             {
-                _debugCaptureAdmissionClosed = true;
-                _debugLastAdmittedRoundId = endRoundId;
-                _debugLastAdmittedInstanceId = _runtimeRound.LastIssuedInstanceId > 0 ? _runtimeRound.LastIssuedInstanceId : _debugLastAdmittedInstanceId;
-                _runtimeRound.MarkAdmissionClosed(_debugLastAdmittedInstanceId);
-                _openingCanaryGuard.FinalizeAllOpenSessions("CAPTURE_ENDED", Server.TickCount);
-                if (_runtimeRound.ActiveInstanceId > 0)
-                {
-                    var activeNeuralUnload = _positioningOneBotCanary.GetActiveLease((int)_runtimeRound.ActiveInstanceId);
-                    if (activeNeuralUnload != null)
-                    {
-                        _positioningOneBotCanary.ReleaseLease(_runId, (int)_runtimeRound.ActiveInstanceId, activeNeuralUnload.BotSlot, Server.TickCount, "PLUGIN_UNLOAD");
-                    }
-                }
-                _telemetryLogger.CloseCapture(CaptureEndReason.MATCH_COMPLETED, _lifecycle);
-                FlushOpeningRouteSnapshot();
-                EmitRunMarker("RUN_FINISHED", cleanShutdown: true);
+                FinalizeAutomatedDebugCaptureAndWriteMatchCompletedFlag("TARGET_ROUNDS_REACHED", endRoundId, _ctScore, _trScore);
                 Console.WriteLine($"[CsBotManager] DEBUG_CAPTURE_ADMISSION_CLOSED target={_debugTargetRounds} sealed_instances={_debugRoundsSealed} last_admitted_instance={_debugLastAdmittedInstanceId} last_admitted_score_round={_debugLastAdmittedRoundId} calibration_samples={_calibrationRecorder.Count} tick={Server.TickCount}");
                 Server.PrintToConsole($"[CsBot Debug] Captura encerrada automaticamente após {_debugRoundsSealed} rounds.");
-                if (!_matchCompletedFlagWritten)
-                {
-                    _matchCompletedFlagWritten = true;
-                    try { File.WriteAllText(@"E:\CS2_AI_Server\debug_logs\match_completed.flag", DateTime.UtcNow.ToString("O")); } catch { }
-                }
             }
         }
         return HookResult.Continue;
@@ -1820,9 +3492,93 @@ public partial class CsBotManagerPlugin : BasePlugin
         _mobilityController?.OnPlayerHurt(@event);
         _combatAdapter?.OnPlayerHurt(@event);
 
+        if (@event.Attacker != null && @event.Attacker.IsValid && @event.Userid != null && @event.Userid.IsValid)
+        {
+            bool isFriendly = @event.Attacker.Slot == @event.Userid.Slot || @event.Attacker.Team == @event.Userid.Team;
+            var attackerPop = ResolveCombatActorPopulation(@event.Attacker);
+            var victimPop = ResolveCombatActorPopulation(@event.Userid);
+            float? hurtDist = TryComputePlayerDistance(@event.Attacker, @event.Userid);
+
+            if (!isFriendly)
+            {
+                _economyManager.PublicEnemyEstimator.RecordObservedWeapon(@event.Attacker.Team, @event.Attacker.Slot, @event.Weapon);
+                _locomotionDriver?.PerceptionService.RecordRecentAttackerDamage(@event.Userid.Slot, @event.Attacker.Slot, Server.CurrentTime);
+                var vOrig = @event.Userid.PlayerPawn.Value?.AbsOrigin;
+                if (vOrig != null)
+                {
+                    var key = (@event.Attacker.Team, @event.Userid.Slot);
+                    var rec = _teamObservedEnemyDamage.GetOrAdd(key, _ => new TeamObservedEnemyDamage());
+                    rec.DamageDealtByTeam += Math.Max(0, @event.DmgHealth);
+                    rec.LastSeenX = vOrig.X;
+                    rec.LastSeenY = vOrig.Y;
+                    rec.LastSeenZ = vOrig.Z;
+                    rec.LastSeenAt = Server.CurrentTime;
+                }
+            }
+
+            string? victimStance = null;
+            float? hurtDeltaZ = null;
+            try
+            {
+                var vPawn = @event.Userid.PlayerPawn.Value;
+                var aPawn = @event.Attacker.PlayerPawn.Value;
+                if (vPawn != null && vPawn.IsValid)
+                    victimStance = (vPawn.Flags & 2u) != 0u ? "Crouching" : "Standing";
+                if (vPawn?.AbsOrigin != null && aPawn?.AbsOrigin != null)
+                    hurtDeltaZ = vPawn.AbsOrigin.Z - aPawn.AbsOrigin.Z;
+            }
+            catch { }
+
+            _locomotionDriver?.ProDuelController.RecordDamageHit(
+                @event.Attacker.Slot, @event.Userid.Slot, @event.DmgHealth, @event.Hitgroup, Server.CurrentTime,
+                weaponName: @event.Weapon, tick: Server.TickCount,
+                attackerPopulation: attackerPop, victimPopulation: victimPop,
+                isFriendlyFire: isFriendly, distanceUnits: hurtDist,
+                targetStance: victimStance, targetDeltaZ: hurtDeltaZ);
+        }
+
         if (@event.Userid != null && @event.Userid.IsValid && @event.Userid.IsBot)
         {
+            var hurtAttacker = @event.Attacker;
+            bool isSameTeamFriendly = hurtAttacker != null && hurtAttacker.IsValid &&
+                                      (hurtAttacker.Slot == @event.Userid.Slot || hurtAttacker.Team == @event.Userid.Team);
+            if (!isSameTeamFriendly)
+            {
+                var attackerOrigin = (hurtAttacker != null && hurtAttacker.IsValid)
+                    ? hurtAttacker.PlayerPawn.Value?.AbsOrigin
+                    : null;
+                _locomotionDriver?.NotifyCombatDamage(
+                    @event.Userid.Slot,
+                    attackerOrigin?.X,
+                    attackerOrigin?.Y,
+                    attackerOrigin?.Z,
+                    Server.CurrentTime);
+                _v4RecentDamageBySlot[@event.Userid.Slot] = (Server.TickCount, Server.CurrentTime, @event.DmgHealth);
+            }
+
             _locomotionDriver?.CheckGrenadeHurtWatchdog(@event.Userid);
+            if (_midRoundAdapter != null)
+            {
+                var vPos = @event.Userid.PlayerPawn.Value?.AbsOrigin;
+                string cornerSector = "unknown";
+                if (vPos != null && _mapProfileManager?.CurrentProfile?.Spots is { Count: > 0 } spots)
+                {
+                    float bestSq = float.MaxValue;
+                    for (int si = 0; si < spots.Count; si++)
+                    {
+                        var sp = spots[si];
+                        float dx = sp.X - vPos.X;
+                        float dy = sp.Y - vPos.Y;
+                        float dSq = dx * dx + dy * dy;
+                        if (dSq < bestSq)
+                        {
+                            bestSq = dSq;
+                            cornerSector = sp.Sector;
+                        }
+                    }
+                }
+                _midRoundAdapter.CornerTracker.NotifyDamageAtCorner(@event.Userid.Slot, cornerSector, Server.CurrentTime);
+            }
             string hurtWeapon = @event.Weapon ?? string.Empty;
             bool isHostileUtil = hurtWeapon.Contains("hegrenade", StringComparison.OrdinalIgnoreCase)
                 || hurtWeapon.Contains("inferno", StringComparison.OrdinalIgnoreCase)
@@ -1834,10 +3590,23 @@ public partial class CsBotManagerPlugin : BasePlugin
             _lastDamageTimeBySlot[@event.Userid.Slot] = Server.CurrentTime;
             _lastDamageTickBySlot[@event.Userid.Slot] = hurtTick;
             _v4HurtSlotsThisRound.Add(@event.Userid.Slot);
-            _v4CtHurtSlotsThisRound.Add(@event.Userid.Slot);
+            bool isHostileDamage = (@event.Attacker != null && @event.Attacker.IsValid &&
+                                    @event.Attacker.Team != @event.Userid.Team && @event.DmgHealth > 0) ||
+                                   (isHostileUtil && @event.DmgHealth > 0 &&
+                                    (@event.Attacker == null || !@event.Attacker.IsValid || @event.Attacker.Team != @event.Userid.Team));
+            if (isHostileDamage)
+            {
+                _v4CtRecentHostileDamageBySlot[@event.Userid.Slot] = Server.CurrentTime;
+            }
             if (isHostileUtil)
             {
                 _lastHostileUtilityTickBySlot[@event.Userid.Slot] = hurtTick;
+                if (hurtWeapon.Contains("hegrenade", StringComparison.OrdinalIgnoreCase) &&
+                    @event.Attacker != null && @event.Attacker.IsValid &&
+                    @event.Attacker.Team != @event.Userid.Team)
+                {
+                    _locomotionDriver?.UtilityTaskCoordinator.RecordHeDamageObserved(@event.Attacker.Slot, @event.DmgHealth, Server.CurrentTime);
+                }
             }
             bool wasActiveCanary = _openingCanaryGuard.IsSlotActiveCanary(hurtRoundId, @event.Userid.Slot);
             _openingCanaryGuard.NotifyPlayerDamage(hurtRoundId, @event.Userid.Slot, hurtTick, isHostileUtil);
@@ -1859,10 +3628,25 @@ public partial class CsBotManagerPlugin : BasePlugin
                 var attackerPos = attackerPawn.AbsOrigin;
                 dist = (victimPawn.AbsOrigin - attackerPos).Length();
 
-                if (!_lastHurtThreatAlertTime.TryGetValue(attacker.Slot, out float lastAlert) || (Server.CurrentTime - lastAlert) >= 1.0f)
+                // Item 03/04: Registra apenas pista auditiva para a vítima e aliados no alcance do tiro,
+                // sem revelar posição exata através da parede nem dar Teleport de yaw.
+                if (victim.Team != attacker.Team)
                 {
-                    _lastHurtThreatAlertTime[attacker.Slot] = Server.CurrentTime;
-                    _locomotionDriver?.AlertNearbyTeammatesOfThreat(attackerPos, victim.Slot, victim.Team, 950f);
+                    var attackerCp = _mapProfileManager.FindChokepointAt(attackerPos.X, attackerPos.Y, attackerPos.Z);
+                    string sectorId = attackerCp?.Id ?? "Desconhecido";
+                    var listeners = players
+                        .Where(p => p != null && p.IsValid && p.PawnIsAlive && p.PlayerPawn.Value?.AbsOrigin != null)
+                        .Select(p => (p.Slot, p.Team, new GroundOrigin(p.PlayerPawn.Value!.AbsOrigin!.X, p.PlayerPawn.Value.AbsOrigin.Y, p.PlayerPawn.Value.AbsOrigin.Z)));
+                    _locomotionDriver?.PerceptionService.RecordSoundForEligibleListeners(
+                        attacker.Slot,
+                        attacker.Team,
+                        new GroundOrigin(attackerPos.X, attackerPos.Y, attackerPos.Z),
+                        sectorId,
+                        AudioCueKind.DamageHeard,
+                        PerceptionAndIntelService.LoudFireAudibleRangeUnits,
+                        Server.CurrentTime,
+                        listeners,
+                        ttlSeconds: 3.0f);
                 }
             }
             _telemetryLogger?.LogCombatV4(attacker, victim, @event.Weapon ?? "arma", @event.DmgHealth, @event.Health, dist, @event.DmgArmor);
@@ -1878,41 +3662,246 @@ public partial class CsBotManagerPlugin : BasePlugin
         var humanTeam = human?.Team ?? CsTeam.CounterTerrorist;
         var teamBots = players.Where(p => p.Team == humanTeam && p.IsBot).ToList();
 
-        _midRoundAdapter?.HandlePlayerDeath(@event, _currentPlan, teamBots);
-        _calloutSystem?.HandlePlayerDeath(@event, _currentPlan);
+        _midRoundAdapter?.HandlePlayerDeath(@event, GetIsolatedPlanForTeam(CsTeam.Terrorist), teamBots);
+        _calloutSystem?.HandlePlayerDeath(@event, GetIsolatedPlanForTeam(humanTeam));
 
         var victim = @event.Userid;
         var killer = @event.Attacker;
 
-        // PONTO 6: Trade Kill e Alerta de Ameaça Imediata para aliados próximos (< 1100u do killer ou < 950u da vítima)
-        if (victim != null && killer != null && killer.IsValid && killer.PlayerPawn.Value?.AbsOrigin != null)
+        // AUTH-05: Libera ownership exclusivo (V4 TR, V4 CT, OpeningCanary) imediatamente na morte, antes da reatribuição de utilitária.
+        if (victim != null && victim.IsValid)
         {
-            var victimPos = victim.PlayerPawn.Value?.AbsOrigin;
-            _locomotionDriver?.AlertNearbyTeammatesOfThreat(killer.PlayerPawn.Value.AbsOrigin, victim.Slot, victim.Team, 1100f, victimPos, 950f);
+            ReleaseSlotOwnerOnDeath(victim.Slot, Server.TickCount);
         }
 
+        // Item 03 + A04 + V3-T4: Trade Kill legítimo usando apenas contato visual congelado da vítima/trader (NUNCA assassino oculto!),
+        // validando ETA navegável, nível vertical, arma pronta, C4, objetivo e cegueira.
+        if (victim != null)
+        {
+            _teamObservedEnemyDamage.TryRemove((CsTeam.CounterTerrorist, victim.Slot), out _);
+            _teamObservedEnemyDamage.TryRemove((CsTeam.Terrorist, victim.Slot), out _);
+            float deathNow = Server.CurrentTime;
+            var buddyPair = _locomotionDriver?.BuddyCoordinator.GetPairForEntry(victim.Slot);
+            if (_locomotionDriver != null && buddyPair != null)
+            {
+                var lastSeenByVictim = _locomotionDriver.PerceptionService.GetMostRecentVisualContactByObserver(victim.Slot, 1.5f, deathNow);
+                var traderBot = Utilities.GetPlayerFromSlot(buddyPair.TradeBuddySlot);
+                var vOrg = victim.PlayerPawn.Value?.AbsOrigin;
+                var tPawn = traderBot?.PlayerPawn.Value;
+                var tOrg = tPawn?.AbsOrigin;
+                if (traderBot != null && traderBot.IsValid && traderBot.PawnIsAlive && vOrg != null && tOrg != null)
+                {
+                    var lastSeenByTrader = _locomotionDriver.PerceptionService.GetMostRecentVisualContactByObserver(traderBot.Slot, 1.0f, deathNow);
+                    var legitTarget = lastSeenByTrader ?? lastSeenByVictim;
+                    double? navDist = NavMeshGraph.Default?.GetNavDistance(tOrg.X, tOrg.Y, tOrg.Z, vOrg.X, vOrg.Y, vOrg.Z);
+                    string traderWep = tPawn?.WeaponServices?.ActiveWeapon.Value?.DesignerName ?? string.Empty;
+                    bool wepReady = ProDuelAndPreAimController.IsFirearmWeapon(traderWep);
+                    bool objLock = _locomotionDriver.UtilityTaskCoordinator.IsSlotObjectiveOrLeaseLocked(traderBot.Slot, out _);
+                    float flashDur = 0f;
+                    try { flashDur = tPawn?.FlashDuration ?? 0f; } catch { }
+                    bool blinded = _locomotionDriver.PerceptionService.IsObserverBlind(traderBot.Slot, flashDur, deathNow);
+
+                    _locomotionDriver.BuddyCoordinator.TryOpenVerifiedTradeWindow(new TradeOpportunityInput(
+                        FallenEntrySlot: victim.Slot,
+                        CandidateTraderSlot: traderBot.Slot,
+                        EntryX: vOrg.X, EntryY: vOrg.Y, EntryZ: vOrg.Z,
+                        TraderX: tOrg.X, TraderY: tOrg.Y, TraderZ: tOrg.Z,
+                        NavPathDistanceToTradePointUnits: navDist.HasValue ? (float)navDist.Value : null,
+                        TargetX: legitTarget?.TargetGround.X,
+                        TargetY: legitTarget?.TargetGround.Y,
+                        TargetZ: legitTarget?.TargetGround.Z,
+                        HasLegitimateTargetIntel: legitTarget.HasValue,
+                        HasVerifiableSightlineOrOpening: lastSeenByTrader.HasValue,
+                        TraderWeaponReady: wepReady,
+                        TraderCarryingC4: BotLocomotionDriver.HasC4(traderBot),
+                        TraderObjectiveLocked: objLock,
+                        TraderBlinded: blinded,
+                        WeaponReadyDelaySeconds: wepReady ? 0.12f : 0.75f,
+                        ElapsedSinceEntryDeathSeconds: 0f), deathNow, out _);
+                }
+                if (!victim.IsBot)
+                {
+                    _locomotionDriver.BuddyCoordinator.UnregisterPairForEntry(victim.Slot);
+                }
+            }
+            if (killer != null && killer.IsValid)
+            {
+                bool isFriendlyKill = killer.Slot == victim.Slot || killer.Team == victim.Team;
+                if (!isFriendlyKill)
+                {
+                    _economyManager.PublicEnemyEstimator.RecordObservedWeapon(killer.Team, killer.Slot, @event.Weapon);
+                    _locomotionDriver?.BuddyCoordinator.RecordTradeKillConverted(killer.Slot, deathNow);
+                }
+                _locomotionDriver?.ProDuelController.RecordDeathOutcome(
+                    killer.Slot, victim.Slot, Server.CurrentTime,
+                    weaponName: @event.Weapon, isHeadshot: @event.Headshot, tick: Server.TickCount,
+                    killerPopulation: ResolveCombatActorPopulation(killer),
+                    victimPopulation: ResolveCombatActorPopulation(victim),
+                    isFriendlyFire: isFriendlyKill,
+                    distanceUnits: TryComputePlayerDistance(killer, victim),
+                    penetrated: @event.Penetrated);
+            }
+            // V3-T1: Se o humano CT morreu, rebalanceia bots CT vivos para evitar abandono de bombsite crítico
+            if (!victim.IsBot && victim.Team == CsTeam.CounterTerrorist && IsTeamControlledByCsBot(CsTeam.CounterTerrorist))
+            {
+                var aliveCtBots = Utilities.GetPlayers()
+                    .Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive && p.Team == CsTeam.CounterTerrorist)
+                    .ToList();
+                var ctPlan = GetIsolatedPlanForTeam(CsTeam.CounterTerrorist);
+                if (ctPlan != null && aliveCtBots.Count > 0)
+                {
+                    TacticalOrderMaterializer.MaterializeCt212Orders(ctPlan, aliveCtBots, _mapProfileManager, _telemetryLogger, null, null);
+                }
+            }
+            _locomotionDriver?.ProDuelController.InvalidatePendingSniperRetreat(victim.Slot, "PlayerDied");
+            _retakeAndDefuseBrain?.SmokeCoverage.RecordSmokerDied(victim.Slot, deathNow);
+            _locomotionDriver?.CancelPendingUtilityForSlot(victim.Slot, "ThrowerDied");
+            if (_locomotionDriver != null && _locomotionDriver.PlayScheduler.TryPeekPending(victim.Slot, out var pendingAssign) && pendingAssign != null)
+            {
+                var mapName = _mapProfileManager?.CurrentProfile?.MapName ?? "de_mirage";
+                int def = UtilityLineupTaskCoordinator.ResolveDefIndex(pendingAssign.UtilityKind, pendingAssign.Team);
+                var candidateDiags = new List<DeathReassignmentCandidateDiag>();
+                CCSPlayerController? bestSubBot = null;
+                UtilityLineupEntry? bestSubLineup = null;
+                float bestSubScore = float.MinValue;
+
+                var sameTeamAlive = players
+                    .Where(p => p.IsValid && p.IsBot && p.PawnIsAlive && p.Team == pendingAssign.Team && p.Slot != victim.Slot)
+                    .ToList();
+
+                foreach (var p in sameTeamAlive)
+                {
+                    var rPos = p.PlayerPawn.Value?.AbsOrigin;
+                    bool hasInv = BotLocomotionDriver.HasUtilityDefIndexInInventory(p, def);
+                    bool isC4 = p.Team == CsTeam.Terrorist && BotLocomotionDriver.HasC4(p);
+                    bool enemyVis = p.PlayerPawn.Value?.Bot?.IsEnemyVisible ?? false;
+                    bool isActive = _locomotionDriver.UtilityTaskCoordinator.IsSlotActive(p.Slot);
+                    bool isLocked = _locomotionDriver.UtilityTaskCoordinator.IsSlotObjectiveOrLeaseLocked(p.Slot, out var lockR);
+
+                    if (rPos == null)
+                    {
+                        candidateDiags.Add(new DeathReassignmentCandidateDiag(p.Slot, p.PlayerName ?? "", hasInv, isC4, enemyVis, isLocked, isActive, null, false, "NO_ORIGIN", "AbsOriginNull"));
+                        continue;
+                    }
+
+                    var lineup = _locomotionDriver.LineupCatalog.FindBestLineup(
+                        mapName, pendingAssign.Team, pendingAssign.UtilityKind, ResolvedSite.Unknown, pendingAssign.TargetSectorId,
+                        rPos.X, rPos.Y, rPos.Z, maxOriginDistance: 1400f);
+                    if (lineup == null)
+                    {
+                        candidateDiags.Add(new DeathReassignmentCandidateDiag(p.Slot, p.PlayerName ?? "", hasInv, isC4, enemyVis, isLocked, isActive, null, false, "NO_LINEUP_IN_RANGE", $"sector={pendingAssign.TargetSectorId},kind={pendingAssign.UtilityKind}"));
+                        continue;
+                    }
+
+                    var ctx = _locomotionDriver.UtilityTaskCoordinator.GetBotTacticalContext?.Invoke(p.Slot) ?? ("", false, false);
+                    bool canWriteWeapon = _locomotionDriver.CanExternalWriterModifyWeapon(p.Slot, "UTILITY_TASK_COORDINATOR", false);
+                    var cand = new UtilityCandidateContext(
+                        p.Slot, p.PlayerName ?? "", p.Team, p.PawnIsAlive, enemyVis,
+                        IsTeamControlledByCsBot(p.Team), hasInv, isC4, isActive, canWriteWeapon,
+                        isLocked, lockR, rPos.X, rPos.Y, rPos.Z, 0f, 0f, 0f,
+                        ctx.AssignedSite, ctx.IsAnchor, ctx.IsEntry, false);
+                    var play = new UtilityPlayContext(
+                        pendingAssign.UtilityKind, def, lineup.LineupId, lineup.TargetSectorId,
+                        MapSiteResolver.ResolveSiteCodeOnly(lineup.TargetSite),
+                        lineup.ThrowOriginX, lineup.ThrowOriginY, lineup.ThrowOriginZ,
+                        PlayDeadlineSeconds: 12.0f, RoundTimeRemaining: _locomotionDriver.RoundTimeRemaining,
+                        IsRetakeOnPlantedSite: _isBombPlanted && p.Team == CsTeam.CounterTerrorist,
+                        AllowCrossSitePull: false, IsSectorAlreadyCovered: false, IsLineupOnCooldown: false,
+                        HasValidGeometricTarget: true, FlashSafetyApproved: true, FlashSafetyReason: "PENDING_GATE");
+                    var v = UtilityViabilityEvaluator.Evaluate(cand, play, _locomotionDriver.UtilityTaskCoordinator.NavDistanceProvider);
+                    candidateDiags.Add(new DeathReassignmentCandidateDiag(
+                        p.Slot, p.PlayerName ?? "", hasInv, isC4, enemyVis, isLocked, isActive,
+                        v.EstimatedEtaSeconds, v.IsViable, v.ReasonCode, v.Detail));
+
+                    if (v.IsViable && v.PriorityScore > bestSubScore)
+                    {
+                        bestSubScore = v.PriorityScore;
+                        bestSubBot = p;
+                        bestSubLineup = lineup;
+                    }
+                }
+
+                var reassigned = _locomotionDriver.PlayScheduler.OnThrowerDiedAndReassign(
+                    victim.Slot,
+                    _locomotionDriver.UtilityLifecycle,
+                    (_, _) => bestSubBot?.Slot,
+                    Server.CurrentTime);
+
+                bool enqueued = false;
+                string outcomeReason;
+                if (reassigned != null && bestSubLineup != null)
+                {
+                    _locomotionDriver.UtilityLifecycle.CancelReservation(reassigned.ReservationId, "HandedOffToTaskCoordinator");
+                    enqueued = _locomotionDriver.UtilityTaskCoordinator.TryEnqueueLineupTask(
+                        reassigned.ThrowerSlot, bestSubLineup, "DeathReassignment", out _, out var rCat, out var rDet,
+                        ignoreSectorCooldown: true);
+                    outcomeReason = enqueued ? "REASSIGN_ENQUEUED" : $"ENQUEUE_FAILED:{rCat}:{rDet}";
+                }
+                else
+                {
+                    outcomeReason = bestSubBot == null ? "NO_VIABLE_SUBSTITUTE" : "RESERVATION_CLAIM_FAILED";
+                    // T04: Publica MissingCoverage imediatamente para adaptação sem esperar indefinidamente
+                    if (outcomeReason == "NO_VIABLE_SUBSTITUTE")
+                    {
+                        _pacingController?.NotifyMissingCoverage(
+                            pendingAssign.TargetSectorId,
+                            pendingAssign.UtilityKind,
+                            outcomeReason,
+                            Server.CurrentTime,
+                            Math.Max(1, _currentRound));
+                    }
+                }
+
+                _locomotionDriver.UtilityTaskCoordinator.RecordReassignmentAttempt(new DeathReassignmentAuditRecord(
+                    MathF.Round(Server.CurrentTime, 3),
+                    Math.Max(1, _currentRound),
+                    victim.Slot,
+                    victim.PlayerName ?? $"Slot{victim.Slot}",
+                    pendingAssign.Team == CsTeam.CounterTerrorist ? "CT" : "TR",
+                    pendingAssign.UtilityKind,
+                    pendingAssign.TargetSectorId,
+                    pendingAssign.ReservationId,
+                    reassigned?.ThrowerSlot,
+                    bestSubLineup?.LineupId ?? string.Empty,
+                    enqueued,
+                    outcomeReason,
+                    candidateDiags));
+                string candsDiag = string.Join(";", candidateDiags.Select(c => $"{c.Slot}:{c.ReasonCode}(inv={c.HasInventory},vis={c.IsEnemyVisible},lock={c.IsObjectiveLocked})"));
+                LastDeathReassignDiag = $"victim={victim.Slot} reassigned={(reassigned?.ThrowerSlot.ToString() ?? "null")} enq={enqueued} detail={outcomeReason} cands=[{candsDiag}]";
+            }
+            else if (_locomotionDriver != null)
+            {
+                LastDeathReassignDiag = $"victim={victim.Slot} reassigned=null";
+            }
+            _locomotionDriver?.AlertTeammateTradeLegitimately(victim, _mapProfileManager, _ctPlanRevision + _trPlanRevision);
+        }
+
+        var trPlanIsolated = GetIsolatedPlanForTeam(CsTeam.Terrorist);
         var allTrBots = players.Where(p => p.Team == CsTeam.Terrorist && p.IsBot).ToList();
         if (victim != null && victim.Team == CsTeam.Terrorist)
         {
-            _trPivotController?.CheckBrickWallOnEntryDeath(victim, killer, _currentPlan, allTrBots);
+            _trPivotController?.CheckBrickWallOnEntryDeath(victim, killer, trPlanIsolated, allTrBots);
         }
         else if (killer != null && killer.Team == CsTeam.Terrorist && victim != null)
         {
-            _trPivotController?.CheckLurkerSiteClearance(killer, victim, _currentPlan, allTrBots);
-            _trPivotController?.CheckMidRoundExploitPick(killer, victim, _currentPlan, allTrBots);
+            _trPivotController?.CheckLurkerSiteClearance(killer, victim, trPlanIsolated, allTrBots);
+            _trPivotController?.CheckMidRoundExploitPick(killer, victim, trPlanIsolated, allTrBots);
         }
 
         if (victim != null && killer != null && victim.IsValid && killer.IsValid && AdmitEvent("EventPlayerDeath", $"{killer.PlayerName} -> {victim.PlayerName}"))
         {
-            string sector = MirageSectorClassifier.ClassifyPlayer(victim).SectorName;
+            string sector = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.ClassifyPlayer(victim).SectorName;
             if (victim.Team == CsTeam.CounterTerrorist)
             {
                 if (_firstCtDeathSectorInRound == "None")
                 {
-                    if (sector.Contains("Meio", StringComparison.OrdinalIgnoreCase) || sector.Contains("Janela", StringComparison.OrdinalIgnoreCase) || sector.Contains("Conector", StringComparison.OrdinalIgnoreCase))
+                    var deathSiteRes = MapSiteResolver.Resolve(sector, _mapProfileManager).Site;
+                    if (deathSiteRes == ResolvedSite.Mid)
                         _firstCtDeathSectorInRound = "Mid";
-                    else if (sector.Contains("B", StringComparison.OrdinalIgnoreCase) || sector.Contains("Tapete", StringComparison.OrdinalIgnoreCase) || sector.Contains("Mercado", StringComparison.OrdinalIgnoreCase))
+                    else if (deathSiteRes == ResolvedSite.B)
                         _firstCtDeathSectorInRound = "B";
+                    else if (deathSiteRes == ResolvedSite.A)
+                        _firstCtDeathSectorInRound = "A";
                     else
                         _firstCtDeathSectorInRound = "A";
                 }
@@ -1939,11 +3928,67 @@ public partial class CsBotManagerPlugin : BasePlugin
     private HookResult OnWeaponFire(EventWeaponFire @event, GameEventInfo info)
     {
         _calloutSystem?.HandleWeaponFire(@event);
+        if (@event.Userid != null && @event.Userid.IsValid)
+        {
+            bool isFirearm = ProDuelAndPreAimController.IsFirearmWeapon(@event.Weapon);
+            if (!@event.Userid.IsBot && isFirearm)
+            {
+                _locomotionDriver?.BuddyCoordinator.RecordHumanFirearmShot(@event.Userid.Slot, Server.CurrentTime);
+            }
+            if (@event.Userid.IsBot && isFirearm)
+            {
+                _locomotionDriver?.OnBotFirearmShot(@event.Userid.Slot, Server.CurrentTime);
+            }
+            _economyManager.PublicEnemyEstimator.RecordObservedWeapon(@event.Userid.Team, @event.Userid.Slot, @event.Weapon);
+            var pawn = @event.Userid.PlayerPawn.Value;
+            var vel = pawn?.AbsVelocity;
+            bool speedValid = vel != null;
+            float speed2D = vel != null ? MathF.Sqrt(vel.X * vel.X + vel.Y * vel.Y) : 0f;
+            float now = Server.CurrentTime;
+            var bot = @event.Userid.IsBot ? pawn?.Bot : null;
+            bool extLookAt = bot != null && bot.LookAtSpotDuration > 0f && (now - bot.LookAtSpotTimestamp) <= bot.LookAtSpotDuration;
+            _locomotionDriver.ProDuelController.RecordShotFired(
+                @event.Userid.Slot, speed2D, now, externalLookAtActive: extLookAt,
+                weaponName: @event.Weapon, tick: Server.TickCount,
+                actorPopulation: ResolveCombatActorPopulation(@event.Userid),
+                speedValid: speedValid);
+        }
         return HookResult.Continue;
+    }
+
+    internal static void ApplyCheesePlayOverlayToTeamPlan(
+        TacticalPlan teamPlan,
+        TacticalPlayDecision cheeseDecision,
+        int internalRoundId,
+        CsTeam team,
+        int currentTick)
+    {
+        string sideTag = team == CsTeam.CounterTerrorist ? "CT" : "TR";
+        string tacticName = $"[CHEESE] {cheeseDecision.PlayName}";
+        string decisionId = $"R{internalRoundId}_{sideTag}_CHEESE_{cheeseDecision.PlayId}_{Guid.NewGuid().ToString("N")[..6]}";
+        // TAC-05: preserva SelectedTactic canônico e BombObjectiveState (ex.: fake/real TR); atualiza apenas metadados do overlay Cheese.
+        teamPlan.DecisionId = decisionId;
+        teamPlan.PlayTier = cheeseDecision.Tier;
+        teamPlan.PlayId = cheeseDecision.PlayId;
+        teamPlan.TacticName = tacticName;
+        teamPlan.InitialTactic = tacticName;
+        teamPlan.CurrentTactic = tacticName;
+        teamPlan.TacticSummary = cheeseDecision.Description;
+        teamPlan.RoundTempo = cheeseDecision.SuggestedTempo;
+        teamPlan.StagingDurationSeconds = cheeseDecision.StagingDuration;
+        teamPlan.TacticRevision = 1;
+        teamPlan.ChangedAtTick = currentTick;
+        teamPlan.ChangeReason = "Initial cheese round overlay";
+        teamPlan.TriggeringEvent = "RoundStart_Cheese";
     }
 
     private HookResult OnBombPlanted(EventBombPlanted @event, GameEventInfo info)
     {
+        _runtimeEventAudit.Record(
+            "EventBombPlanted",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Site", true, @event.Site.ToString()),
+            ("C4", true, @event.C4.ToString()));
         _isBombPlanted = true;
 
         var players = GetActivePlayers();
@@ -1954,27 +3999,71 @@ public partial class CsBotManagerPlugin : BasePlugin
         Vector? bombPos = null;
         var plantedEntities = Utilities.FindAllEntitiesByDesignerName<CPlantedC4>("planted_c4");
         var c4 = plantedEntities.FirstOrDefault();
+        int bombEntityId = 0;
         if (c4 != null && c4.IsValid && c4.AbsOrigin != null)
         {
             bombPos = c4.AbsOrigin;
+            bombEntityId = (int)c4.Index;
         }
 
         _telemetryLogger?.LogEvent("BOMBA", "C4 plantada no bombsite!");
 
-        // Bloco 3 / F-005: Executa HandleBombPlanted para definir se o time entrou em SAVE TÁTICO antes de notificar o locomotionDriver
-        _midRoundAdapter?.HandleBombPlanted(@event, _currentPlan, ctBots, trBots);
-        _locomotionDriver.NotifyBombState(true, bombPos, _currentPlan.IsTacticalSaveActive, ctBots);
+        // AUTH-01 + AUTH-05: C4 plantada preempta PositioningV4 CT e TR de forma simétrica antes de NotifyBombState.
+        if (_positioningV4Coordinator != null && _positioningV4Coordinator.IsActive)
+        {
+            var trPlan = _positioningV4Coordinator.ActivePlan;
+            int trTick = Server.TickCount;
+            _positioningV4Coordinator.CancelAndRestoreUtilityAi("BOMB_PLANTED", trTick);
+            if (trPlan != null)
+            {
+                _locomotionDriver.OwnershipView.RecordBombPlantedTrRelease();
+                RestoreV4PairToUtilityAi(trPlan.SlotA, trPlan.SlotB, trPlan.RoundId, trTick, "BOMB_PLANTED");
+            }
+        }
+        if (_positioningV4CtCoordinator != null && _positioningV4CtCoordinator.IsActive)
+        {
+            var ctPlanId = _positioningV4CtCoordinator.ActivePlan?.CtTeamPlanId;
+            int roundId = _positioningV4CtCoordinator.ActivePlan?.RoundId ?? Math.Max(1, _ctScore + _trScore + 1);
+            var ctSlots = _positioningV4CtCoordinator.ActivePlan?.Members
+                .Where(m => _positioningV4CtCoordinator.IsSlotControlledByCtV4(m.Slot))
+                .Select(m => m.Slot)
+                .ToArray() ?? Array.Empty<int>();
+            int tick = Server.TickCount;
+            _positioningV4CtCoordinator.CancelAndRestoreUtilityAi("BOMB_PLANTED", tick);
+            if (ctSlots.Length > 0)
+            {
+                RestoreCtV4TeamToUtilityAi(ctSlots, roundId, tick, "BOMB_PLANTED", ctPlanId);
+            }
+        }
+
+        // Bloco 3 / F-005: Executa HandleBombPlanted usando exclusivamente o plano CT
+        var ctPlan = GetIsolatedPlanForTeam(CsTeam.CounterTerrorist);
+        _midRoundAdapter?.HandleBombPlanted(@event, ctPlan, ctBots, trBots);
+        _locomotionDriver.NotifyBombState(true, bombPos, ctPlan.IsTacticalSaveActive, ctBots, bombEntityId);
+        string plantedSiteCode = bombPos != null && _mapProfileManager != null
+            ? (_mapProfileManager.FindChokepointAt(bombPos.X, bombPos.Y, bombPos.Z)?.AssociatedBomb ?? "A")
+            : "A";
+        _utilityCoordinator?.NotifyBombPlanted(Server.CurrentTime, bombPos, plantedSiteCode);
 
         return HookResult.Continue;
     }
 
     private HookResult OnBombBeginDefuse(EventBombBegindefuse @event, GameEventInfo info)
     {
+        _runtimeEventAudit.Record(
+            "EventBombBegindefuse",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Haskit", true, @event.Haskit.ToString()));
         var players = GetActivePlayers();
         var ctBots = players.Where(p => p.Team == CsTeam.CounterTerrorist && p.IsBot).ToList();
         var trBots = players.Where(p => p.Team == CsTeam.Terrorist && p.IsBot).ToList();
 
         _telemetryLogger?.LogEvent("DEFUSE", $"Jogador {@event.Userid?.PlayerName} iniciou desarme da C4!");
+        if (@event.Userid != null && @event.Userid.IsValid)
+        {
+            ReleaseSlotOwnerOnBombInteraction(@event.Userid.Slot, Server.TickCount, "BOMB_BEGIN_DEFUSE");
+            _locomotionDriver?.RecordDefuseTraceEvent("DEFUSE_STARTED", @event.Userid, "EventBombBegindefuse", @event.Haskit);
+        }
 
         // Módulo 2: Prioridade Inteligente de Defuse (Se bot começou sem kit e há companheiro com kit <= 400u, cede a vez)
         if (@event.Userid != null && !@event.Haskit)
@@ -1988,515 +4077,630 @@ public partial class CsBotManagerPlugin : BasePlugin
         }
 
         // Inteligência contra Fake Defuse (Parte A - Item 4)
-        _midRoundAdapter?.HandleBombBeginDefuse(@event, _currentPlan, trBots, ctBots);
+        _midRoundAdapter?.HandleBombBeginDefuse(@event, GetIsolatedPlanForTeam(CsTeam.Terrorist), trBots, ctBots);
+        // Bloco 5: Som legítimo de defuse ouvido por TR próximo alimenta UtilityPlayScheduler pós-plant
+        var plantedDefuse = Utilities.FindAllEntitiesByDesignerName<CPlantedC4>("planted_c4").FirstOrDefault();
+        if (_utilityCoordinator?.NotifyLegitimateDefuseAudioHeard(plantedDefuse?.AbsOrigin, trBots, Server.CurrentTime) == true)
+        {
+            _utilityCoordinator.EvaluateTrPostPlantMolotov(trBots, Server.CurrentTime, forceDefuseThreatCheck: true);
+        }
         return HookResult.Continue;
     }
 
     private HookResult OnSmokeGrenadeDetonate(EventSmokegrenadeDetonate @event, GameEventInfo info)
     {
+        _runtimeEventAudit.Record(
+            "EventSmokegrenadeDetonate",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Entityid", true, @event.Entityid.ToString()),
+            ("X", true, @event.X.ToString("F0")),
+            ("Y", true, @event.Y.ToString("F0")),
+            ("Z", true, @event.Z.ToString("F0")));
         float x = @event.X;
         float y = @event.Y;
         float z = @event.Z;
+        float now = Server.CurrentTime;
 
-        _utilityCoordinator?.RegisterUtilityDetonation(x, y, z, "Smoke");
+        var eff = _locomotionDriver.UtilityLifecycle.RecordDetonated(
+            @event.Entityid, "smoke", @event.Userid?.Slot, @event.Userid?.Team, x, y, z, _mapProfileManager, now, 18.0f);
+        _lineupCalibrationRunner?.OnDetonationObserved("smoke", x, y, z);
+        _locomotionDriver.UtilityTaskCoordinator.OnDetonationObserved("smoke", @event.Userid?.Slot, x, y, z, now, @event.Entityid);
+        _retakeAndDefuseBrain?.SmokeCoverage.RecordSmokeDetonated(@event.Userid?.Slot, @event.Entityid, x, y, z, now);
+
+        // Oclusão física SEMPRE vale para ambos os times
+        _utilityCoordinator?.RegisterUtilityDetonation(x, y, z, "Smoke", @event.Userid?.Slot ?? -1);
+        _locomotionDriver.PerceptionService.RegisterSmokeDetonated(@event.Entityid, x, y, z, now);
 
         var players = GetActivePlayers();
         var ctBots = players.Where(p => p.Team == CsTeam.CounterTerrorist && p.IsBot).ToList();
-
-        _utilityCoordinator?.CheckReactiveMolotovOnSmokeDetonation(x, y, z, ctBots);
-
-        var cp = _mapProfileManager.FindChokepointAt(x, y, z);
-        string sector = cp?.Name ?? "Meio";
-
-        // Macro-Pivô TR: Reação a paredão de utilitárias na entrada
         var trBots = players.Where(p => p.Team == CsTeam.Terrorist && p.IsBot).ToList();
-        _trPivotController?.CheckBrickWallOnHeavyUtility(x, y, z, _currentPlan, trBots);
+        var trPlan = GetIsolatedPlanForTeam(CsTeam.Terrorist);
+        var ctPlan = GetIsolatedPlanForTeam(CsTeam.CounterTerrorist);
 
-        // Sistema 2: Matriz Contextual e Probabilística de Reação a Smokes e Sons
-        _smokeAudioBrain?.HandleSmokeDetonation(x, y, z, ctBots, _currentPlan);
+        bool hasResolvedAudio = _mapProfileManager.TryResolveAudioSectorAt(x, y, z, out var resolvedAudioSector);
+        var cp = hasResolvedAudio ? resolvedAudioSector.MatchedChokepoint : null;
+        string sector = hasResolvedAudio ? resolvedAudioSector.SectorName : string.Empty;
 
-        // Registra áudio no sistema de callout
-        _calloutSystem?.RecordAudioActivity(sector, -1, isEnemy: true, isGrenade: true);
+        // Item 20: Separa oclusão física de evidência tática. Smoke da própria equipe ou origem desconhecida/fora de setor nunca dispara pânico!
+        var ctReadout = eff != null
+            ? UtilityLifecycleTracker.EvaluateSmokeTacticalImpact(eff, CsTeam.CounterTerrorist)
+            : new UtilityTacticalReadout(true, false, ResolvedSite.Unknown, "DuplicateOrMissingEffect");
+        var trReadout = eff != null
+            ? UtilityLifecycleTracker.EvaluateSmokeTacticalImpact(eff, CsTeam.Terrorist)
+            : new UtilityTacticalReadout(true, false, ResolvedSite.Unknown, "DuplicateOrMissingEffect");
 
-        if (sector.Contains("Janela", StringComparison.OrdinalIgnoreCase) || sector.Contains("Meio", StringComparison.OrdinalIgnoreCase))
+        if (ctReadout.TriggersEnemyPressure)
         {
-            _ctController?.HandleWindowSmokeDetonation(ctBots, _currentPlan);
+            _utilityCoordinator?.CheckReactiveMolotovOnSmokeDetonation(x, y, z, ctBots);
+            _smokeAudioBrain?.HandleSmokeDetonation(x, y, z, ctBots, ctPlan);
+            if (!string.IsNullOrEmpty(sector))
+            {
+                _calloutSystem?.RecordAudioActivity(sector, -1, isEnemy: true, isGrenade: true);
+                if (sector.Contains("Janela", StringComparison.OrdinalIgnoreCase))
+                {
+                    _ctController?.HandleWindowSmokeDetonation(ctBots, ctPlan);
+                }
+            }
         }
 
-        _ctController?.ReportBombPressure(sector, _currentPlan, ctBots);
+        if (trReadout.TriggersEnemyPressure)
+        {
+            _trPivotController?.CheckBrickWallOnHeavyUtility(x, y, z, trPlan, trBots);
+        }
+
+        // Frente C: notifica cobertura real de smoke no Execute TR
+        if (@event.Userid?.Team == CsTeam.Terrorist && _pacingController != null)
+        {
+            string secId = hasResolvedAudio ? resolvedAudioSector.SectorId : sector;
+            _pacingController.NotifyExecuteUtilityDetonated("smoke", secId, tacticalEffectConfirmed: true, now);
+        }
+        if (ctReadout.TriggersEnemyPressure && @event.Userid?.Team == CsTeam.Terrorist)
+        {
+            RecordTrGrenadeDetonationForCtAudio(@event.Userid?.Slot ?? -1, x, y, z,
+                hasResolvedAudio ? resolvedAudioSector : null, players, ctBots, ctPlan, now, "SmokeDetonate",
+                skipReportBombPressure: false);
+        }
+
         return HookResult.Continue;
     }
 
-    [ConsoleCommand("css_respawn", "Posiciona os bots de acordo com a proximidade do spawn")]
-    public void CommandRespawn(CCSPlayerController? player, CommandInfo info)
-    {
-        if (player == null || !player.IsValid) return;
+    private readonly Dictionary<string, (float At, float X, float Y, float Z, int RoundId)> _recentTrGrenadeAudioBySector = new(StringComparer.OrdinalIgnoreCase);
 
-        if (player.Team != CsTeam.CounterTerrorist)
+    internal static bool IsThickWallAcousticOcclusion(bool wallOccluded, float? navDist, float thickOcclusionNavDistLimit = 1650.0f) =>
+        wallOccluded && (!navDist.HasValue || navDist.Value > thickOcclusionNavDistLimit);
+
+    internal CtDefenseController.GrenadeAudioCausalStatus RecordTrGrenadeDetonationForCtAudio(
+        int sourceSlot,
+        float x,
+        float y,
+        float z,
+        MapProfileManager.ResolvedAudioSector? resolvedSector,
+        List<CCSPlayerController> allPlayers,
+        List<CCSPlayerController> ctBots,
+        TacticalPlan? ctPlan,
+        float now,
+        string grenadeSubKind,
+        bool skipReportBombPressure = false)
+    {
+        if (!resolvedSector.HasValue)
         {
-            player.PrintToChat($" {ChatColors.Red}[CsBot]{ChatColors.Default} O comando de jogar pelo respawn é exclusivo do lado CT!");
-            return;
+            _ctController?.RecordGrenadeAudioDiagnostic(
+                CtDefenseController.GrenadeAudioCausalStatus.EVENT_NOT_REGISTERED,
+                grenadeSubKind, string.Empty, "Unknown", -1, -1f, null, false, "NONE", "NoResolvedAudioSector");
+            return CtDefenseController.GrenadeAudioCausalStatus.EVENT_NOT_REGISTERED;
+        }
+        var rs = resolvedSector.Value;
+        if (_ctController == null || ctPlan == null || ctBots.Count == 0)
+        {
+            _ctController?.RecordGrenadeAudioDiagnostic(
+                CtDefenseController.GrenadeAudioCausalStatus.EVENT_NOT_REGISTERED,
+                grenadeSubKind, rs.SectorId, rs.AssociatedBomb, -1, -1f, null, false, "NONE", "MissingCtContext");
+            return CtDefenseController.GrenadeAudioCausalStatus.EVENT_NOT_REGISTERED;
         }
 
-        var ctBots = GetActivePlayers().Where(p => p.Team == CsTeam.CounterTerrorist && p.IsBot).ToList();
-        _roleManager.AssignPositionsBySpawn(ctBots, _currentPlan, _mapProfileManager);
-
-        foreach (var bot in ctBots)
+        const float audibleRange = 1100.0f;
+        const float thickOcclusionNavDistLimit = 1650.0f;
+        var detVec = new Vector(x, y, z);
+        var aliveCts = ctBots
+            .Where(b => b != null && b.IsValid && b.PawnIsAlive && b.PlayerPawn.Value?.AbsOrigin != null)
+            .ToList();
+        if (aliveCts.Count == 0)
         {
-            if (!bot.IsValid || !bot.PawnIsAlive) continue;
-            var role = _roleManager.GetBotRole(bot);
-            if (role != null && _currentPlan.BotOrders.TryGetValue(RoleManager.GetOrderKey(role.Value), out var order))
+            _ctController.RecordGrenadeAudioDiagnostic(
+                CtDefenseController.GrenadeAudioCausalStatus.NO_GRENADE_IN_RANGE,
+                grenadeSubKind, rs.SectorId, rs.AssociatedBomb, -1, -1f, null, false, "NONE", "NoAliveCtListeners");
+            return CtDefenseController.GrenadeAudioCausalStatus.NO_GRENADE_IN_RANGE;
+        }
+
+        var inRange = aliveCts
+            .Select(b => (Bot: b, Pos: b.PlayerPawn.Value!.AbsOrigin!, Dist3D: (b.PlayerPawn.Value!.AbsOrigin! - detVec).Length()))
+            .Where(t => t.Dist3D <= audibleRange)
+            .OrderBy(t => t.Dist3D)
+            .ToList();
+        if (inRange.Count == 0)
+        {
+            float closestOut = aliveCts.Min(b => (b.PlayerPawn.Value!.AbsOrigin! - detVec).Length());
+            _ctController.RecordGrenadeAudioDiagnostic(
+                CtDefenseController.GrenadeAudioCausalStatus.NO_GRENADE_IN_RANGE,
+                grenadeSubKind, rs.SectorId, rs.AssociatedBomb, -1, closestOut, null, false, "NONE", $"Closest={closestOut:F0}u>{audibleRange:F0}u");
+            return CtDefenseController.GrenadeAudioCausalStatus.NO_GRENADE_IN_RANGE;
+        }
+
+        // Classifica oclusão acústica profunda por ouvinte (sem bloquear audição legítima através de parede normal do bombsite)
+        var eligibleListeners = new List<(int Slot, CsTeam Team, GroundOrigin Origin, CCSPlayerController Bot, float Dist3D)>();
+        bool anyOccluded = false;
+        float firstOccDist = inRange[0].Dist3D;
+        float? firstOccNav = null;
+        foreach (var cand in inRange)
+        {
+            bool? hitWall = TryTraceSolidWallBetween(cand.Pos.X, cand.Pos.Y, cand.Pos.Z + 64f, x, y, z + 32f, minClearFraction: 0.985f);
+            bool wallOccluded = hitWall == true;
+            float? navDist = null;
+            if (wallOccluded && NavMeshGraph.Default != null)
             {
-                var spot = _mapProfileManager.GetSpotById(order.StagingSpotId);
-                if (spot != null)
+                navDist = (float?)NavMeshGraph.Default.GetNavDistance(cand.Pos.X, cand.Pos.Y, cand.Pos.Z, x, y, z, 180f);
+                if (IsThickWallAcousticOcclusion(wallOccluded, navDist, thickOcclusionNavDistLimit))
                 {
-                    _locomotionDriver.NavigateToSpot(bot, spot, hurry: false, order.Stance);
+                    anyOccluded = true;
+                    firstOccDist = cand.Dist3D;
+                    firstOccNav = navDist;
+                    continue;
+                }
+            }
+            eligibleListeners.Add((cand.Bot.Slot, cand.Bot.Team, new GroundOrigin(cand.Pos.X, cand.Pos.Y, cand.Pos.Z), cand.Bot, cand.Dist3D));
+        }
+
+        if (eligibleListeners.Count == 0 && anyOccluded)
+        {
+            string occReason = firstOccNav.HasValue
+                ? $"ThickWallOcclusion(nav={firstOccNav.Value:F0}u>{thickOcclusionNavDistLimit:F0}u)"
+                : "ThickWallOcclusion(nav=disconnected)";
+            _ctController.RecordGrenadeAudioDiagnostic(
+                CtDefenseController.GrenadeAudioCausalStatus.OCCLUDED,
+                grenadeSubKind, rs.SectorId, rs.AssociatedBomb, inRange[0].Bot.Slot, firstOccDist, firstOccNav, true, "NONE",
+                occReason);
+            return CtDefenseController.GrenadeAudioCausalStatus.OCCLUDED;
+        }
+
+        // Deduplicação espaço-temporal por setor (0.35s / 280u) — evita flood de eventos gêmeos
+        int curRound = Math.Max(1, _ctScore + _trScore + 1);
+        bool deduplicated = false;
+        lock (_recentTrGrenadeAudioBySector)
+        {
+            if (_recentTrGrenadeAudioBySector.TryGetValue(rs.SectorId, out var prev) &&
+                prev.RoundId == curRound &&
+                (now - prev.At) >= 0f &&
+                (now - prev.At) <= PerceptionAndIntelService.AudioDedupeWindowSeconds)
+            {
+                float ddx = x - prev.X, ddy = y - prev.Y;
+                if ((ddx * ddx + ddy * ddy) <= (280.0f * 280.0f))
+                {
+                    deduplicated = true;
+                }
+            }
+            if (!deduplicated)
+            {
+                _recentTrGrenadeAudioBySector[rs.SectorId] = (now, x, y, z, curRound);
+            }
+        }
+        if (deduplicated)
+        {
+            _ctController.RecordGrenadeAudioDiagnostic(
+                CtDefenseController.GrenadeAudioCausalStatus.DEDUPLICATED,
+                grenadeSubKind, rs.SectorId, rs.AssociatedBomb, eligibleListeners[0].Slot, eligibleListeners[0].Dist3D, null, false, "NONE",
+                $"Within{PerceptionAndIntelService.AudioDedupeWindowSeconds:F2}sAnd280u");
+            return CtDefenseController.GrenadeAudioCausalStatus.DEDUPLICATED;
+        }
+
+        // Registra usando âncora estática do setor (jamais vaza coordenada bruta em AudioCue.EstimatedOrigin).
+        var anchorOrigin = new GroundOrigin(rs.AnchorX, rs.AnchorY, rs.AnchorZ);
+        var srcOriginForRange = new GroundOrigin(x, y, z);
+        _locomotionDriver.PerceptionService.RecordSoundForEligibleListeners(
+            sourceSlot,
+            CsTeam.Terrorist,
+            srcOriginForRange,
+            rs.SectorId,
+            AudioCueKind.GrenadeDetonation,
+            audibleRange,
+            now,
+            eligibleListeners.Select(l => (l.Slot, l.Team, l.Origin)),
+            storedAnchorOrigin: anchorOrigin);
+
+        var listener = eligibleListeners[0];
+        var decision = _ctController.EvaluateDefensiveAudioAndContainment(
+            rs.SectorId, rs.AssociatedBomb, ctPlan, ctBots, _locomotionDriver.PerceptionService, _isBombPlanted,
+            listenerSlot: listener.Slot,
+            listenerName: listener.Bot.PlayerName ?? $"Slot{listener.Slot}",
+            eventKind: "GrenadeDetonation",
+            skipReportBombPressure: skipReportBombPressure,
+            sectorAnchorOverride: anchorOrigin,
+            eventSubKind: grenadeSubKind);
+
+        bool overriddenByOtherCue = (listener.Bot.PlayerPawn.Value?.Bot?.IsEnemyVisible ?? false)
+            || decision.Reason.StartsWith("EnemyVisibleNow", StringComparison.OrdinalIgnoreCase);
+        var status = overriddenByOtherCue
+            ? CtDefenseController.GrenadeAudioCausalStatus.OVERRIDDEN_BY_OTHER_CUE
+            : CtDefenseController.GrenadeAudioCausalStatus.VALID_GRENADE_AUDIO;
+        _ctController.RecordGrenadeAudioDiagnostic(
+            status,
+            grenadeSubKind, rs.SectorId, rs.AssociatedBomb, listener.Slot, listener.Dist3D, null, false,
+            decision.Action.ToString(),
+            $"{rs.ResolutionSource}|{decision.Reason}");
+        return status;
+    }
+
+    internal CtDefenseController.GrenadeAudioCausalStatus TriggerControlledGrenadeAudioCase(
+        int sourceSlot,
+        float x,
+        float y,
+        float z,
+        List<CCSPlayerController> ctBots,
+        float now,
+        string grenadeSubKind,
+        TacticalPlan? ctPlanOverride = null,
+        bool skipReportBombPressure = true)
+    {
+        bool hasResolved = _mapProfileManager.TryResolveAudioSectorAt(x, y, z, out var rs);
+        var ctPlan = ctPlanOverride ?? GetIsolatedPlanForTeam(CsTeam.CounterTerrorist) ?? new TacticalPlan { PlayId = "CT_STANDARD_2_1_2_BALANCED", TeamSide = CsTeam.CounterTerrorist };
+        return RecordTrGrenadeDetonationForCtAudio(
+            sourceSlot, x, y, z,
+            hasResolved ? rs : null,
+            ctBots, ctBots, ctPlan, now, grenadeSubKind,
+            skipReportBombPressure: skipReportBombPressure);
+    }
+
+    internal bool TriggerControlledCtAudioContainmentProbe(
+        string sectorId,
+        List<CCSPlayerController> ctBots,
+        List<CCSPlayerController> trBots,
+        float now,
+        out SectorAudioPressureAssessment assessment,
+        out CtContainmentDecision? decision,
+        out object categoriesSnapshot,
+        out string detail)
+    {
+        assessment = new SectorAudioPressureAssessment(sectorId, "Unknown", 0, 0, float.PositiveInfinity, false, false, 0f, AudioPressureLevel.None, "Uninitialized");
+        decision = null;
+        categoriesSnapshot = _locomotionDriver.UtilityTaskCoordinator.GetCtDefensiveUtilityCategorySummarySnapshot();
+        var cp = _mapProfileManager.FindChokepointByNameOrSynonym(sectorId);
+        if (cp == null || _ctController == null || ctBots.Count == 0 || trBots.Count < 2)
+        {
+            detail = $"ProbeUnavailable(cp={cp != null},ctCtrl={_ctController != null},ct={ctBots.Count},tr={trBots.Count})";
+            return false;
+        }
+        var pSvc = _locomotionDriver.PerceptionService;
+        pSvc.ResetForRound(99);
+        var ctListeners = ctBots
+            .Where(b => b.PlayerPawn.Value?.AbsOrigin != null)
+            .Select(b => (b.Slot, CsTeam.CounterTerrorist, new GroundOrigin(b.PlayerPawn.Value!.AbsOrigin!.X, b.PlayerPawn.Value.AbsOrigin.Y, b.PlayerPawn.Value.AbsOrigin.Z)))
+            .ToList();
+        pSvc.RecordSoundForEligibleListeners(trBots[0].Slot, CsTeam.Terrorist, new GroundOrigin(0f, -1650f, -168f), cp.Id, AudioCueKind.Footstep, 1400f, now - 0.3f, ctListeners);
+        var ctPlan = GetIsolatedPlanForTeam(CsTeam.CounterTerrorist) ?? new TacticalPlan { PlayId = "CT_STANDARD_2_1_2_BALANCED", TeamSide = CsTeam.CounterTerrorist };
+        var resolvedProbe = new MapProfileManager.ResolvedAudioSector(cp.Id, cp.Name, cp.AssociatedBomb, cp.X, cp.Y, cp.Z, cp, "CHOKEPOINT");
+        // Aciona o pipeline real de produção de detonação TR -> áudio CT -> contenção defensiva CT
+        RecordTrGrenadeDetonationForCtAudio(trBots[1].Slot, 320f, -1650f, -168f, resolvedProbe, ctBots, ctBots, ctPlan, now - 0.1f, "ControlledProbe_GrenadeDetonation");
+        var origDict = ctListeners.ToDictionary(x => x.Slot, x => x.Item3);
+        assessment = pSvc.EvaluateSectorAudioPressure(CsTeam.CounterTerrorist, cp.Id, cp.AssociatedBomb ?? "A", origDict, now, hasOtherSitePressureRecent: false);
+        decision = _ctController.EvaluateDefensiveAudioAndContainment(
+            cp.Id, cp.AssociatedBomb, ctPlan, ctBots, pSvc, isBombPlanted: false,
+            listenerSlot: ctBots[0].Slot,
+            listenerName: ctBots[0].PlayerName ?? $"Slot{ctBots[0].Slot}",
+            eventKind: "ControlledProbe_Reeval",
+            skipReportBombPressure: true);
+        categoriesSnapshot = _locomotionDriver.UtilityTaskCoordinator.GetCtDefensiveUtilityCategorySummarySnapshot();
+        detail = $"cp={cp.Id}";
+        return true;
+    }
+
+    private HookResult OnGrenadeThrown(EventGrenadeThrown @event, GameEventInfo info)
+    {
+        _runtimeEventAudit.Record(
+            "EventGrenadeThrown",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Weapon", !string.IsNullOrEmpty(@event.Weapon), @event.Weapon));
+
+        if (@event.Userid != null && @event.Userid.IsValid)
+        {
+            float now = Server.CurrentTime;
+            int slot = @event.Userid.Slot;
+            _locomotionDriver.UtilityThrowCoordinator.OnGrenadeThrown(slot, @event.Weapon ?? string.Empty, now);
+            _locomotionDriver.UtilityTaskCoordinator.OnGrenadeThrown(slot, @event.Weapon ?? string.Empty, now);
+            _lineupCalibrationRunner?.OnGrenadeThrown(slot, @event.Weapon ?? string.Empty);
+            _locomotionDriver.UtilityLifecycle.RecordGrenadeReleased(slot, @event.Userid.Team, @event.Weapon, now);
+            _locomotionDriver.PlayScheduler.MarkReleased(slot);
+            if (@event.Userid.Team == CsTeam.Terrorist)
+            {
+                _pacingController?.NotifyExecuteUtilityThrown(slot, @event.Weapon ?? string.Empty, "", now);
+            }
+
+            if (UtilityLifecycleTracker.NormalizeUtilityKind(@event.Weapon) == "smoke")
+            {
+                _retakeAndDefuseBrain?.SmokeCoverage.RecordGrenadeThrown(slot, null, null, null, now);
+            }
+
+            if (UtilityLifecycleTracker.NormalizeUtilityKind(@event.Weapon) == "flashbang")
+            {
+                var flashReq = _locomotionDriver.SupportFlash.OnFlashReleased(slot, now);
+                if (flashReq != null)
+                {
+                    // A01 / Item 18: No release só confirma que saiu da mão; chamada "ABRE!" só dispara em OnFlashbangDetonate!
+                    MatchTelemetryLogger.SafePrintToConsole($"[SupportFlash] {flashReq.ThrowerName}: Flash lançada para {flashReq.SectorName.ToUpper()} — aguardando detonação.");
                 }
             }
         }
+        return HookResult.Continue;
     }
 
-    [ConsoleCommand("css_executar", "Dispara o avanco imediato da equipe")]
-    [ConsoleCommand("css_go", "Dispara o avanco imediato da equipe")]
-    public void CommandExecutar(CCSPlayerController? player, CommandInfo info)
+    private HookResult OnSmokeGrenadeExpired(EventSmokegrenadeExpired @event, GameEventInfo info)
     {
-        if (player == null || !player.IsValid) return;
-
-        if (_isFreezeTime)
-        {
-            player.PrintToChat($" {ChatColors.Red}[CsBot]{ChatColors.Default} Aguarde o fim do congelamento para disparar o execute!");
-            return;
-        }
-
-        var teamBots = GetActivePlayers().Where(p => p.Team == player.Team && p.IsBot).ToList();
-        _pacingController?.TriggerExecute($"Ordem do Capitão Humano ({player.PlayerName})", teamBots);
+        _locomotionDriver.PerceptionService.RegisterSmokeExpired(@event.Entityid);
+        _locomotionDriver.UtilityLifecycle.RecordExpired(@event.Entityid, "smoke");
+        _retakeAndDefuseBrain?.SmokeCoverage.RecordSmokeExpired(@event.Entityid, Server.CurrentTime);
+        _runtimeEventAudit.Record(
+            "EventSmokegrenadeExpired",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Entityid", true, @event.Entityid.ToString()),
+            ("X", true, @event.X.ToString("F0")));
+        return HookResult.Continue;
     }
 
-    [ConsoleCommand("css_flash", "Pede pop-flash em dupla para o bot mais proximo")]
-    public void CommandFlash(CCSPlayerController? player, CommandInfo info)
+    private HookResult OnFlashbangDetonate(EventFlashbangDetonate @event, GameEventInfo info)
     {
-        if (player == null || !player.IsValid) return;
-
-        string sector = info.ArgCount >= 2 ? info.GetArg(1) : "setor";
-        var teamBots = GetActivePlayers().Where(p => p.Team == player.Team && p.IsBot).ToList();
-
-        bool asked = _ctController?.RequestHumanDuoFlash(player, sector, teamBots) ?? false;
-        if (!asked)
+        float now = Server.CurrentTime;
+        _lineupCalibrationRunner?.OnDetonationObserved("flashbang", @event.X, @event.Y, @event.Z);
+        _locomotionDriver.UtilityTaskCoordinator.OnDetonationObserved("flashbang", @event.Userid?.Slot, @event.X, @event.Y, @event.Z, now, @event.Entityid);
+        _locomotionDriver.UtilityLifecycle.RecordDetonated(
+            @event.Entityid, "flashbang", @event.Userid?.Slot, @event.Userid?.Team, @event.X, @event.Y, @event.Z, _mapProfileManager, now, 1.5f);
+        var detReq = _locomotionDriver.SupportFlash.OnFlashDetonated(@event.Userid?.Slot, now);
+        if (@event.Userid?.Team == CsTeam.Terrorist)
         {
-            player.PrintToChat($" {ChatColors.Red}[CsBot]{ChatColors.Default} Nenhum bot próximo para realizar a jogada em dupla.");
+            _pacingController?.NotifyExecuteUtilityDetonated("flashbang", "", tacticalEffectConfirmed: true, now);
+            var players = GetActivePlayers();
+            var ctBots = players.Where(p => p.Team == CsTeam.CounterTerrorist && p.IsBot).ToList();
+            RecordTrGrenadeDetonationForCtAudio(@event.Userid?.Slot ?? -1, @event.X, @event.Y, @event.Z,
+                _mapProfileManager.TryResolveAudioSectorAt(@event.X, @event.Y, @event.Z, out var flashAudioSec) ? flashAudioSec : null,
+                players, ctBots, GetIsolatedPlanForTeam(CsTeam.CounterTerrorist), now, "FlashDetonate");
         }
-    }
-
-    [ConsoleCommand("css_miou", "Dispara rotacao silenciosa para o outro bomb")]
-    public void CommandMiou(CCSPlayerController? player, CommandInfo info)
-    {
-        if (player == null || !player.IsValid) return;
-
-        string targetSite = info.ArgCount >= 2 ? info.GetArg(1) : "B";
-        var teamBots = GetActivePlayers().Where(p => p.Team == player.Team && p.IsBot).ToList();
-
-        _midRoundAdapter?.TriggerSilentRotate(targetSite, teamBots);
-    }
-
-    [ConsoleCommand("css_tatica", "Define call tatica para os bots")]
-    public void CommandTatica(CCSPlayerController? player, CommandInfo info)
-    {
-        if (player == null || !player.IsValid) return;
-
-        if (info.ArgCount < 2)
+        if (detReq != null)
         {
-            player.PrintToChat($" {ChatColors.Red}[CsBot]{ChatColors.Default} Uso correto: !tatica <sua call aqui>");
-            return;
-        }
-
-        string call = info.GetArg(1);
-        for (int i = 2; i < info.ArgCount; i++)
-        {
-            call += " " + info.GetArg(i);
-        }
-
-        // V4.3: Roteador de 3 Camadas (Camada 1 Léxica em 0.01ms na Game Thread; Camada 2 Classificador Ollama < 300ms)
-        CsTeam pTeam = player.Team;
-        int pSlot = player.Slot;
-        int capturedRound = Math.Max(1, _currentRound);
-        int capturedInternalId = (int)_lifecycle.CurrentInternalRoundId;
-        int currentTick = Server.TickCount;
-        var activePlayers = GetActivePlayers();
-        var teamBots = activePlayers.Where(p => p.IsBot && p.Team == pTeam).ToList();
-
-        if (_iglService.UtilityEngine.TryRouteHumanCommandLexically(pTeam, call, out string lexicalTacticId, out string lexicalReason))
-        {
-            var lexicalPlan = _iglService.UtilityEngine.TryMaterializeById(
-                pTeam,
-                lexicalTacticId,
-                capturedInternalId,
-                capturedRound,
-                teamBots,
-                _mapProfileManager,
-                currentTick,
-                TacticalDecisionSource.FAST_LEXICAL_ROUTER,
-                0.01);
-
-            if (lexicalPlan != null)
+            MatchTelemetryLogger.SafePrintToConsole($"[SupportFlash] {detReq.ThrowerName}: POP-FLASH estourou em {detReq.SectorName.ToUpper()} ({detReq.RequesterName})");
+            var requester = Utilities.GetPlayerFromSlot(detReq.RequesterSlot);
+            if (requester != null && requester.IsValid && !requester.IsBot)
             {
-                lexicalPlan.SelectionReason = $"{lexicalReason} (input=\"{call}\")";
-                HumanCommunicationLogger.RecordCommunication(
-                    "CHAT_TATICA",
-                    pTeam,
-                    capturedRound,
-                    call,
-                    "FAST_LEXICAL_ROUTER",
-                    $"{lexicalPlan.SelectedTactic} ({lexicalReason})",
-                    lexicalPlan.LatencyMs);
-                ApplyHumanSelectedPlan(player, pTeam, lexicalPlan, teamBots);
-                return;
+                requester.PrintToCenterHtml("<font color='#00FF66' size='4'><b>⚡ FLASH DETONOU! ABRA AGORA! ⚡</b></font>");
             }
         }
-
-        player.PrintToChat($" {ChatColors.LightBlue}[CsBot IGL]{ChatColors.Default} Classificando call complexa via IA: \"{call}\"...");
-
-        var ownEcon = _economyManager.GetTeamSnapshot(pTeam);
-        var enemyEcon = _economyManager.GetTeamSnapshot(pTeam == CsTeam.CounterTerrorist ? CsTeam.Terrorist : CsTeam.CounterTerrorist);
-        int requestSeq = Interlocked.Increment(ref _iglRequestSequence);
-        var token = _roundCts?.Token ?? CancellationToken.None;
-
-        Task.Run(async () =>
-        {
-            TacticalPlan newPlan;
-            try
-            {
-                newPlan = await _iglService.ProcessHumanCommandAsync(
-                    pTeam,
-                    call,
-                    capturedInternalId,
-                    capturedRound,
-                    ownEcon,
-                    enemyEcon,
-                    null,
-                    _mapProfileManager,
-                    currentTick,
-                    token);
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
-
-            HumanCommunicationLogger.RecordCommunication(
-                "CHAT_TATICA",
-                pTeam,
-                capturedRound,
-                call,
-                newPlan.Source.ToString(),
-                $"{newPlan.SelectedTactic} ({newPlan.SelectionReason})",
-                newPlan.LatencyMs);
-
-            Server.NextFrame(() =>
-            {
-                if (capturedRound != Math.Max(1, _currentRound) || requestSeq != _iglRequestSequence)
-                {
-                    return;
-                }
-
-                var targetPlayer = Utilities.GetPlayerFromSlot(pSlot);
-                var freshBots = GetActivePlayers().Where(p => p.IsBot && p.Team == pTeam).ToList();
-                ApplyHumanSelectedPlan(targetPlayer, pTeam, newPlan, freshBots);
-            });
-        });
+        _runtimeEventAudit.Record(
+            "EventFlashbangDetonate",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Entityid", true, @event.Entityid.ToString()),
+            ("X", true, @event.X.ToString("F0")));
+        return HookResult.Continue;
     }
 
-    private void ApplyHumanSelectedPlan(CCSPlayerController? humanPlayer, CsTeam team, TacticalPlan newPlan, List<CCSPlayerController> teamBots)
+    private HookResult OnPlayerBlind(EventPlayerBlind @event, GameEventInfo info)
     {
-        newPlan.CurrentPhase = _isFreezeTime ? RoundPhase.FreezeTime : RoundPhase.Staging;
-        _currentPlan = newPlan;
-        _lastPlanChangeTime = Server.CurrentTime;
-        if (team == CsTeam.CounterTerrorist)
+        if (@event.Userid != null && @event.Userid.IsValid)
         {
-            _ctPlanRevision++;
-            _currentCtPlan = newPlan;
-            _ctController?.OnRoundStart(newPlan, teamBots);
+            _locomotionDriver.PerceptionService.RecordBlind(@event.Userid.Slot, @event.BlindDuration, Server.CurrentTime);
+            _lineupCalibrationRunner?.OnPlayerBlind(@event.Userid, @event.Attacker, @event.BlindDuration);
+            _locomotionDriver.UtilityTaskCoordinator.OnPlayerBlind(@event.Userid, @event.Attacker, @event.BlindDuration, Server.CurrentTime);
         }
-        else
-        {
-            _trPlanRevision++;
-            _currentTrPlan = newPlan;
-            _midRoundAdapter?.OnRoundStart(newPlan, teamBots, humanPlayer);
-        }
-
-        if (humanPlayer != null && humanPlayer.IsValid)
-        {
-            humanPlayer.PrintToChat($" {ChatColors.Green}[CsBot IGL]{ChatColors.Default} Call aplicada ({newPlan.Source}, {newPlan.LatencyMs:F2}ms): {ChatColors.Gold}{newPlan.TacticName}{ChatColors.Default} | Ritmo: {ChatColors.LightBlue}{newPlan.RoundTempo}{ChatColors.Default}!");
-        }
+        _runtimeEventAudit.Record(
+            "EventPlayerBlind",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Attacker", @event.Attacker != null && @event.Attacker.IsValid, @event.Attacker?.PlayerName),
+            ("Entityid", true, @event.Entityid.ToString()),
+            ("BlindDuration", true, @event.BlindDuration.ToString("F2")));
+        return HookResult.Continue;
     }
 
-    [ConsoleCommand("css_rejeitar", "Pede uma tatica alternativa para a IA")]
-    public void CommandRejeitar(CCSPlayerController? player, CommandInfo info)
+    private HookResult OnHeGrenadeDetonate(EventHegrenadeDetonate @event, GameEventInfo info)
     {
-        if (player == null || !player.IsValid) return;
-
-        CsTeam pTeam = player.Team;
-        var teamBots = GetActivePlayers().Where(p => p.IsBot && p.Team == pTeam).ToList();
-        var ownEcon = _economyManager.GetTeamSnapshot(pTeam);
-        var enemyEcon = _economyManager.GetTeamSnapshot(pTeam == CsTeam.CounterTerrorist ? CsTeam.Terrorist : CsTeam.CounterTerrorist);
-        string currentTacticId = (pTeam == CsTeam.CounterTerrorist ? _currentCtPlan : _currentTrPlan).SelectedTactic;
-
-        var altPlan = _iglService.UtilityEngine.DecideTeamPlan(
-            pTeam,
-            _lifecycle.CurrentInternalRoundId,
-            Math.Max(1, _currentRound),
-            ownEcon,
-            enemyEcon,
-            teamBots,
-            _mapProfileManager,
-            Server.TickCount,
-            excludeTacticId: currentTacticId);
-
-        altPlan.IsCustomPlayerCall = true;
-        ApplyHumanSelectedPlan(player, pTeam, altPlan, teamBots);
+        float now = Server.CurrentTime;
+        _locomotionDriver.UtilityLifecycle.RecordDetonated(
+            @event.Entityid, "hegrenade", @event.Userid?.Slot, @event.Userid?.Team, @event.X, @event.Y, @event.Z, _mapProfileManager, now, 1.0f);
+        _locomotionDriver.UtilityTaskCoordinator.OnDetonationObserved("hegrenade", @event.Userid?.Slot, @event.X, @event.Y, @event.Z, now, @event.Entityid);
+        if (@event.Userid?.Team == CsTeam.Terrorist)
+        {
+            var players = GetActivePlayers();
+            var ctBots = players.Where(p => p.Team == CsTeam.CounterTerrorist && p.IsBot).ToList();
+            RecordTrGrenadeDetonationForCtAudio(@event.Userid?.Slot ?? -1, @event.X, @event.Y, @event.Z,
+                _mapProfileManager.TryResolveAudioSectorAt(@event.X, @event.Y, @event.Z, out var heAudioSec) ? heAudioSec : null,
+                players, ctBots, GetIsolatedPlanForTeam(CsTeam.CounterTerrorist), now, "HeDetonate");
+        }
+        _runtimeEventAudit.Record(
+            "EventHegrenadeDetonate",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Entityid", true, @event.Entityid.ToString()),
+            ("X", true, @event.X.ToString("F0")));
+        return HookResult.Continue;
     }
 
-    [ConsoleCommand("css_drop", "Pede arma para o bot mais rico")]
-    public void CommandDrop(CCSPlayerController? player, CommandInfo info)
+    private HookResult OnInfernoStartburn(EventInfernoStartburn @event, GameEventInfo info)
     {
-        if (player == null || !player.IsValid) return;
-
-        if (!_isFreezeTime)
+        float now = Server.CurrentTime;
+        var eff = _locomotionDriver.UtilityLifecycle.RecordDetonated(
+            @event.Entityid, "molotov", null, null, @event.X, @event.Y, @event.Z, _mapProfileManager, now, 7.0f);
+        _lineupCalibrationRunner?.OnDetonationObserved("molotov", @event.X, @event.Y, @event.Z);
+        _locomotionDriver.UtilityTaskCoordinator.OnDetonationObserved("molotov", eff?.OwnerSlot, @event.X, @event.Y, @event.Z, now, @event.Entityid);
+        _utilityCoordinator?.RegisterUtilityDetonation(@event.X, @event.Y, @event.Z, "Molotov", eff?.OwnerSlot ?? -1);
+        if (eff?.OwnerTeam == CsTeam.Terrorist)
         {
-            player.PrintToChat($" {ChatColors.Red}[CsBot]{ChatColors.Default} Pedidos de drop só podem ser feitos durante o Freeze Time!");
-            return;
+            var players = GetActivePlayers();
+            var ctBots = players.Where(p => p.Team == CsTeam.CounterTerrorist && p.IsBot).ToList();
+            RecordTrGrenadeDetonationForCtAudio(eff.OwnerSlot ?? -1, @event.X, @event.Y, @event.Z,
+                _mapProfileManager.TryResolveAudioSectorAt(@event.X, @event.Y, @event.Z, out var molAudioSec) ? molAudioSec : null,
+                players, ctBots, GetIsolatedPlanForTeam(CsTeam.CounterTerrorist), now, "MolotovBurn");
         }
-
-        string? weapon = info.ArgCount >= 2 ? info.GetArg(1) : null;
-        var teamBots = GetActivePlayers().Where(p => p.Team == player.Team && p.IsBot).ToList();
-
-        bool dropped = _economyManager.DropWeaponForPlayer(player, weapon, teamBots);
-        if (!dropped)
-        {
-            player.PrintToChat($" {ChatColors.Red}[CsBot]{ChatColors.Default} Nenhum bot do seu time possui saldo suficiente para este drop no momento.");
-        }
+        _runtimeEventAudit.Record(
+            "EventInfernoStartburn",
+            ("Entityid", true, @event.Entityid.ToString()),
+            ("X", true, @event.X.ToString("F0")),
+            ("Y", true, @event.Y.ToString("F0")),
+            ("Z", true, @event.Z.ToString("F0")));
+        return HookResult.Continue;
     }
 
-    [ConsoleCommand("css_pos", "Assume um setor no mapa e os bots cedem a posicao")]
-    public void CommandPos(CCSPlayerController? player, CommandInfo info)
+    private HookResult OnInfernoExpire(EventInfernoExpire @event, GameEventInfo info)
     {
-        if (player == null || !player.IsValid) return;
+        _locomotionDriver.UtilityLifecycle.RecordExpired(@event.Entityid, "molotov");
+        _runtimeEventAudit.Record(
+            "EventInfernoExpire",
+            ("Entityid", true, @event.Entityid.ToString()),
+            ("X", true, @event.X.ToString("F0")));
+        return HookResult.Continue;
+    }
 
-        if (info.ArgCount < 2)
+    private HookResult OnInfernoExtinguish(EventInfernoExtinguish @event, GameEventInfo info)
+    {
+        _locomotionDriver.UtilityLifecycle.RecordExpired(@event.Entityid, "molotov");
+        _runtimeEventAudit.Record(
+            "EventInfernoExtinguish",
+            ("Entityid", true, @event.Entityid.ToString()),
+            ("X", true, @event.X.ToString("F0")));
+        return HookResult.Continue;
+    }
+
+    private HookResult OnBombBeginPlant(EventBombBeginplant @event, GameEventInfo info)
+    {
+        _runtimeEventAudit.Record(
+            "EventBombBeginplant",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Site", true, @event.Site.ToString()));
+        if (@event.Userid != null && @event.Userid.IsValid && IsTeamControlledByCsBot(CsTeam.Terrorist))
         {
-            player.PrintToChat($" {ChatColors.Red}[CsBot]{ChatColors.Default} Uso correto: !pos <setor> (ex: !pos janela, !pos b, !pos a, !pos conector)");
-            return;
+            ReleaseSlotOwnerOnBombInteraction(@event.Userid.Slot, Server.TickCount, "BOMB_BEGIN_PLANT");
+            string siteStr = @event.Site == 0 ? "A" : "B";
+            var trBots = GetActivePlayers().Where(p => p.IsBot && p.PawnIsAlive && p.Team == CsTeam.Terrorist).ToList();
+            _clearAndPlantController?.AssignPlantProtectionEscort(@event.Userid, siteStr, trBots);
         }
+        return HookResult.Continue;
+    }
 
-        string sector = info.GetArg(1);
-        var teamBots = GetActivePlayers().Where(p => p.Team == player.Team && p.IsBot).ToList();
-        bool claimed = _roleManager.ClaimPositionForPlayer(player, sector, teamBots, _currentPlan, _mapProfileManager);
-        HumanCommunicationLogger.RecordCommunication(
-            "CHAT_POS",
-            player.Team,
-            Math.Max(1, _currentRound),
-            $"!pos {sector}",
-            "CHAT_POSITION_SWAP",
-            $"ClaimPosition({sector}, claimed={claimed})",
-            0.01);
+    private HookResult OnBombAbortPlant(EventBombAbortplant @event, GameEventInfo info)
+    {
+        _runtimeEventAudit.Record(
+            "EventBombAbortplant",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Site", true, @event.Site.ToString()));
+        return HookResult.Continue;
+    }
 
-        if (claimed)
+    private HookResult OnBombAbortDefuse(EventBombAbortdefuse @event, GameEventInfo info)
+    {
+        _runtimeEventAudit.Record(
+            "EventBombAbortdefuse",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName));
+        if (@event.Userid != null && @event.Userid.IsValid)
         {
-            // Move os bots afetados usando a ordem individual do slot (V4.3)
+            _locomotionDriver?.RecordDefuseTraceEvent("DEFUSE_INTERRUPTED", @event.Userid, "EventBombAbortdefuse");
+        }
+        return HookResult.Continue;
+    }
+
+    private HookResult OnBombDefused(EventBombDefused @event, GameEventInfo info)
+    {
+        _runtimeEventAudit.Record(
+            "EventBombDefused",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Site", true, @event.Site.ToString()),
+            ("C4", true, @event.C4.ToString()));
+        if (@event.Userid != null && @event.Userid.IsValid)
+        {
+            _locomotionDriver?.RecordDefuseTraceEvent("DEFUSE_COMPLETED", @event.Userid, "EventBombDefused");
+        }
+        _locomotionDriver?.NotifyBombState(false, null, false);
+        return HookResult.Continue;
+    }
+
+    private HookResult OnBombDropped(EventBombDropped @event, GameEventInfo info)
+    {
+        _runtimeEventAudit.Record(
+            "EventBombDropped",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Entindex", true, @event.Entindex.ToString()));
+        if (IsTeamControlledByCsBot(CsTeam.Terrorist))
+        {
+            var dropOrigin = @event.Userid?.PlayerPawn.Value?.AbsOrigin;
+            var trBots = GetActivePlayers().Where(p => p.IsBot && p.PawnIsAlive && p.Team == CsTeam.Terrorist).ToList();
+            _clearAndPlantController?.AssignBombDropRecovery(dropOrigin, trBots);
+        }
+        return HookResult.Continue;
+    }
+
+    private HookResult OnBombPickup(EventBombPickup @event, GameEventInfo info)
+    {
+        _runtimeEventAudit.Record(
+            "EventBombPickup",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName));
+        return HookResult.Continue;
+    }
+
+    private HookResult OnBombExploded(EventBombExploded @event, GameEventInfo info)
+    {
+        _runtimeEventAudit.Record(
+            "EventBombExploded",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Site", true, @event.Site.ToString()),
+            ("C4", true, @event.C4.ToString()));
+        _locomotionDriver?.RecordDefuseTraceEvent("DEFUSE_FAILED_WITH_CAUSE", @event.Userid, "EventBombExploded");
+        return HookResult.Continue;
+    }
+
+    private HookResult OnItemPickup(EventItemPickup @event, GameEventInfo info)
+    {
+        _economyManager.ConfirmDropPickup(@event.Userid, @event.Item, @event.Defindex);
+        _runtimeEventAudit.Record(
+            "EventItemPickup",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Item", !string.IsNullOrEmpty(@event.Item), @event.Item),
+            ("Defindex", true, @event.Defindex.ToString()),
+            ("Silent", true, @event.Silent.ToString()));
+        return HookResult.Continue;
+    }
+
+    private HookResult OnItemPurchase(EventItemPurchase @event, GameEventInfo info)
+    {
+        _runtimeEventAudit.Record(
+            "EventItemPurchase",
+            ("Userid", @event.Userid != null && @event.Userid.IsValid, @event.Userid?.PlayerName),
+            ("Weapon", !string.IsNullOrEmpty(@event.Weapon), @event.Weapon),
+            ("Team", true, @event.Team.ToString()),
+            ("Loadout", true, @event.Loadout.ToString()));
+        return HookResult.Continue;
+    }
+
+    private HookResult OnBuytimeEnded(EventBuytimeEnded @event, GameEventInfo info)
+    {
+        _economyManager.MarkBuyTimeEnded();
+        _runtimeEventAudit.Record("EventBuytimeEnded", ("Triggered", true, Server.CurrentTime.ToString("F1")));
+        return HookResult.Continue;
+    }
+
+    private void ApplyFixedTeamBotNames(List<CCSPlayerController> players)
+    {
+        foreach (var team in new[] { CsTeam.CounterTerrorist, CsTeam.Terrorist })
+        {
+            var teamBots = players
+                .Where(p => p != null && p.IsValid && p.IsBot && !p.IsHLTV && p.Team == team)
+                .OrderBy(p => p.Slot)
+                .ToList();
+            if (teamBots.Count == 0) continue;
+
+            var nameMap = TeamBotIdentity.AssignNamesForTeam(team, teamBots.Select(b => b.Slot).ToList());
             foreach (var bot in teamBots)
             {
-                if (!bot.IsValid || !bot.PawnIsAlive) continue;
-                var role = _roleManager.GetBotRole(bot);
-                var activePlan = bot.TeamNum == 3 ? _currentPlan : _currentTrPlan;
-                if (activePlan.TryGetOrderForBot(bot.Slot, role, out var order))
+                if (!nameMap.TryGetValue(bot.Slot, out string? targetName)) continue;
+                if (string.Equals(bot.PlayerName, targetName, StringComparison.Ordinal)) continue;
+
+                try
                 {
-                    var spot = _mapProfileManager.GetSpotById(order.StagingSpotId);
-                    if (spot != null)
-                    {
-                        _locomotionDriver.NavigateToSpot(bot, spot, hurry: false, order.Stance);
-                    }
+                    bot.PlayerName = targetName;
+                    Utilities.SetStateChanged(bot, "CBasePlayerController", "m_iszPlayerName");
                 }
+                catch { }
             }
-            player.PrintToChat($" {ChatColors.Green}[CsBot Dynamic Swap]{ChatColors.Default} Posição {ChatColors.Gold}{sector.ToUpper()}{ChatColors.Default} assumida por você. Os bots reorganizaram a defesa!");
-        }
-        else
-        {
-            player.PrintToChat($" {ChatColors.Yellow}[CsBot Dynamic Swap]{ChatColors.Default} Setor {sector.ToUpper()} registrado. Bots alinhados.");
-        }
-    }
-
-    [ConsoleCommand("css_debug", "Liga ou desliga a telemetria forense da partida")]
-    public void CommandDebug(CCSPlayerController? player, CommandInfo info)
-    {
-        bool? force = null;
-        if (info.ArgCount >= 2)
-        {
-            string arg = info.GetArg(1).ToLowerInvariant();
-            if (arg == "on" || arg == "1" || arg == "true") force = true;
-            else if (arg == "off" || arg == "0" || arg == "false") force = false;
-            else if (int.TryParse(arg, out int rounds) && rounds > 0)
-            {
-                // !debug <N>: captura N rounds oficiais e encerra automaticamente com rodapé
-                force = true;
-                _debugCaptureAdmissionClosed = false;
-                _debugTargetRounds = rounds;
-                _debugRoundsSealed = 0;
-                _debugLastAdmittedRoundId = int.MaxValue;
-                _matchCompletedFlagWritten = false;
-            }
-        }
-        if (force == false && _telemetryLogger != null && _telemetryLogger.IsEnabled)
-        {
-            _telemetryLogger.CloseCapture(CaptureEndReason.MANUAL_STOP, _lifecycle);
-            return;
-        }
-        _telemetryLogger?.ToggleLogging(force);
-    }
-
-    [ConsoleCommand("css_nota", "Registra uma nota do jogador no log de debug com snapshot instantâneo")]
-    public void CommandNota(CCSPlayerController? player, CommandInfo info)
-    {
-        if (player == null || !player.IsValid) return;
-
-        if (info.ArgCount < 2)
-        {
-            player.PrintToChat($" {ChatColors.Red}[CsBot Debug]{ChatColors.Default} Uso correto: !nota <sua observação>");
-            return;
-        }
-
-        string noteText = string.Join(" ", Enumerable.Range(1, info.ArgCount - 1).Select(i => info.GetArg(i)));
-        _telemetryLogger?.RecordPlayerNote(player, noteText, GetActivePlayers(), _currentPlan);
-    }
-
-    [ConsoleCommand("css_mlmove", "Exibe status e benchmark do motor MLMove 16Hz / ONNX")]
-    [ConsoleCommand("css_mlmove_status", "Exibe status e benchmark do motor MLMove 16Hz / ONNX")]
-    public void CommandMlMoveStatus(CCSPlayerController? player, CommandInfo info)
-    {
-        if (_microMoveEngine == null) return;
-        _microMoveEngine.TryLoadMapModel(Server.MapName);
-        string status = _microMoveEngine.BackendName;
-        string msg = $"[CsBot MLMove 16Hz] Status: {status} | Inferências Totais: {_microMoveEngine.TotalOnnxInferences} | Última Latência CPU: {_microMoveEngine.LastInferenceLatencyMs:F2}ms";
-        Server.PrintToConsole(msg);
-        if (player != null && player.IsValid)
-        {
-            player.PrintToChat($" {ChatColors.Green}[CsBot MLMove]{ChatColors.Default} {status} (Inferências: {_microMoveEngine.TotalOnnxInferences})");
-        }
-        else
-        {
-            Server.PrintToChatAll($" {ChatColors.Green}[CsBot MLMove]{ChatColors.Default} {status}");
-        }
-    }
-
-    [ConsoleCommand("css_gravardemo", "Inicia ou para gravacao de demo CSTV para o pipeline MLMove")]
-    public void CommandGravarDemo(CCSPlayerController? player, CommandInfo info)
-    {
-        string arg = info.ArgCount >= 2 ? info.GetArg(1).ToLowerInvariant() : "start";
-        if (arg == "stop" || arg == "parar" || arg == "0")
-        {
-            Server.ExecuteCommand("tv_stoprecord");
-            Server.PrintToChatAll($" {ChatColors.Yellow}[CsBot CSTV]{ChatColors.Default} Gravação de demo CSTV encerrada.");
-        }
-        else
-        {
-            string demoName = $"csbot_{Server.MapName}_{DateTime.Now:yyyyMMdd_HHmmss}";
-            Server.ExecuteCommand($"tv_record {demoName}");
-            Server.PrintToChatAll($" {ChatColors.Green}[CsBot CSTV]{ChatColors.Default} Gravando demo CSTV: {ChatColors.Gold}{demoName}.dem{ChatColors.Default}");
-        }
-    }
-
-    [ConsoleCommand("css_pause", "Pausa o jogo por completo sem limite de tempo")]
-    [ConsoleCommand("css_pausar", "Pausa o jogo por completo sem limite de tempo")]
-    public void CommandPause(CCSPlayerController? player, CommandInfo info)
-    {
-        if (_isGameManuallyPaused)
-        {
-            CommandContinue(player, info);
-            return;
-        }
-
-        _isGameManuallyPaused = true;
-        Server.ExecuteCommand("sv_pausable 1; sv_unpause_on_console_close 0; pause; mp_pause_match;");
-
-        string caller = player != null && player.IsValid ? player.PlayerName : "Servidor";
-        Server.PrintToChatAll($" {ChatColors.Green}[CsBot]{ChatColors.Default} Jogo {ChatColors.DarkRed}PAUSADO{ChatColors.Default} por {ChatColors.Gold}{caller}{ChatColors.Default} (sem tempo limite).");
-        Server.PrintToChatAll($" {ChatColors.Green}[CsBot]{ChatColors.Default} Para retomar a partida, digite {ChatColors.Green}!continue{ChatColors.Default} ou {ChatColors.Green}!unpause{ChatColors.Default}.");
-    }
-
-    [ConsoleCommand("css_continue", "Retoma o jogo pausado")]
-    [ConsoleCommand("css_unpause", "Retoma o jogo pausado")]
-    [ConsoleCommand("css_despausar", "Retoma o jogo pausado")]
-    [ConsoleCommand("css_retomar", "Retoma o jogo pausado")]
-    public void CommandContinue(CCSPlayerController? player, CommandInfo info)
-    {
-        if (!_isGameManuallyPaused)
-        {
-            if (player != null && player.IsValid)
-            {
-                player.PrintToChat($" {ChatColors.Yellow}[CsBot]{ChatColors.Default} O jogo nao esta pausado no momento.");
-            }
-            return;
-        }
-
-        _isGameManuallyPaused = false;
-        Server.ExecuteCommand("sv_pausable 1; unpause; mp_unpause_match;");
-
-        string caller = player != null && player.IsValid ? player.PlayerName : "Servidor";
-        Server.PrintToChatAll($" {ChatColors.Green}[CsBot]{ChatColors.Default} Jogo {ChatColors.Green}RETOMADO{ChatColors.Default} por {ChatColors.Gold}{caller}{ChatColors.Default}. Bom jogo!");
-    }
-
-    [ConsoleCommand("css_spottest", "Executa teste A/B de spots (!spottest <profileVersion> <spotId> <attempts>)")]
-    public void CommandSpotTest(CCSPlayerController? player, CommandInfo info)
-    {
-        string profileArg = info.ArgCount >= 2 ? info.GetArg(1) : "all";
-        string spotIdArg = info.ArgCount >= 3 ? info.GetArg(2) : "all";
-        int attempts = 3;
-        if (info.ArgCount >= 4 && int.TryParse(info.GetArg(3), out int parsedAttempts) && parsedAttempts > 0)
-        {
-            attempts = parsedAttempts;
-        }
-
-        bool clearFile = profileArg.Equals("all", StringComparison.OrdinalIgnoreCase) && spotIdArg.Equals("all", StringComparison.OrdinalIgnoreCase);
-        int count = _spotTestRunner?.EnqueueSpotTests(profileArg, spotIdArg, attempts, ModuleDirectory, clearFile) ?? 0;
-
-        string msg = $"[SpotTest] Enfileiradas {count} tentativas (profile={profileArg}, spot={spotIdArg}, attempts={attempts}).";
-        Server.PrintToConsole(msg);
-        if (player != null && player.IsValid)
-        {
-            player.PrintToChat($" {ChatColors.Green}[SpotTest]{ChatColors.Default} {msg}");
-        }
-    }
-
-    [ConsoleCommand("css_hud", "Liga ou desliga o HUD central na tela")]
-    public void CommandToggleHud(CCSPlayerController? player, CommandInfo info)
-    {
-        if (info.ArgCount > 1)
-        {
-            string arg = info.GetArg(1).ToLowerInvariant();
-            if (arg == "on" || arg == "1" || arg == "true" || arg == "ligar")
-            {
-                _isHudEnabled = true;
-            }
-            else if (arg == "off" || arg == "0" || arg == "false" || arg == "desligar")
-            {
-                _isHudEnabled = false;
-                if (player != null && player.IsValid)
-                {
-                    player.PrintToCenterHtml("");
-                }
-            }
-        }
-        else
-        {
-            _isHudEnabled = !_isHudEnabled;
-            if (!_isHudEnabled && player != null && player.IsValid)
-            {
-                player.PrintToCenterHtml("");
-            }
-        }
-
-        string status = _isHudEnabled ? $"{ChatColors.Green}ATIVADO{ChatColors.Default}" : $"{ChatColors.Red}DESATIVADO{ChatColors.Default} (modo limpo para segunda tela)";
-        if (player != null && player.IsValid)
-        {
-            player.PrintToChat($" {ChatColors.Green}[CsBot]{ChatColors.Default} HUD central na tela {status}.");
         }
     }
 
@@ -2509,21 +4713,52 @@ public partial class CsBotManagerPlugin : BasePlugin
 
     private HookResult OnPlayerSay(CCSPlayerController? player, CommandInfo info)
     {
-        if (player == null || !player.IsValid) return HookResult.Continue;
+        if (player == null || !player.IsValid || player.IsBot || player.IsHLTV) return HookResult.Continue;
         string msg = info.GetArg(1);
         if (_spotRecorder != null && _spotRecorder.TryHandleChatCommand(player, msg))
         {
             return HookResult.Handled;
         }
+
+        var decision = _chatTacticalDispatcher.TryDispatchForPlayer(player.Slot, Server.CurrentTime, msg, player.Team, _mapProfileManager);
+        if (!decision.ShouldHandle)
+        {
+            return HookResult.Continue;
+        }
+
+        // Evita disparo duplo: comandos com prefixo (!) ja registrados via AddCommand sao executados pelo CounterStrikeSharp.
+        if (decision.IsPrefixCommand && decision.IsRegisteredCssCommand)
+        {
+            return HookResult.Continue;
+        }
+
+        ExecuteHumanChatDecision(player, decision, msg);
         return HookResult.Continue;
     }
 
     private HookResult OnPlayerSpawn(EventPlayerSpawn @event, GameEventInfo info)
     {
         var player = @event.Userid;
-        if (player != null && player.IsValid && !player.IsBot)
+        if (player != null && player.IsValid)
         {
-            _spotRecorder?.OnPlayerSpawn(player);
+            _locomotionDriver?.ProDuelController.NotifyPlayerSpawn(player.Slot);
+            _locomotionDriver?.PerceptionService.NotifyObserverSpawn(player.Slot);
+            var spPawn = player.PlayerPawn.Value;
+            var spPos = spPawn?.AbsOrigin;
+            if (spPawn != null && spPos != null)
+            {
+                var spVel = spPawn.AbsVelocity;
+                string spTeam = player.Team == CsTeam.CounterTerrorist ? "CT" : (player.Team == CsTeam.Terrorist ? "TR" : player.Team.ToString());
+                _freezeTimeAudit?.OnPlayerSpawn(
+                    player.Slot, spTeam, BotLocomotionDriver.HasC4(player),
+                    spPos.X, spPos.Y, spPos.Z,
+                    spVel?.X ?? 0f, spVel?.Y ?? 0f, spVel?.Z ?? 0f,
+                    Server.TickCount, Server.CurrentTime, _isFreezeTime);
+            }
+            if (!player.IsBot)
+            {
+                _spotRecorder?.OnPlayerSpawn(player);
+            }
         }
         return HookResult.Continue;
     }
@@ -2590,7 +4825,7 @@ public partial class CsBotManagerPlugin : BasePlugin
         if (_positioningV3AuthorityLogger == null)
         {
             string logDir = Path.Combine(ModuleDirectory, "logs");
-            string authLogPath = Path.Combine(logDir, "positioning_v3_ct_single_authority.jsonl");
+            string authLogPath = Path.Combine(logDir, $"positioning_v3_ct_single_authority_{GetLegacyJsonlSessionId()}.jsonl");
             _positioningV3AuthorityLogger = new PositioningV3CtSingleAuthorityLogger(authLogPath);
             _positioningV3AuthorityCoordinator.AttachLogger(_positioningV3AuthorityLogger);
         }
@@ -5966,6 +8201,9 @@ public partial class CsBotManagerPlugin : BasePlugin
         string.Equals(Environment.GetEnvironmentVariable("CSBOT_POSITIONING_SHADOW_DISABLED"), "true", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(Environment.GetEnvironmentVariable("CSBOT_POSITIONING_SHADOW_DISABLED"), "1", StringComparison.OrdinalIgnoreCase);
 
+    private readonly List<CCSPlayerController> _aliveBotsTickBuffer = new(16);
+    private readonly List<CCSPlayerController> _freeAliveBotsTickBuffer = new(16);
+
     private void UpdatePositioningShadowObservation()
     {
         if (PositioningShadowObservationDisabled)
@@ -7109,7 +9347,7 @@ public partial class CsBotManagerPlugin : BasePlugin
         return MathF.Sqrt(dx * dx + dy * dy);
     }
 
-    private void RestoreCanaryBotToUtilityAi(CCSPlayerController? bot, int roundId, int tick, string reason)
+    private void RestoreCanaryBotToUtilityAi(CCSPlayerController? bot, int roundId, int tick, string reason, bool suppressStagingRedirect = false)
     {
         if (bot != null)
         {
@@ -7133,6 +9371,8 @@ public partial class CsBotManagerPlugin : BasePlugin
         }
 
         _locomotionDriver.ForceEquipBestFirearm(bot);
+
+        if (suppressStagingRedirect) return;
 
         var role = _roleManager.GetBotRole(bot);
         var activePlan = bot.TeamNum == 3 ? _currentPlan : _currentTrPlan;
@@ -8280,12 +10520,10 @@ public partial class CsBotManagerPlugin : BasePlugin
         _diagnosticReplayConfigured = true;
         if (!_diagnosticReplay.TryLoadFromEnvironment(_positioningV3Config.V3AuthorityEnabled))
         {
-            string logDirOff = Path.Combine(ModuleDirectory, "logs");
             try
             {
-                Directory.CreateDirectory(logDirOff);
-                File.AppendAllText(Path.Combine(logDirOff, "diagnostic_replay_events.jsonl"),
-                    $"{{\"utc\":\"{DateTime.UtcNow:O}\",\"event\":\"config_rejected\",\"detail\":\"{_diagnosticReplay.RejectionReason}\"}}\n");
+                EnsureDiagnosticReplayRejectWriter().EnqueueLine(
+                    $"{{\"utc\":\"{DateTime.UtcNow:O}\",\"event\":\"config_rejected\",\"detail\":\"{_diagnosticReplay.RejectionReason}\"}}");
             }
             catch { }
             if (!string.IsNullOrEmpty(_diagnosticReplay.RejectionReason) &&
@@ -8296,8 +10534,8 @@ public partial class CsBotManagerPlugin : BasePlugin
             return;
         }
         string logDir = Path.Combine(ModuleDirectory, "logs");
-        _diagnosticReplay.ConfigureSink(Path.Combine(logDir, "diagnostic_replay_ticks.jsonl"));
-        _diagnosticReplay.ConfigureTrace(Path.Combine(logDir, "diagnostic_replay_events.jsonl"));
+        _diagnosticReplay.ConfigureSink(Path.Combine(logDir, $"diagnostic_replay_ticks_{GetLegacyJsonlSessionId()}.jsonl"));
+        _diagnosticReplay.ConfigureTrace(Path.Combine(logDir, $"diagnostic_replay_events_{GetLegacyJsonlSessionId()}.jsonl"));
         _diagnosticReplay.Trace("config_enabled",
             $"slot={(_diagnosticReplay.Config.AutoSlot ? "auto" : _diagnosticReplay.Config.Slot.ToString())} rounds={_diagnosticReplay.Config.Rounds} spot={_diagnosticReplay.Config.SpotId} authority_enabled={_positioningV3Config.V3AuthorityEnabled}");
         Console.WriteLine(
@@ -8567,7 +10805,7 @@ public partial class CsBotManagerPlugin : BasePlugin
             };
             File.AppendAllText(roundsPath, System.Text.Json.JsonSerializer.Serialize(row) + "\n");
             string tracePath = Path.Combine(logDir, "short_round_departure_trace.json");
-            File.WriteAllText(tracePath, System.Text.Json.JsonSerializer.Serialize(_departureTraceEvents, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(tracePath, System.Text.Json.JsonSerializer.Serialize(_departureTraceEvents, CsBotJsonOptions.Indented));
         }
         catch { }
     }
@@ -8674,311 +10912,4 @@ public partial class CsBotManagerPlugin : BasePlugin
         return "executor_terminal";
     }
 
-    private RouteExecutionTelemetrySnapshot BuildV3RouteTelemetrySnapshot(
-        ActiveCanarySession? sess,
-        PositioningV3ActiveGrantState grant,
-        int tick,
-        bool isReached,
-        bool hasContact = false,
-        bool damagePostGrant = false,
-        bool hostileUtilPostGrant = false,
-        bool inCombatPostGrant = false,
-        bool planChangedPostGrant = false,
-        bool roleChangedPostGrant = false,
-        bool spotOccupied = false,
-        bool routeValid = true,
-        bool routeTimeout = false,
-        bool roundEnded = false,
-        string triggerField = "")
-    {
-        var bot = Utilities.GetPlayerFromSlot(grant.BotSlot);
-        var pawn = bot?.PlayerPawn.Value;
-        var org = pawn?.AbsOrigin;
-        float vx = pawn?.AbsVelocity?.X ?? 0f;
-        float vy = pawn?.AbsVelocity?.Y ?? 0f;
-        float speed = MathF.Sqrt(vx * vx + vy * vy);
-        float px = org?.X ?? sess?.LastX ?? 0f;
-        float py = org?.Y ?? sess?.LastY ?? 0f;
-        float pz = org?.Z ?? sess?.LastZ ?? 0f;
-        float tx = grant.CommitSnapshot.TargetX;
-        float ty = grant.CommitSnapshot.TargetY;
-        float tz = grant.CommitSnapshot.TargetZ;
-        double physDist = (tx != 0f || ty != 0f)
-            ? Math.Round(Math.Sqrt((px - tx) * (px - tx) + (py - ty) * (py - ty) + (pz - tz) * (pz - tz)), 1)
-            : (sess?.LastPhysicalDistanceToDestination ?? -1.0);
-        double initNav = sess?.InitialNavDistanceToDestination > 0 ? sess.InitialNavDistanceToDestination : grant.CommitSnapshot.InitialNavDistance;
-        double remNav = sess?.LastNavDistanceToDestination > 0 ? sess.LastNavDistanceToDestination : physDist;
-        double progress = initNav > 1.0 && remNav >= 0.0
-            ? Math.Clamp(1.0 - (remNav / initNav), 0.0, 1.0)
-            : (isReached ? 1.0 : 0.0);
-        double expDist = sess?.Route.ExpectedDistance > 0 ? sess.Route.ExpectedDistance : initNav;
-        double travDist = sess?.TraveledDistance ?? 0.0;
-        double detour = (isReached && expDist > 1.0 && travDist > 0.0) ? Math.Round(travDist / expDist, 3) : -1.0;
-
-        var built = new RouteExecutionTelemetrySnapshot
-        {
-            RouteStartTick = sess?.StartTick ?? grant.RouteStartTick,
-            PosX = px,
-            PosY = py,
-            PosZ = pz,
-            TargetX = tx,
-            TargetY = ty,
-            TargetZ = tz,
-            InitialNavDistance = initNav,
-            RemainingNavDistance = remNav,
-            PhysicalDistanceToTarget = physDist,
-            SpeedAtTarget = speed > 0f ? speed : (sess?.LastSpeedAtTarget ?? 0f),
-            ProgressRatio = Math.Round(progress, 3),
-            WaypointsCompleted = sess?.WaypointIndex ?? 0,
-            TotalWaypoints = sess?.Route.OrderedWaypoints.Count ?? grant.CommitSnapshot.TotalWaypoints,
-            PortalState = sess != null && !string.IsNullOrEmpty(sess.LastBlockCause) ? sess.LastBlockCause : "NONE",
-            QueueState = (sess?.WaitingForScheduledRelease ?? false) ? $"WAITING_{sess.ScheduledWaitMs}MS" : "CLEAR",
-            RecoveryState = sess != null && sess.IsNeuralRedirectSession && sess.LocalRecoveryState != LocalRecoveryState.NOT_STARTED
-                ? sess.LocalRecoveryState.ToString()
-                : ((sess?.RecoveryActive ?? false) ? (sess.RecoveryStrategy ?? "ACTIVE") : "INACTIVE"),
-            Contact = hasContact,
-            Damage = damagePostGrant,
-            HostileUtility = hostileUtilPostGrant,
-            InCombat = inCombatPostGrant,
-            PlanChanged = planChangedPostGrant,
-            RoleChanged = roleChangedPostGrant,
-            SpotOccupied = spotOccupied,
-            RouteValid = routeValid,
-            RouteTimeout = routeTimeout,
-            RoundEnded = roundEnded,
-            DestinationEventObserved = isReached || (sess?.DestinationEventObserved ?? false),
-            FinalWaypointReached = sess?.FinalWaypointReached ?? isReached,
-            PhysicalToleranceReached = sess?.PhysicalToleranceReached ?? (physDist >= 0 && physDist <= 135.0),
-            DwellStarted = isReached || grant.DwellStarted || (sess?.DwellStartedTick.HasValue ?? false),
-            DwellCompleted = isReached || (sess?.DwellCompleted ?? false),
-            DwellDurationSeconds = sess?.DwellDurationSeconds ?? grant.DwellDurationSeconds,
-            ArrivalStatus = sess?.ArrivalStatus ?? (isReached ? "ON_TIME" : "PENDING"),
-            DetourRatio = detour,
-            TraveledDistance = travDist,
-            ExpectedDistance = expDist,
-            FallbackTriggerField = triggerField,
-            PreRecoveryBlockedDurationMs = sess?.PreRecoveryBlockedDurationMs ?? grant.PreRecoveryBlockedDurationMs,
-            RecoveryActiveDurationMs = sess?.RecoveryActiveDurationMs ?? grant.RecoveryActiveDurationMs,
-            PostRecoveryBlockedDurationMs = sess?.PostRecoveryBlockedDurationMs ?? grant.PostRecoveryBlockedDurationMs,
-            LocalRecoveryStateName = (sess?.LocalRecoveryState ?? grant.LocalRecoveryState).ToString(),
-            RecoveryDetourRatio = sess?.RecoveryDetourRatio ?? grant.RecoveryDetourRatio,
-            ExpectedRecoveryNavDistance = sess?.ExpectedRecoveryNavDistance ?? grant.ExpectedRecoveryNavDistance,
-            ActualRecoveryDistance = sess?.ActualRecoveryDistance ?? grant.ActualRecoveryDistance
-        };
-
-        // Marco 2B.10.17.9 §FASE C: anexa a evidencia de ocupacao do tick corrente (ou do tick
-        // imediatamente anterior) ao snapshot terminal, sem alterar nenhum gate de decisao.
-        if (_latestOccupancyDecisionBySlot.TryGetValue(grant.BotSlot, out var occ)
-            && Math.Abs(occ.Tick - tick) <= 2)
-        {
-            return built.WithOccupancy(occ.Decision);
-        }
-        return built;
-    }
-
-    private RouteExecutionTelemetrySnapshot BuildV3TrRouteTelemetrySnapshot(
-        ActiveCanarySession? sess,
-        TrSingleActiveGrantState grant,
-        int tick,
-        bool isReached,
-        bool hasContact = false,
-        bool damagePostGrant = false,
-        bool hostileUtilPostGrant = false,
-        bool inCombatPostGrant = false,
-        bool planChangedPostGrant = false,
-        bool roleChangedPostGrant = false,
-        bool spotOccupied = false,
-        bool routeValid = true,
-        bool routeTimeout = false,
-        bool roundEnded = false,
-        string triggerField = "")
-    {
-        var bot = Utilities.GetPlayerFromSlot(grant.BotSlot);
-        var pawn = bot?.PlayerPawn.Value;
-        var org = pawn?.AbsOrigin;
-        float vx = pawn?.AbsVelocity?.X ?? 0f;
-        float vy = pawn?.AbsVelocity?.Y ?? 0f;
-        float speed = MathF.Sqrt(vx * vx + vy * vy);
-        float px = org?.X ?? sess?.LastX ?? 0f;
-        float py = org?.Y ?? sess?.LastY ?? 0f;
-        float pz = org?.Z ?? sess?.LastZ ?? 0f;
-        float tx = grant.FrozenSnapshot.TargetX;
-        float ty = grant.FrozenSnapshot.TargetY;
-        float tz = grant.FrozenSnapshot.TargetZ;
-        double physDist = (tx != 0f || ty != 0f)
-            ? Math.Round(Math.Sqrt((px - tx) * (px - tx) + (py - ty) * (py - ty) + (pz - tz) * (pz - tz)), 1)
-            : (sess?.LastPhysicalDistanceToDestination ?? -1.0);
-        double initNav = sess?.InitialNavDistanceToDestination > 0 ? sess.InitialNavDistanceToDestination : grant.FrozenSnapshot.InitialNavDistance;
-        double remNav = sess?.LastNavDistanceToDestination > 0 ? sess.LastNavDistanceToDestination : physDist;
-        double progress = initNav > 1.0 && remNav >= 0.0
-            ? Math.Clamp(1.0 - (remNav / initNav), 0.0, 1.0)
-            : (isReached ? 1.0 : 0.0);
-        double expDist = sess?.Route.ExpectedDistance > 0 ? sess.Route.ExpectedDistance : initNav;
-        double travDist = sess?.TraveledDistance ?? 0.0;
-        double detour = isReached ? sess?.GetTrOfficialDetour(expDist) ?? -1.0 : -1.0;
-
-        var built = new RouteExecutionTelemetrySnapshot
-        {
-            RouteStartTick = sess?.StartTick ?? grant.RouteStartTick,
-            PosX = px,
-            PosY = py,
-            PosZ = pz,
-            TargetX = tx,
-            TargetY = ty,
-            TargetZ = tz,
-            InitialNavDistance = initNav,
-            RemainingNavDistance = remNav,
-            PhysicalDistanceToTarget = physDist,
-            SpeedAtTarget = speed > 0f ? speed : (sess?.LastSpeedAtTarget ?? 0f),
-            ProgressRatio = Math.Round(progress, 3),
-            WaypointsCompleted = sess?.WaypointIndex ?? 0,
-            TotalWaypoints = sess?.Route.OrderedWaypoints.Count ?? grant.FrozenSnapshot.TotalWaypoints,
-            PortalState = sess != null && !string.IsNullOrEmpty(sess.LastBlockCause) ? sess.LastBlockCause : "NONE",
-            QueueState = (sess?.WaitingForScheduledRelease ?? false) ? $"WAITING_{sess.ScheduledWaitMs}MS" : "CLEAR",
-            RecoveryState = sess != null && sess.IsNeuralRedirectSession && sess.LocalRecoveryState != LocalRecoveryState.NOT_STARTED
-                ? sess.LocalRecoveryState.ToString()
-                : ((sess?.RecoveryActive ?? false) ? (sess.RecoveryStrategy ?? "ACTIVE") : "INACTIVE"),
-            Contact = hasContact,
-            Damage = damagePostGrant,
-            HostileUtility = hostileUtilPostGrant,
-            InCombat = inCombatPostGrant,
-            PlanChanged = planChangedPostGrant,
-            RoleChanged = roleChangedPostGrant,
-            SpotOccupied = spotOccupied,
-            RouteValid = routeValid,
-            RouteTimeout = routeTimeout,
-            RoundEnded = roundEnded,
-            DestinationEventObserved = isReached || (sess?.DestinationEventObserved ?? false),
-            FinalWaypointReached = sess?.FinalWaypointReached ?? isReached,
-            PhysicalToleranceReached = sess?.PhysicalToleranceReached ?? (physDist >= 0 && physDist <= 135.0),
-            DwellStarted = isReached || grant.DwellStarted || (sess?.DwellStartedTick.HasValue ?? false),
-            DwellCompleted = isReached || (sess?.DwellCompleted ?? false),
-            DwellDurationSeconds = sess?.DwellDurationSeconds ?? grant.DwellDurationSeconds,
-            ArrivalStatus = sess?.ArrivalStatus ?? (isReached ? "ON_TIME" : "PENDING"),
-            DetourRatio = detour,
-            TraveledDistance = travDist,
-            TraveledAtArrival = sess?.TraveledAtArrival,
-            MovementDuringDwell = sess?.MovementDuringDwell,
-            TotalPhysicalMovement = sess?.TraveledDistance,
-            DwellResetCount = sess?.DwellResetCount,
-            ExpectedDistance = expDist,
-            FallbackTriggerField = triggerField,
-        };
-
-        if (_latestOccupancyDecisionBySlot.TryGetValue(grant.BotSlot, out var occ)
-            && Math.Abs(occ.Tick - tick) <= 2)
-        {
-            return built.WithOccupancy(occ.Decision);
-        }
-        return built;
-    }
-
-    private void EmitRoundLifecycleMarker(string eventType, long runtimeRoundInstanceId, int scoreRoundId, int tick)
-    {
-        try
-        {
-            string logDir = Path.Combine(ModuleDirectory, "logs");
-            Directory.CreateDirectory(logDir);
-            string path = Path.Combine(logDir, "opening_assignment_lifecycle.jsonl");
-            var obj = new
-            {
-                EventType = eventType,
-                RunId = _runId,
-                PluginInstanceId = _pluginInstanceId,
-                ProcessId = _processId,
-                DllSha256 = _dllSha256,
-                RuntimeRoundInstanceId = runtimeRoundInstanceId,
-                RoundId = scoreRoundId,
-                Tick = tick,
-                UtcTimestamp = DateTime.UtcNow.ToString("O")
-            };
-            File.AppendAllText(path, System.Text.Json.JsonSerializer.Serialize(obj) + "\n");
-        }
-        catch { }
-    }
-
-    private void EmitRunMarker(string eventType, bool cleanShutdown)
-    {
-        try
-        {
-            string logDir = Path.Combine(ModuleDirectory, "logs");
-            Directory.CreateDirectory(logDir);
-            string path = Path.Combine(logDir, "opening_assignment_lifecycle.jsonl");
-            var obj = new
-            {
-                EventType = eventType,
-                RunId = _runId,
-                PluginInstanceId = _pluginInstanceId,
-                ProcessId = _processId,
-                DllSha256 = _dllSha256,
-                StartedUtc = _runStartedUtc,
-                FinishedUtc = cleanShutdown ? DateTime.UtcNow.ToString("O") : string.Empty,
-                CanaryMode = _openingCanaryGuard.Mode.ToString(),
-                CleanShutdown = cleanShutdown,
-            };
-            File.AppendAllText(path, System.Text.Json.JsonSerializer.Serialize(obj) + "\n");
-        }
-        catch { }
-    }
-
-    private bool EmitAssignmentLifecycleRecord(OpeningAssignmentLifecycleRecord rec)
-    {
-        try
-        {
-            if (rec.EventType == "OPENING_ASSIGNMENT_TERMINAL" && !_terminatedAssignments.Add($"{_runId}:{rec.AssignmentId}"))
-            {
-                _duplicateTerminalAttempts++;
-                return false;
-            }
-            var enriched = rec with
-            {
-                RunId = _runId,
-                PluginInstanceId = _pluginInstanceId,
-                ProcessId = _processId,
-                DllSha256 = _dllSha256,
-                UtcTimestamp = DateTime.UtcNow.ToString("O"),
-            };
-            string logDir = Path.Combine(ModuleDirectory, "logs");
-            Directory.CreateDirectory(logDir);
-            string path = Path.Combine(logDir, "opening_assignment_lifecycle.jsonl");
-            File.AppendAllText(path, System.Text.Json.JsonSerializer.Serialize(enriched) + "\n");
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    private void FlushOpeningRouteSnapshot()
-    {
-        try
-        {
-            string logDir = Path.Combine(ModuleDirectory, "logs");
-            Directory.CreateDirectory(logDir);
-            string outPath = Path.Combine(logDir, "opening_routes_snapshot.json");
-            var payload = new
-            {
-                total_opening_routes = _openingRouteTracker.TotalOpeningRoutesCreated,
-                closed_routes_count = _openingRouteTracker.ClosedRoutes.Count,
-                active_open_routes = _openingRouteTracker.ActiveOpenRoutes,
-                accounting_residue = _openingRouteTracker.ComputeAccountingResidue(),
-                post_opening_repaths = _openingRouteTracker.PostOpeningRepathCounts,
-                unique_midround_repaths = _openingRouteTracker.UniqueMidroundRepaths,
-                unique_recovery_repaths = _openingRouteTracker.UniqueRecoveryRepaths,
-                unique_tactical_rotations = _openingRouteTracker.UniqueTacticalRotations,
-                repeated_event_duplicates = _openingRouteTracker.RepeatedEventDuplicates,
-                repaths_by_player_round = _openingRouteTracker.RepathsByPlayerRound.ToDictionary(kv => $"{kv.Key.RoundId}:{kv.Key.PlayerSlot}", kv => kv.Value),
-                routes = _openingRouteTracker.ClosedRoutes,
-            };
-            File.WriteAllText(outPath, System.Text.Json.JsonSerializer.Serialize(payload, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
-            _openingRoutePlanner.FlushJsonl(Path.Combine(logDir, "shadow_route_suggestions.jsonl"));
-            _openingCanaryGuard.FlushJsonl(Path.Combine(logDir, "opening_canary_telemetry.jsonl"));
-            File.WriteAllText(
-                Path.Combine(logDir, "opening_canary_transition_events.json"),
-                System.Text.Json.JsonSerializer.Serialize(_openingCanaryGuard.GetTransitionEvents(), new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
-            _openingCanaryGuard.LeaseManager.FlushAuthorityArtifacts(logDir);
-        }
-        catch { }
-    }
 }

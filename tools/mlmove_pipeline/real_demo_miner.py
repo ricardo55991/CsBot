@@ -53,7 +53,7 @@ try:
 except ImportError:
     DEFAULT_BASE_DIR = os.environ.get(
         "CSBOT_PIPELINE_DIR",
-        r"F:\CS2_MLMove_Pipeline" if os.path.exists(r"F:\CS2_MLMove_Pipeline") else r"D:\CS2_MLMove_Pipeline"
+        r"H:\CS2_MLMove_Pipeline" if os.path.exists(r"H:\CS2_MLMove_Pipeline") else r"D:\CS2_MLMove_Pipeline"
     )
 
 DEFAULT_RAW_DEMOS = os.path.join(DEFAULT_BASE_DIR, "raw_demos", "de_mirage")

@@ -1,0 +1,126 @@
+{
+  "schema": "csbot.phase_evidence_matrix.v1",
+  "phase_id": "POST_MR12_INTEGRATED_DIAGNOSIS",
+  "generated_at_utc": "2026-12-30T02:06:57.216149+00:00",
+  "data_nature": "CONTROLLED_SERVER_SCENARIO",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NONE",
+  "baseline_dll_sha256": "0f7ef41c62e9253d77d5740b836ab5d871dca2895d7289d1c921c96855c189e2",
+  "final_dll_path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+  "final_dll_sha256": "f85c803fbfe02385a9cb932f349b10414719a1f509ef6dd92f26f8913d6c2290",
+  "evidences": {
+    "BASELINE_MANIFEST": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/baseline_manifest.json",
+      "size_bytes": 1995,
+      "sha256": "4c91e60194ef54697d2cf8473d05016960b90b71c745699e07bd35a762ef4cda",
+      "command": "preflight + Regra 06 backup",
+      "formula": "protected=20/20, baseline_sha256=0f7ef41c...",
+      "data_nature": "REAL"
+    },
+    "FASE_A_FORENSIC": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/fase_a_forensic_correlation.json",
+      "size_bytes": 10299,
+      "sha256": "108101fdbe453b8c39173755c6c6ce18ad6ac723a2d63e63fedfb85cdd46df3d",
+      "command": "audit Fase A sobre match_20261230_001509",
+      "formula": "off1139=8, rec_exh=6, healthy_partners=4, recent_plugin_ge12=0/128",
+      "data_nature": "REAL"
+    },
+    "MATRIX_SUMMARY": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/post_mr12_matrix_summary.json",
+      "size_bytes": 3047,
+      "sha256": "8e71a78ec406adc64ec455fd0397a8d74994b022db1b4d558221980e3006310a",
+      "command": "python run_post_mr12_matrix.py",
+      "formula": "attempt_1=63/64 (98.44%), exc=0, no_mr12=true",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "BLOCK1_MOV01": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/block1_mov01_suite_report.json",
+      "size_bytes": 12766,
+      "sha256": "54b43b95f4b255e09110f1b192899806250cf8ee3f9c850e3848a303519afb64",
+      "command": "BLOCK1_MOV01_SUITE",
+      "formula": "6/6 PASS (inclui B1_M3_AIRBORNE_1139_1219_REAL)",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "BLOCK2_TR02": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/block2_tr02_suite_report.json",
+      "size_bytes": 9564,
+      "sha256": "585beb7bd0446156566fa20434e2507a39aeab3051b8f97335ea46ac63738a34",
+      "command": "BLOCK2_TR02_SUITE",
+      "formula": "5/5 PASS",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "P1_TR04_MOV01": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/p1_tr04_mov01_suite_report.json",
+      "size_bytes": 12451,
+      "sha256": "86d6c5d5e6b31d514f3d41745064a91c7036a2f95690aa668dd5bb61ba095840",
+      "command": "P1_TR04_MOV01_SUITE",
+      "formula": "6/6 PASS",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "FUNCTIONAL_GAPS": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/functional_gaps_report.json",
+      "size_bytes": 73809,
+      "sha256": "05281ba2fcf2205067ff487f787b999fccb1706ec2d64bad744098161895116f",
+      "command": "FUNCTIONAL_GAPS",
+      "formula": "24/24 PASS (X7 weapon_ak47 settleMs=0)",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "BLOCK4_UTILITY": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/block4_utility_suite_report.json",
+      "size_bytes": 16152,
+      "sha256": "a108968ceeec768afcff3bb18d59530434d012022a153be006d6d98e1b4d9f10",
+      "command": "BLOCK4_UTILITY_SUITE",
+      "formula": "8/8 PASS",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "PREHOMOL_A1": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/prehomologation_residual_suite_report_a1.json",
+      "size_bytes": 7743,
+      "sha256": "df101f2f885e1cacbe559111aea9976d326b1c131246ac700c8d281751a03a74",
+      "command": "PREHOMOLOGATION_RESIDUAL_SUITE attempt 1",
+      "formula": "5/6 (PH_UTL01_WallObstruction EnemyVisibleBeforeThrow)",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "PREHOMOL_A2": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/prehomologation_residual_suite_report_a2.json",
+      "size_bytes": 7754,
+      "sha256": "a5215cca961281b3caec01977d062b0c2e601b594b608e3e16158fe936192917",
+      "command": "PREHOMOLOGATION_RESIDUAL_SUITE attempt 2",
+      "formula": "6/6 PASS (FLAKY_PASS_ON_RETRY)",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "BLOCK3_CT01": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/block3_ct01_suite_report.json",
+      "size_bytes": 354402,
+      "sha256": "45fc2a2f201edaa235e2c4bddebf116c80e7a4095cb2faa044321569d4891481",
+      "command": "BLOCK3_CT01_SUITE",
+      "formula": "5/5 PASS",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "WAVE4_FLASH": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/wave4_flash_suite_report.json",
+      "size_bytes": 14548,
+      "sha256": "0ebda06e0379d909c6734d6197d118a6f6fe8450d597253565e33072a916a314",
+      "command": "WAVE4_FLASH_SUITE",
+      "formula": "4/4 PASS",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "CTRL_LATENCY": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/controlled_latency_profile.json",
+      "size_bytes": 591,
+      "sha256": "697a1685edfc614835ddeddf5fe8312739da3d27053dd41c312ea83fffefd154",
+      "command": "extract from perf10_controlled_sample_windows.jsonl",
+      "formula": "samples=695, ot_p99=17.181ms, dt_p99=41.04ms",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "PERF10_SAMPLE": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/perf10_controlled_sample_windows.jsonl",
+      "size_bytes": 144344,
+      "sha256": "f129db97a3d01ab54f326febf756d995b67f4aa1a3d19c7413641fb8d2ee14f2",
+      "command": "PERF-10 background thread drain",
+      "formula": "UTF-8 sem BOM, zero serializacao JSON em OnTick",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    }
+  }
+}

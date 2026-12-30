@@ -315,7 +315,10 @@ public sealed class SpotTestRunner
         if (_settleTicksRemaining > 0)
         {
             _settleTicksRemaining--;
-            pawn.Teleport(_currentJob.StartPos, new QAngle(0, _currentJob.TargetSpot.Yaw, 0), new Vector(0, 0, 0));
+            var settleAng = new QAngle(0, _currentJob.TargetSpot.Yaw, 0);
+            var settleVel = new Vector(0, 0, 0);
+            CsBotManager.Telemetry.FreezeTimeC4AuditLogger.NotifyPawnTeleport(bot.Slot, _currentJob.StartPos, settleAng, settleVel, "SpotTestRunner.OnTick.Settle");
+            pawn.Teleport(_currentJob.StartPos, settleAng, settleVel);
             if (_settleTicksRemaining == 0)
             {
                 BeginActiveAttempt(bot, pos);
@@ -359,7 +362,10 @@ public sealed class SpotTestRunner
             {
                 curVz = 260.0f;
             }
-            pawn.Teleport(null, new QAngle(0, desiredYaw, 0), new Vector(dirX * 225.0f, dirY * 225.0f, curVz));
+            var driveAng = new QAngle(0, desiredYaw, 0);
+            var driveVel = new Vector(dirX * 225.0f, dirY * 225.0f, curVz);
+            CsBotManager.Telemetry.FreezeTimeC4AuditLogger.NotifyPawnTeleport(bot.Slot, null, driveAng, driveVel, "SpotTestRunner.OnTick.Guide", currentTick);
+            pawn.Teleport(null, driveAng, driveVel);
 
             float fMove = 240.0f;
             float sMove = 0.0f;
@@ -520,13 +526,28 @@ public sealed class SpotTestRunner
             float holdX = otherIsCt ? (-2100.0f - (idx * 55.0f)) : (1300.0f - (idx * 55.0f));
             float holdY = otherIsCt ? -750.0f : 350.0f;
             float holdZ = -160.0f;
-            other.PlayerPawn.Value?.Teleport(new Vector(holdX, holdY, holdZ), new QAngle(0, 0, 0), new Vector(0, 0, 0));
+            var otherPawn = other.PlayerPawn.Value;
+            if (otherPawn != null)
+            {
+                var holdPos = new Vector(holdX, holdY, holdZ);
+                var holdAng = new QAngle(0, 0, 0);
+                var holdVel = new Vector(0, 0, 0);
+                CsBotManager.Telemetry.FreezeTimeC4AuditLogger.NotifyPawnTeleport(other.Slot, holdPos, holdAng, holdVel, "SpotTestRunner.Setup.ParkOtherBot");
+                otherPawn.Teleport(holdPos, holdAng, holdVel);
+            }
             idx++;
         }
 
         _locomotionDriver.ClearNavigation(_testBotSlot);
         candidate.ExecuteClientCommand("slot2");
-        candidate.PlayerPawn.Value?.Teleport(_currentJob.StartPos, new QAngle(0, _currentJob.TargetSpot.Yaw, 0), new Vector(0, 0, 0));
+        var candPawn = candidate.PlayerPawn.Value;
+        if (candPawn != null)
+        {
+            var candAng = new QAngle(0, _currentJob.TargetSpot.Yaw, 0);
+            var candVel = new Vector(0, 0, 0);
+            CsBotManager.Telemetry.FreezeTimeC4AuditLogger.NotifyPawnTeleport(_testBotSlot, _currentJob.StartPos, candAng, candVel, "SpotTestRunner.Setup.CandidateStart");
+            candPawn.Teleport(_currentJob.StartPos, candAng, candVel);
+        }
         _settleTicksRemaining = 6;
     }
 

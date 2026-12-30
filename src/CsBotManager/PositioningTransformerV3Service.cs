@@ -393,9 +393,11 @@ public sealed class PositioningTransformerV3Service : IDisposable
                 var opts = new SessionOptions
                 {
                     InterOpNumThreads = 1,
-                    IntraOpNumThreads = 2,
+                    IntraOpNumThreads = 1,
                     GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_EXTENDED
                 };
+                opts.AddSessionConfigEntry("session.intra_op.allow_spinning", "0");
+                opts.AddSessionConfigEntry("session.inter_op.allow_spinning", "0");
                 var session = new InferenceSession(modelPath, opts);
                 var inNames = session.InputMetadata.Keys.ToArray();
                 var outNames = session.OutputMetadata.Keys.ToArray();

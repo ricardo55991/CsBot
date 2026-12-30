@@ -1,0 +1,1387 @@
+{
+  "schema": "csbot.lineup_calibration_report.v2",
+  "generated_at_utc": "2026-12-18T12:20:49.2231775Z",
+  "data_nature": "REAL",
+  "total_lineups": 10,
+  "validated_lineups_2of2": 4,
+  "thrown_confirmed_count": 19,
+  "detonation_confirmed_count": 17,
+  "lineups": [
+    {
+      "lineup_id": "tr_a_stairs_smoke_from_ramp_staging",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "landing_spread_2d_units": 0,
+      "mean_error_2d": 347,
+      "attempts_detail": [
+        {
+          "LineupId": "tr_a_stairs_smoke_from_ramp_staging",
+          "Attempt": 1,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "escada_a",
+          "ConfiguredOrigin": [
+            -120,
+            -1660,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -63.1,
+            -1632,
+            -168
+          ],
+          "ThrowYaw": 152.8,
+          "ThrowPitch": -70,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 4,
+          "BotApiActiveWeaponDefBefore": 4,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "ThrowLatencyMs": 1640.6,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -855.7,
+            -1298.1,
+            -166
+          ],
+          "TargetPosition": [
+            -540.6,
+            -1443.6,
+            -73.9
+          ],
+          "Error2DUnits": 347,
+          "Error3DUnits": 359,
+          "LandingDeltaZ": -92.1,
+          "DistanceFromThrower2D": 819.9,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -120,
+            -1660,
+            -168
+          ],
+          "PostOrigin": [
+            -120,
+            -1660,
+            -168
+          ],
+          "OriginDriftUnits": 0.03,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65680,
+          "PostFlags": 65681,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "withinRadius=False(err2D=347u/240u,dz=-92u), blocksSightline=False(segDist=314u)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "tr_a_stairs_smoke_from_ramp_staging",
+          "Attempt": 2,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "escada_a",
+          "ConfiguredOrigin": [
+            -120,
+            -1660,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -155.1,
+            -1627.2,
+            -168
+          ],
+          "ThrowYaw": 152.8,
+          "ThrowPitch": -70,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 4,
+          "BotApiActiveWeaponDefBefore": 4,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "ThrowLatencyMs": 1640.6,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -855.7,
+            -1298.1,
+            -166
+          ],
+          "TargetPosition": [
+            -540.6,
+            -1443.6,
+            -73.9
+          ],
+          "Error2DUnits": 347,
+          "Error3DUnits": 359,
+          "LandingDeltaZ": -92.1,
+          "DistanceFromThrower2D": 819.9,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -120,
+            -1660,
+            -168
+          ],
+          "PostOrigin": [
+            -120,
+            -1660,
+            -168
+          ],
+          "OriginDriftUnits": 0.03,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65680,
+          "PostFlags": 65681,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "withinRadius=False(err2D=347u/240u,dz=-92u), blocksSightline=False(segDist=314u)",
+          "CancelReason": ""
+        }
+      ]
+    },
+    {
+      "lineup_id": "tr_a_ct_smoke_from_ramp_staging",
+      "attempts": 2,
+      "passed_attempts": 2,
+      "eligible_for_real_validated": true,
+      "landing_spread_2d_units": 2.1,
+      "mean_error_2d": 104.5,
+      "attempts_detail": [
+        {
+          "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+          "Attempt": 1,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "ct_a",
+          "ConfiguredOrigin": [
+            -120,
+            -1660,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -120.8,
+            -1659.5,
+            -168
+          ],
+          "ThrowYaw": -132.6,
+          "ThrowPitch": -28,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 4,
+          "BotApiActiveWeaponDefBefore": 4,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "ThrowLatencyMs": 1640.6,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -1008.8,
+            -2385.3,
+            -166
+          ],
+          "TargetPosition": [
+            -1020.9,
+            -2489.1,
+            -168
+          ],
+          "Error2DUnits": 104.5,
+          "Error3DUnits": 104.5,
+          "LandingDeltaZ": 2,
+          "DistanceFromThrower2D": 1147.2,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -120.8,
+            -1659.5,
+            -168
+          ],
+          "PostOrigin": [
+            -120.8,
+            -1659.5,
+            -168
+          ],
+          "OriginDriftUnits": 0,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65681,
+          "PostFlags": 65681,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": true,
+          "TacticalEffectDetail": "withinRadius=True(err2D=105u/260u,dz=2u), blocksSightline=True(segDist=35u)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+          "Attempt": 2,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "ct_a",
+          "ConfiguredOrigin": [
+            -120,
+            -1660,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -120.6,
+            -1659.5,
+            -168
+          ],
+          "ThrowYaw": -132.6,
+          "ThrowPitch": -28,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 49,
+          "BotApiActiveWeaponDefBefore": 49,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "ThrowLatencyMs": 1640.6,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -1006.7,
+            -2385.6,
+            -166
+          ],
+          "TargetPosition": [
+            -1020.9,
+            -2489.1,
+            -168
+          ],
+          "Error2DUnits": 104.5,
+          "Error3DUnits": 104.5,
+          "LandingDeltaZ": 2,
+          "DistanceFromThrower2D": 1145.7,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -120.6,
+            -1659.5,
+            -168
+          ],
+          "PostOrigin": [
+            -120.6,
+            -1659.5,
+            -168
+          ],
+          "OriginDriftUnits": 0,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65683,
+          "PostFlags": 65683,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": true,
+          "TacticalEffectDetail": "withinRadius=True(err2D=104u/260u,dz=2u), blocksSightline=True(segDist=33u)",
+          "CancelReason": ""
+        }
+      ]
+    },
+    {
+      "lineup_id": "tr_a_entry_flash_over_ramp",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "landing_spread_2d_units": 0.6,
+      "mean_error_2d": 133.35,
+      "attempts_detail": [
+        {
+          "LineupId": "tr_a_entry_flash_over_ramp",
+          "Attempt": 1,
+          "Side": "TR",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            93.7,
+            -1685.3,
+            -168
+          ],
+          "EffectiveOrigin": [
+            93.1,
+            -1684.6,
+            -168
+          ],
+          "ThrowYaw": -179,
+          "ThrowPitch": -66,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 4,
+          "BotApiActiveWeaponDefBefore": 4,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "flashbang",
+          "ThrowLatencyMs": 1328.1,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -253.4,
+            -1687.6,
+            472.2
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 133.6,
+          "Error3DUnits": 654,
+          "LandingDeltaZ": 640.2,
+          "DistanceFromThrower2D": 347.1,
+          "AlliesBlindedCount": 1,
+          "MaxAllyBlindDuration": 2.86,
+          "PreOrigin": [
+            93.1,
+            -1684.6,
+            -168
+          ],
+          "PostOrigin": [
+            93.1,
+            -1684.6,
+            -168
+          ],
+          "OriginDriftUnits": 0,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65683,
+          "PostFlags": 65683,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "airPop=True(z=472 vs floor=-168), inArea=True(err2D=134u), safeFromThrower=True(dist=347u), allySafe=False(alliesBlinded=1,maxAllyBlind=2.86s)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "tr_a_entry_flash_over_ramp",
+          "Attempt": 2,
+          "Side": "TR",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            93.7,
+            -1685.3,
+            -168
+          ],
+          "EffectiveOrigin": [
+            93.7,
+            -1685.3,
+            -168
+          ],
+          "ThrowYaw": -179,
+          "ThrowPitch": -66,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 4,
+          "BotApiActiveWeaponDefBefore": 4,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "flashbang",
+          "ThrowLatencyMs": 1328.1,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -252.8,
+            -1687.7,
+            472.2
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 133.1,
+          "Error3DUnits": 653.9,
+          "LandingDeltaZ": 640.2,
+          "DistanceFromThrower2D": 346.5,
+          "AlliesBlindedCount": 1,
+          "MaxAllyBlindDuration": 2.86,
+          "PreOrigin": [
+            93.7,
+            -1685.3,
+            -168
+          ],
+          "PostOrigin": [
+            93.7,
+            -1685.3,
+            -168
+          ],
+          "OriginDriftUnits": 0,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65683,
+          "PostFlags": 65683,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "airPop=True(z=472 vs floor=-168), inArea=True(err2D=133u), safeFromThrower=True(dist=347u), allySafe=False(alliesBlinded=1,maxAllyBlind=2.86s)",
+          "CancelReason": ""
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_a_caverna_molotov_from_underpalace",
+      "attempts": 2,
+      "passed_attempts": 2,
+      "eligible_for_real_validated": true,
+      "landing_spread_2d_units": 0,
+      "mean_error_2d": 48.7,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_a_caverna_molotov_from_underpalace",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "molotov",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -140,
+            -1960,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -82.2,
+            -1947.2,
+            -168
+          ],
+          "ThrowYaw": 86,
+          "ThrowPitch": -12,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 48,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "incgrenade",
+          "ThrowLatencyMs": 1609.4,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -76.1,
+            -1659.1,
+            -166
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 48.7,
+          "Error3DUnits": 48.7,
+          "LandingDeltaZ": 2,
+          "DistanceFromThrower2D": 307.6,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -140,
+            -1960,
+            -168
+          ],
+          "PostOrigin": [
+            -140,
+            -1960,
+            -168
+          ],
+          "OriginDriftUnits": 0.03,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65680,
+          "PostFlags": 65681,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": true,
+          "TacticalEffectDetail": "floorFireInChokepoint=True(err2D=49u/320u,dz=2u)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "ct_a_caverna_molotov_from_underpalace",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "molotov",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -140,
+            -1960,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -75.8,
+            -1952.1,
+            -168
+          ],
+          "ThrowYaw": 86,
+          "ThrowPitch": -12,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 48,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "incgrenade",
+          "ThrowLatencyMs": 1609.4,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -76.1,
+            -1659.1,
+            -166
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 48.7,
+          "Error3DUnits": 48.7,
+          "LandingDeltaZ": 2,
+          "DistanceFromThrower2D": 307.6,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -140,
+            -1960,
+            -168
+          ],
+          "PostOrigin": [
+            -140,
+            -1960,
+            -168
+          ],
+          "OriginDriftUnits": 0.03,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65680,
+          "PostFlags": 65681,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": true,
+          "TacticalEffectDetail": "floorFireInChokepoint=True(err2D=49u/320u,dz=2u)",
+          "CancelReason": ""
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_a_caverna_smoke_from_site",
+      "attempts": 2,
+      "passed_attempts": 2,
+      "eligible_for_real_validated": true,
+      "landing_spread_2d_units": 0.8,
+      "mean_error_2d": 191.79999,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_a_caverna_smoke_from_site",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -632.7,
+            -2183.1,
+            -180
+          ],
+          "EffectiveOrigin": [
+            -629.2,
+            -2187.7,
+            -180
+          ],
+          "ThrowYaw": 42.5,
+          "ThrowPitch": -68.5,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "ThrowLatencyMs": 1640.6,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            36.7,
+            -1570,
+            -174
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 191.4,
+          "Error3DUnits": 191.5,
+          "LandingDeltaZ": -6,
+          "DistanceFromThrower2D": 907.7,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -629.2,
+            -2187.7,
+            -180
+          ],
+          "PostOrigin": [
+            -629.2,
+            -2187.7,
+            -180
+          ],
+          "OriginDriftUnits": 0,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65683,
+          "PostFlags": 65683,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": true,
+          "TacticalEffectDetail": "withinRadius=True(err2D=191u/320u,dz=-6u), blocksSightline=True(segDist=133u)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "ct_a_caverna_smoke_from_site",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -632.7,
+            -2183.1,
+            -180
+          ],
+          "EffectiveOrigin": [
+            -631.9,
+            -2183.4,
+            -180
+          ],
+          "ThrowYaw": 42.5,
+          "ThrowPitch": -68.5,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "ThrowLatencyMs": 1640.6,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            37.5,
+            -1569.9,
+            -174
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 192.2,
+          "Error3DUnits": 192.3,
+          "LandingDeltaZ": -6,
+          "DistanceFromThrower2D": 908.5,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -631.9,
+            -2183.4,
+            -180
+          ],
+          "PostOrigin": [
+            -631.9,
+            -2183.4,
+            -180
+          ],
+          "OriginDriftUnits": 0,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65683,
+          "PostFlags": 65683,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": true,
+          "TacticalEffectDetail": "withinRadius=True(err2D=192u/320u,dz=-6u), blocksSightline=True(segDist=133u)",
+          "CancelReason": ""
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_a_support_flash_from_stairs",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "landing_spread_2d_units": 1,
+      "mean_error_2d": 19.55,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_a_support_flash_from_stairs",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -660,
+            -1540,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -659.5,
+            -1540.6,
+            -168
+          ],
+          "ThrowYaw": -14.5,
+          "ThrowPitch": -54,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "flashbang",
+          "ThrowLatencyMs": 1328.1,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -138.6,
+            -1675.3,
+            390.9
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 19.2,
+          "Error3DUnits": 559.2,
+          "LandingDeltaZ": 558.9,
+          "DistanceFromThrower2D": 538.6,
+          "AlliesBlindedCount": 1,
+          "MaxAllyBlindDuration": 4.07,
+          "PreOrigin": [
+            -659.5,
+            -1540.6,
+            -168
+          ],
+          "PostOrigin": [
+            -659.5,
+            -1540.6,
+            -168
+          ],
+          "OriginDriftUnits": 0,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65683,
+          "PostFlags": 65683,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "airPop=True(z=391 vs floor=-168), inArea=True(err2D=19u), safeFromThrower=True(dist=539u), allySafe=False(alliesBlinded=1,maxAllyBlind=4.07s)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "ct_a_support_flash_from_stairs",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -660,
+            -1540,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -660,
+            -1540,
+            -168
+          ],
+          "ThrowYaw": -14.5,
+          "ThrowPitch": -54,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "flashbang",
+          "ThrowLatencyMs": 1328.1,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -139.1,
+            -1674.4,
+            390.9
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 19.9,
+          "Error3DUnits": 559.3,
+          "LandingDeltaZ": 558.9,
+          "DistanceFromThrower2D": 538,
+          "AlliesBlindedCount": 1,
+          "MaxAllyBlindDuration": 4.07,
+          "PreOrigin": [
+            -660,
+            -1540,
+            -168
+          ],
+          "PostOrigin": [
+            -660,
+            -1540,
+            -168
+          ],
+          "OriginDriftUnits": 0,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65683,
+          "PostFlags": 65683,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "airPop=True(z=391 vs floor=-168), inArea=True(err2D=20u), safeFromThrower=True(dist=538u), allySafe=False(alliesBlinded=1,maxAllyBlind=4.07s)",
+          "CancelReason": ""
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_b_apps_molotov_from_short",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "landing_spread_2d_units": null,
+      "mean_error_2d": 177,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_b_apps_molotov_from_short",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "molotov",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -1551.6,
+            480,
+            -167
+          ],
+          "EffectiveOrigin": [
+            -1551.6,
+            480,
+            -168.4
+          ],
+          "ThrowYaw": 90,
+          "ThrowPitch": -42,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 48,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "incgrenade",
+          "ThrowLatencyMs": 1609.4,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -1542.9,
+            520.9,
+            -166.3
+          ],
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": 177,
+          "Error3DUnits": 212.8,
+          "LandingDeltaZ": -118.3,
+          "DistanceFromThrower2D": 41.8,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -1551.6,
+            480,
+            -168.4
+          ],
+          "PostOrigin": [
+            -1551.6,
+            480,
+            -168.4
+          ],
+          "OriginDriftUnits": 0,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65683,
+          "PostFlags": 65683,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "floorFireInChokepoint=False(err2D=177u/320u,dz=-118u)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "ct_b_apps_molotov_from_short",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "molotov",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -1551.6,
+            480,
+            -167
+          ],
+          "EffectiveOrigin": [],
+          "ThrowYaw": 90,
+          "ThrowPitch": -42,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 48,
+          "ActiveWeaponDefBeforeThrow": null,
+          "BotApiActiveWeaponDefBefore": -1,
+          "WeaponEquippedConfirmed": false,
+          "ReplayStarted": false,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "ThrowLatencyMs": -1,
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": null,
+          "PostOrigin": null,
+          "OriginDriftUnits": null,
+          "PreMoveType": 0,
+          "PostMoveType": 0,
+          "PreFlags": 0,
+          "PostFlags": 0,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "TesterBotInvalidBeforeStartReplay"
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_b_apps_smoke_from_van",
+      "attempts": 2,
+      "passed_attempts": 2,
+      "eligible_for_real_validated": true,
+      "landing_spread_2d_units": 0,
+      "mean_error_2d": 113.4,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_b_apps_smoke_from_van",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -2080,
+            620,
+            -160
+          ],
+          "EffectiveOrigin": [
+            -2079.7,
+            575.8,
+            -165.6
+          ],
+          "ThrowYaw": 8.3,
+          "ThrowPitch": -20,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "ThrowLatencyMs": 1640.6,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -1562.2,
+            584.7,
+            -166
+          ],
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": 113.4,
+          "Error3DUnits": 163.7,
+          "LandingDeltaZ": -118,
+          "DistanceFromThrower2D": 519,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -2080,
+            620,
+            -160
+          ],
+          "PostOrigin": [
+            -2080,
+            620,
+            -160.1
+          ],
+          "OriginDriftUnits": 0.09,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65680,
+          "PostFlags": 65680,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": true,
+          "TacticalEffectDetail": "withinRadius=True(err2D=113u/320u,dz=-118u), blocksSightline=True(segDist=115u)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "ct_b_apps_smoke_from_van",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -2080,
+            620,
+            -160
+          ],
+          "EffectiveOrigin": [
+            -2068.8,
+            562.4,
+            -165.7
+          ],
+          "ThrowYaw": 8.3,
+          "ThrowPitch": -20,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "ThrowLatencyMs": 1640.6,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -1562.2,
+            584.7,
+            -166
+          ],
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": 113.4,
+          "Error3DUnits": 163.7,
+          "LandingDeltaZ": -118,
+          "DistanceFromThrower2D": 519,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -2080,
+            620,
+            -160
+          ],
+          "PostOrigin": [
+            -2080,
+            620,
+            -160.1
+          ],
+          "OriginDriftUnits": 0.11,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65680,
+          "PostFlags": 65680,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": true,
+          "TacticalEffectDetail": "withinRadius=True(err2D=113u/320u,dz=-118u), blocksSightline=True(segDist=115u)",
+          "CancelReason": ""
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_b_retake_flash_from_market",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "landing_spread_2d_units": 0,
+      "mean_error_2d": 171.4,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_b_retake_flash_from_market",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -2101,
+            -202.7,
+            -166.8
+          ],
+          "EffectiveOrigin": [
+            -2043.8,
+            -224.3,
+            -164.9
+          ],
+          "ThrowYaw": 58.6,
+          "ThrowPitch": -28,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "flashbang",
+          "ThrowLatencyMs": 1328.1,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -1640.8,
+            551.2,
+            102.9
+          ],
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": 171.4,
+          "Error3DUnits": 228.4,
+          "LandingDeltaZ": 150.9,
+          "DistanceFromThrower2D": 883.3,
+          "AlliesBlindedCount": 1,
+          "MaxAllyBlindDuration": 0.76,
+          "PreOrigin": [
+            -2101,
+            -202.7,
+            -166.8
+          ],
+          "PostOrigin": [
+            -2101,
+            -202.7,
+            -166.8
+          ],
+          "OriginDriftUnits": 0.01,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65680,
+          "PostFlags": 65681,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "airPop=True(z=103 vs floor=-48), inArea=True(err2D=171u), safeFromThrower=True(dist=883u), allySafe=False(alliesBlinded=1,maxAllyBlind=0.76s)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "ct_b_retake_flash_from_market",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -2101,
+            -202.7,
+            -166.8
+          ],
+          "EffectiveOrigin": [
+            -2073.8,
+            -212.6,
+            -167.2
+          ],
+          "ThrowYaw": 58.6,
+          "ThrowPitch": -28,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "BotApiActiveWeaponDefBefore": 32,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "flashbang",
+          "ThrowLatencyMs": 1328.1,
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -1640.8,
+            551.2,
+            102.9
+          ],
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": 171.4,
+          "Error3DUnits": 228.4,
+          "LandingDeltaZ": 150.9,
+          "DistanceFromThrower2D": 883.3,
+          "AlliesBlindedCount": 1,
+          "MaxAllyBlindDuration": 0.76,
+          "PreOrigin": [
+            -2101,
+            -202.7,
+            -166.8
+          ],
+          "PostOrigin": [
+            -2101,
+            -202.7,
+            -166.8
+          ],
+          "OriginDriftUnits": 0.01,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65680,
+          "PostFlags": 65681,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "airPop=True(z=103 vs floor=-48), inArea=True(err2D=171u), safeFromThrower=True(dist=883u), allySafe=False(alliesBlinded=1,maxAllyBlind=0.76s)",
+          "CancelReason": ""
+        }
+      ]
+    },
+    {
+      "lineup_id": "tr_b_market_smoke_from_apps",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "landing_spread_2d_units": null,
+      "mean_error_2d": -1,
+      "attempts_detail": [
+        {
+          "LineupId": "tr_b_market_smoke_from_apps",
+          "Attempt": 1,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "mercado",
+          "ConfiguredOrigin": [
+            -1750,
+            460,
+            -160
+          ],
+          "EffectiveOrigin": [
+            -1761.7,
+            458,
+            -165.7
+          ],
+          "ThrowYaw": -91.4,
+          "ThrowPitch": -38,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 4,
+          "BotApiActiveWeaponDefBefore": 4,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "ThrowLatencyMs": 1640.6,
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1776.2,
+            -622.2,
+            -168
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -1750,
+            460,
+            -160
+          ],
+          "PostOrigin": [
+            -1750,
+            460,
+            -160.1
+          ],
+          "OriginDriftUnits": 0.11,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65682,
+          "PostFlags": 65682,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "DetonationTimeoutAfterThrow"
+        },
+        {
+          "LineupId": "tr_b_market_smoke_from_apps",
+          "Attempt": 2,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "mercado",
+          "ConfiguredOrigin": [
+            -1750,
+            460,
+            -160
+          ],
+          "EffectiveOrigin": [
+            -1765.6,
+            448.5,
+            -165.7
+          ],
+          "ThrowYaw": -91.4,
+          "ThrowPitch": -38,
+          "ThrowType": "STAND",
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 4,
+          "BotApiActiveWeaponDefBefore": 4,
+          "WeaponEquippedConfirmed": true,
+          "ReplayStarted": true,
+          "ReplayFailureReason": "",
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "ThrowLatencyMs": 1640.6,
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1776.2,
+            -622.2,
+            -168
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "AlliesBlindedCount": 0,
+          "MaxAllyBlindDuration": 0,
+          "PreOrigin": [
+            -1750,
+            460,
+            -160
+          ],
+          "PostOrigin": [
+            -1750,
+            460,
+            -160.1
+          ],
+          "OriginDriftUnits": 0.11,
+          "PreMoveType": 2,
+          "PostMoveType": 2,
+          "PreFlags": 65682,
+          "PostFlags": 65682,
+          "IsReplayingAfterStop": false,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "DetonationTimeoutAfterThrow"
+        }
+      ]
+    }
+  ]
+}

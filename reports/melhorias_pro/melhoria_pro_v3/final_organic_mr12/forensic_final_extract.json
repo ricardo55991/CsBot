@@ -1,0 +1,261 @@
+{
+  "tr_cancel_plans": {
+    "R1_None": "",
+    "R2_None": "",
+    "R3_None": "",
+    "R4_None": "",
+    "R5_None": "",
+    "R6_None": "",
+    "R7_None": "",
+    "R8_None": "",
+    "R9_None": "",
+    "R10_None": "",
+    "R11_None": "",
+    "R12_None": "",
+    "R13_None": "",
+    "R14_None": "",
+    "R15_None": "",
+    "R16_None": "",
+    "R17_None": "",
+    "R18_None": "",
+    "R19_None": "",
+    "R20_None": "",
+    "R21_None": "",
+    "R22_None": "",
+    "R23_None": ""
+  },
+  "tr_recovery_attempts_by_portal": {
+    "723->722": 18,
+    "696->718": 2,
+    "520->524": 1,
+    "722->724": 1,
+    "1114->1113": 1
+  },
+  "tr_continuity_counts": {
+    "": 24
+  },
+  "obs01_utility_weapon_counts": {
+    "DECISION:UTILITY:Lineup:smoke:ENQUEUED": 69,
+    "INTENT:UTILITY:Lineup:smoke:STANDSPOT_NAV": 69,
+    "RESULT:UTILITY:Cancel:smoke:CANCELLED": 37,
+    "INTENT:UTILITY:Replay:smoke:REPLAY_INTENT_STARTED": 34,
+    "PHYSICAL_ACTION:UTILITY:Throw:smoke:THROWN_CONFIRMED": 33,
+    "RESULT:UTILITY:Complete:smoke:COMPLETED": 33,
+    "DECISION:UTILITY:Contextual:molotov:ENQUEUED": 7,
+    "INTENT:UTILITY:Contextual:molotov:THROW_INTENT_PUBLISHED": 7,
+    "DECISION:UTILITY:Contextual:hegrenade:ENQUEUED": 6,
+    "INTENT:UTILITY:Contextual:hegrenade:THROW_INTENT_PUBLISHED": 6,
+    "INTENT:UTILITY:Replay:molotov:REPLAY_INTENT_STARTED": 6,
+    "INTENT:UTILITY:Replay:hegrenade:REPLAY_INTENT_STARTED": 6,
+    "PHYSICAL_ACTION:UTILITY:Throw:molotov:THROWN_CONFIRMED": 6,
+    "RESULT:UTILITY:Complete:molotov:COMPLETED": 6,
+    "PHYSICAL_ACTION:UTILITY:Throw:hegrenade:THROWN_CONFIRMED": 5,
+    "RESULT:UTILITY:Complete:hegrenade:COMPLETED": 5,
+    "DECISION:UTILITY:Contextual:smoke:ENQUEUED": 1,
+    "INTENT:UTILITY:Contextual:smoke:THROW_INTENT_PUBLISHED": 1,
+    "RESULT:UTILITY:Cancel:hegrenade:CANCELLED": 1,
+    "RESULT:UTILITY:Cancel:molotov:CANCELLED": 1
+  },
+  "obs01_x7_samples": [
+    {
+      "round_id": 4,
+      "tick": 23491,
+      "slot": 5,
+      "team": "CT",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow"
+    },
+    {
+      "round_id": 4,
+      "tick": 23619,
+      "slot": 3,
+      "team": "CT",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow"
+    },
+    {
+      "round_id": 4,
+      "tick": 24247,
+      "slot": 8,
+      "team": "CT",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:STANDSPOT_EXPOSED_KNOWN_THREAT"
+    },
+    {
+      "round_id": 4,
+      "tick": 24328,
+      "slot": 1,
+      "team": "CT",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:STANDSPOT_EXPOSED_KNOWN_THREAT"
+    },
+    {
+      "round_id": 5,
+      "tick": 28653,
+      "slot": 2,
+      "team": "TR",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow"
+    },
+    {
+      "round_id": 6,
+      "tick": 31201,
+      "slot": 10,
+      "team": "CT",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:PlayerHurtDuringThrow"
+    },
+    {
+      "round_id": 6,
+      "tick": 34151,
+      "slot": 3,
+      "team": "CT",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:STANDSPOT_EXPOSED_KNOWN_THREAT"
+    },
+    {
+      "round_id": 7,
+      "tick": 36035,
+      "slot": 8,
+      "team": "CT",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow"
+    },
+    {
+      "round_id": 7,
+      "tick": 36446,
+      "slot": 9,
+      "team": "TR",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow"
+    },
+    {
+      "round_id": 7,
+      "tick": 36683,
+      "slot": 4,
+      "team": "TR",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:PlayerHurtDuringThrow"
+    },
+    {
+      "round_id": 7,
+      "tick": 36908,
+      "slot": 7,
+      "team": "TR",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow"
+    },
+    {
+      "round_id": 7,
+      "tick": 37315,
+      "slot": 7,
+      "team": "TR",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "OBJECTIVE_LOCK:BombObjective:NavPriority(Absolute_PlantOrDefuse)"
+    },
+    {
+      "round_id": 8,
+      "tick": 38981,
+      "slot": 8,
+      "team": "CT",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow"
+    },
+    {
+      "round_id": 8,
+      "tick": 38991,
+      "slot": 5,
+      "team": "CT",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow"
+    },
+    {
+      "round_id": 8,
+      "tick": 39038,
+      "slot": 7,
+      "team": "TR",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "OBJECTIVE_LOCK:BombObjective:NavPriority(Absolute_PlantOrDefuse)"
+    },
+    {
+      "round_id": 9,
+      "tick": 41630,
+      "slot": 4,
+      "team": "TR",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "PHYSICAL_STATE_INVALID:CONTEXTUAL_THROW_WALL_OBSTRUCTION"
+    },
+    {
+      "round_id": 9,
+      "tick": 44272,
+      "slot": 9,
+      "team": "TR",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:STANDSPOT_EXPOSED_KNOWN_THREAT"
+    },
+    {
+      "round_id": 10,
+      "tick": 50813,
+      "slot": 2,
+      "team": "TR",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:PlayerHurtDuringThrow"
+    },
+    {
+      "round_id": 10,
+      "tick": 50845,
+      "slot": 2,
+      "team": "TR",
+      "stage": "RESULT",
+      "action_kind": "Cancel:smoke",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:PlayerHurtDuringThrow"
+    },
+    {
+      "round_id": 10,
+      "tick": 51097,
+      "slot": 5,
+      "team": "CT",
+      "stage": "RESULT",
+      "action_kind": "Cancel:hegrenade",
+      "result_status": "CANCELLED",
+      "detail": "COMBAT_INTERRUPTION:PlayerHurtDuringThrow"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schema": "csbot.runtime_events_audit.v1",
+  "generated_at_utc": "2026-12-19T14:32:17.9010466Z",
+  "data_nature": "REAL",
+  "events": {
+    "EventBombBeginplant": {
+      "trigger_count": 4,
+      "non_null_fields": {
+        "Site": 4,
+        "Userid": 4
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Operator, Site=88"
+    },
+    "EventBombDropped": {
+      "trigger_count": 9,
+      "non_null_fields": {
+        "Entindex": 9,
+        "Userid": 9
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Operator, Entindex=363"
+    },
+    "EventBombExploded": {
+      "trigger_count": 4,
+      "non_null_fields": {
+        "C4": 4,
+        "Site": 4,
+        "Userid": 4
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Operator, Site=88, C4=920781159"
+    },
+    "EventBombPickup": {
+      "trigger_count": 18,
+      "non_null_fields": {
+        "Userid": 18
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Operator"
+    },
+    "EventBombPlanted": {
+      "trigger_count": 4,
+      "non_null_fields": {
+        "C4": 4,
+        "Site": 4,
+        "Userid": 4
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Operator, Site=88, C4=920781159"
+    },
+    "EventBuytimeEnded": {
+      "trigger_count": 9,
+      "non_null_fields": {
+        "Triggered": 9
+      },
+      "null_fields": {},
+      "last_sample": "Triggered=653.7"
+    },
+    "EventGrenadeThrown": {
+      "trigger_count": 17,
+      "non_null_fields": {
+        "Userid": 17,
+        "Weapon": 17
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Steel, Weapon=smokegrenade"
+    },
+    "EventItemPickup": {
+      "trigger_count": 422,
+      "non_null_fields": {
+        "Defindex": 422,
+        "Item": 422,
+        "Silent": 422,
+        "Userid": 422
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Operator, Item=c4, Defindex=49, Silent=False"
+    },
+    "EventItemPurchase": {
+      "trigger_count": 31,
+      "non_null_fields": {
+        "Loadout": 31,
+        "Team": 31,
+        "Userid": 31,
+        "Weapon": 31
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Steel, Weapon=weapon_hegrenade, Team=3, Loadout=28"
+    },
+    "EventSmokegrenadeDetonate": {
+      "trigger_count": 17,
+      "non_null_fields": {
+        "Entityid": 17,
+        "Userid": 17,
+        "X": 17,
+        "Y": 17,
+        "Z": 17
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Steel, Entityid=358, X=-1574, Y=571, Z=-166"
+    },
+    "EventSmokegrenadeExpired": {
+      "trigger_count": 10,
+      "non_null_fields": {
+        "Entityid": 10,
+        "Userid": 10,
+        "X": 10
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Muhlik, Entityid=359, X=138"
+    }
+  }
+}

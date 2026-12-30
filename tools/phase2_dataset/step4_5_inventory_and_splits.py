@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Fase 2 - Passo 4 e 5: Inventário Canônico das Demos e Splits sem Data Leakage.
-Processa os 444 arquivos NPZ e 8 arquivos DEM em F:\\CS2_MLMove_Pipeline.
+Processa os 444 arquivos NPZ e 8 arquivos DEM em H:\\CS2_MLMove_Pipeline.
 Gera:
   - datasets/mirage_v2/manifests/demo_inventory_v2.json
   - datasets/mirage_v2/reports/demo_inventory_v2.md
@@ -67,8 +67,8 @@ def main():
     reports_dir.mkdir(parents=True, exist_ok=True)
     splits_dir.mkdir(parents=True, exist_ok=True)
 
-    npz_dir = Path(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
-    dem_dir = Path(r"F:\CS2_MLMove_Pipeline\raw_demos")
+    npz_dir = Path(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
+    dem_dir = Path(r"H:\CS2_MLMove_Pipeline\raw_demos")
 
     npz_files = sorted(list(npz_dir.glob("*.npz")))
     dem_files = sorted(list(dem_dir.rglob("*.dem")))
@@ -194,7 +194,7 @@ def main():
     inventory_md = f"""# Inventário Canônico de Demos Mirage V2
 
 **Data de Geração:** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}  
-**Origem Primária:** `F:\\CS2_MLMove_Pipeline`  
+**Origem Primária:** `H:\\CS2_MLMove_Pipeline`  
 **Mapa Oficial:** `de_mirage` (Source 2)
 
 ## 1. Sumário Executivo do Acervo

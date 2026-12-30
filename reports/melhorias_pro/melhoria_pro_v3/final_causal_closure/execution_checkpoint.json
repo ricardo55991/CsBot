@@ -1,0 +1,64 @@
+{
+  "schema": "csbot_checkpoint_v1",
+  "mission": "DIAGNOSTICO_CAUSAL_FINAL_X7_B405_B408_MOV01",
+  "generated_at_utc": "2026-12-29T23:58:00Z",
+  "verdict": "FINAL_CAUSAL_PARTIAL",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NENHUM",
+  "mr12_executed": false,
+  "auto_advance_blocked_rule08": true,
+  "baseline_dll": {
+    "path": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/backup_rule06/CsBotManager.dll.pre_causal_baseline.bak",
+    "bytes": 5931008,
+    "sha256": "eb0b6cd644290b7260a47d22a6b09608440a31c49171e693cd2c69e3ed01ade9"
+  },
+  "final_dll": {
+    "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "bytes": 5932032,
+    "sha256": "0f7ef41c62e9253d77d5740b836ab5d871dca2895d7289d1c921c96855c189e2",
+    "deploy_parity": true
+  },
+  "protected_artifacts_intact": "20/20",
+  "running_dedicated_after": 0,
+  "active_subagents_after": 0,
+  "independent_review": {
+    "role": "Final Causal Production Reviewer",
+    "round_1": "CHANGES_REQUESTED (2 P1, 3 P2, 3 P3)",
+    "round_2": "APPROVED (0 P0/P1/P2)",
+    "killed": true
+  },
+  "unit_validation": {
+    "release_build_errors": 0,
+    "xunit_classes": 17,
+    "xunit_passed": 165,
+    "xunit_total": 165,
+    "python_perf10_passed": 8,
+    "python_perf10_total": 8
+  },
+  "matrix_summary": {
+    "path": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/final_causal_matrix_summary.json",
+    "sha256": "e495bda7103c69c3c3e1a8bb657567c8129d89cf2e309e76728309c543f317f8",
+    "total_runs": 38,
+    "total_exceptions": 0,
+    "total_elapsed_s": 1994.8,
+    "x7_repetitions": "9/10 PASS (residual x7_rep_03 activeWep empty 500ms after PlayerHurtDuringThrow)",
+    "b405_repetitions": "10/10 PASS (plus PASS in chained BLOCK4 8/8)",
+    "b408_repetitions": "6/10 PASS (3 MOL threw=False/det=False, 1 HE_ALLY_SPLASH_RISK at -530.4,-1910.4,-180.0)",
+    "regressions_total": "63/63 (100.00%)",
+    "regressions": {
+      "BLOCK4_UTILITY_SUITE": "8/8",
+      "BLOCK1_MOV01_SUITE": "5/5",
+      "P1_TR04_MOV01_SUITE": "6/6",
+      "FUNCTIONAL_GAPS": "24/24",
+      "PREHOMOLOGATION_RESIDUAL_SUITE": "6/6",
+      "BLOCK2_TR02_SUITE": "5/5",
+      "BLOCK3_CT01_SUITE": "5/5",
+      "WAVE4_FLASH_SUITE": "4/4"
+    }
+  },
+  "deliverables": {
+    "report_md": "CsBot_Diagnostico_Causal_Final.md",
+    "tracker_md": "CsBot_Master_Issues_Tracker.md"
+  }
+}

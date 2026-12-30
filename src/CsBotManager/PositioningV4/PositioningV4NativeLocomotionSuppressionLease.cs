@@ -9,6 +9,7 @@ public enum PositioningV4SuppressionLeaseState
     ACTIVE_SUPPRESSING_NATIVE_LOCOMOTION = 1,
     ATOMIC_HANDOFF_COMMITTED_RELEASED = 2,
     CANCELLED_AND_CLEANED = 3,
+    SUSPENDED_LOCAL_COMBAT = 4,
 }
 
 public sealed record AtomicHandoffOwnershipTransferResult(
@@ -100,6 +101,26 @@ public sealed class PositioningV4NativeLocomotionSuppressionLease
             V3ReservationsCommitted: true,
             V4SuppressionLeaseReleased: true,
             TransferReason: "ATOMIC_V4_TO_V3_HANDOFF_COMMIT");
+    }
+
+    public void SuspendSlot(int slot, int tick, string reason)
+    {
+        if (_slotStates.ContainsKey(slot))
+        {
+            _slotStates[slot] = PositioningV4SuppressionLeaseState.SUSPENDED_LOCAL_COMBAT;
+            LastTerminationReason = string.IsNullOrWhiteSpace(reason) ? "SUSPENDED_LOCAL_COMBAT" : reason;
+        }
+    }
+
+    public bool ResumeSlot(int slot, int tick, string planHash)
+    {
+        if (!_slotStates.TryGetValue(slot, out var cur) || cur != PositioningV4SuppressionLeaseState.SUSPENDED_LOCAL_COMBAT)
+            return false;
+        _slotStates[slot] = PositioningV4SuppressionLeaseState.ACTIVE_SUPPRESSING_NATIVE_LOCOMOTION;
+        _slotPlanHashes[slot] = planHash ?? string.Empty;
+        LastOwnershipGapTicks = 0;
+        LastDualOwnerTicks = 0;
+        return true;
     }
 
     public void ReleaseAll(int tick, string reason)

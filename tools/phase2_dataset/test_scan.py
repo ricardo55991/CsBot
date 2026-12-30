@@ -3,8 +3,8 @@ from pathlib import Path
 import numpy as np
 
 def scan_files():
-    npz_dir = Path(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
-    dem_dir = Path(r"F:\CS2_MLMove_Pipeline\raw_demos")
+    npz_dir = Path(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
+    dem_dir = Path(r"H:\CS2_MLMove_Pipeline\raw_demos")
 
     npz_files = list(npz_dir.glob("*.npz"))
     dem_files = list(dem_dir.glob("*.dem"))

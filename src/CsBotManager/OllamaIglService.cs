@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
+using CsBotManager.Serialization;
 
 namespace CsBotManager;
 
@@ -647,7 +648,7 @@ public class OllamaIglService
                 round_tempo = templatePlan.RoundTempo.ToString(),
                 staging_duration_seconds = templatePlan.StagingDurationSeconds,
                 bot_orders = simplifiedOrders
-            }, new JsonSerializerOptions { WriteIndented = true });
+            }, CsBotJsonOptions.Indented);
 
             string prompt = $@"
 Você é o Capitão e Estrategista (IGL) no CS2 ({side}).
@@ -1384,9 +1385,10 @@ Responda APENAS um JSON válido seguindo esta estrutura:
                 if (exSpot == null) missing.Add(order.ExecuteSpotId);
             }
 
-            bool targetIsB = order.TargetArea.Contains("B", StringComparison.OrdinalIgnoreCase);
+            var resolvedOrdSite = CsBotManager.Tactics.MapSiteResolver.Resolve(order.TargetArea).Site;
+            bool targetIsB = resolvedOrdSite == CsBotManager.Domain.ResolvedSite.B;
             bool spotIsA = stSpot != null
-                ? (stSpot.Sector.Contains("A", StringComparison.OrdinalIgnoreCase) || stSpot.Id.Contains("_a_"))
+                ? (CsBotManager.Tactics.MapSiteResolver.Resolve(stSpot.Sector).Site == CsBotManager.Domain.ResolvedSite.A || stSpot.Id.Contains("_a_"))
                 : order.StagingSpotId.Contains("_a_");
 
             bool isConsistent = !(targetIsB && spotIsA && !order.StagingSpotId.Contains("mid") && !order.StagingSpotId.Contains("underpass"));
@@ -1472,6 +1474,6 @@ Responda APENAS um JSON válido seguindo esta estrutura:
             selectionScores = plan.SelectionScores,
             selectionReason = plan.SelectionReason,
             botOrders = plan.BotOrders
-        }, new JsonSerializerOptions { WriteIndented = false });
+        }, CsBotJsonOptions.Compact);
     }
 }

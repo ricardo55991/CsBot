@@ -1,0 +1,106 @@
+{
+  "schema": "csbot.master_evolution_checkpoint.v1",
+  "updated_at_utc": "2026-12-26T05:53:52.865835+00:00",
+  "max_cycles_limit": 6,
+  "cycles_completed": 6,
+  "consecutive_clean_cycles": 0,
+  "latest_dll_sha256": "53bc6c27e647a5fd3e5565fc183b9281f14f67c38c45c79187ee6ae78a58a685",
+  "cycles": [
+    {
+      "cycle": 1,
+      "dll_sha256": "903a994a5907c111c660011b78f2091653551d40b3bdf445eab03898c48d3935",
+      "official_rounds": 18,
+      "final_score": "CT 9 - 9 TR",
+      "critical_gate_pass": false,
+      "critical_blockers": [
+        "MATCH_DID_NOT_END_NATURALLY"
+      ],
+      "summary_path": "c:\\Users\\ricar\\OneDrive\\Documentos\\Dev\\CsBot\\reports\\melhorias_pro\\melhoria_pro_v3\\master_evolution_loop\\cycle_1\\loop_iteration_1_summary.json",
+      "summary_sha256": "99613f1085c03f5ca7f9a6695bba984d6fed0ff533cb57df85474140c0f1dac5"
+    },
+    {
+      "cycle": 2,
+      "dll_sha256": "fb9f5e9da37a5078c22d93ff18f88e9b9c9e4db40d2ad8cdcbbafc2898017d3c",
+      "official_rounds": 18,
+      "final_score": "CT 5 - 13 TR",
+      "critical_gate_pass": true,
+      "critical_blockers": [],
+      "quality_gate_pass": false,
+      "quality_blockers": [
+        "STANDSTILL_EXCEEDED(1)",
+        "TARGET_SAVED_HIGH(0.2778)",
+        "REDUNDANT_CT_STACKING(43)",
+        "TR_V4_UNRECOVERED_STUCK(1)"
+      ],
+      "summary_path": "c:\\Users\\ricar\\OneDrive\\Documentos\\Dev\\CsBot\\reports\\melhorias_pro\\melhoria_pro_v3\\master_evolution_loop\\cycle_2\\loop_iteration_2_summary.json",
+      "summary_sha256": "387072bf23b38f68da41401fe9ad90871ea71766be447ad9eccce4b5564a6f26"
+    },
+    {
+      "cycle": 3,
+      "dll_sha256": "1773a0df66a2af3f638b16963914886cfb9d163561fddb27d0d4135ea324d975",
+      "official_rounds": 21,
+      "final_score": "CT 11 - 10 TR",
+      "critical_gate_pass": false,
+      "critical_blockers": [
+        "MATCH_DID_NOT_END_NATURALLY"
+      ],
+      "quality_gate_pass": false,
+      "quality_blockers": [
+        "STANDSTILL_EXCEEDED(2)",
+        "TARGET_SAVED_HIGH(0.1905)",
+        "TR_V4_UNRECOVERED_STUCK(1)"
+      ],
+      "summary_path": "c:\\Users\\ricar\\OneDrive\\Documentos\\Dev\\CsBot\\reports\\melhorias_pro\\melhoria_pro_v3\\master_evolution_loop\\cycle_3\\loop_iteration_3_summary.json",
+      "summary_sha256": "6e0b2c7d95e8ac43b77a5ee5a4ee2a4afc2a2972a173fa1ead6470d2d40e4a34"
+    },
+    {
+      "cycle": 4,
+      "dll_sha256": "552b3a593e5341c6c2caadd8ffe439332ef2cda1fdf4405ff1a7d86b71bcca2d",
+      "official_rounds": 17,
+      "final_score": "CT 13 - 4 TR",
+      "critical_gate_pass": true,
+      "critical_blockers": [],
+      "quality_gate_pass": false,
+      "quality_blockers": [
+        "STANDSTILL_EXCEEDED(26)"
+      ],
+      "summary_path": "c:\\Users\\ricar\\OneDrive\\Documentos\\Dev\\CsBot\\reports\\melhorias_pro\\melhoria_pro_v3\\master_evolution_loop\\cycle_4\\loop_iteration_4_summary.json",
+      "summary_sha256": "66299e5b282c1a4cfde0fea7b9de8ae7a0d22964a8fd73fde03962635141bd23"
+    },
+    {
+      "cycle": 5,
+      "dll_sha256": "f1ac6bf4887c4af9d11f450038ee797f81edefab811fd8afe7adb40b2cbf76f9",
+      "official_rounds": 24,
+      "final_score": "CT 11 - 13 TR",
+      "critical_gate_pass": true,
+      "critical_blockers": [],
+      "quality_gate_pass": false,
+      "quality_blockers": [
+        "STANDSTILL_EXCEEDED(6)",
+        "TARGET_SAVED_HIGH(0.2083)",
+        "TR_V4_UNRECOVERED_STUCK(3)",
+        "OUTSIDE_ORIGIN_HIGH(5)"
+      ],
+      "summary_path": "c:\\Users\\ricar\\OneDrive\\Documentos\\Dev\\CsBot\\reports\\melhorias_pro\\melhoria_pro_v3\\master_evolution_loop\\cycle_5\\loop_iteration_5_summary.json",
+      "summary_sha256": "48c7ab591956cc5cf818d3d837958f8f5ec2f3af75340b014c6b35a779bb17f7"
+    },
+    {
+      "cycle": 6,
+      "dll_sha256": "53bc6c27e647a5fd3e5565fc183b9281f14f67c38c45c79187ee6ae78a58a685",
+      "official_rounds": 28,
+      "final_score": "CT 16 - 12 TR",
+      "critical_gate_pass": false,
+      "critical_blockers": [
+        "REPLAY_OR_PHYSICS_INCONSISTENCY"
+      ],
+      "quality_gate_pass": false,
+      "quality_blockers": [
+        "STANDSTILL_EXCEEDED(17)",
+        "TR_V4_UNRECOVERED_STUCK(1)",
+        "OUTSIDE_ORIGIN_HIGH(3)"
+      ],
+      "summary_path": "c:\\Users\\ricar\\OneDrive\\Documentos\\Dev\\CsBot\\reports\\melhorias_pro\\melhoria_pro_v3\\master_evolution_loop\\cycle_6\\loop_iteration_6_summary.json",
+      "summary_sha256": "ff5327d7c19fa33069013933fe454ddfd900798fd195b4544efdc754929833e5"
+    }
+  ]
+}

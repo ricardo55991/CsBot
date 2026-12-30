@@ -30,6 +30,9 @@ public class MatchTelemetryLogger
     private bool _isEnabled = false;
     private string _currentFilePath = string.Empty;
     private readonly object _fileLock = new();
+    private readonly System.Collections.Concurrent.ConcurrentQueue<string> _writeQueue = new();
+    private int _drainRunning;
+    private long _lastAsyncFlushUtcTicks;
     private readonly HashSet<long> _sealedInternalRoundIds = new();
 
     // Rastreamento seguro de Thread Principal para invocações assíncronas (ex: IGL Timeout/Continuation)
@@ -90,6 +93,7 @@ public class MatchTelemetryLogger
     private int _currentOfficialRoundNumber = 0;
 
     public bool IsEnabled => _isEnabled;
+    public Func<int, bool>? IsSlotInV4Hold { get; set; }
     public string CurrentFilePath => _currentFilePath;
 
     public MatchTelemetryLogger(
@@ -244,8 +248,8 @@ public class MatchTelemetryLogger
 
             if (!string.IsNullOrEmpty(_currentFilePath))
             {
-
                 WriteAdministrative($"\n> [!NOTE]\n> **Gravação de telemetria desativada pelo jogador às {DateTime.Now:HH:mm:ss}.**\n\n");
+                FlushSync();
             }
 
             Server.PrintToChatAll($" {ChatColors.Red}[CsBot Debug]{ChatColors.Default} Telemetria forense {ChatColors.Grey}DESATIVADA{ChatColors.Default}.");
@@ -505,7 +509,7 @@ public class MatchTelemetryLogger
         if (!_isEnabled || d.IsDuplicate) return;
 
         var res = Admit("COMBATE", null, tick, "CombatAdapter", out var env);
-        string sector = MirageSectorClassifier.ClassifyPlayer(victim).SectorName;
+        string sector = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.ClassifyPlayer(victim).SectorName;
         if (d.AppliedDamage == 0)
         {
             string line = $"**{attacker.PlayerName}** atingiu **{victim.PlayerName}** com **{weapon}** a **{distanceUnits:F0}u** (raw={d.RawDamage}, armor={armorDamage}, motivo=`{d.ZeroDamageReason}`, setor: {sector})";
@@ -603,6 +607,7 @@ public class MatchTelemetryLogger
         sb.AppendLine(TrackerMetricsAggregator.GenerateAggregatedReport(allSamples, _locomotionDriver));
 
         WriteFooter(sb.ToString());
+        FlushSync();
         _isEnabled = false;
     }
 
@@ -768,7 +773,7 @@ public class MatchTelemetryLogger
             int hp = pawn.Health;
             var activeWeapon = pawn.WeaponServices?.ActiveWeapon.Value?.DesignerName?.Replace("weapon_", "") ?? "none";
             var pos = pawn.AbsOrigin;
-            string sector = MirageSectorClassifier.ClassifyPlayer(p).SectorName;
+            string sector = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.ClassifyPlayer(p).SectorName;
             float pitch = pawn.EyeAngles?.X ?? 0.0f;
             float yaw = pawn.EyeAngles?.Y ?? 0.0f;
 
@@ -792,8 +797,11 @@ public class MatchTelemetryLogger
                 : "Nenhuma";
 
             var lastDecision = _locomotionDriver?.Arbitrator?.GetLastDecision(p.Slot);
+            bool decisionFresh = lastDecision != null && now <= lastDecision.WinningIntent.ExpiresAtTime + 1.0f;
             string winningIntent = lastDecision != null
-                ? $"{lastDecision.WinningIntent.Source}:{lastDecision.WinningIntent.Kind}({lastDecision.WinningIntent.Reason})"
+                ? (decisionFresh
+                    ? $"{lastDecision.WinningIntent.Source}:{lastDecision.WinningIntent.Kind}({lastDecision.WinningIntent.Reason})"
+                    : "Nenhuma (expirada)")
                 : "Nenhuma";
 
             long currentTick = SafeTickCount;
@@ -832,10 +840,18 @@ public class MatchTelemetryLogger
             if (p.IsBot)
             {
                 var navState = _locomotionDriver?.GetNavState(p.Slot);
-                bool isAuthorizedHold = stance.Contains("PASSIVE") ||
-                    (navState?.IsHoldingSpot == true && navState?.HoldDurationRemaining > 0f) ||
-                    latestExec?.Outcome == MovementExecutionOutcome.AuthorizedHoldApplied ||
-                    latestExec?.Outcome == MovementExecutionOutcome.FullStopApplied;
+                bool isDefusing = false;
+                try { isDefusing = pawn.IsDefusing; } catch { }
+                bool isAuthorizedHold = IsAuthorizedStandstillHold(
+                    stance,
+                    navState?.IsHoldingSpot == true && navState?.HoldDurationRemaining > 0f,
+                    latestExec?.Outcome,
+                    isDefusing: isDefusing || (navState?.IsDefuseLocked == true),
+                    winningSource: decisionFresh ? lastDecision?.WinningIntent.Source : null,
+                    winningIsHoldAuthorized: decisionFresh && lastDecision?.WinningIntent.IsHoldAuthorized == true,
+                    isV4HoldOrAnchored: IsSlotInV4Hold?.Invoke(p.Slot) == true,
+                    isCtHoldingReachedSpot: p.Team == CsTeam.CounterTerrorist && navState?.IsHoldingSpot == true && navState?.HasReachedDestination == true,
+                    isEnemyVisible: pawn.Bot?.IsEnemyVisible == true);
 
                 if (speed < 5.0f && !isAuthorizedHold)
                 {
@@ -911,7 +927,7 @@ public class MatchTelemetryLogger
 
             string team = p.Team == CsTeam.CounterTerrorist ? "CT" : "TR";
             var pos = pawn.AbsOrigin;
-            string sector = MirageSectorClassifier.ClassifyPlayer(p).SectorName;
+            string sector = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.ClassifyPlayer(p).SectorName;
             var activeWeapon = pawn.WeaponServices?.ActiveWeapon.Value?.DesignerName?.Replace("weapon_", "") ?? "none";
             var absVel = pawn.AbsVelocity;
             float speed = absVel != null ? ComputeVelocity(absVel.X, absVel.Y, absVel.Z).Vel2D : 0.0f;
@@ -928,17 +944,63 @@ public class MatchTelemetryLogger
 
     private void AppendToFile(string text)
     {
-        if (string.IsNullOrEmpty(_currentFilePath)) return;
+        if (string.IsNullOrEmpty(_currentFilePath) || string.IsNullOrEmpty(text)) return;
+        _writeQueue.Enqueue(text);
+        ScheduleAsyncDrain();
+    }
+
+    private void ScheduleAsyncDrain()
+    {
+        if (Interlocked.CompareExchange(ref _drainRunning, 1, 0) != 0) return;
+        long nowTicks = DateTime.UtcNow.Ticks;
+        Interlocked.Exchange(ref _lastAsyncFlushUtcTicks, nowTicks);
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                DrainQueueToDisk();
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _drainRunning, 0);
+                if (!_writeQueue.IsEmpty && Interlocked.CompareExchange(ref _drainRunning, 1, 0) == 0)
+                {
+                    try { DrainQueueToDisk(); }
+                    finally { Interlocked.Exchange(ref _drainRunning, 0); }
+                }
+            }
+        });
+    }
+
+    private void DrainQueueToDisk()
+    {
+        string path = _currentFilePath;
+        if (string.IsNullOrEmpty(path)) return;
+        var batch = new StringBuilder();
+        while (_writeQueue.TryDequeue(out string? chunk))
+        {
+            batch.Append(chunk);
+            if (batch.Length >= 65536) break;
+        }
+        if (batch.Length == 0) return;
         lock (_fileLock)
         {
             try
             {
-                File.AppendAllText(_currentFilePath, text, Encoding.UTF8);
+                File.AppendAllText(path, batch.ToString(), Encoding.UTF8);
             }
             catch (Exception ex)
             {
                 SafePrintToConsole($"[MatchTelemetryLogger] Erro ao gravar log: {ex.Message}");
             }
+        }
+    }
+
+    public void FlushSync()
+    {
+        while (!_writeQueue.IsEmpty)
+        {
+            DrainQueueToDisk();
         }
     }
 
@@ -1038,5 +1100,36 @@ public class MatchTelemetryLogger
 
         string nades = nadesList.Count > 0 ? string.Join(", ", nadesList) : "Nenhuma";
         return (primary, secondary, nades, armor);
+    }
+
+    /// <summary>
+    /// Item 4: Determina se uma parada (speed &lt; 5 u/s) é autorizada, incluindo defuse ativo e BombObjective.
+    /// </summary>
+    public static bool IsAuthorizedStandstillHold(
+        string? stance,
+        bool isHoldingSpotWithRemaining,
+        MovementExecutionOutcome? latestOutcome,
+        bool isDefusing,
+        MovementIntentSource? winningSource,
+        bool winningIsHoldAuthorized,
+        bool isV4HoldOrAnchored = false,
+        bool isCtHoldingReachedSpot = false,
+        bool isEnemyVisible = false)
+    {
+        if (isEnemyVisible || isDefusing || winningSource == MovementIntentSource.BombObjective || winningIsHoldAuthorized ||
+            isV4HoldOrAnchored || isCtHoldingReachedSpot)
+        {
+            return true;
+        }
+        if (!string.IsNullOrEmpty(stance) && stance.Contains("PASSIVE", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        if (isHoldingSpotWithRemaining)
+        {
+            return true;
+        }
+        return latestOutcome == MovementExecutionOutcome.AuthorizedHoldApplied ||
+               latestOutcome == MovementExecutionOutcome.FullStopApplied;
     }
 }

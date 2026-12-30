@@ -1,0 +1,163 @@
+{
+  "schema": "csbot.runtime_events_audit.v1",
+  "generated_at_utc": "2026-12-20T11:52:57.2399951Z",
+  "data_nature": "REAL",
+  "events": {
+    "EventBombAbortdefuse": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Wolf"
+    },
+    "EventBombBegindefuse": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Haskit": 1,
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Wolf, Haskit=True"
+    },
+    "EventBombBeginplant": {
+      "trigger_count": 5,
+      "non_null_fields": {
+        "Site": 5,
+        "Userid": 5
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Stone, Site=88"
+    },
+    "EventBombDropped": {
+      "trigger_count": 7,
+      "non_null_fields": {
+        "Entindex": 7,
+        "Userid": 7
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Stone, Entindex=277"
+    },
+    "EventBombExploded": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "C4": 1,
+        "Site": 1,
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Muhlik, Site=88, C4=-1462533877"
+    },
+    "EventBombPickup": {
+      "trigger_count": 18,
+      "non_null_fields": {
+        "Userid": 18
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Stone"
+    },
+    "EventBombPlanted": {
+      "trigger_count": 4,
+      "non_null_fields": {
+        "C4": 4,
+        "Site": 4,
+        "Userid": 4
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Stone, Site=88, C4=-1115651897"
+    },
+    "EventBuytimeEnded": {
+      "trigger_count": 11,
+      "non_null_fields": {
+        "Triggered": 11
+      },
+      "null_fields": {},
+      "last_sample": "Triggered=834.9"
+    },
+    "EventFlashbangDetonate": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "Entityid": 3,
+        "Userid": 3,
+        "X": 3
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Crew, Entityid=444, X=385"
+    },
+    "EventGrenadeThrown": {
+      "trigger_count": 18,
+      "non_null_fields": {
+        "Userid": 18,
+        "Weapon": 18
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Ava, Weapon=smokegrenade"
+    },
+    "EventInfernoStartburn": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Entityid": 1,
+        "X": 1,
+        "Y": 1,
+        "Z": 1
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=209, X=-765, Y=-1312, Z=-166"
+    },
+    "EventItemPickup": {
+      "trigger_count": 500,
+      "non_null_fields": {
+        "Defindex": 500,
+        "Item": 500,
+        "Silent": 500,
+        "Userid": 500
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Ava, Item=smokegrenade, Defindex=45, Silent=True"
+    },
+    "EventItemPurchase": {
+      "trigger_count": 32,
+      "non_null_fields": {
+        "Loadout": 32,
+        "Team": 32,
+        "Userid": 32,
+        "Weapon": 32
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunner, Weapon=weapon_fiveseven, Team=3, Loadout=5"
+    },
+    "EventPlayerBlind": {
+      "trigger_count": 6,
+      "non_null_fields": {
+        "Attacker": 6,
+        "BlindDuration": 6,
+        "Entityid": 6,
+        "Userid": 6
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Muhlik, Attacker=Crew, Entityid=444, BlindDuration=0.68"
+    },
+    "EventSmokegrenadeDetonate": {
+      "trigger_count": 13,
+      "non_null_fields": {
+        "Entityid": 13,
+        "Userid": 13,
+        "X": 13,
+        "Y": 13,
+        "Z": 13
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Ava, Entityid=454, X=-1097, Y=-2380, Z=-166"
+    },
+    "EventSmokegrenadeExpired": {
+      "trigger_count": 5,
+      "non_null_fields": {
+        "Entityid": 5,
+        "Userid": 5,
+        "X": 5
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Crew, Entityid=331, X=-1103"
+    }
+  }
+}

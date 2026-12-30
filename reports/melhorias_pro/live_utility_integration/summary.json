@@ -1,0 +1,211 @@
+{
+  "schema": "csbot.live_utility_integration_summary.v1",
+  "generated_at_utc": "2026-12-18T17:17:30Z",
+  "verdict": "AUTOMATED_CHECK_PASS",
+  "human_homologation_status": "PENDING_USER_REVIEW_NOT_APPROVED_BY_USER",
+  "data_nature": "REAL",
+  "native_binaries_preserved": {
+    "BotController.dll": {
+      "runtime_path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\BotController\\bin\\win64\\BotController.dll",
+      "sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "matches_baseline": true
+    },
+    "BotControllerApi.dll": {
+      "runtime_path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\shared\\BotControllerApi\\BotControllerApi.dll",
+      "sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "matches_baseline": true
+    },
+    "BotControllerImpl.dll": {
+      "runtime_path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\BotControllerImpl\\BotControllerImpl.dll",
+      "sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "matches_baseline": true
+    }
+  },
+  "deployed_artifacts": {
+    "CsBotManager.dll": {
+      "repo_path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+      "runtime_path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll",
+      "sha256": "df9a0a97b0f9e796ed51ce26ffd71d62f7f26a0957c829d6c3a660b2920095f2",
+      "repo_and_runtime_match": true
+    },
+    "de_mirage_lineups.json": {
+      "repo_path": "src/CsBotManager/MapProfiles/de_mirage_lineups.json",
+      "runtime_path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\MapProfiles\\de_mirage_lineups.json",
+      "sha256": "fd3dd5b3786f6dfba5852ed5b9574d96bcf420a2e009300da8d8a05c895327d6",
+      "repo_and_runtime_match": true
+    }
+  },
+  "evidence_artifacts": {
+    "step1_baseline_manifest": {
+      "path": "reports/melhorias_pro/live_utility_integration/step1_baseline_manifest.json",
+      "sha256": "070b6ec0e54f2818046c96c727b2d99f1564f01db28d5dc2791dc5c520e07e34"
+    },
+    "gate_a_final_calibration_report": {
+      "path": "reports/melhorias_pro/live_utility_integration/gate_a_final_calibration_report.json",
+      "sha256": "45c834eb6f3de400b2386172f2265ed70d8fe77334f4b501330e235dd1b3a129"
+    },
+    "gate_b_integrated_verification": {
+      "path": "reports/melhorias_pro/live_utility_integration/gate_b_integrated_verification.json",
+      "sha256": "80a5586e010d4714a18f252e51b3707bc1df3801c513d32cc79b2c240dfd3825"
+    },
+    "gate_b_task_audit": {
+      "path": "reports/melhorias_pro/live_utility_integration/gate_b_task_audit.json",
+      "sha256": "c3a6c285589a3a23719bbd3c0df8094bb6b33b6be7d1da9454eaa3a4d2be72d5"
+    },
+    "gate_b_throw_audit": {
+      "path": "reports/melhorias_pro/live_utility_integration/gate_b_throw_audit.json",
+      "sha256": "3b944e9f421c8110790783a024a3247fe40edb17496dcf20f47a8ebeac3ed460"
+    },
+    "gate_c_utility_task_audit": {
+      "path": "reports/melhorias_pro/live_utility_integration/live_match/utility_task_audit_20261218_171224.json",
+      "sha256": "bd4dccc96d05d5be52b3a5a54aa56ba89c898f95d428543d879729c81b9e142f"
+    },
+    "gate_c_utility_throw_audit": {
+      "path": "reports/melhorias_pro/live_utility_integration/live_match/utility_throw_audit_20261218_171224.json",
+      "sha256": "bb34bf768e7079ee31407a879a4dc7ee9c06c21a07133edddc3937179e3a9464"
+    },
+    "gate_c_mlmove_audit": {
+      "path": "reports/melhorias_pro/live_utility_integration/live_match/mlmove_audit_on_20261218_171224.json",
+      "sha256": "923af245def4eafec316123f359455ab1f115b65cd1bdcb703c81c6373b24841"
+    }
+  },
+  "gate_a_flash_safety_and_lineup_catalog": {
+    "enabled_real_validated": "2/10",
+    "enabled_ids": [
+      "ct_a_caverna_smoke_from_site",
+      "tr_a_ct_smoke_from_ramp_staging"
+    ],
+    "disabled_unsafe_flash_blinds_ally": "3/10",
+    "disabled_unsafe_flash_ids": {
+      "tr_a_entry_flash_over_ramp": "maxAllyBlind=2.86s (pass2 2.92s) >= 0.75s",
+      "ct_a_support_flash_from_stairs": "maxAllyBlind=4.07s (pass2 4.05s) >= 0.75s",
+      "ct_b_retake_flash_from_market": "maxAllyBlind=0.76s (pass2 0.77s) >= 0.75s"
+    },
+    "disabled_calibration_failed": "5/10",
+    "disabled_calibration_failed_ids": [
+      "tr_a_stairs_smoke_from_ramp_staging",
+      "ct_a_caverna_molotov_from_underpalace (1/2 final Gate A: Att2 INVENTORY_MISSING)",
+      "ct_b_apps_molotov_from_short",
+      "ct_b_apps_smoke_from_van (van collision at errArr=15.9u in Gate B v13; 0/2..1/2 in open alternatives)",
+      "tr_b_market_smoke_from_apps"
+    ]
+  },
+  "gate_b_integrated_production_pipeline": {
+    "passed": "2/2",
+    "all_passed": true,
+    "used_teleport": false,
+    "used_calibration_mode": false,
+    "mlmove_enabled": true,
+    "positioning_v4_was_active": true,
+    "max_origin_drift_units": 0.0,
+    "stuck_replay_detected_count": 0,
+    "physical_inconsistency_count": 0,
+    "results": [
+      {
+        "lineup_id": "ct_a_caverna_smoke_from_site",
+        "side": "CT",
+        "walked_distance_2d": 65.0,
+        "arrival_error_2d": 15.9,
+        "pre_speed_2d": 3.49,
+        "thrown": true,
+        "detonated": true,
+        "error_2d": 273.1,
+        "tactical_effect_verified": true,
+        "authority_restored": true,
+        "weapon_restored": true,
+        "continuity_moved_units": 80.9
+      },
+      {
+        "lineup_id": "tr_a_ct_smoke_from_ramp_staging",
+        "side": "TR",
+        "walked_distance_2d": 1805.2,
+        "arrival_error_2d": 15.6,
+        "pre_speed_2d": 3.49,
+        "thrown": true,
+        "detonated": true,
+        "error_2d": 133.0,
+        "tactical_effect_verified": true,
+        "authority_restored": true,
+        "weapon_restored": true,
+        "continuity_moved_units": 80.6
+      }
+    ]
+  },
+  "gate_c_live_match_validation": {
+    "mode": "5v5 competitive, auto_debug.flag=8, bot_dont_shoot=0, natural economy, MLMOVE ON, PositioningV4 active",
+    "audit_files_emitted": 6,
+    "sealed_rounds_with_activity": "5/5 (ROUND_AUDIT #2..#6 post-warmup)",
+    "tasks_planned": 38,
+    "tasks_accepted": 14,
+    "standspot_arrivals": 2,
+    "stabilized_ready": 3,
+    "throws_started": 3,
+    "throws_confirmed_event_grenade_thrown": 3,
+    "detonations_confirmed": 3,
+    "tactical_effects_verified": 2,
+    "legitimate_cancellations": 8,
+    "continuity_resumed": 3,
+    "planned_lineup_tasks": {
+      "total": 13,
+      "thrown": 2,
+      "detonated": 2,
+      "tactical_effect_verified": 2,
+      "completed_details": [
+        "Round 1 utask_1_2 ct_a_caverna_smoke_from_site: walked=1667.1u, errArr=15.7u, preSpd=3.49, landing=[136.2,-1585.3,-174], err2D=273.2u, dz=-6u, segDist=65u, allyBlind=0",
+        "Round 3 utask_3_7 ct_a_caverna_smoke_from_site: walked=229.5u, errArr=15.5u, preSpd=3.49, landing=[142.7,-1583.8,-174], err2D=279.7u, dz=-6u, segDist=62u, allyBlind=0"
+      ],
+      "tr_a_ct_smoke_from_ramp_staging_scheduled_count": 4
+    },
+    "contextual_tasks": {
+      "total": 1,
+      "thrown": 1,
+      "detonated": 1,
+      "tactical_effect_verified": 0,
+      "note": "Round 4 utask_4_10 contextual TR flashbang (LineupId=null) blinded 1 ally for 3.39s (airPop=False, allySafe=False); correctly detected by shared evaluator."
+    },
+    "rejections_by_reason_9_categories": {
+      "MOVING_TOO_FAST": 0,
+      "OUTSIDE_LINEUP_ORIGIN": 3,
+      "WEAPON_NOT_READY": 0,
+      "INVENTORY_MISSING": 8,
+      "PHYSICAL_STATE_INVALID": 0,
+      "COMBAT_INTERRUPTION": 6,
+      "OBJECTIVE_LOCK": 14,
+      "REPLAY_PRECONDITION": 1,
+      "OTHER": 3,
+      "sum_check": "35/35 (req=38 - started=3)"
+    },
+    "safety_invariants": {
+      "stuck_replay_detected_count": 0,
+      "physical_inconsistency_count": 0,
+      "max_origin_drift_units": 0.0
+    },
+    "mlmove_audit": {
+      "enabled_effectively": true,
+      "intents_published_by_mlmove": 33825,
+      "residual_published_minus_wins_plus_suppressed": 0,
+      "residual_applied_minus_wins_plus_hyst_minus_skip": 0,
+      "usercmd_updated_in_place": 17037,
+      "usercmd_recreated": 1313,
+      "usercmd_cancelled_cleanly": 4692
+    }
+  },
+  "unit_and_regression_tests": {
+    "deterministic_utility_throw_tests_isolated": "8/8 PASS",
+    "positioning_shadow_integration_tests_isolated": "26/26 PASS",
+    "onnx_timeout_tests_isolated": "4/4 PASS",
+    "full_parallel_suite": "2101/2113 PASS (12 failures: 6 parallel CPU ONNX-timeout flakes passing isolated + 6 pre-existing historical/drive-path failures)",
+    "pre_existing_failures": [
+      "ConfidenceClock2B102Tests.NoOnnxHashChanges",
+      "PositioningV3AuthorityRouteBinding2B1017_5Tests.HistoricalArtifactsRemainUnchanged",
+      "PositioningV3TrSameAreaFix2B1018_1Tests.HistoricalArtifactsRemainUnchanged",
+      "PositioningV3AdmissionToCanary2B1017_6Tests.HistoricalArtifactsRemainUnchanged",
+      "ARampStepDown2B1024GTests.CtSingleAndApprovedTrRoutesDoNotRegress",
+      "PositioningTransformerV3Adapter2B1015Tests.Existing284TestsRemainGreen"
+    ]
+  },
+  "server_cleanup": {
+    "cs2_processes_running": 0,
+    "debug_flags_remaining": 0
+  }
+}

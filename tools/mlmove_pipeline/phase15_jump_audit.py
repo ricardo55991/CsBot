@@ -30,7 +30,7 @@ from demoparser2 import DemoParser
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-PIPELINE_DIR = Path(r"F:\CS2_MLMove_Pipeline")
+PIPELINE_DIR = Path(r"H:\CS2_MLMove_Pipeline")
 NPZ_DIR = PIPELINE_DIR / "extracted_tensors" / "de_mirage"
 RAW_DEM_GLOB = str(PIPELINE_DIR / "raw_demos" / "de_mirage" / "demos" / "**" / "*.dem")
 OUT_DIR = Path(r"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot\docs\fase_1_5")

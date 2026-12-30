@@ -1,0 +1,75 @@
+{
+  "schema": "csbot.v3_comparison_vs_baseline.v1",
+  "generated_at_utc": "2026-12-25T15:05:55.432594+00:00",
+  "data_nature": "REAL",
+  "baseline_label": "MelhoriasPro2 (11 rounds, 1aea19a3...)",
+  "candidate_label": "MelhoriaProV3 (10 rounds, DLL final)",
+  "methodology_note": "Compara\u00e7\u00e3o baseada estritamente em taxas/raz\u00f5es normalizadas com denominadores expl\u00edcitos (N/D); nunca compara totais brutos entre partidas de dura\u00e7\u00e3o diferente e n\u00e3o usa o benchmark hist\u00f3rico de 87,5%.",
+  "domains": {
+    "functional_gaps_suite": {
+      "baseline": "24/24",
+      "candidate": "24/24",
+      "verdict": "MAINTAINED"
+    },
+    "positioning_v4_authority": {
+      "baseline_arrivals_per_round": 5.1818,
+      "candidate_arrivals_per_round": 5.4,
+      "baseline_concurrent_ticks": 0,
+      "candidate_concurrent_ticks": 0,
+      "verdict": "MAINTAINED"
+    },
+    "mlmove_onnx": {
+      "baseline_valid_ratio": 1.0,
+      "candidate_valid_ratio": 1.0,
+      "candidate_inferences": "14324/14324",
+      "candidate_nan_inf": 0,
+      "verdict": "MAINTAINED"
+    },
+    "aim_unique_shot_damage_ratio": {
+      "baseline": 0.3596,
+      "candidate": 0.2746,
+      "verdict": "REGRESSED"
+    },
+    "counter_strafe_braked_ratio": {
+      "baseline": 0.9,
+      "candidate": 0.6667,
+      "verdict": "REGRESSED"
+    },
+    "utility_safety": {
+      "baseline_allies_blinded": 0,
+      "candidate_allies_blinded_ge_075s": 0,
+      "candidate_throws_over_tasks": "28/81",
+      "candidate_throws_ratio": 0.3457,
+      "candidate_replays_stuck": 0,
+      "verdict": "MAINTAINED"
+    },
+    "v3_new_telemetry_and_capabilities": {
+      "duel_telemetry_v4_schema": "csbot.duel_telemetry.v4",
+      "readiness_state_counts": {
+        "ARRIVED": 25946,
+        "UNKNOWN": 10942,
+        "WEAPON_READY": 3924,
+        "MOVING": 9,
+        "FACING_SECTOR": 520,
+        "INTERRUPTED": 121
+      },
+      "nav_progress_classification_counts": null,
+      "complementary_coverage_events": 0,
+      "complementary_coverage_changed": 0,
+      "sniper_retreat_metrics": {
+        "sniper_shots_total": 15,
+        "eligible_shots_with_cover": 9,
+        "retreats_triggered": 9,
+        "los_broken_observed": 1,
+        "los_broken_ratio": 0.1111
+      },
+      "pre_aim_selection_metrics": {
+        "selections_total": 5401,
+        "kept_by_hysteresis": 391,
+        "aim_reversals": 11,
+        "reversal_ratio": 0.002
+      },
+      "verdict": "IMPROVED"
+    }
+  }
+}

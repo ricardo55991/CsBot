@@ -1,0 +1,161 @@
+{
+  "schema": "csbot.runtime_events_audit.v1",
+  "generated_at_utc": "2026-12-20T03:24:48.7762263Z",
+  "data_nature": "REAL",
+  "events": {
+    "EventBombAbortdefuse": {
+      "trigger_count": 32,
+      "non_null_fields": {
+        "Userid": 32
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Commando"
+    },
+    "EventBombBegindefuse": {
+      "trigger_count": 33,
+      "non_null_fields": {
+        "Haskit": 33,
+        "Userid": 33
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Commando, Haskit=True"
+    },
+    "EventBombBeginplant": {
+      "trigger_count": 5,
+      "non_null_fields": {
+        "Site": 5,
+        "Userid": 5
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Delrow, Site=88"
+    },
+    "EventBombDefused": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "C4": 1,
+        "Site": 1,
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Buckshot, Site=88, C4=1329922260"
+    },
+    "EventBombDropped": {
+      "trigger_count": 7,
+      "non_null_fields": {
+        "Entindex": 7,
+        "Userid": 7
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Muhlik, Entindex=472"
+    },
+    "EventBombExploded": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "C4": 3,
+        "Site": 3,
+        "Userid": 3
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Delrow, Site=88, C4=-780467764"
+    },
+    "EventBombPickup": {
+      "trigger_count": 18,
+      "non_null_fields": {
+        "Userid": 18
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Delrow"
+    },
+    "EventBombPlanted": {
+      "trigger_count": 5,
+      "non_null_fields": {
+        "C4": 5,
+        "Site": 5,
+        "Userid": 5
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Delrow, Site=88, C4=-780467764"
+    },
+    "EventBuytimeEnded": {
+      "trigger_count": 8,
+      "non_null_fields": {
+        "Triggered": 8
+      },
+      "null_fields": {},
+      "last_sample": "Triggered=644.9"
+    },
+    "EventGrenadeThrown": {
+      "trigger_count": 19,
+      "non_null_fields": {
+        "Userid": 19,
+        "Weapon": 19
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Delrow, Weapon=molotov"
+    },
+    "EventInfernoExpire": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Entityid": 2,
+        "X": 2
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=447, X=-442"
+    },
+    "EventInfernoStartburn": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Entityid": 2,
+        "X": 2,
+        "Y": 2,
+        "Z": 2
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=447, X=-442, Y=-2228, Z=-180"
+    },
+    "EventItemPickup": {
+      "trigger_count": 406,
+      "non_null_fields": {
+        "Defindex": 406,
+        "Item": 406,
+        "Silent": 406,
+        "Userid": 406
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Shamat, Item=m4a1, Defindex=60, Silent=False"
+    },
+    "EventItemPurchase": {
+      "trigger_count": 34,
+      "non_null_fields": {
+        "Loadout": 34,
+        "Team": 34,
+        "Userid": 34,
+        "Weapon": 34
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Buckshot, Weapon=weapon_fiveseven, Team=3, Loadout=5"
+    },
+    "EventSmokegrenadeDetonate": {
+      "trigger_count": 15,
+      "non_null_fields": {
+        "Entityid": 15,
+        "Userid": 15,
+        "X": 15,
+        "Y": 15,
+        "Z": 15
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Delrow, Entityid=398, X=-1103, Y=-2374, Z=-166"
+    },
+    "EventSmokegrenadeExpired": {
+      "trigger_count": 9,
+      "non_null_fields": {
+        "Entityid": 9,
+        "Userid": 9,
+        "X": 9
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Syfers, Entityid=341, X=-2097"
+    }
+  }
+}

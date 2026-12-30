@@ -1,0 +1,162 @@
+{
+  "schema": "csbot.runtime_events_audit.v1",
+  "generated_at_utc": "2026-12-26T03:46:19.9787336Z",
+  "data_nature": "REAL",
+  "events": {
+    "EventBombAbortplant": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Site": 1,
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Twitch, Site=88"
+    },
+    "EventBombBegindefuse": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Haskit": 1,
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Braum, Haskit=False"
+    },
+    "EventBombBeginplant": {
+      "trigger_count": 9,
+      "non_null_fields": {
+        "Site": 9,
+        "Userid": 9
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Site=88"
+    },
+    "EventBombDefused": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "C4": 1,
+        "Site": 1,
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Braum, Site=89, C4=-65142537"
+    },
+    "EventBombDropped": {
+      "trigger_count": 29,
+      "non_null_fields": {
+        "Entindex": 29,
+        "Userid": 29
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Entindex=466"
+    },
+    "EventBombExploded": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "C4": 2,
+        "Site": 2,
+        "Userid": 2
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Site=89, C4=-1131773633"
+    },
+    "EventBombPickup": {
+      "trigger_count": 49,
+      "non_null_fields": {
+        "Userid": 49
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak"
+    },
+    "EventBombPlanted": {
+      "trigger_count": 8,
+      "non_null_fields": {
+        "C4": 8,
+        "Site": 8,
+        "Userid": 8
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Site=88, C4=271384829"
+    },
+    "EventBuytimeEnded": {
+      "trigger_count": 21,
+      "non_null_fields": {
+        "Triggered": 21
+      },
+      "null_fields": {},
+      "last_sample": "Triggered=1655.7"
+    },
+    "EventGrenadeThrown": {
+      "trigger_count": 38,
+      "non_null_fields": {
+        "Userid": 38,
+        "Weapon": 38
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Eldrin, Weapon=smokegrenade"
+    },
+    "EventInfernoExpire": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Entityid": 2,
+        "X": 2
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=90, X=-1682"
+    },
+    "EventInfernoStartburn": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Entityid": 2,
+        "X": 2,
+        "Y": 2,
+        "Z": 2
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=90, X=-1682, Y=-811, Z=-166"
+    },
+    "EventItemPickup": {
+      "trigger_count": 906,
+      "non_null_fields": {
+        "Defindex": 906,
+        "Item": 906,
+        "Silent": 906,
+        "Userid": 906
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Item=ak47, Defindex=7, Silent=False"
+    },
+    "EventItemPurchase": {
+      "trigger_count": 31,
+      "non_null_fields": {
+        "Loadout": 31,
+        "Team": 31,
+        "Userid": 31,
+        "Weapon": 31
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Eldrin, Weapon=weapon_fiveseven, Team=3, Loadout=5"
+    },
+    "EventSmokegrenadeDetonate": {
+      "trigger_count": 36,
+      "non_null_fields": {
+        "Entityid": 36,
+        "Userid": 36,
+        "X": 36,
+        "Y": 36,
+        "Z": 36
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Eldrin, Entityid=508, X=176, Y=-1635, Z=-170"
+    },
+    "EventSmokegrenadeExpired": {
+      "trigger_count": 30,
+      "non_null_fields": {
+        "Entityid": 30,
+        "Userid": 30,
+        "X": 30
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Eldrin, Entityid=508, X=176"
+    }
+  }
+}

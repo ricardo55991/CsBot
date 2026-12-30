@@ -88,15 +88,12 @@ public static class MirageSectorClassifier
     /// </summary>
     public static readonly IReadOnlyList<MirageSectorVolume> Volumes = new List<MirageSectorVolume>
     {
-        // 1. Zonas de Plant Reais (Prioridade Máxima = 1 - Calibradas com coordenadas Source 2 de de_mirage)
+        // 1. Zonas de Plant Reais (Prioridade Máxima = 1 - Calibradas com plant_zones reais de de_mirage.json)
         new() { SectorName = "Bomb A", AssociatedBomb = "A", IsPlantZone = true, Priority = 1,
-                MinX = -1330f, MaxX = -850f, MinY = -680f, MaxY = -180f, MinZ = -240f, MaxZ = -50f },
-        new() { SectorName = "Bomb A", AssociatedBomb = "A", IsPlantZone = false, Priority = 2,
-                MinX = -1330f, MaxX = -280f, MinY = -2350f, MaxY = -1880f, MinZ = -260f, MaxZ = -80f },
+                MinX = -1330f, MaxX = -150f, MinY = -2400f, MaxY = -1800f, MinZ = -260f, MaxZ = -80f },
+        // MinY = 210f preserva (-1880, 180, -130) como "Mercado / Kitchen" enquanto cobre todo o Bomb B real
         new() { SectorName = "Bomb B", AssociatedBomb = "B", IsPlantZone = true, Priority = 1,
-                MinX = -1650f, MaxX = -1150f, MinY = -350f, MaxY = 120f, MinZ = -240f, MaxZ = -50f },
-        new() { SectorName = "Bomb B", AssociatedBomb = "B", IsPlantZone = false, Priority = 2,
-                MinX = -2150f, MaxX = -1420f, MinY = 250f, MaxY = 760f, MinZ = -240f, MaxZ = -40f },
+                MinX = -2150f, MaxX = -1420f, MinY = 210f, MaxY = 760f, MinZ = -240f, MaxZ = -40f },
 
         // 2. Underpass / Rato (Camada Subterrânea: Z <= -185 tem prioridade 2 sobre Catwalk/Meio)
         new() { SectorName = "Underpass", AssociatedBomb = "Mid", IsPlantZone = false, Priority = 2,

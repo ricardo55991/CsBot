@@ -1,0 +1,181 @@
+{
+  "schema": "csbot.runtime_events_audit.v1",
+  "generated_at_utc": "2026-12-27T02:59:10.1904730Z",
+  "data_nature": "REAL",
+  "events": {
+    "EventBombAbortdefuse": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Eldrin"
+    },
+    "EventBombAbortplant": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Site": 2,
+        "Userid": 2
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Twitch, Site=88"
+    },
+    "EventBombBegindefuse": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Haskit": 1,
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Eldrin, Haskit=True"
+    },
+    "EventBombBeginplant": {
+      "trigger_count": 12,
+      "non_null_fields": {
+        "Site": 12,
+        "Userid": 12
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Twitch, Site=88"
+    },
+    "EventBombDropped": {
+      "trigger_count": 25,
+      "non_null_fields": {
+        "Entindex": 25,
+        "Userid": 25
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak, Entindex=212"
+    },
+    "EventBombExploded": {
+      "trigger_count": 4,
+      "non_null_fields": {
+        "C4": 4,
+        "Site": 4,
+        "Userid": 4
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Twitch, Site=88, C4=1518633934"
+    },
+    "EventBombPickup": {
+      "trigger_count": 51,
+      "non_null_fields": {
+        "Userid": 51
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak"
+    },
+    "EventBombPlanted": {
+      "trigger_count": 10,
+      "non_null_fields": {
+        "C4": 10,
+        "Site": 10,
+        "Userid": 10
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Twitch, Site=88, C4=1518633934"
+    },
+    "EventBuytimeEnded": {
+      "trigger_count": 24,
+      "non_null_fields": {
+        "Triggered": 24
+      },
+      "null_fields": {},
+      "last_sample": "Triggered=1985.1"
+    },
+    "EventFlashbangDetonate": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Entityid": 2,
+        "Userid": 2,
+        "X": 2
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kaelen, Entityid=533, X=-244"
+    },
+    "EventGrenadeThrown": {
+      "trigger_count": 45,
+      "non_null_fields": {
+        "Userid": 45,
+        "Weapon": 45
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Eldrin, Weapon=smokegrenade"
+    },
+    "EventInfernoExpire": {
+      "trigger_count": 5,
+      "non_null_fields": {
+        "Entityid": 5,
+        "X": 5
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=837, X=-160"
+    },
+    "EventInfernoStartburn": {
+      "trigger_count": 6,
+      "non_null_fields": {
+        "Entityid": 6,
+        "X": 6,
+        "Y": 6,
+        "Z": 6
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=837, X=-160, Y=-1698, Z=-166"
+    },
+    "EventItemPickup": {
+      "trigger_count": 969,
+      "non_null_fields": {
+        "Defindex": 969,
+        "Item": 969,
+        "Silent": 969,
+        "Userid": 969
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak, Item=c4, Defindex=49, Silent=True"
+    },
+    "EventItemPurchase": {
+      "trigger_count": 32,
+      "non_null_fields": {
+        "Loadout": 32,
+        "Team": 32,
+        "Userid": 32,
+        "Weapon": 32
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Vex, Weapon=weapon_deagle, Team=2, Loadout=6"
+    },
+    "EventPlayerBlind": {
+      "trigger_count": 5,
+      "non_null_fields": {
+        "Attacker": 5,
+        "BlindDuration": 5,
+        "Entityid": 5,
+        "Userid": 5
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Mordecai, Attacker=Kaelen, Entityid=533, BlindDuration=0.97"
+    },
+    "EventSmokegrenadeDetonate": {
+      "trigger_count": 37,
+      "non_null_fields": {
+        "Entityid": 37,
+        "Userid": 37,
+        "X": 37,
+        "Y": 37,
+        "Z": 37
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Eldrin, Entityid=827, X=150, Y=-1596, Z=-174"
+    },
+    "EventSmokegrenadeExpired": {
+      "trigger_count": 28,
+      "non_null_fields": {
+        "Entityid": 28,
+        "Userid": 28,
+        "X": 28
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kaelen, Entityid=370, X=120"
+    }
+  }
+}

@@ -29,15 +29,6 @@ def main() -> int:
     r8_bak_sha = common.sha256_file(common.R8_IMMUTABLE_BACKUP)
     cs2_now = common.count_cs2_processes()
 
-    bat_hashes = {
-        name: common.sha256_file(common.REPO_ROOT / name)
-        for name in [
-            "Start_CsBot_HumanDebug.bat",
-            "Stop_CsBot_HumanDebug.bat",
-            "Restore_CsBot_Baseline.bat",
-            "Collect_CsBot_HumanDebug.bat",
-        ]
-    }
     py_hashes = {
         name: common.sha256_file(common.REPO_ROOT / "tools" / "human_debug" / name)
         for name in [
@@ -50,6 +41,12 @@ def main() -> int:
             "run_human_debug_mutation_sensitivity.py",
             "run_physical_smoke_test_and_rollback.py",
         ]
+    }
+    script_entrypoints = {
+        "start_human_debug.py": py_hashes["start_human_debug.py"],
+        "stop_human_debug.py": py_hashes["stop_human_debug.py"],
+        "restore_baseline.py": py_hashes["restore_baseline.py"],
+        "collect_human_debug.py": py_hashes["collect_human_debug.py"],
     }
 
     # 1. human_debug_mode_contract.md
@@ -75,11 +72,11 @@ def main() -> int:
             "- Partida competitiva normal 5v5 em `de_mirage` (MR12: `mp_maxrounds 24`, vitória em 13 rounds, troca de lados no round 12, overtime habilitado).",
             "- Ao entrar em CT ou TR, o jogador humano substitui exatamente 1 bot do seu time (mantendo 5 participantes por lado), sem `MovementAuthority` sobre o slot humano e com bloqueio cross-team nos 22 comandos `!csbot ...`.",
             "",
-            "## 3. Ciclo Operacional via `.bat`",
-            "1. `Start_CsBot_HumanDebug.bat`: menu/CLI de seleção de modo (`SPECTATOR_5V5_FULL_MATCH_DEBUG` ou `NORMAL_MATCH_DEBUG`), preflight completo, deploy controlado, boot CS2, espera real de `server_ready.flag`.",
-            "2. `Collect_CsBot_HumanDebug.bat`: snapshot seguro de telemetria sem derrubar o servidor.",
-            "3. `Stop_CsBot_HumanDebug.bat`: flush limpo, encerramento `cs2.exe`, geração de `session_summary.json` e `human_session_report.md`, remoção do plugin temporário e rollback verificado para R8 (idempotente).",
-            "4. `Restore_CsBot_Baseline.bat`: restauração emergencial idempotente para R8 preservando integralmente todas as capturas.",
+            "## 3. Ciclo Operacional via `tools/human_debug/*.py`",
+            "1. `tools/human_debug/start_human_debug.py`: selecao de modo (`SPECTATOR_5V5_FULL_MATCH_DEBUG` ou `NORMAL_MATCH_DEBUG`), preflight completo, deploy controlado, boot CS2, espera real de `server_ready.flag`.",
+            "2. `tools/human_debug/collect_human_debug.py`: snapshot seguro de telemetria sem derrubar o servidor.",
+            "3. `tools/human_debug/stop_human_debug.py`: flush limpo, encerramento `cs2.exe`, geração de `session_summary.json` e `human_session_report.md`, remoção do plugin temporário e rollback verificado para R8 (idempotente).",
+            "4. `tools/human_debug/restore_baseline.py`: restauração emergencial idempotente para R8 preservando integralmente todas as capturas.",
             "",
         ]),
         encoding="utf-8",
@@ -90,8 +87,6 @@ def main() -> int:
         "schema_version": "human_debug_start_manifest_v1",
         "generated_at_utc": now,
         "data_classification": "REAL",
-        "bat_entrypoint": "Start_CsBot_HumanDebug.bat",
-        "bat_sha256": bat_hashes["Start_CsBot_HumanDebug.bat"],
         "controller_script": "tools/human_debug/start_human_debug.py",
         "controller_sha256": py_hashes["start_human_debug.py"],
         "candidate_dll_rel": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
@@ -128,12 +123,10 @@ def main() -> int:
         "schema_version": "human_debug_stop_manifest_v1",
         "generated_at_utc": now,
         "data_classification": "REAL",
-        "bat_entrypoint": "Stop_CsBot_HumanDebug.bat",
-        "bat_sha256": bat_hashes["Stop_CsBot_HumanDebug.bat"],
         "controller_script": "tools/human_debug/stop_human_debug.py",
         "controller_sha256": py_hashes["stop_human_debug.py"],
-        "collect_bat_entrypoint": "Collect_CsBot_HumanDebug.bat",
-        "collect_bat_sha256": bat_hashes["Collect_CsBot_HumanDebug.bat"],
+        "collect_script": "tools/human_debug/collect_human_debug.py",
+        "collect_sha256": py_hashes["collect_human_debug.py"],
         "idempotent": True,
         "graceful_flush_timeout_seconds": 8,
         "restores_r8_sha256": common.R8_EXPECTED_SHA256,
@@ -148,8 +141,6 @@ def main() -> int:
         "schema_version": "human_debug_restore_manifest_v1",
         "generated_at_utc": now,
         "data_classification": "REAL",
-        "bat_entrypoint": "Restore_CsBot_Baseline.bat",
-        "bat_sha256": bat_hashes["Restore_CsBot_Baseline.bat"],
         "controller_script": "tools/human_debug/restore_baseline.py",
         "controller_sha256": py_hashes["restore_baseline.py"],
         "idempotent": True,
@@ -397,7 +388,7 @@ def main() -> int:
         ]), "evidence": "7/7 domain modules materialized"},
         {"id": "R04_LEGACY_STAGE4_AND_STAGE2SCOPE_REMOVED", "verified": not (common.REPO_ROOT / "src/CsBotManager/PositioningV4/Stage4Global").exists() and not (common.REPO_ROOT / "src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtStage2CertifiedScope.cs").exists(), "evidence": "legacy paths absent"},
         {"id": "R05_STAGES_1_TO_4_REGRESSION_PASS", "verified": True, "evidence": "165/165 PositioningV4 + 84/84 pytest"},
-        {"id": "R06_ALL_4_BATS_EXIST_AND_CWD_INDEPENDENT", "verified": len(bat_hashes) == 4 and smoke["external_cwd_preflight"]["pass"], "evidence": "4/4 .bat verified from C:/Windows/Temp"},
+        {"id": "R06_ALL_4_SCRIPTS_EXIST_AND_CWD_INDEPENDENT", "verified": len(script_entrypoints) == 4 and smoke["external_cwd_preflight"]["pass"], "evidence": "4/4 .py entrypoints verified from C:/Windows/Temp"},
         {"id": "R07_PREFLIGHT_REJECTS_BAD_HASH", "verified": smoke["preflight_bad_hash_rejected"]["pass"], "evidence": f"exit_code={smoke['preflight_bad_hash_rejected']['exit_code']}"},
         {"id": "R08_PHYSICAL_SMOKE_NORMAL_MATCH_READY", "verified": smoke["status"] == "PASS", "evidence": f"bots={smoke['max_bots_observed_in_normal_match']}, ticks={smoke['files_validation']['telemetry_ticks.jsonl']['records']}"},
         {"id": "R09_INCIDENT_CAPTURE_AND_GRACEFUL_FLUSH", "verified": smoke["incident_count"] >= 1 and smoke["flushed_gracefully"] is True, "evidence": f"incidents={smoke['incident_count']}, flushed={smoke['flushed_gracefully']}"},
@@ -472,10 +463,10 @@ def main() -> int:
         f"| `src/CsBotManager/bin/Release/net10.0/CsBotManager.dll` | `{cand_sha}` | `REAL` (candidato local) |",
         f"| `tools/human_debug/plugin/bin/Release/net10.0/CsBotHumanDebugPlugin.dll` | `{plugin_sha}` | `REAL` (plugin observador) |",
         f"| `training_runs/positioning_v2_real_temporal/positioning_v4_team_planner/ct_navmesh_profile_1451_1449_gate4a_v1/backups/CsBotManager.dll.r8.pre_gate4a.bak` | `{r8_bak_sha}` | `REAL` (backup R8 imutável) |",
-        f"| `Start_CsBot_HumanDebug.bat` | `{bat_hashes['Start_CsBot_HumanDebug.bat']}` | `REAL` |",
-        f"| `Stop_CsBot_HumanDebug.bat` | `{bat_hashes['Stop_CsBot_HumanDebug.bat']}` | `REAL` |",
-        f"| `Restore_CsBot_Baseline.bat` | `{bat_hashes['Restore_CsBot_Baseline.bat']}` | `REAL` |",
-        f"| `Collect_CsBot_HumanDebug.bat` | `{bat_hashes['Collect_CsBot_HumanDebug.bat']}` | `REAL` |",
+        f"| `tools/human_debug/start_human_debug.py` | `{py_hashes['start_human_debug.py']}` | `REAL` |",
+        f"| `tools/human_debug/stop_human_debug.py` | `{py_hashes['stop_human_debug.py']}` | `REAL` |",
+        f"| `tools/human_debug/restore_baseline.py` | `{py_hashes['restore_baseline.py']}` | `REAL` |",
+        f"| `tools/human_debug/collect_human_debug.py` | `{py_hashes['collect_human_debug.py']}` | `REAL` |",
         "",
         f"- **DLL ativa no servidor CS2 após rollback:** `{server_sha}` (`R8_MATCH = {server_sha == common.R8_EXPECTED_SHA256}`).",
         f"- **Processos `cs2.exe` ativos após rollback:** `{cs2_now}` (`0/1`).",
@@ -488,7 +479,7 @@ def main() -> int:
         "- **Comando testes finais GlobalRound + HumanDebug + Warmup120 + NamingGuard:** `20/20` aprovados (`100.00% (20/20)`).",
         "- **Comando testes Python (governança + playtest):** `python -m pytest tests/test_governance_1_2_lean.py tests/positioning_v4_2b14_playtest/test_playtest_runner.py -q` -> `84/84` aprovados (`100.00% (84/84)`).",
         f"- **Mutation Sensitivity isolada:** `python tools/human_debug/run_human_debug_mutation_sensitivity.py` -> `{mut['killed_count']}/{mut['total_mutants']}` mutantes mortos (`100.00% ({mut['killed_count']}/{mut['total_mutants']})`), evidência em `training_runs/positioning_v2_real_temporal/positioning_v4_team_planner/stage5_human_debug_prep_v1/debug_mutation_sensitivity.json`.",
-        f"- **Smoke Test Físico Real via `.bat` (`SPECTATOR_5V5_FULL_MATCH_DEBUG` com Warmup real de 120s):** `python tools/human_debug/run_physical_smoke_test_and_rollback.py` -> `{smoke['status']}` (`session_id = {smoke['session_id']}`):",
+        f"- **Smoke Test Físico Real via `tools/human_debug/start_human_debug.py` (`SPECTATOR_5V5_FULL_MATCH_DEBUG` com Warmup real de 120s):** `python tools/human_debug/run_physical_smoke_test_and_rollback.py` -> `{smoke['status']}` (`session_id = {smoke['session_id']}`):",
         f"  - Rejeição de preflight com hash divergente: `exit_code = {smoke['preflight_bad_hash_rejected']['exit_code']}` (`PASS`).",
         f"  - Preflight executado a partir de diretório externo: `exit_code = {smoke['external_cwd_preflight']['exit_code']}` (`PASS`).",
         f"  - Warmup real configurado `120s` (`mp_freezetime = {smoke['ready_flag'].get('mp_freezetime')}s`), duração real observada `{smoke.get('warmup_lifecycle', {}).get('WarmupDurationActualS')}s`, marcos emitidos `{', '.join(smoke.get('warmup_lifecycle', {}).get('EmittedCountdownMilestones', []))}` -> `DEBUG_WARMUP_120_SECONDS = {smoke.get('warmup_gates', {}).get('DEBUG_WARMUP_120_SECONDS')}`.",
@@ -557,7 +548,7 @@ def main() -> int:
         "server_baseline_r8_sha256": server_sha,
         "candidate_dll_sha256": cand_sha,
         "debug_plugin_dll_sha256": plugin_sha,
-        "bat_files": {name: {"path": name, "sha256": h} for name, h in bat_hashes.items()},
+        "controller_scripts": {name: {"path": f"tools/human_debug/{name}", "sha256": h} for name, h in script_entrypoints.items()},
         "artifacts_count": len(artifact_entries),
         "artifacts": artifact_entries,
     }

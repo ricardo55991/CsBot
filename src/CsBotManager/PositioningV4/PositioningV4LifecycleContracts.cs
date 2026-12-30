@@ -83,8 +83,16 @@ public sealed class PositioningV4TeamExecutionLifecycle
     public const double StagingReadyHoldDeadlineMs = 3000.0;
     public const double ReadyDwellMs = 2500.0;
     public const double MaxOneTickQuantizationMs = 16.0;
+    public const int MaxPausedDeadlineTicksPerPhase = 320; // 5.0s teto rigido de pausa por fase (H-TR-03)
+    public const int MaxPausedDeadlineTicksGlobal = 480;   // 7.5s teto rigido global de pausa (H-TR-03)
 
     private readonly HashSet<PositioningV4ExecutionPhase> _quantizationUsedPhases = new();
+    private int _pausedPhaseTicks;
+    private int _pausedGlobalTicks;
+    private int _lastPausedTick = -1;
+
+    public int PausedPhaseTicks => _pausedPhaseTicks;
+    public int PausedGlobalTicks => _pausedGlobalTicks;
 
     public PositioningV4ExecutionPhase CurrentPhase { get; private set; } = PositioningV4ExecutionPhase.PLAN_STABLE;
     public string PlanId { get; }
@@ -121,8 +129,28 @@ public sealed class PositioningV4TeamExecutionLifecycle
         _ => 0.0,
     };
 
-    public double GetPhaseElapsedMs(int currentTick) => Math.Max(0.0, (currentTick - PhaseStartTick) * (1000.0 / 64.0));
-    public double GetGlobalElapsedMs(int currentTick) => Math.Max(0.0, (currentTick - GlobalStartTick) * (1000.0 / 64.0));
+    public bool RecordContinuityPauseTick(int currentTick)
+    {
+        if (!IsActive || currentTick <= _lastPausedTick) return false;
+        _lastPausedTick = currentTick;
+        bool paused = false;
+        if (_pausedPhaseTicks < MaxPausedDeadlineTicksPerPhase)
+        {
+            _pausedPhaseTicks++;
+            paused = true;
+        }
+        if (_pausedGlobalTicks < MaxPausedDeadlineTicksGlobal)
+        {
+            _pausedGlobalTicks++;
+            paused = true;
+        }
+        return paused;
+    }
+
+    public double GetPhaseElapsedMs(int currentTick) =>
+        Math.Max(0, (currentTick - PhaseStartTick) - _pausedPhaseTicks) * (1000.0 / 64.0);
+    public double GetGlobalElapsedMs(int currentTick) =>
+        Math.Max(0, (currentTick - GlobalStartTick) - _pausedGlobalTicks) * (1000.0 / 64.0);
 
     public bool IsDeadlineExceeded(int currentTick, out string reason) =>
         IsDeadlineExceededWithQuantization(currentTick, transitionSatisfiedThisTick: false, positiveProgressPrevTick: false, out reason, out _);
@@ -181,6 +209,7 @@ public sealed class PositioningV4TeamExecutionLifecycle
         var prev = CurrentPhase;
         CurrentPhase = next;
         PhaseStartTick = tick;
+        _pausedPhaseTicks = 0;
         if (next == PositioningV4ExecutionPhase.OPENING_TRANSIT)
         {
             GlobalStartTick = tick;

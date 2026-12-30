@@ -1,0 +1,83 @@
+{
+  "schema": "csbot.full_match_debug_audit.v1",
+  "data_nature": "REAL",
+  "official_rounds": 19,
+  "match_ended_naturally": true,
+  "motivos": {
+    "TargetSaved": 4,
+    "BombDefused": 1,
+    "CTsWin": 6,
+    "TerroristsWin": 6,
+    "TargetBombed": 2
+  },
+  "final_score": "CT 13 x 6 TR",
+  "standstill_alerts": 5,
+  "exceptions": 0,
+  "nan_in_md": 0,
+  "error_tokens": 0,
+  "plants": 7,
+  "defuse_wins": 1,
+  "mlmove_inferences": 24091,
+  "mlmove_nan_inf": 0,
+  "v4_ct_committed": 19,
+  "v4_ct_completed": 6,
+  "v4_tr_committed": 19,
+  "v4_tr_completed": 6,
+  "v4_concurrent_ticks": 0,
+  "ct_complementary_coverage_lines": 38,
+  "counter_strafe_causal": {
+    "counts_by_outcome": {
+      "NoShot": 179,
+      "AlreadyStable": 289,
+      "BrakedBeforeShot": 47,
+      "ShotWhileMoving": 26,
+      "InterruptedByObjective": 3,
+      "ReacceleratedBeforeShot": 19,
+      "NonFirearmEvent": 0,
+      "SpeedUnavailable": 0
+    },
+    "counts_by_canonical_outcome": {
+      "NO_SHOT": 179,
+      "ALREADY_STABLE": 289,
+      "BRAKED_BEFORE_SHOT": 47,
+      "SHOT_WHILE_MOVING": 26,
+      "INTERRUPTED_BY_OBJECTIVE": 3,
+      "REACCELERATED_BEFORE_SHOT": 19,
+      "NON_FIREARM_EVENT": 0,
+      "SPEED_UNAVAILABLE": 0
+    },
+    "needed_brake_and_fired": 92,
+    "braked_before_shot": 47,
+    "reaccelerated_before_shot": 19,
+    "braked_before_shot_ratio": 0.5109,
+    "brake_requests": 163,
+    "return_to_cover_triggered": 7
+  },
+  "readiness_state_counts": {
+    "WEAPON_READY": 5120,
+    "ARRIVED": 49343,
+    "UNKNOWN": 19202,
+    "FACING_SECTOR": 1574,
+    "MOVING": 21,
+    "INTERRUPTED": 241
+  },
+  "nav_progress_classification_counts": {
+    "INSUFFICIENT_EVIDENCE": 130,
+    "PROGRESSING": 17089,
+    "LATERAL_MOVEMENT": 20061,
+    "BUDDY_BLOCK": 645,
+    "WORLD_BLOCK": 409,
+    "LEGITIMATE_HOLD": 1262
+  },
+  "utilities": {
+    "tasks": 132,
+    "thrown": 25,
+    "detonated": 22,
+    "effect_verified": 21,
+    "blind_any": 0,
+    "blind_ge_075": 0,
+    "replays_stuck": 0,
+    "outside_lineup_origin": 5,
+    "outside_start_gt_1500u": 0
+  }
+}

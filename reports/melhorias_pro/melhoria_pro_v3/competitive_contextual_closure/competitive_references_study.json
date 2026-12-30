@@ -1,0 +1,75 @@
+{
+  "schema": "csbot.competitive_references_study.v1",
+  "data_nature": "REFERENCE_INVESTIGATION",
+  "note": "Fontes de referência tática de CS2 competitivo. Não constituem evidência física de funcionamento na versão atual do servidor dedicado CS2; cada comportamento exige validação física real independente.",
+  "date_consulted": "2026-12-26",
+  "pro_demos_accessible_locally": false,
+  "pro_benchmarks_note": "Nenhuma estatística profissional ou equivalência FACEIT 10 é inventada ou reivindicada sem demo comparável local.",
+  "references": [
+    {
+      "id": "ref_getreplay_mirage",
+      "source": "https://getreplay.gg/pt/articles/cs2-mirage-lineups",
+      "date_consulted": "2026-12-26",
+      "game_version": "CS2 (versão exata não especificada na fonte)",
+      "tactical_situation": "Execuções padrão TR A/B e controle de Meio na Mirage com smokes e flashes de suporte.",
+      "throw_position": "Rampa A, Palácio, Apartamentos B, Top Mid e Mercado.",
+      "objective": "Bloquear linhas defensivas chave (CT/Ticket, Escada/Jungle, Mercado/Van) e preparar abertura sincronizada.",
+      "timing": "Após confirmação da cobertura de smoke, antes do contato do Entry.",
+      "thrower_role": "Support / Segundo homem (Entry + Trader atrás ou alinhado).",
+      "expected_ally_behavior": "Aguardar aviso de flash, virar/evitar cone frontal até detonação e abrir imediatamente após pop.",
+      "limitations": "Não disponível via busca direta com parâmetros de pitch/yaw sub-tick exatos para a build atual do servidor; serve como referência conceitual e de revisão por replay."
+    },
+    {
+      "id": "ref_csdb_mirage",
+      "source": "https://csdb.gg/pt-br/lineups/mirage/",
+      "date_consulted": "2026-12-26",
+      "game_version": "CS2 (versão exata não especificada na fonte)",
+      "tactical_situation": "Catálogo de utilitárias competitivas em Mirage (TR executes, CT defesa e retakes).",
+      "throw_position": "Setores seguros atrás de cobertura (Rampa A, B Apps, Escada/Jungle, Saída de Mercado).",
+      "objective": "Reduzir exposição do lançador durante arremesso e maximizar cobertura/cegueira do setor alvo.",
+      "timing": "Execução coordenada por gatilho de cobertura, evitando desperdiçar utilitária no freeze ou sob duelo direto.",
+      "thrower_role": "Support / Anchor / Rotator conforme lado e economia.",
+      "expected_ally_behavior": "Entry sincronizado após detonação; Trader próximo para conversão; âncora oposto preserva posição quando não chamado.",
+      "limitations": "Lineups externos dependem de geometria e tick/sub-tick atuais do servidor; exigem Gate A (2/2) e Gate B (2/2 sem teleporte) antes de ativação."
+    },
+    {
+      "id": "ref_mibr_pop_flash",
+      "source": "https://mibr.gg/cs2/melhores-spots-pop-flash/",
+      "date_consulted": "2026-12-26",
+      "game_version": "CS2",
+      "tactical_situation": "Pop-flashes competitivas projetadas para detonar no campo de visão adversário sem aviso sonoro de quique prévio.",
+      "throw_position": "Atraso angular atrás de quinas/batentes (Rampa A, saída de Palácio, janela/varanda de Apartamentos B, Top Mid).",
+      "objective": "Maximizar cegueira angular no defensor e minimizar janela de turn-away inimigo sem comprometer a visão do Entry.",
+      "timing": "Detonação exatamente no momento em que o Entry cruza o limiar de entrada.",
+      "thrower_role": "Support atrás do ombro ou ângulo secundário.",
+      "expected_ally_behavior": "Entry avança após confirmação sonora/detonação ou realiza micro turn-away quando avisado; Trader acompanha para troca.",
+      "limitations": "Conceito tático confirmado; a eficácia física em bots depende de previsão parabólica, ausência de ricochete acidental e checagem de oclusão sólida."
+    },
+    {
+      "id": "ref_ggclan_mirage_flash",
+      "source": "https://ggclan.com/news/cs2-mirage-flash-guide-pop-flash-entries",
+      "date_consulted": "2026-12-26",
+      "game_version": "CS2",
+      "tactical_situation": "Flashes de entrada em Mirage para A-Ramp/Palace, B-Apps/Van, Mid Window e Connector/Jungle.",
+      "throw_position": "Deep A-Ramp, interior de Palácio contra viga superior, sob balcão/Tetris, janela de B-Apps sobre telhado para Van, Top Mid/Cart e Underpass.",
+      "objective": "Neutralizar crossfires (Van/Bench, Ticket/Default, Connector/Jungle, AWP na Janela) e criar vantagem de duelo.",
+      "timing": "Sincronia entre smoke estabelecida, aviso ao Entry, detonação em ar livre e abertura coordenada.",
+      "thrower_role": "Support / Segundo homem de entrada.",
+      "expected_ally_behavior": "Não abrir antes da detonação da pop-flash; recuperar ângulo imediatamente após o estalo sem perder o timing de troca.",
+      "limitations": "Guia conceitual de CS2; qualquer receita precisa de validação física no servidor antes de promoção em de_mirage_lineups.json."
+    },
+    {
+      "id": "ref_rankforge_he_guide",
+      "source": "https://rankforge.gg/blog/cs2-he-grenade-guide",
+      "date_consulted": "2026-12-26",
+      "game_version": "CS2",
+      "tactical_situation": "Uso seletivo de granada HE em três pilares: finalização de alvo com HP baixo conhecido, contenção de rush em chokepoint e combo Molotov + HE.",
+      "throw_position": "Ângulos protegidos em CT/Jungle/Tetris (contra Rampa A), Mercado/Bench (contra Tapete B) e Top Mid (contra Janela/Conector).",
+      "objective": "Finalizar oponentes enfraquecidos sem risco de duelo direto, desacelerar rushes ou punir posições forçadas por molotov.",
+      "timing": "Após dano/informação recente (não stale) ou após molotov deslocar o inimigo; durante trocas de utilitária para mascarar o pino.",
+      "thrower_role": "Anchor / Rotator / Support com arma segura.",
+      "expected_ally_behavior": "Não entrar na zona de explosão prevista durante o voo da HE; priorizar arma pronta quando há contato visual próximo ou urgência de defuse.",
+      "limitations": "Não fornece coordenadas absolutas do mapa nem garante ausência de dano amigo em espaços fechados (ex.: Mercado B); exige raytrace 3 segmentos e verificação de splash futuro em aliados."
+    }
+  ]
+}

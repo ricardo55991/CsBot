@@ -1,0 +1,835 @@
+{
+  "schema": "csbot.valve_elite_series_summary.v1",
+  "data_nature": "REAL",
+  "cfg": "benchmark_vs_valve_elite_series.cfg",
+  "expanded_to_24_target": true,
+  "totals_by_side": {
+    "csbot_ct_vs_valve_tr": {
+      "official_rounds": 12,
+      "csbot_wins": 10,
+      "valve_wins": 2,
+      "auto_anomalies": 21
+    },
+    "csbot_tr_vs_valve_ct": {
+      "official_rounds": 12,
+      "csbot_wins": 11,
+      "valve_wins": 1,
+      "auto_anomalies": 34
+    }
+  },
+  "overall": {
+    "official_rounds": 24,
+    "csbot_wins": 21,
+    "valve_wins": 3
+  },
+  "blocks": [
+    {
+      "block": "ct_vs_valve_block1",
+      "csbot_side": "CT",
+      "ok": true,
+      "elapsed_sec": 414.3,
+      "official_rounds": 6,
+      "csbot_wins": 5,
+      "valve_wins": 1,
+      "kills_total": 36,
+      "headshots": 0,
+      "bomb_plants": 1,
+      "bomb_defuses": 0,
+      "auto_anomalies": 11,
+      "bad_pitch_over_35deg": 2,
+      "standstill_num": 163,
+      "standstill_den": 490,
+      "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261218_001952.md",
+      "log_sha256": "6481a6b2c46efc62796681850d23231d95d62b77528c8227c96dcd4606078cd3",
+      "bot_profiles_audit": {
+        "schema": "csbot.bot_profiles_audit.v1",
+        "generated_at_utc": "2026-12-18T03:20:19.5826990Z",
+        "data_nature": "REAL",
+        "control_ct": true,
+        "control_tr": false,
+        "bots": [
+          {
+            "slot": 1,
+            "name": "Muhlik",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 1943523080,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 2,
+            "name": "Ricksaw",
+            "team": "Terrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 1943531272,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 3,
+            "name": "Stone",
+            "team": "Terrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 1943542792,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 4,
+            "name": "Gunner",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 1943554312,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 5,
+            "name": "Operator",
+            "team": "Terrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 1943564296,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 6,
+            "name": "Rebel",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 1943575560,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 7,
+            "name": "Rock",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 1943585544,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 8,
+            "name": "Steel",
+            "team": "Terrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 9,
+            "name": "Shark",
+            "team": "Terrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 10,
+            "name": "Crew",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          }
+        ]
+      },
+      "duel_telemetry_summary": {
+        "finished_duels": 7,
+        "pure_1v1": {
+          "total": 7,
+          "wins": 6,
+          "losses": 1,
+          "win_rate": 0.8571
+        },
+        "side_breakdown": {
+          "csbot_controlled": {
+            "finished": 7,
+            "wins": 6,
+            "losses": 1
+          },
+          "native_opponent": {
+            "finished": 0,
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "acquisition": {
+          "threshold_deg": 3.5,
+          "pre_aligned_at_tick0_count": 19,
+          "flick_required_count": 10,
+          "flick_acquired_count": 5,
+          "p50_flick_acquisition_ms": 93.8,
+          "mean_initial_angular_error_deg": 3.8
+        },
+        "firing_and_tracking": {
+          "total_shots": 64,
+          "total_hits": 17,
+          "headshot_hits": 0,
+          "total_damage": 590,
+          "hit_rate": 0.2656,
+          "p50_time_to_first_hit_ms": 500,
+          "mean_shot_angular_error_deg": 2.34,
+          "mean_first_shot_speed_u_s": 19.9,
+          "moving_shots": 2,
+          "moving_shot_ratio": 0.0312,
+          "external_lookat_interference_shots": 2,
+          "external_lookat_interference_ratio": 0.0312
+        },
+        "native_aim_bottleneck_detected": false
+      }
+    },
+    {
+      "block": "tr_vs_valve_block1",
+      "csbot_side": "TR",
+      "ok": true,
+      "elapsed_sec": 467.3,
+      "official_rounds": 6,
+      "csbot_wins": 6,
+      "valve_wins": 0,
+      "kills_total": 39,
+      "headshots": 0,
+      "bomb_plants": 5,
+      "bomb_defuses": 0,
+      "auto_anomalies": 17,
+      "bad_pitch_over_35deg": 5,
+      "standstill_num": 332,
+      "standstill_den": 633,
+      "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261218_002647.md",
+      "log_sha256": "3eaad6e0f9e0d1ebbe8528500e78f9cf543644efb7ad115e6eb7bddb85f78ee1",
+      "bot_profiles_audit": {
+        "schema": "csbot.bot_profiles_audit.v1",
+        "generated_at_utc": "2026-12-18T03:27:15.2306396Z",
+        "data_nature": "REAL",
+        "control_ct": false,
+        "control_tr": true,
+        "bots": [
+          {
+            "slot": 1,
+            "name": "Delrow",
+            "team": "Terrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 1136263176,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 2,
+            "name": "Gunner",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 1118830600,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 3,
+            "name": "Shark",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 1146945544,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 4,
+            "name": "Buckshot",
+            "team": "Terrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": -999096312,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 5,
+            "name": "Wolf",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": -1026555896,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 6,
+            "name": "Stone",
+            "team": "Terrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 1134166024,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 7,
+            "name": "Steel",
+            "team": "Terrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 1138360328,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 8,
+            "name": "Ava",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 9,
+            "name": "Operator",
+            "team": "Terrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 10,
+            "name": "Commando",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          }
+        ]
+      },
+      "duel_telemetry_summary": {
+        "finished_duels": 25,
+        "pure_1v1": {
+          "total": 25,
+          "wins": 22,
+          "losses": 3,
+          "win_rate": 0.88
+        },
+        "side_breakdown": {
+          "csbot_controlled": {
+            "finished": 25,
+            "wins": 22,
+            "losses": 3
+          },
+          "native_opponent": {
+            "finished": 0,
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "acquisition": {
+          "threshold_deg": 3.5,
+          "pre_aligned_at_tick0_count": 47,
+          "flick_required_count": 26,
+          "flick_acquired_count": 22,
+          "p50_flick_acquisition_ms": 250,
+          "mean_initial_angular_error_deg": 5.22
+        },
+        "firing_and_tracking": {
+          "total_shots": 255,
+          "total_hits": 70,
+          "headshot_hits": 0,
+          "total_damage": 2353,
+          "hit_rate": 0.2745,
+          "p50_time_to_first_hit_ms": 625,
+          "mean_shot_angular_error_deg": 2.44,
+          "mean_first_shot_speed_u_s": 10.9,
+          "moving_shots": 3,
+          "moving_shot_ratio": 0.0118,
+          "external_lookat_interference_shots": 11,
+          "external_lookat_interference_ratio": 0.0431
+        },
+        "native_aim_bottleneck_detected": false
+      }
+    },
+    {
+      "block": "ct_vs_valve_block2",
+      "csbot_side": "CT",
+      "ok": true,
+      "elapsed_sec": 446.4,
+      "official_rounds": 6,
+      "csbot_wins": 5,
+      "valve_wins": 1,
+      "kills_total": 39,
+      "headshots": 2,
+      "bomb_plants": 1,
+      "bomb_defuses": 0,
+      "auto_anomalies": 10,
+      "bad_pitch_over_35deg": 5,
+      "standstill_num": 214,
+      "standstill_den": 586,
+      "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261218_003434.md",
+      "log_sha256": "8b23ae7d7738f1215f30c55758aaa8e11de9314add3168140fe8885ef7112d9b",
+      "bot_profiles_audit": {
+        "schema": "csbot.bot_profiles_audit.v1",
+        "generated_at_utc": "2026-12-18T03:35:01.4792656Z",
+        "data_nature": "REAL",
+        "control_ct": true,
+        "control_tr": false,
+        "bots": [
+          {
+            "slot": 1,
+            "name": "Crusher",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 2,
+            "name": "Soldier",
+            "team": "Terrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 3,
+            "name": "Shark",
+            "team": "Terrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 4,
+            "name": "Shamat",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 5,
+            "name": "McCoy",
+            "team": "Terrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 6,
+            "name": "Wolf",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 7,
+            "name": "Operator",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 8,
+            "name": "Rip",
+            "team": "Terrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 9,
+            "name": "Gunner",
+            "team": "Terrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 10,
+            "name": "Crew",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          }
+        ]
+      },
+      "duel_telemetry_summary": {
+        "finished_duels": 17,
+        "pure_1v1": {
+          "total": 15,
+          "wins": 13,
+          "losses": 2,
+          "win_rate": 0.8667
+        },
+        "side_breakdown": {
+          "csbot_controlled": {
+            "finished": 17,
+            "wins": 13,
+            "losses": 4
+          },
+          "native_opponent": {
+            "finished": 0,
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "acquisition": {
+          "threshold_deg": 3.5,
+          "pre_aligned_at_tick0_count": 26,
+          "flick_required_count": 23,
+          "flick_acquired_count": 16,
+          "p50_flick_acquisition_ms": 312.5,
+          "mean_initial_angular_error_deg": 5.53
+        },
+        "firing_and_tracking": {
+          "total_shots": 159,
+          "total_hits": 32,
+          "headshot_hits": 0,
+          "total_damage": 1093,
+          "hit_rate": 0.2013,
+          "p50_time_to_first_hit_ms": 625,
+          "mean_shot_angular_error_deg": 3.99,
+          "mean_first_shot_speed_u_s": 14.4,
+          "moving_shots": 5,
+          "moving_shot_ratio": 0.0314,
+          "external_lookat_interference_shots": 9,
+          "external_lookat_interference_ratio": 0.0566
+        },
+        "native_aim_bottleneck_detected": false
+      }
+    },
+    {
+      "block": "tr_vs_valve_block2",
+      "csbot_side": "TR",
+      "ok": true,
+      "elapsed_sec": 601.6,
+      "official_rounds": 6,
+      "csbot_wins": 5,
+      "valve_wins": 1,
+      "kills_total": 44,
+      "headshots": 2,
+      "bomb_plants": 3,
+      "bomb_defuses": 0,
+      "auto_anomalies": 17,
+      "bad_pitch_over_35deg": 5,
+      "standstill_num": 459,
+      "standstill_den": 864,
+      "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261218_004203.md",
+      "log_sha256": "80a99c956f0d464be0b716b80b61719ec997423dddc700665f69e65b4f5f72e8",
+      "bot_profiles_audit": {
+        "schema": "csbot.bot_profiles_audit.v1",
+        "generated_at_utc": "2026-12-18T03:42:31.0703268Z",
+        "data_nature": "REAL",
+        "control_ct": false,
+        "control_tr": true,
+        "bots": [
+          {
+            "slot": 1,
+            "name": "Muhlik",
+            "team": "Terrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 976285704,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 2,
+            "name": "Operator",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 966210056,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 3,
+            "name": "Stone",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 966214152,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 4,
+            "name": "Crusher",
+            "team": "Terrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 966226184,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 5,
+            "name": "Syfers",
+            "team": "Terrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 966237704,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 6,
+            "name": "Ava",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 966251016,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 7,
+            "name": "Commando",
+            "team": "Terrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 966261256,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 8,
+            "name": "Shamat",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 9,
+            "name": "Steel",
+            "team": "CounterTerrorist",
+            "controlled_by_csbot": false,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 1,
+            "aggression": 0.95,
+            "reaction_time": 0.05,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          },
+          {
+            "slot": 10,
+            "name": "Soldier",
+            "team": "Terrorist",
+            "controlled_by_csbot": true,
+            "has_native_profile": true,
+            "difficulty": 8,
+            "skill": 0.9,
+            "aggression": 0.8,
+            "reaction_time": 0.2,
+            "attack_delay": 0,
+            "teamwork": 0.75
+          }
+        ]
+      },
+      "duel_telemetry_summary": {
+        "finished_duels": 25,
+        "pure_1v1": {
+          "total": 25,
+          "wins": 19,
+          "losses": 6,
+          "win_rate": 0.76
+        },
+        "side_breakdown": {
+          "csbot_controlled": {
+            "finished": 25,
+            "wins": 19,
+            "losses": 6
+          },
+          "native_opponent": {
+            "finished": 0,
+            "wins": 0,
+            "losses": 0
+          }
+        },
+        "acquisition": {
+          "threshold_deg": 3.5,
+          "pre_aligned_at_tick0_count": 55,
+          "flick_required_count": 42,
+          "flick_acquired_count": 37,
+          "p50_flick_acquisition_ms": 203.1,
+          "mean_initial_angular_error_deg": 5.1
+        },
+        "firing_and_tracking": {
+          "total_shots": 280,
+          "total_hits": 72,
+          "headshot_hits": 2,
+          "total_damage": 2500,
+          "hit_rate": 0.2571,
+          "p50_time_to_first_hit_ms": 656.2,
+          "mean_shot_angular_error_deg": 2.84,
+          "mean_first_shot_speed_u_s": 10.5,
+          "moving_shots": 6,
+          "moving_shot_ratio": 0.0214,
+          "external_lookat_interference_shots": 13,
+          "external_lookat_interference_ratio": 0.0464
+        },
+        "native_aim_bottleneck_detected": false
+      }
+    }
+  ]
+}

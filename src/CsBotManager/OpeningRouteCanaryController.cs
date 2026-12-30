@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CsBotManager.Serialization;
 
 namespace CsBotManager;
 
@@ -3048,7 +3049,7 @@ public sealed class OpeningRouteCanaryGuard
             sw.WriteLine(JsonSerializer.Serialize(r));
         }
         var noEligiblePath = Path.Combine(dir ?? ".", "opening_canary_no_eligible.json");
-        File.WriteAllText(noEligiblePath, JsonSerializer.Serialize(_noEligibleRounds.Values.ToList(), new JsonSerializerOptions { WriteIndented = true }));
+        File.WriteAllText(noEligiblePath, JsonSerializer.Serialize(_noEligibleRounds.Values.ToList(), CsBotJsonOptions.Indented));
     }
 
     private static double Dist3(double x1, double y1, double z1, double x2, double y2, double z2)

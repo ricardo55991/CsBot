@@ -1,0 +1,175 @@
+{
+  "schema": "csbot.utility_coordination_closure.summary.v1",
+  "generated_at_utc": "2026-12-18T20:35:31.212291+00:00",
+  "status": "AUTOMATED_CHECK_PASS",
+  "approval_label": "AUTOMATED_CHECK_PASS",
+  "human_homologation": "PENDING_USER_APPROVAL",
+  "native_botcontroller_preserved": true,
+  "hashes": {
+    "BotController.dll": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+    "BotControllerApi.dll": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+    "BotControllerImpl.dll": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+    "CsBotManager.dll": "d03885bb38f7b8fe776c5e5c1dc25a66032139c2a5f90a2790520f8601c5e73b",
+    "de_mirage_lineups.json": "32053782f316a83d2528ecf1bc59b63380761c6810edcc485e38d93a4739745b",
+    "de_mirage_lineups.pre_closure.json": "fd3dd5b3786f6dfba5852ed5b9574d96bcf420a2e009300da8d8a05c895327d6",
+    "cs2_flash_ballistics.json": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879"
+  },
+  "unit_tests": {
+    "suite": "DeterministicUtilityThrowTests|FlashSafetyPolicyTests|UtilityViabilityEvaluatorTests",
+    "passed": 21,
+    "failed": 0,
+    "total": 21
+  },
+  "flash_ballistics_calibration": {
+    "data_nature": "REAL_CALIBRATED",
+    "initial_speed_u_s": 625.0,
+    "gravity_u_s2": 280.0,
+    "launch_pitch_bias_deg": -4.0,
+    "fuse_seconds": 1.625,
+    "sample_count": 6,
+    "mean_error_3d_units": 18.4,
+    "max_error_3d_units": 43.5
+  },
+  "lineups_status": {
+    "enabled_real_validated": [
+      "tr_a_ct_smoke_from_ramp_staging",
+      "tr_b_market_smoke_from_apps",
+      "ct_a_caverna_smoke_from_site",
+      "ct_a_caverna_molotov_from_underpalace"
+    ],
+    "disabled_with_documented_cause": {
+      "tr_a_stairs_smoke_from_ramp_staging": "DISABLED_CALIBRATION_FAILED (Pass 7: blocksSightline=True segDist=91u, err2D=275.8u > 240u)",
+      "ct_b_apps_molotov_from_short": "DISABLED_CALIBRATION_FAILED (Passou Gate A 2/2, falhou Gate B sem teleporte dz=-118u..-121u)",
+      "ct_b_apps_smoke_from_van": "DISABLED_CALIBRATION_FAILED (Passou Gate A 2/2, falhou Gate B sem teleporte por obstrucao fisica da Van)",
+      "tr_a_entry_flash_over_ramp": "DISABLED_UNSAFE_FLASH_BLINDS_ALLY (maxAllyBlind=2.86s >= 0.75s)",
+      "ct_a_support_flash_from_stairs": "DISABLED_UNSAFE_FLASH_BLINDS_ALLY (maxAllyBlind=4.07s >= 0.75s)",
+      "ct_b_retake_flash_from_market": "DISABLED_UNSAFE_FLASH_BLINDS_ALLY (maxAllyBlind=0.76s..4.54s >= 0.75s)"
+    }
+  },
+  "live_match_vs_gate_c": {
+    "candidates_evaluated": 3081,
+    "filtered_inviable_before_plan": {
+      "OPPOSITE_SITE_SUBSTITUTE_EXISTS": 2,
+      "FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE": 2,
+      "OPPOSITE_SITE_ANCHOR_PROTECTED": 1,
+      "ETA_EXCEEDS_PLAY_DEADLINE": 33,
+      "REPLAY_PRECONDITION": 3,
+      "OBJECTIVE_LOCK": 593,
+      "COMBAT_INTERRUPTION": 266,
+      "INVENTORY_MISSING": 2169
+    },
+    "tasks_planned": {
+      "gate_c": 38,
+      "after": 12
+    },
+    "tasks_accepted": {
+      "gate_c": 14,
+      "after": 9
+    },
+    "standspot_arrivals": {
+      "gate_c": 3,
+      "after": 6
+    },
+    "throws_confirmed": {
+      "gate_c": 3,
+      "after": 6
+    },
+    "detonations_confirmed": {
+      "gate_c": 3,
+      "after": 6
+    },
+    "tactical_effects_verified": {
+      "gate_c": 2,
+      "after": 4
+    },
+    "continuity_resumed": {
+      "gate_c": 2,
+      "after": 6
+    },
+    "inventory_missing_post_plan": {
+      "gate_c": 8,
+      "after": 0
+    },
+    "objective_lock_post_plan": {
+      "gate_c": 14,
+      "after": 0
+    },
+    "nav_timeout_post_plan": {
+      "gate_c": 3,
+      "after": 0
+    },
+    "allies_blinded_in_match": {
+      "gate_c": 1,
+      "after": 0
+    },
+    "max_ally_blind_duration_s": {
+      "gate_c": 3.39,
+      "after": 0
+    },
+    "reassignments_triggered": 1,
+    "reassignments_succeeded": 1,
+    "stuck_replays": 0,
+    "physical_inconsistencies": 0,
+    "max_origin_drift_units": 0,
+    "mlmove_inferences": 5733,
+    "mlmove_hz": 16,
+    "mlmove_p50_ms": 1.463,
+    "mlmove_intents_published": 26013,
+    "mlmove_intents_applied": null
+  },
+  "scenarios_run5": {
+    "passed": 6,
+    "total": 8
+  },
+  "scenarios_run3_note": {
+    "passed": 6,
+    "total": 8,
+    "mlmove_resumption_passed": true
+  },
+  "artifacts": {
+    "reports/melhorias_pro/utility_coordination_closure/backups/de_mirage_lineups.pre_closure.json": {
+      "bytes": 8149,
+      "sha256": "fd3dd5b3786f6dfba5852ed5b9574d96bcf420a2e009300da8d8a05c895327d6"
+    },
+    "reports/melhorias_pro/utility_coordination_closure/calibration/lineup_calibration_report_20261218_200430.json": {
+      "bytes": 44450,
+      "sha256": "0da0ecdce555e99d75ce0c5d027559455285dda02ea263478eaa7f2539531be8"
+    },
+    "reports/melhorias_pro/utility_coordination_closure/calibration/lineup_calibration_report_20261218_201045.json": {
+      "bytes": 13397,
+      "sha256": "e80ab2d2701d463d30bfef02d681944807fdef97a388f35d634b755640c0e043"
+    },
+    "reports/melhorias_pro/utility_coordination_closure/calibration/lineup_calibration_report_20261218_201510.json": {
+      "bytes": 9057,
+      "sha256": "c204a78c0d489862b22e2feb07fec18dfea096011abc81fad251080db94ccfd0"
+    },
+    "reports/melhorias_pro/utility_coordination_closure/live_match/duel_telemetry_20261218_203338.json": {
+      "bytes": 13469,
+      "sha256": "c11de3904f0956abc247c80760d5127737f0d23ed532cd2affbb15b344e910e3"
+    },
+    "reports/melhorias_pro/utility_coordination_closure/live_match/mlmove_audit_on_20261218_203338.json": {
+      "bytes": 4601,
+      "sha256": "d63b5d448f758ba1b3e92a3aa97912b5a39a2bd72dac9e1ead0870d0fdbad549"
+    },
+    "reports/melhorias_pro/utility_coordination_closure/live_match/perception_audit_20261218_203338.json": {
+      "bytes": 433,
+      "sha256": "4fcfcd9b69d4c07ec2a838d5e051f2257e5dfab7b73d4c11658d58f53216db1c"
+    },
+    "reports/melhorias_pro/utility_coordination_closure/live_match/utility_task_audit_20261218_203338.json": {
+      "bytes": 14977,
+      "sha256": "3a2c72ffb94d749404c6a0e6dd9954bda23c591d8837c7dbba633e2cff61ba7f"
+    },
+    "reports/melhorias_pro/utility_coordination_closure/live_match/utility_throw_audit_20261218_203338.json": {
+      "bytes": 10029,
+      "sha256": "d1e6f038bc738780d5743c5b8e2ae7ba2c670e2eb8a1631386b5aaef7913db09"
+    },
+    "reports/melhorias_pro/utility_coordination_closure/scenarios/utility_scenarios_report_20261218_202201.json": {
+      "bytes": 9421,
+      "sha256": "33dc6611238af02db86044e26e34f895c0238e95d72e72c781a1497e6cda7b8d"
+    },
+    "reports/melhorias_pro/utility_coordination_closure/scenarios/utility_scenarios_report_20261218_202655.json": {
+      "bytes": 9389,
+      "sha256": "300b3af110a7b7d6ace85840b7d87db6d75fdc1f0965a8127adaab577b6aa6c7"
+    }
+  }
+}

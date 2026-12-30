@@ -5,14 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CsBot - Radar Tático 2D & Central de Comando</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-    <link rel="stylesheet" href="/static/radar.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/radar.css?v=3">
 </head>
 <body>
     <div class="radar-app">
-        <!-- Coluna Esquerda: 55% Radar 2D Interativo (Enquadramento 1:1) -->
+        <!-- Coluna Esquerda: Radar 2D Interativo (Enquadramento 1:1) -->
         <main class="radar-viewport">
             <header class="radar-header">
                 <div class="map-badge">
@@ -24,18 +21,30 @@
                 <div class="radar-controls">
                     <label class="toggle-control">
                         <input type="checkbox" id="toggleCallouts" checked>
-                        <span>Exibir Spots / Callouts</span>
+                        <span>Spots / Callouts</span>
                     </label>
                     <label class="toggle-control">
                         <input type="checkbox" id="toggleFov" checked>
                         <span>Cones de Visão</span>
                     </label>
-                    <button id="btnFullscreen" class="btn-icon" title="Modo Tela Cheia (F11)">⛶ Tela Cheia</button>
+                    <button type="button" id="btnMyPosModal" class="btn-icon" title="Mostrar ou ocultar minha posição" aria-expanded="true">📍 Minha Posição</button>
+                    <button type="button" id="btnFullscreen" class="btn-icon" title="Modo Tela Cheia (F11)">⛶ Tela Cheia</button>
                 </div>
             </header>
 
             <div class="canvas-wrapper" id="canvasWrapper">
                 <canvas id="radarCanvas" width="1024" height="1024"></canvas>
+
+                <!-- Modal Compacto: Sua Posição no Round -->
+                <section id="myPosModal" class="my-pos-modal" role="dialog" aria-label="Sua posição no round" aria-live="polite">
+                    <div class="my-pos-header">
+                        <span class="my-pos-title">📍 SUA POSIÇÃO</span>
+                        <span class="my-pos-badge auto" id="myPosBadge">AUTO</span>
+                        <button type="button" id="btnCloseMyPos" class="my-pos-close" title="Ocultar modal" aria-label="Fechar modal">×</button>
+                    </div>
+                    <div class="my-pos-value" id="myPosValue">Automático</div>
+                    <div class="my-pos-detail" id="myPosDetail">Ajusta a cada round conforme a tática ativa.</div>
+                </section>
             </div>
 
             <!-- Alerta Flutuante de Bomba / C4 -->
@@ -51,7 +60,7 @@
             </div>
         </main>
 
-        <!-- Coluna Direita: 45% Central de Operações Táticas (TOC - Broadcast Pro) -->
+        <!-- Coluna Direita: Central de Operações Táticas (TOC) -->
         <aside class="toc-sidebar">
             <!-- 1. Header de Partida & Placar -->
             <div class="toc-section match-header">
@@ -72,7 +81,7 @@
 
                 <div class="economy-strip">
                     <div class="econ-pill" id="buyStatePill">FULL BUY</div>
-                    <div class="econ-cash" id="teamCashText">Caixa da Equipe: $18,400</div>
+                    <div class="econ-cash" id="teamCashText">Caixa da Equipe: $0</div>
                 </div>
             </div>
 
@@ -81,7 +90,7 @@
                 <div class="card-label">⚡ TÁTICA MACRO ATIVA</div>
                 <div class="tactic-title" id="tacticName">Carregando plano tático...</div>
                 <div class="tactic-summary" id="tacticSummary">Aguardando sincronização com o servidor de IA.</div>
-                
+
                 <div class="tactic-meta">
                     <span class="meta-pill" id="tempoPill">RITMO: PADRÃO</span>
                     <span class="meta-pill" id="tierPill">TIER 1: STANDARD</span>
@@ -93,7 +102,28 @@
                 </div>
             </div>
 
-            <!-- 3. Feed de Voz IGL (Faster-Whisper) -->
+            <!-- 3. Switch de Posição CT (Fixa em 2-1-2; respeita STACK ECO) -->
+            <div class="toc-section ct-pos-card">
+                <div class="section-title-row">
+                    <div class="card-label">🛡️ SUA POSIÇÃO NO CT</div>
+                    <span class="pos-mode-hint" id="posModeHint">Padrão: Automático</span>
+                </div>
+                <div class="ct-pos-grid" id="ctPosSwitch" role="radiogroup" aria-label="Selecionar posição fixa no CT">
+                    <button type="button" class="pos-pill active" data-pos="auto" aria-pressed="true">Automático</button>
+                    <button type="button" class="pos-pill" data-pos="a_ramp" aria-pressed="false">Rampa A</button>
+                    <button type="button" class="pos-pill" data-pos="a_palace" aria-pressed="false">Palácio A</button>
+                    <button type="button" class="pos-pill" data-pos="a_ticket" aria-pressed="false">Ticket / CT</button>
+                    <button type="button" class="pos-pill" data-pos="a_stairs_jungle" aria-pressed="false">Escadas / Jungle</button>
+                    <button type="button" class="pos-pill" data-pos="mid_window" aria-pressed="false">Janela / Meio</button>
+                    <button type="button" class="pos-pill" data-pos="mid_connector" aria-pressed="false">Conector</button>
+                    <button type="button" class="pos-pill" data-pos="mid_short" aria-pressed="false">Short / Catwalk</button>
+                    <button type="button" class="pos-pill" data-pos="b_van_apps" aria-pressed="false">Van / Tapete B</button>
+                    <button type="button" class="pos-pill" data-pos="b_market" aria-pressed="false">Mercado / B</button>
+                </div>
+                <div class="ct-pos-note">Vale para formações 2-1-2. Em <strong>STACK ECO</strong>, a tática do round é mantida e você acompanha o stack.</div>
+            </div>
+
+            <!-- 4. Feed de Voz IGL (Faster-Whisper) -->
             <div class="toc-section voice-card">
                 <div class="card-label">🎙️ FEED DE COMANDOS DE VOZ (IGL)</div>
                 <div class="voice-cmd" id="voiceCmdText">
@@ -104,7 +134,7 @@
                 </div>
             </div>
 
-            <!-- 4. Posicionamento da Equipe (Cards Individuais por Bot) -->
+            <!-- 5. Posicionamento da Equipe (Cards Individuais por Bot) -->
             <div class="toc-section roster-section">
                 <div class="section-title-row">
                     <div class="card-label">👥 POSICIONAMENTO DA EQUIPE</div>
@@ -112,20 +142,24 @@
                 </div>
 
                 <div class="roster-list" id="rosterList">
-                    <!-- Cards de bots injetados via JS -->
+                    <!-- Cards de bots atualizados incrementalmente por slot -->
                 </div>
             </div>
 
-            <!-- 5. Barra de Ações Rápidas -->
+            <!-- 6. Barra de Ações (Apenas Pausar/Retomar e Debug) -->
             <div class="toc-section action-bar">
-                <button class="btn-action execute" id="btnExecute">🚀 Executar</button>
-                <button class="btn-action rotate" id="btnRotate">🔄 Miou / Girar</button>
-                <button class="btn-action flash" id="btnFlash">💥 Pop-Flash</button>
-                <button class="btn-action pause" id="btnPause">⏸️ Pausar Jogo</button>
+                <button type="button" class="btn-action pause" id="btnPause" aria-pressed="false" data-paused="false">⏸️ Pausar</button>
+                <div class="debug-control-wrap">
+                    <button type="button" class="btn-action debug" id="btnDebug" aria-pressed="false" data-debug-state="idle">
+                        <span id="debugIcon">🐞</span>
+                        <span id="debugLabel">Debug</span>
+                    </button>
+                    <span class="debug-dot idle" id="debugDot" title="Debug inativo" aria-label="Status do debug: inativo"></span>
+                </div>
             </div>
         </aside>
     </div>
 
-    <script src="/static/radar.js"></script>
+    <script src="/static/radar.js?v=3"></script>
 </body>
 </html>

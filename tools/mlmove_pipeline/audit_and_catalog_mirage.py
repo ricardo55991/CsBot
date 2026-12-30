@@ -2,7 +2,7 @@
 Fase 1: Inventário, Auditoria Espacial e Catalogação das 444 Demos Profissionais de Mirage.
 
 Objetivos:
-1. Auditar os 444 arquivos .npz (16Hz) e as 8 demos .dem brutas em F:\\CS2_MLMove_Pipeline:
+1. Auditar os 444 arquivos .npz (16Hz) e as 8 demos .dem brutas em H:\\CS2_MLMove_Pipeline:
    - Verificar integridade, duplicatas, contagem de ticks, horas de jogo e rounds estimados.
 2. Auditar o comportamento de Pulo (Jump), Queda (Drop) e Bunny Hop nos 444 jogos:
    - Quantificar quantos frames atualmente têm bit de Jump ativo no Y vs. quantos são impulsos reais de salto,
@@ -30,7 +30,7 @@ from demoparser2 import DemoParser
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-PIPELINE_DIR = Path(r"F:\CS2_MLMove_Pipeline")
+PIPELINE_DIR = Path(r"H:\CS2_MLMove_Pipeline")
 NPZ_DIR = PIPELINE_DIR / "extracted_tensors" / "de_mirage"
 RAW_DEM_DIR = PIPELINE_DIR / "raw_demos" / "de_mirage"
 MIRAGE_JSON_PATH = Path(r"C:\Users\ricar\OneDrive\Documentos\Dev\CsBot\src\CsBotManager\MapProfiles\de_mirage.json")

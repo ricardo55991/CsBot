@@ -36,7 +36,10 @@ public class ContextualSmokeAndAudioBrain
     {
         var cp = _mapProfileManager.FindChokepointAt(smokeX, smokeY, smokeZ);
         string smokeSector = cp?.Name ?? "o setor";
-        string bombId = cp?.AssociatedBomb ?? (smokeSector.Contains("B", StringComparison.OrdinalIgnoreCase) ? "B" : "A");
+        var smokeSiteRes = !string.IsNullOrWhiteSpace(cp?.AssociatedBomb)
+            ? CsBotManager.Tactics.MapSiteResolver.ResolveSiteCodeOnly(cp!.AssociatedBomb)
+            : CsBotManager.Tactics.MapSiteResolver.Resolve(smokeSector, _mapProfileManager).Site;
+        string bombId = smokeSiteRes == CsBotManager.Domain.ResolvedSite.B ? "B" : (smokeSiteRes == CsBotManager.Domain.ResolvedSite.A ? "A" : "Unknown");
 
         Vector smokePos = new Vector(smokeX, smokeY, smokeZ);
 
@@ -223,25 +226,23 @@ public class ContextualSmokeAndAudioBrain
             "fallback");
     }
 
-    // Cenário A3: Pedir Pop-Flash e Picar o Som
+    // Cenário A3: Pedir Pop-Flash e Picar o Som (exige inventário, alvo geométrico real e FlashSafetyPolicy)
     private void ExecuteFlashAndPeekSound(CCSPlayerController bot, string smokeSector, string soundSector, List<CCSPlayerController> allCtBots)
     {
+        var targetCp = _mapProfileManager.FindChokepointByNameOrSynonym(soundSector);
+        if (targetCp == null) return;
+
         var helperBot = allCtBots
-            .Where(b => b.Slot != bot.Slot && b.PawnIsAlive && b.PlayerPawn.Value?.AbsOrigin != null)
+            .Where(b => b.Slot != bot.Slot && b.PawnIsAlive && b.PlayerPawn.Value?.AbsOrigin != null &&
+                        !_locomotionDriver.UtilityTaskCoordinator.IsSlotActive(b.Slot) &&
+                        !_locomotionDriver.UtilityTaskCoordinator.IsSlotObjectiveOrLeaseLocked(b.Slot, out _) &&
+                        BotLocomotionDriver.HasUtilityDefIndexInInventory(b, 43))
             .OrderBy(b => (b.PlayerPawn.Value!.AbsOrigin! - bot.PlayerPawn.Value!.AbsOrigin!).Length())
             .FirstOrDefault();
 
-        if (helperBot != null)
-        {
-            _locomotionDriver.ThrowUtility(helperBot, 43); // 43 = Flashbang
-        }
+        if (helperBot == null) return;
 
-        UtilityAndClockCoordinator.PrintTeamChatAndRadio(
-            bot,
-            CsTeam.CounterTerrorist,
-            bot.PlayerName,
-            $"Vou abrir no barulho do {soundSector}, alguém joga flash por cima!",
-            "needbackup");
+        _locomotionDriver.ThrowUtility(helperBot, 43, targetCp.X, targetCp.Y, targetCp.Z);
     }
 
     // Cenário B1: Segurar a Borda da Fumaça
@@ -360,7 +361,10 @@ public class ContextualSmokeAndAudioBrain
 
             var pos = ally.PlayerPawn.Value.AbsOrigin;
             var cp = _mapProfileManager.FindChokepointAt(pos.X, pos.Y, pos.Z);
-            string site = cp?.AssociatedBomb ?? (cp?.Name?.Contains("B", StringComparison.OrdinalIgnoreCase) == true ? "B" : "A");
+            var allySiteRes = !string.IsNullOrWhiteSpace(cp?.AssociatedBomb)
+                ? CsBotManager.Tactics.MapSiteResolver.ResolveSiteCodeOnly(cp!.AssociatedBomb)
+                : CsBotManager.Tactics.MapSiteResolver.Resolve(cp?.Name, _mapProfileManager).Site;
+            string site = allySiteRes == CsBotManager.Domain.ResolvedSite.B ? "B" : (allySiteRes == CsBotManager.Domain.ResolvedSite.A ? "A" : "Unknown");
 
             if (site.Equals(bombId, StringComparison.OrdinalIgnoreCase))
             {

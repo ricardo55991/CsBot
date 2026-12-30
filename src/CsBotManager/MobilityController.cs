@@ -31,7 +31,8 @@ public class MobilityController
 
     public void RegisterDanger(int botSlot)
     {
-        if (_locomotionDriver.IsOpeningCanaryActiveSlot?.Invoke(botSlot) == true)
+        if (_locomotionDriver.IsOpeningCanaryActiveSlot?.Invoke(botSlot) == true
+            || _locomotionDriver.IsCtV4ControlledSlot?.Invoke(botSlot) == true)
         {
             return;
         }
@@ -97,9 +98,10 @@ public class MobilityController
         foreach (var bot in aliveBots)
         {
             if (bot == null || !bot.IsValid || !bot.PawnIsAlive || !bot.IsBot) continue;
+            if (_locomotionDriver.UtilityThrowCoordinator.IsSlotActive(bot.Slot) ||
+                _locomotionDriver.UtilityTaskCoordinator.IsSlotBrakingOrThrowing(bot.Slot)) continue;
 
-            if (_locomotionDriver.TryAuthorizeExternalWeaponWriterForV4 != null
-                && !_locomotionDriver.TryAuthorizeExternalWeaponWriterForV4(bot.Slot, "MOBILITY_CONTROLLER_KNIFE_SWITCH", false))
+            if (!_locomotionDriver.CanExternalWriterModifyWeapon(bot.Slot, "MOBILITY_CONTROLLER_KNIFE_SWITCH", false))
             {
                 continue;
             }
@@ -162,36 +164,46 @@ public class MobilityController
             {
                 if (!_isKnifeDrawn.GetValueOrDefault(bot.Slot, false))
                 {
+                    if (!_locomotionDriver.TryAuthorizeWeaponWrite(bot.Slot, "MOBILITY_CONTROLLER_KNIFE_SWITCH", false))
+                    {
+                        continue;
+                    }
                     bot.ExecuteClientCommand("slot3");
                     _isKnifeDrawn[bot.Slot] = true;
                 }
             }
             else
             {
-                // FREIO TÁTICO: Aproximou-se a <= 600u da zona de contato ou detectou inimigo/passos
-                ApplyTacticalBrake(bot);
+                // FREIO TÁTICO: emergência só se houver inimigo visível ou perigo recente real.
+                ApplyTacticalBrake(bot, isCombatEmergency: isEnemyVisible || recentDanger);
             }
         }
     }
 
-    private void ApplyTacticalBrake(CCSPlayerController bot)
+    private void ApplyTacticalBrake(CCSPlayerController bot, bool isCombatEmergency = false)
     {
         if (_isKnifeDrawn.TryGetValue(bot.Slot, out bool drawn) && drawn)
         {
+            if (!_locomotionDriver.CanExternalWriterModifyWeapon(bot.Slot, "MOBILITY_CONTROLLER_BRAKE", isCombatEmergency))
+            {
+                return;
+            }
             _isKnifeDrawn[bot.Slot] = false;
-            EquipCombatWeapon(bot);
+            EquipCombatWeapon(bot, s => _locomotionDriver.CanExternalWriterModifyWeapon(s, "MOBILITY_CONTROLLER_BRAKE", isCombatEmergency));
         }
     }
 
-    public static void EquipCombatWeapon(CCSPlayerController bot)
+    public static void EquipCombatWeapon(CCSPlayerController bot, Func<int, bool>? canSwitchNow = null)
     {
         if (bot == null || !bot.IsValid || !bot.PawnIsAlive) return;
+        if (canSwitchNow != null && !canSwitchNow(bot.Slot)) return;
 
         bot.ExecuteClientCommand("slot1");
         Server.NextFrame(() =>
         {
             if (bot.IsValid && bot.PawnIsAlive)
             {
+                if (canSwitchNow != null && !canSwitchNow(bot.Slot)) return;
                 var pawn = bot.PlayerPawn.Value;
                 var active = pawn?.WeaponServices?.ActiveWeapon.Value;
                 if (active != null && active.IsValid && !string.IsNullOrEmpty(active.DesignerName) && active.DesignerName.Contains("knife", StringComparison.OrdinalIgnoreCase))

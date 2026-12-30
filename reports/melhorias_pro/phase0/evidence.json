@@ -1,0 +1,77 @@
+{
+  "schema": "csbot.melhorias_pro.phase_evidence.v1",
+  "phase": "phase0",
+  "generated_at_utc": "2026-12-17T22:10:13.302421+00:00",
+  "data_nature": "REAL",
+  "verdict": "PASS",
+  "implemented_items": [
+    "Fundacao: TeamPlanStore (CT/TR isolation), MapSiteContracts, PrintToChatAll->PrintTeamChat, RuntimeEventAuditTracker (18 eventos CS2)"
+  ],
+  "unit_tests": {
+    "schema": "csbot.melhorias_pro.test_result.v1",
+    "phase": "phase0",
+    "generated_at_utc": "2026-12-17T22:04:39.726300+00:00",
+    "data_nature": "REAL",
+    "command": "dotnet test tests/CsBotManager.Tests/CsBotManager.Tests.csproj -c Release --filter \"FullyQualifiedName~TeamPlanStoreAndEventsTests\"",
+    "passed": true,
+    "deployed_hashes": {
+      "CsBotManager.dll": "b49327317fed81cecbe38bf1a4e9c60f050b84c57809b439d1b825467e0864e3",
+      "CsBotManager.pdb": "712c9cec0c78761a7314cca513a03d3cdcce9a5f9b9ae9eddb17a88f64136d01"
+    },
+    "summary_tail": [
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RunIsolation2B912Tests.cs(41,9): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RunIsolation2B912Tests.cs(48,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RuntimeRoundIdentity2B103Tests.cs(552,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "  CsBotManager.Tests -> C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll",
+      "Execução de teste para C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll (.NETCoreApp,Version=v10.0)",
+      "1 arquivos de teste no total corresponderam ao padrão especificado.",
+      "",
+      "Aprovado!  – Com falha:     0, Aprovado:     4, Ignorado:     0, Total:     4, Duração: 168 ms - CsBotManager.Tests.dll (net10.0)"
+    ]
+  },
+  "runtime_match_log": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_190505.md",
+  "runtime_match_log_sha256": "59cd364068c69af9ed9b35bc471e6c0ba5439e5d1dae1ddeef9e09ecb9925791",
+  "runtime_events_audit_file": "E:\\CS2_AI_Server\\debug_logs\\runtime_events_audit_20261217_220506.json",
+  "runtime_events_audit_sha256": "0bbf738338e85f0a1bbaf17e7b3beae06fe6dbb1dc4f3f3bb59670dfb59e07c3",
+  "observed_events_summary": {
+    "EventBombPickup": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Userid": 2
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Operator"
+    },
+    "EventBuytimeEnded": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Triggered": 2
+      },
+      "null_fields": {},
+      "last_sample": "Triggered=170.7"
+    },
+    "EventItemPickup": {
+      "trigger_count": 112,
+      "non_null_fields": {
+        "Defindex": 112,
+        "Item": 112,
+        "Silent": 112,
+        "Userid": 112
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Commando, Item=flashbang, Defindex=43, Silent=True"
+    },
+    "EventItemPurchase": {
+      "trigger_count": 34,
+      "non_null_fields": {
+        "Loadout": 34,
+        "Team": 34,
+        "Userid": 34,
+        "Weapon": 34
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Ava, Weapon=weapon_hegrenade, Team=3, Loadout=28"
+    }
+  },
+  "notes": "Round 1 e Round 2 confirmam inicializacao sem crash. Eventos de compra (EventItemPurchase, EventItemPickup, EventBuytimeEnded) e EventBombDropped foram observados diretamente; eventos de granadas/plant/defuse tiveram 0 disparos porque os bots compraram pistola/colete no pistol round e nao plantaram nem soltaram granadas neste curto recorte; serao re-auditados continuamente nas Fases 1-6."
+}

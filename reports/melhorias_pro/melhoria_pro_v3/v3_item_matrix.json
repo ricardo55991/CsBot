@@ -1,0 +1,141 @@
+{
+  "schema": "csbot.melhoria_pro_v3.item_matrix.v1",
+  "updated_at_utc": "2026-12-25T15:08:00Z",
+  "items": [
+    {
+      "id": "M1",
+      "block": 1,
+      "priority": "P1",
+      "status": "RUNTIME_PROVEN",
+      "summary": "Counter-strafe medido no instante do tiro",
+      "evidence": "src/CsBotManager/Combat/ProDuelAndPreAimController.cs, src/CsBotManager/BotLocomotionDriver.cs, src/CsBotManager/CsBotManagerPlugin.cs: classificação causal estrita no 1º tiro de arma de fogo + SpeedUnavailable. Comprovado em partida real 10r (duel_telemetry_20261225_150410.json, SHA-256 abdd5dbaa02b8078b0f419e77ddc34e933fd233e6a6c14d25e96a5a1718962fd): AlreadyStable=124, BrakedBeforeShot=14, ShotWhileMoving=5, ReacceleratedBeforeShot=2, SpeedUnavailable=0, NonFirearmEvent=0, return_to_cover_triggered=4. Também 21/21 em MelhoriaProV3Block1Tests.",
+      "justification": "Observado organicamente em partida competitiva real de 10 rounds com todas as categorias canônicas e zero SpeedUnavailable."
+    },
+    {
+      "id": "M2",
+      "block": 2,
+      "priority": "P1",
+      "status": "RUNTIME_PROVEN",
+      "summary": "Preparar a abertura, não apenas nivelar a mira",
+      "evidence": "src/CsBotManager/Combat/ProDuelAndPreAimController.cs, src/CsBotManager/BotLocomotionDriver.cs: ContextualPreAimPlanner.SelectBestOpeningPreAimCandidate. Comprovado em partida real 10r (duel_telemetry_20261225_150410.json): selections_total=5401, kept_by_hysteresis=391, aim_reversals=11 (reversal_ratio=0.0020), aim_height_error_before_contact_deg_mean=5.47° (vs 6.14° MP2). Também 6/6 em MelhoriaProV3AimAndSurvivalTests e FUNCTIONAL_GAPS 24/24.",
+      "justification": "Ativo organicamente em 5.401 seleções reais na partida de 10 rounds com baixa reversão de mira (0,2%)."
+    },
+    {
+      "id": "M3",
+      "block": 2,
+      "priority": "P1",
+      "status": "RUNTIME_PROVEN",
+      "summary": "Relógio da AWP zera antes de autorizar recuo",
+      "evidence": "src/CsBotManager/Combat/ProDuelAndPreAimController.cs, src/CsBotManager/BotLocomotionDriver.cs, src/CsBotManager/CsBotManagerPlugin.cs: PendingSniperRetreatState. Comprovado em partida real 10r (duel_telemetry_20261225_150410.json): sniper_shots_total=15, eligible_shots_with_cover=9, retreats_triggered=9 (100% dos elegíveis), los_broken_observed=1 (11.11%). Também 7/7 em MelhoriaProV3AimAndSurvivalTests.",
+      "justification": "Recuo de sniper acionado organicamente em 9/9 disparos elegíveis com cobertura na partida real."
+    },
+    {
+      "id": "M4",
+      "block": 1,
+      "priority": "P1",
+      "status": "RUNTIME_PROVEN",
+      "summary": "Telemetria de mira e combate",
+      "evidence": "src/CsBotManager/Combat/ProDuelAndPreAimController.cs, src/CsBotManager/BotLocomotionDriver.cs, src/CsBotManager/CsBotManagerPlugin.cs: schema csbot.duel_telemetry.v4 comprovado em runtime real CS2 (duel_telemetry_20261225_033911.json, SHA-256 1b9f8d4367d2f4303d82f560df4fdf970fac4520ec5f2bc6993daa3f80980105) com snapshot_metadata (do_not_sum_across_exports=true, round_resets_observed=2, export_sequence=1), sample_storage e population_breakdown (UnknownActor, ControlledBot, NativeBot, HumanPlayer). MelhoriaProV3Block1Tests.M4_All10Scenarios PASS.",
+      "justification": "Validado tanto em testes unitários (10 cenários + GATE M4) quanto em exportação real do servidor CS2."
+    },
+    {
+      "id": "P1A",
+      "block": 3,
+      "priority": "P2",
+      "status": "RUNTIME_PROVEN",
+      "summary": "Deslocamento não é avanço na rota (NavProgressUnits)",
+      "evidence": "src/CsBotManager/PositioningV4/PositioningV4StuckAndRecoveryController.cs, PositioningV4TeamPlannerAndCoordinator.cs, PositioningV4AuthorityAuditLogger.cs. Comprovado em partida real 10r (positioning_v4_authority_audit_20261225_150410.json, SHA-256 6293706d6c9d2152bd9852c19e30ba5d72fc83b66dd439831e5cc45cf4a15c9e): PROGRESSING=8959, LATERAL_MOVEMENT=11111, LEGITIMATE_HOLD=1357, BUDDY_BLOCK=495, WORLD_BLOCK=155, INSUFFICIENT_EVIDENCE=69. Também 9/9 em MelhoriaProV3Block3Tests e V3_BLOCK3_SUITE B3_P1A PASS.",
+      "justification": "Classificação real de progresso navegável registrada organicamente durante 10 rounds competitivos."
+    },
+    {
+      "id": "P2A",
+      "block": 3,
+      "priority": "P2",
+      "status": "RUNTIME_PROVEN",
+      "summary": "Distinguir chegada geométrica de prontidão real",
+      "evidence": "src/CsBotManager/PositioningV4/PositioningReadinessEvaluator.cs, BotLocomotionDriver.cs, PositioningV4AuthorityAuditLogger.cs. Comprovado em partida real 10r (positioning_v4_authority_audit_20261225_150410.json): ARRIVED=25946, UNKNOWN=10942, WEAPON_READY=3924, FACING_SECTOR=520, INTERRUPTED=121, MOVING=9, COVERAGE_READY=0 (honesto sem RayTrace). Também 10/10 em MelhoriaProV3Block3Tests e V3_BLOCK3_SUITE B3_P2A PASS.",
+      "justification": "Avaliação real de prontidão ativa na partida competitiva sem jamais forçar COVERAGE_READY sem prova de oclusão."
+    },
+    {
+      "id": "P3A",
+      "block": 3,
+      "priority": "P2",
+      "status": "CONTROLLED_PROVEN",
+      "summary": "Transformar cobertura complementar em decisão",
+      "evidence": "src/CsBotManager/TacticalOrderMaterializer.cs, src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamPlannerAndCoordinator.cs: ComplementaryCoverageScorer expandido com ScorePairContextual e SelectBestComplementaryPair (acessos prioritários, setor ocupado por humano, sobreposição angular, trade, afinidade AWP em linha longa, smoke bloqueando acesso ex.: Apps B preservando Short/Curto, retake e VisibilityUnknown sem RayTrace) e integrado à seleção real em MaterializeCtStandard212Formation e PickFrom (n==2). Validado em MelhoriaProV3Block3Tests (P3A_01..P3A_10, 10/10 PASS), PositioningV4Ct (80/80 PASS) e V3_BLOCK3_SUITE B3_P3A PASS (normalChanged=True, pair=ct_b_short_pillar_hold_apps,ct_b_van_1, vis=VisibilityUnknown).",
+      "justification": "ComplementaryCoverageScorer agora altera efetivamente a seleção de pares de cobertura quando há alternativa superior."
+    },
+    {
+      "id": "T1",
+      "block": 2,
+      "priority": "P1",
+      "status": "CONTROLLED_PROVEN",
+      "summary": "Divergência entre caminhos com 4 bots e 1 humano CT",
+      "evidence": "src/CsBotManager/TacticalOrderMaterializer.cs, src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamPlannerAndCoordinator.cs, src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs, src/CsBotManager/RoleManager.cs, src/CsBotManager/PlayerIntentTracker.cs, src/CsBotManager/CsBotManagerPlugin.cs: ResolveCtTeamComposition (matching exato sem alterar T2 em FormationSeatAllocator.cs), GetCtTemplateSeatsForTactic (preserva Stack A/B e Mid Dominance), ResolveDistributionAndRoles respeitando intent + humanOccupiedSector (n=5,4,3,2), rebalanceamento em morte do humano CT e consistência em PlayerIntentTracker. Validado em MelhoriaProV3Block2Tests (T1_01..T1_09, 9/9 PASS), 164/164 direcionados PASS, V3_BLOCK2_SUITE B2_T1 PASS (compMid=2-0-2, compA=1-1-2, v4Mid=2-0-2, v4A=1-1-2, moved=306.6u) e FUNCTIONAL_GAPS 24/24 PASS.",
+      "justification": "4 bots CT + humano se organizam sem duplicação ou imposição universal de 2-1-2 em testes unitários e cenário controlado CS2."
+    },
+    {
+      "id": "T2",
+      "block": 3,
+      "priority": "P2",
+      "status": "CONTROLLED_PROVEN",
+      "summary": "Otimizador FormationSeatAllocator com custo negativo AWP",
+      "evidence": "src/CsBotManager/Tactics/FormationSeatAllocator.cs (SHA-256 5ed86934dc451fcf4a53695399d2fed3086c5d6f2370847b23ad5e2d4ce61675): removida poda inválida accCost >= bestCost; implementada busca exaustiva determinística (<=7 assentos) com matriz de custo pré-computada, limite inferior admissível suffixMin para >7, desempate lexicográfico por SeatId, filtro IsAlive, múltiplas reivindicações humanas com SectorIdOrSpotHint e parâmetro opcional allowedSitesByBotSlot. Validado em MelhoriaProV3Block3Tests (T2_01..T2_10 vs enumerador completo de referência, 10/10 PASS), FormationAndCommandRouterTests (sem regressão T1) e V3_BLOCK3_SUITE B3_T2 PASS (valid=True, unfilled=0, awpSlot=7, awpRole=Mid_Controller).",
+      "justification": "Otimalidade comprovada contra enumeração completa de referência mesmo com bônus negativo de AWP (-120f) e zero regressão em T1."
+    },
+    {
+      "id": "T3",
+      "block": 2,
+      "priority": "P1",
+      "status": "CONTROLLED_PROVEN",
+      "summary": "Bot designado para ajudar humano TR reconhecer abertura",
+      "evidence": "src/CsBotManager/Tactics/BuddyEntryAndTradeCoordinator.cs, src/CsBotManager/BotLocomotionDriver.cs, src/CsBotManager/CsBotManagerPlugin.cs: ClassifyHumanEntryIntent (HUMAN_ENTRY_CONFIRMED, HUMAN_HOLDING, HUMAN_FALLING_BACK, HUMAN_ROTATING, INSUFFICIENT_EVIDENCE) sem depender de entryPawn.Bot?.IsEnemyVisible, usando disparo humano real + pistas legítimas do setor + progressão navegável, nunca forçando humano com C4 como Entry e liberando o par em recuo/rotação/morte. Validado em MelhoriaProV3Block2Tests (T3_01..T3_07, 7/7 PASS), 164/164 direcionados PASS e V3_BLOCK2_SUITE B2_T3 PASS (HUMAN_ENTRY_CONFIRMED, trader=4, fallbackCleared=True, moved=150.7u).",
+      "justification": "Reconhecimento legítimo de Entry humano e liberação de Trader validados em testes unitários e cenário controlado CS2."
+    },
+    {
+      "id": "T4",
+      "block": 2,
+      "priority": "P1",
+      "status": "CONTROLLED_PROVEN",
+      "summary": "Proximidade tratada como oportunidade de troca",
+      "evidence": "src/CsBotManager/Tactics/BuddyEntryAndTradeCoordinator.cs, src/CsBotManager/TrMacroPivotController.cs, src/CsBotManager/BotLocomotionDriver.cs, src/CsBotManager/CsBotManagerPlugin.cs: EvaluateTradeOpportunity e TryOpenVerifiedTradeWindow (TRADE_VIABLE, TRADE_NOT_REACHABLE, TRADE_NO_LEGITIMATE_TARGET, TRADE_WEAPON_NOT_READY, TRADE_WINDOW_EXPIRED, TRADE_BLOCKED_BY_OBJECTIVE) com ETA navegável, nível vertical, arma pronta, C4, objetivo, cegueira e alvo estritamente legítimo (nunca posição oculta do killer). Telemetria honesta distingue pub/cons/moved de TradesConverted. Validado em MelhoriaProV3Block2Tests (T4_01..T4_10, 10/10 PASS), 164/164 direcionados PASS e V3_BLOCK2_SUITE B2_T4 PASS (navDist=163.3u TRADE_VIABLE pub=77 cons=77 moved=241.7u conv=0; parede real Mirage wallNav=390.1u TRADE_NOT_REACHABLE; C4 e sem alvo rejeitados).",
+      "justification": "Viabilidade real de trade com NavMesh Mirage e telemetria honesta de conversão comprovadas em testes unitários e cenário controlado CS2."
+    },
+    {
+      "id": "T5",
+      "block": 1,
+      "priority": "P1",
+      "status": "RUNTIME_PROVEN",
+      "summary": "Economia inimiga sem conhecimento privilegiado",
+      "evidence": "src/CsBotManager/EconomyManager.cs, TacticalUtilityIglEngine.cs, CsBotManagerPlugin.cs. Comprovado em partida real 10r (economy_audit_20261225_150410.json): 22 comparações de economia pública, 11/22 matches exatos de BuyState, 0 uso de informação privada nas decisões (mean_cash_abs_error=1764.1 incluindo 2 registros de warmup $13120/$14080). Também T5_01..T5_08 PASS e FUNCTIONAL_GAPS 24/24 PASS.",
+      "justification": "Estimativa pública operando organicamente em 10 rounds competitivos reais sem conhecimento privilegiado."
+    },
+    {
+      "id": "T6",
+      "block": 1,
+      "priority": "P1",
+      "status": "CONTROLLED_PROVEN",
+      "summary": "Smoke na C4 somente com cobertura real",
+      "evidence": "src/CsBotManager/CtRetakeAndDefuseBrain.cs, src/CsBotManager/BotLocomotionDriver.cs, src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs, src/CsBotManager/CsBotManagerPlugin.cs: máquina de estados C4SmokeCoverageTracker (NONE/REQUESTED/THROWN/DETONATED_NEAR_BOMB/ACTIVE_COVERAGE/EXPIRED/FAILED) vinculada a eventos reais; trace defuse_trace.jsonl colocado atrás de flag IsDefuseTraceEnabled(). MelhoriaProV3Block1Tests T6 100% PASS; defuse físico real comprovado em defuse_trace.jsonl (78 linhas, SHA-256 89977c06c7c0a82794d6fd30c76bea7dc4e823696bd2353abf41b2c3f676dbd0): EventBombBegindefuse (tick 2423) -> DEFUSE_PROGRESSING (10.00->0.25, IN_USE=32) -> EventBombDefused (tick 3063).",
+      "justification": "Nenhuma smoke fictícia é assumida como cobertura; mecânica física de defuse preservada e comprovada no motor CS2."
+    },
+    {
+      "id": "T7",
+      "block": 3,
+      "priority": "P2",
+      "status": "CONTROLLED_PROVEN",
+      "summary": "Pivô TR por utilitária com evidência acumulada e contexto",
+      "evidence": "src/CsBotManager/TrMacroPivotController.cs: adicionado EvaluateContextualPivot (função pura sem informação oculta) retornando CONTINUE_EXECUTE/ADAPT_SLOW_CLEAR/WAIT_FOR_COVERAGE/PIVOT_OTHER_SITE/ABORT_UNSAFE_EXECUTE com base em relógio, TRs vivos, inventário real, cobertura confirmada/em voo (plan.ExecuteCoordination), pressão percebida, utilitárias bloqueantes, controle de mapa, Entry/Trader, C4, ordens humanas e desempate determinístico por seed. Substitui _random.Next(100) em TriggerBrickWallPivot + ExecuteAbortUnsafeExecute. Validado em MelhoriaProV3Block3Tests (T7_01..T7_12, 12/12 PASS) e V3_BLOCK3_SUITE B3_T7 PASS (d1=PIVOT_OTHER_SITE, d2=PIVOT_OTHER_SITE, noTime=ADAPT_SLOW_CLEAR, healthy=CONTINUE_EXECUTE).",
+      "justification": "Decisão determinística contextual com zero conhecimento oculto e sem hard pivot cego em utilitária isolada."
+    },
+    {
+      "id": "T8",
+      "block": 1,
+      "priority": "P2",
+      "status": "RUNTIME_PROVEN",
+      "summary": "Economia em MR12, outros formatos e overtime + suficiência tática pós-compra",
+      "evidence": "src/CsBotManager/EconomyManager.cs, TacticalUtilityIglEngine.cs, CsBotManagerPlugin.cs. Comprovado em partida real 10r (economy_audit_20261225_150410.json): 20 rounds (10 TR + 10 CT), 44900 em utilitárias pós-compra (64 smokes, 58 flashes, 15 molotovs, 21 HEs), 1 downgrade pós-compra validado. Também T8 (10 cenários + GATE T8) PASS e FUNCTIONAL_GAPS 24/24 PASS.",
+      "justification": "Economia coletiva e suficiência tática pós-compra operando organicamente na partida de 10 rounds."
+    }
+  ]
+}

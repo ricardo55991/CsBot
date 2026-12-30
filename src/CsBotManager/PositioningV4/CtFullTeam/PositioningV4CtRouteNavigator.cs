@@ -29,7 +29,7 @@ public static class PositioningV4CtRouteNavigator
 {
     public const double FrozenMaxRouteDeadlineSeconds = 18.0;
     public const double IntermediateAdvanceRadius2D = 48.0;
-    public const double FinalSpotArrivalRadius2D = 150.0;
+    public const double FinalSpotArrivalRadius2D = 72.0;
 
     public static CtCertifiedPhaseRoute? BuildOfflineDeterministicRoute(
         float startX, float startY, float startZ,
@@ -62,7 +62,7 @@ public static class PositioningV4CtRouteNavigator
         CtSpotInput spot)
     {
         if (spot == null) return null;
-        var reg = PositioningV4CtEdgeProfileRegistry.CreateDefaultMirageR2();
+        var reg = PositioningV4CtEdgeProfileRegistry.GetCachedForMap(PositioningV4CtEdgeProfileRegistry.MirageMapId);
         var res = PositioningV4CtPhysicalRouteCertifier.Certify(
             nav, reg,
             PositioningV4CtEdgeProfileRegistry.MirageMapId,

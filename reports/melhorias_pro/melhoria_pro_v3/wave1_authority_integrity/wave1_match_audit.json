@@ -1,0 +1,282 @@
+{
+  "schema": "csbot.wave1_authority_integrity.match_audit.v1",
+  "generated_at_utc": "2026-12-26T19:24:41.455714+00:00",
+  "data_nature": "REAL",
+  "build_dll_sha256": "a32bd05685a244f22aaf9c9b56da3d36b9c8af7b5ce95de73b30b547f971fa72",
+  "match_overview": {
+    "official_rounds": 19,
+    "final_score": {
+      "ct": 13,
+      "tr": 6
+    },
+    "has_match_end_marker": true,
+    "debug_match_file": "debug_match_20261226_160010.md",
+    "by_winner": {
+      "CounterTerrorist": 9,
+      "Terrorist": 10
+    },
+    "by_reason": {
+      "CTsWin": 6,
+      "TargetBombed": 3,
+      "TerroristsWin": 7,
+      "BombDefused": 2,
+      "TargetSaved": 1
+    },
+    "exceptions_in_debug_md": 0,
+    "exceptions_in_stdout": 0
+  },
+  "auth01_ct_v4": {
+    "plans_committed": 19,
+    "plans_completed": 13,
+    "plans_cancelled": 6,
+    "cancellations_by_reason": {
+      "DEGRADED_COVERAGE_UNSAFE_COMBAT_PREEMPTION": 5,
+      "BOMB_PLANTED": 1
+    },
+    "concurrent_authority_ticks": 0,
+    "dual_owner_ticks_total": 0,
+    "ownership_gap_ticks_total": 0,
+    "active_leases_remaining": 0,
+    "active_weapon_owners_remaining": 0,
+    "active_safetime_owners_remaining": 0,
+    "cleanup_failures": 0,
+    "v4_tr_concurrent_authority_ticks": 0,
+    "v4_tr_plans_committed": 19,
+    "v4_tr_plans_completed": 8,
+    "v4_tr_plans_cancelled": 11,
+    "v4_tr_cancellations_by_reason": {
+      "ENEMY_VISIBLE_INTERRUPTION": 9,
+      "V4_RECOVERY_BUDGET_EXHAUSTED": 2
+    },
+    "v4_tr_suppressed_weapon_writes": 48964,
+    "v4_tr_unrecovered_stuck": 2
+  },
+  "tac05_decision_ids": {
+    "rounds_parsed": 19,
+    "unique_ct_decision_ids": 19,
+    "total_ct_decision_ids": 19,
+    "unique_tr_decision_ids": 19,
+    "total_tr_decision_ids": 19,
+    "dup_consecutive_ct": [],
+    "dup_consecutive_tr": [],
+    "cheese_rounds_in_md": [],
+    "cheese_in_stdout": []
+  },
+  "auth06_ct_threat_and_roles": {
+    "cancel_reasons_auth_audit": {
+      "CT:PLAN_COMPLETED_ANCHORED": 62,
+      "CT:ENEMY_VISIBLE_INTERRUPTION": 13,
+      "CT:BOMB_PLANTED": 3
+    },
+    "terminal_stage_counts": {
+      "CT:Held": 62,
+      "CT:Cancelled": 16
+    },
+    "ct_by_role": {
+      "A_ANCHOR": {
+        "count": 19,
+        "followed_or_held": 19,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 36.4
+      },
+      "B_ANCHOR": {
+        "count": 19,
+        "followed_or_held": 19,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 149.7
+      },
+      "CONNECTOR_ROTATOR": {
+        "count": 10,
+        "followed_or_held": 10,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 25.6
+      },
+      "FLEX_ROTATOR": {
+        "count": 19,
+        "followed_or_held": 19,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 24.3
+      },
+      "MID_CONTROL": {
+        "count": 9,
+        "followed_or_held": 6,
+        "ratio": 0.6667,
+        "p50_min_dist_2d": 75.8
+      },
+      "SUPPORT": {
+        "count": 9,
+        "followed_or_held": 9,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 25.6
+      },
+      "WINDOW_CONTROL": {
+        "count": 10,
+        "followed_or_held": 6,
+        "ratio": 0.6,
+        "p50_min_dist_2d": 75.8
+      }
+    },
+    "baseline_ct_by_role": {
+      "A_ANCHOR": {
+        "count": 23,
+        "followed_or_held": 23,
+        "followed_or_held_ratio": 1.0,
+        "avg_moved_2d": 1067.4,
+        "p50_min_dist_2d": 36.4,
+        "tags": {
+          "VALID_HOLD": 17,
+          "TACTIC_FOLLOWED": 6
+        }
+      },
+      "B_ANCHOR": {
+        "count": 23,
+        "followed_or_held": 23,
+        "followed_or_held_ratio": 1.0,
+        "avg_moved_2d": 1203.9,
+        "p50_min_dist_2d": 149.2,
+        "tags": {
+          "VALID_HOLD": 18,
+          "TACTIC_FOLLOWED": 5
+        }
+      },
+      "CONNECTOR_ROTATOR": {
+        "count": 12,
+        "followed_or_held": 12,
+        "followed_or_held_ratio": 1.0,
+        "avg_moved_2d": 895.0,
+        "p50_min_dist_2d": 25.7,
+        "tags": {
+          "VALID_HOLD": 10,
+          "TACTIC_FOLLOWED": 2
+        }
+      },
+      "FLEX_ROTATOR": {
+        "count": 23,
+        "followed_or_held": 23,
+        "followed_or_held_ratio": 1.0,
+        "avg_moved_2d": 1072.4,
+        "p50_min_dist_2d": 24.6,
+        "tags": {
+          "VALID_HOLD": 23
+        }
+      },
+      "MID_CONTROL": {
+        "count": 11,
+        "followed_or_held": 6,
+        "followed_or_held_ratio": 0.5455,
+        "avg_moved_2d": 1277.5,
+        "p50_min_dist_2d": 75.8,
+        "tags": {
+          "TACTIC_PARTIALLY_FOLLOWED": 3,
+          "VALID_HOLD": 6,
+          "AUTHORIZED_REPOSITION": 2
+        }
+      },
+      "SUPPORT": {
+        "count": 11,
+        "followed_or_held": 11,
+        "followed_or_held_ratio": 1.0,
+        "avg_moved_2d": 895.1,
+        "p50_min_dist_2d": 25.7,
+        "tags": {
+          "VALID_HOLD": 9,
+          "TACTIC_FOLLOWED": 2
+        }
+      },
+      "WINDOW_CONTROL": {
+        "count": 12,
+        "followed_or_held": 5,
+        "followed_or_held_ratio": 0.4167,
+        "avg_moved_2d": 1190.6,
+        "p50_min_dist_2d": 650.4,
+        "tags": {
+          "VALID_HOLD": 5,
+          "TACTIC_PARTIALLY_FOLLOWED": 3,
+          "AUTHORIZED_REPOSITION": 4
+        }
+      }
+    },
+    "baseline_cancel_reasons": {
+      "CT:PLAN_COMPLETED_ANCHORED": 61,
+      "CT:ENEMY_VISIBLE_INTERRUPTION": 16
+    }
+  },
+  "map01_pivots": {
+    "pivot_lines_in_md": [
+      "- **`[01:36]`** `[PIVOT TÁTICO TR]` First Kill conquistado por **Saurak** (`setor_killer=Palácio A`) sobre **Eldrin** (`setor_vitima=Bomb A`) | C4: **Kragor** (`setor_c4=Top Mid`, ",
+      "- **`[01:37]`** `[PIVOT TÁTICO TR]` First Kill conquistado por **Saurak** (`setor_killer=Bomb A`) sobre **Kaelen** (`setor_vitima=Bomb A`) | C4: **Kragor** (`setor_c4=Top Mid`, `di",
+      "- **`[01:40]`** `[PIVOT TÁTICO TR]` First Kill conquistado por **Kragor** (`setor_killer=Palácio A`) sobre **Kaelen** (`setor_vitima=CT Spawn`) | C4: **Saurak** (`setor_c4=Top Mid`",
+      "- **`[01:20]`** `[PIVOT TÁTICO TR]` First Kill conquistado por **Twitch** (`setor_killer=Bomb A`) sobre **Gunter** (`setor_vitima=Bomb A`) | C4: **Twitch** (`setor_c4=Bomb A`, `dis",
+      "- **`[01:30]`** `[PIVOT TÁTICO TR]` First Kill conquistado por **Kragor** (`setor_killer=Bomb A`) sobre **Max** (`setor_vitima=Bomb A`) | C4: **Saurak** (`setor_c4=Top Mid`, `distA"
+    ]
+  },
+  "utility_and_physics": {
+    "total_requested": 135,
+    "total_confirmed_thrown": 26,
+    "stuck_replay_detected_count": 0,
+    "physical_inconsistency_count": 0,
+    "max_origin_drift_units": 0,
+    "tr_tasks": 30,
+    "tr_thrown": 9,
+    "tr_det": 8,
+    "tr_eff": 5,
+    "tr_allies_blinded": 0,
+    "ct_tasks": 69,
+    "ct_thrown": 17,
+    "ct_allies_blinded": 0,
+    "flash_false_negatives": 0
+  },
+  "mlmove_and_latency": {
+    "effective_tickrate_hz": 61.99,
+    "total_ticks_measured": 88137,
+    "active_bots_avg": 7.23,
+    "tick_wall_delta_ms": {
+      "mean": 16.1319,
+      "p50": 15.0664,
+      "p95": 19.7345,
+      "p99": 23.7179,
+      "max": 4276.8982,
+      "samples": 16384
+    },
+    "overruns": {
+      "ticks_over_budget": 43179,
+      "pct_over_budget": 48.991,
+      "ticks_over_20ms": 2924,
+      "ticks_over_31_25ms": 457,
+      "accumulated_overrun_ms": 154295.213
+    },
+    "gc_and_memory": {
+      "gc_gen0_collections": 12252,
+      "gc_gen1_collections": 710,
+      "gc_gen2_collections": 15,
+      "managed_heap_avg_mb": 43.86,
+      "managed_heap_peak_mb": 68.18
+    },
+    "cpu": {
+      "cpu_time_ms": 1228000,
+      "wall_time_ms": 1421713.97,
+      "cpu_cores_equivalent": 0.864,
+      "cpu_total_host_pct": 4.32,
+      "logical_processors": 20
+    },
+    "mlmove_total_inferences": 22026,
+    "mlmove_nan_in": 0,
+    "mlmove_nan_out": 0,
+    "mlmove_latency_ms": {
+      "samples": 8192,
+      "mean": 2.873,
+      "p50": 2.842,
+      "p95": 3.122,
+      "p99": 3.311,
+      "max": 3.969
+    }
+  },
+  "duel_and_audio": {
+    "finished_duels": 182,
+    "win_rate": 0.5879,
+    "headshot_kill_ratio": 0.8308,
+    "signed_pitch_err_mean": 0.34,
+    "hidden_enemy_coords_exposed": false,
+    "economy_rounds_recorded": 38
+  }
+}

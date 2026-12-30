@@ -1,0 +1,43 @@
+{
+  "schema": "csbot.mr12_final_launch_config.v1",
+  "generated_at_utc": "2026-12-29T18:02:00Z",
+  "auto_start": false,
+  "requires_user_approval": true,
+  "map": "de_mirage",
+  "format": "MR12",
+  "bot_quota": 10,
+  "tickrate_hz": 64,
+  "cfg": "ai_competitive.cfg",
+  "economy_real": true,
+  "scripted_scenarios": false,
+  "artificial_inventory": false,
+  "artificial_teleport": false,
+  "max_wait_seconds": 2700,
+  "flags": {
+    "CSBOT_POSITIONING_SHADOW_DISABLED": "true",
+    "CSBOT_POSITIONING_V4_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_FULL_ROUTE_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_TR_TWO_BOT_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_FULL_TEAM_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_FIVE_BOT_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_ROTATION_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_SHADOW_ONLY_ENABLED": "false"
+  },
+  "subsystems_expected_active": {
+    "MLMOVE_ONNX_16Hz": true,
+    "PositioningV4_TR": true,
+    "PositioningV4_CT": true,
+    "OBS01_DecisionTraceAudit_WithIntent": true,
+    "TR04_FreezeTimeGuard_And_Audit": true,
+    "PERF10_LatencyAlertCorrelationBuffer": true,
+    "PERF10_DetectsClientHudColor": false
+  },
+  "client_optional_convars": [
+    "cl_hud_telemetry_frametime_show 2",
+    "cl_hud_telemetry_ping_show 2",
+    "cl_hud_telemetry_net_misdelivery_show 2",
+    "cl_hud_telemetry_serverrecvmargin_graph_show 2"
+  ],
+  "command_template": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_organic_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+  "note": "Configuracao preparada conforme solicitado. NAO executada automaticamente (Regra 08)."
+}

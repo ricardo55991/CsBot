@@ -1,0 +1,51 @@
+{
+  "schema": "csbot_checkpoint_v1",
+  "mission": "FECHAMENTO_QA_PRE_MR12",
+  "generated_at_utc": "2026-12-29T20:10:00Z",
+  "verdict": "QA_PREMR12_PARTIAL",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NENHUM",
+  "mr12_executed": false,
+  "auto_advance_blocked_rule08": true,
+  "baseline_dll": {
+    "path": "reports/melhorias_pro/melhoria_pro_v3/qa_pre_mr12_closure/backup_rule06/CsBotManager.dll.pre_qa_baseline.bak",
+    "bytes": 5922304,
+    "sha256": "60466d45d86b3c9ebe6e88a5211afe62f71a6aa9b27ce95a9d60306d26a07984"
+  },
+  "final_dll": {
+    "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "bytes": 5928448,
+    "sha256": "fdb97ce45310989e9648ad1f87831c306bc0cd050a262e32e7ebe17dde370e61",
+    "deploy_parity": true
+  },
+  "protected_artifacts_intact": "20/20",
+  "running_dedicated_after": 0,
+  "unit_validation": {
+    "release_build_errors": 0,
+    "xunit_classes": 17,
+    "xunit_passed": 164,
+    "xunit_total": 164,
+    "python_perf10_passed": 8,
+    "python_perf10_total": 8
+  },
+  "matrix_summary": {
+    "path": "reports/melhorias_pro/melhoria_pro_v3/qa_pre_mr12_closure/qa_pre_mr12_matrix_summary.json",
+    "sha256": "cca038a61876be108d685ad5a562293e6a05780c3e80728f9853104bd96a803d",
+    "total_runs": 28,
+    "total_exceptions": 0,
+    "total_elapsed_s": 1409.1,
+    "x7_repetitions": "10/10 PASS (9 PlayerHurtDuringThrow, 1 CancelledByEnemyVisible; 3 activeWep empty during switch tick)",
+    "b407_repetitions": "10/10 PASS (7 native+perc, 1 native=False/perc=True, 2 enemyVis=False blocked by FLASH_THROWER_EXPOSED_OPEN_LOS)",
+    "regressions_total": "61/63",
+    "block4_failed": [
+      "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke (MOL_REJ:EnemyVisibleBeforeThrow | HE_REJ:HE_EARLY_WALL_BOUNCE_RISK)",
+      "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes (HE_REJ:HE_ALLY_SPLASH_RISK)"
+    ]
+  },
+  "sample_size_note": "10/10 isolated repetitions do not prove absolute absence of flakiness.",
+  "deliverables": {
+    "report_md": "CsBot_Fechamento_QA_PreMR12.md",
+    "tracker_md": "CsBot_Master_Issues_Tracker.md"
+  }
+}

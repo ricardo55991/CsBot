@@ -1,0 +1,123 @@
+{
+  "schema": "csbot.mlmove_audit.v2",
+  "generated_at_utc": "2026-12-25T22:58:49.3241019Z",
+  "data_nature": "REAL",
+  "tag": "on",
+  "enabled_by_config": true,
+  "enabled_effectively": true,
+  "disable_flag_exists": false,
+  "model_path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+  "model_exists": true,
+  "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+  "native_onnxruntime_loaded": false,
+  "session_created": true,
+  "is_neural_model_loaded": true,
+  "backend_name": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.63ms)",
+  "input_tensor_shape": [
+    2,
+    10,
+    18
+  ],
+  "input_total_elements": 809640,
+  "input_nonzero_elements": 291216,
+  "input_nonzero_ratio": 0.3597,
+  "input_nan_or_inf_count": 0,
+  "total_onnx_inferences": 2249,
+  "observed_inference_hz": 16.02,
+  "latency_ms": {
+    "p50": 1.631,
+    "p95": 1.856,
+    "max": 44.71
+  },
+  "output_nan_or_inf_count": 0,
+  "valid_outputs_count": 2249,
+  "triggers_count": {
+    "None_SafeTransitGps": 13843,
+    "Audio_HeardCue": 428,
+    "Hotzone_PreMapped": 893,
+    "Vision_Spotted": 378
+  },
+  "intents_published_by_mlmove": 1928,
+  "intents_published_usercmd_vector": 1252,
+  "intents_published_holdstop_standstill": 676,
+  "holdstop_suppressed_in_safe_transit": 0,
+  "standstill_classifications": {
+    "Airborne": 2,
+    "CombatHold": 484,
+    "AuthorizedHold": 51,
+    "GeometryBlock": 139
+  },
+  "jumps_requested_by_mlmove": 20,
+  "physical_avg_speed2d_when_publishing": 72.49,
+  "micromove_reconciliation": {
+    "published": 1779,
+    "direct_wins": 1167,
+    "suppressed": 612,
+    "hysteresis_reapplied": 48,
+    "same_tick_skipped": 0,
+    "applied": 1215,
+    "residual_published_minus_wins_plus_suppressed": 0,
+    "residual_applied_minus_wins_plus_hyst_minus_skip": 0
+  },
+  "arbitrator_summary": {
+    "PublishedBySource": {
+      "BombObjective": 2489,
+      "Unstuck": 4,
+      "CounterStrafe": 44,
+      "EmergencyFallback": 5463,
+      "TradeSpacing": 888,
+      "MicroMove": 1779,
+      "TacticalNavigation": 16996
+    },
+    "DirectWinsBySource": {
+      "BombObjective": 2489,
+      "Unstuck": 4,
+      "CounterStrafe": 44,
+      "EmergencyFallback": 5325,
+      "TradeSpacing": 881,
+      "MicroMove": 1167,
+      "TacticalNavigation": 16001
+    },
+    "HysteresisReappliedBySource": {
+      "BombObjective": 60,
+      "Unstuck": 100,
+      "CounterStrafe": 20,
+      "EmergencyFallback": 53,
+      "TradeSpacing": 38,
+      "MicroMove": 48
+    },
+    "SameTickSkippedBySource": {},
+    "AppliedBySource": {
+      "BombObjective": 2549,
+      "Unstuck": 104,
+      "CounterStrafe": 64,
+      "EmergencyFallback": 5378,
+      "TradeSpacing": 919,
+      "MicroMove": 1215,
+      "TacticalNavigation": 16001
+    },
+    "SuppressedPairs": {
+      "TacticalNavigation_suppressed_by_CounterStrafe": 3,
+      "TacticalNavigation_suppressed_by_TradeSpacing": 829,
+      "TacticalNavigation_suppressed_by_EmergencyFallback": 11,
+      "TacticalNavigation_suppressed_by_BombObjective": 1,
+      "MicroMove_suppressed_by_CounterStrafe": 64,
+      "TacticalNavigation_suppressed_by_Unstuck": 26,
+      "EmergencyFallback_suppressed_by_Unstuck": 78,
+      "TacticalNavigation_suppressed_by_TacticalNavigation": 21,
+      "TradeSpacing_suppressed_by_EmergencyFallback": 7,
+      "EmergencyFallback_suppressed_by_BombObjective": 60,
+      "MicroMove_suppressed_by_BombObjective": 240,
+      "MicroMove_suppressed_by_EmergencyFallback": 308,
+      "TacticalNavigation_suppressed_by_MicroMove": 104
+    },
+    "JumpsRequested": 26,
+    "JumpsAllowed": 1,
+    "JumpsSuppressed": 25,
+    "NativeJumpSuppressionsSent": 1,
+    "UsercmdUpdatedInPlaceCount": 799,
+    "UsercmdRecreatedCount": 77,
+    "UsercmdCancelledCleanlyCount": 74,
+    "EffectiveOnnxDeltaAppliedCount": 687
+  }
+}

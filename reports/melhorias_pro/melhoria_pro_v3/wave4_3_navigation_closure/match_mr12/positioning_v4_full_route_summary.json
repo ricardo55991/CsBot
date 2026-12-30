@@ -1,0 +1,32 @@
+{
+  "schema_version": "2b12_r1_v4_runtime_telemetry_summary_v1",
+  "generated_at_utc": "2026-12-27T17:12:23.1563023Z",
+  "session_id": "match_20261227_164348",
+  "trace_file": "positioning_v4_tick_trace_match_20261227_164348.jsonl",
+  "events_file": "positioning_v4_full_route_events_match_20261227_164348.jsonl",
+  "aim_quality_status": "AIM_QUALITY_NOT_INSTRUMENTED",
+  "plans_committed": 21,
+  "plans_completed": 8,
+  "plans_cancelled": 13,
+  "cancellations_by_reason": {
+    "ENEMY_VISIBLE_INTERRUPTION": 10,
+    "V4_RECOVERY_BUDGET_EXHAUSTED": 3
+  },
+  "concurrent_authority_ticks": 0,
+  "handoffs_v4_to_v3_approved": 8,
+  "intents_committed": {
+    "B_EXECUTE": 10,
+    "A_EXECUTE": 11
+  },
+  "knife_at_risk_violations": 0,
+  "simultaneous_choke_violations": 0,
+  "unrecovered_stuck_count": 3,
+  "fallback_restorations": 13,
+  "suppressed_weapon_writes_count": 0,
+  "tick_trace_records_written": 7292,
+  "trace_overflow_count": 0,
+  "trace_write_errors": 0,
+  "active_leases_remaining": 0,
+  "active_corridor_tokens_remaining": 0,
+  "total_events": 71
+}

@@ -1,0 +1,1330 @@
+{
+  "schema": "csbot.server_tick_latency_audit.v1",
+  "generated_at_utc": "2026-12-26T16:04:26.4095781Z",
+  "data_nature": "REAL",
+  "bench_mode": "full_standard",
+  "build_dll_sha256": "3ada4b6fda902c9dd4d20116762805a7dbd9ce993f161d0732ddd643d1659fcb",
+  "thread_identity": "server_main_thread",
+  "nominal_tick_interval_s": 0.015625,
+  "nominal_tickrate_hz": 64,
+  "tick_budget_ms": 15.625,
+  "observed_wall_session_s": 48.36,
+  "effective_tickrate_hz": 59.53,
+  "total_ticks_measured": 2879,
+  "active_bots_avg": 10,
+  "tick_wall_delta_ms": {
+    "mean": 16.7254,
+    "p50": 16.09,
+    "p95": 23.8837,
+    "p99": 31.0757,
+    "max": 84.386,
+    "samples": 2879
+  },
+  "overruns": {
+    "ticks_over_budget": 1537,
+    "pct_over_budget": 53.387,
+    "ticks_over_20ms": 415,
+    "ticks_over_31_25ms": 27,
+    "accumulated_overrun_ms": 5890.562
+  },
+  "process_cpu_vs_wall": {
+    "cpu_time_ms": 185031.25,
+    "wall_time_ms": 47109.74,
+    "cpu_cores_equivalent": 3.928,
+    "cpu_total_host_pct": 19.64,
+    "logical_processors": 20
+  },
+  "gc_and_memory": {
+    "gc_gen0_collections": 1419,
+    "gc_gen1_collections": 48,
+    "gc_gen2_collections": 0,
+    "managed_heap_avg_mb": 31.08,
+    "managed_heap_peak_mb": 36.41
+  },
+  "profiler_overhead": {
+    "total_self_ms": 2.352,
+    "avg_self_us_per_tick": 0.817
+  },
+  "recent_spikes_over_24ms_or_gc2": [
+    {
+      "GameTick": 1804,
+      "WallDeltaMs": 31.233,
+      "OnTickPluginMs": 27.967,
+      "MlMoveMs": 2.335,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1806,
+      "WallDeltaMs": 24.342,
+      "OnTickPluginMs": 20.654,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1812,
+      "WallDeltaMs": 25.1,
+      "OnTickPluginMs": 21.881,
+      "MlMoveMs": 2.746,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1820,
+      "WallDeltaMs": 28.134,
+      "OnTickPluginMs": 24.757,
+      "MlMoveMs": 2.272,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1836,
+      "WallDeltaMs": 24.037,
+      "OnTickPluginMs": 20.452,
+      "MlMoveMs": 2.366,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1868,
+      "WallDeltaMs": 75.472,
+      "OnTickPluginMs": 72.152,
+      "MlMoveMs": 2.266,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1900,
+      "WallDeltaMs": 29.162,
+      "OnTickPluginMs": 25.493,
+      "MlMoveMs": 2.298,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1908,
+      "WallDeltaMs": 29.788,
+      "OnTickPluginMs": 26.032,
+      "MlMoveMs": 2.243,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1930,
+      "WallDeltaMs": 39.936,
+      "OnTickPluginMs": 8.827,
+      "MlMoveMs": 0.145,
+      "GcGen0Delta": 0,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1932,
+      "WallDeltaMs": 30.341,
+      "OnTickPluginMs": 26.509,
+      "MlMoveMs": 2.375,
+      "GcGen0Delta": 0,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1942,
+      "WallDeltaMs": 27.081,
+      "OnTickPluginMs": 23.515,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1950,
+      "WallDeltaMs": 24.397,
+      "OnTickPluginMs": 21.017,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1958,
+      "WallDeltaMs": 32.164,
+      "OnTickPluginMs": 28.661,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1966,
+      "WallDeltaMs": 30.73,
+      "OnTickPluginMs": 27.128,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1974,
+      "WallDeltaMs": 27.9,
+      "OnTickPluginMs": 23.1,
+      "MlMoveMs": 0.039,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1982,
+      "WallDeltaMs": 29.729,
+      "OnTickPluginMs": 26.587,
+      "MlMoveMs": 0.039,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 1990,
+      "WallDeltaMs": 24.332,
+      "OnTickPluginMs": 21.006,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2006,
+      "WallDeltaMs": 29.044,
+      "OnTickPluginMs": 25.821,
+      "MlMoveMs": 0.039,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2030,
+      "WallDeltaMs": 25.263,
+      "OnTickPluginMs": 21.829,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2045,
+      "WallDeltaMs": 24.432,
+      "OnTickPluginMs": 17.45,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 0,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2046,
+      "WallDeltaMs": 26.276,
+      "OnTickPluginMs": 22.708,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2054,
+      "WallDeltaMs": 27.099,
+      "OnTickPluginMs": 22.079,
+      "MlMoveMs": 0.043,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2062,
+      "WallDeltaMs": 25.24,
+      "OnTickPluginMs": 21.847,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2078,
+      "WallDeltaMs": 25.377,
+      "OnTickPluginMs": 21.743,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2144,
+      "WallDeltaMs": 25.268,
+      "OnTickPluginMs": 20.829,
+      "MlMoveMs": 2.273,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2174,
+      "WallDeltaMs": 26.166,
+      "OnTickPluginMs": 21.046,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2176,
+      "WallDeltaMs": 26.197,
+      "OnTickPluginMs": 22.406,
+      "MlMoveMs": 2.245,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2220,
+      "WallDeltaMs": 39.934,
+      "OnTickPluginMs": 35.835,
+      "MlMoveMs": 2.288,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2222,
+      "WallDeltaMs": 26.47,
+      "OnTickPluginMs": 23.308,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2225,
+      "WallDeltaMs": 24.072,
+      "OnTickPluginMs": 17.397,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2226,
+      "WallDeltaMs": 24.812,
+      "OnTickPluginMs": 21.172,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2228,
+      "WallDeltaMs": 29.613,
+      "OnTickPluginMs": 26.045,
+      "MlMoveMs": 2.341,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2233,
+      "WallDeltaMs": 25.407,
+      "OnTickPluginMs": 17.768,
+      "MlMoveMs": 0.043,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2234,
+      "WallDeltaMs": 25.427,
+      "OnTickPluginMs": 20.349,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2236,
+      "WallDeltaMs": 31.076,
+      "OnTickPluginMs": 27.014,
+      "MlMoveMs": 2.418,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2238,
+      "WallDeltaMs": 27.986,
+      "OnTickPluginMs": 24.615,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2241,
+      "WallDeltaMs": 27.592,
+      "OnTickPluginMs": 20.926,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2244,
+      "WallDeltaMs": 29.87,
+      "OnTickPluginMs": 26.044,
+      "MlMoveMs": 2.308,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2245,
+      "WallDeltaMs": 28.72,
+      "OnTickPluginMs": 22.3,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2246,
+      "WallDeltaMs": 27.044,
+      "OnTickPluginMs": 23.584,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2252,
+      "WallDeltaMs": 29.577,
+      "OnTickPluginMs": 25.789,
+      "MlMoveMs": 2.285,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2254,
+      "WallDeltaMs": 24.335,
+      "OnTickPluginMs": 19.919,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2260,
+      "WallDeltaMs": 27.303,
+      "OnTickPluginMs": 23.937,
+      "MlMoveMs": 2.352,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2262,
+      "WallDeltaMs": 24.71,
+      "OnTickPluginMs": 20.383,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2263,
+      "WallDeltaMs": 41.798,
+      "OnTickPluginMs": 35.817,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2268,
+      "WallDeltaMs": 30.815,
+      "OnTickPluginMs": 26.559,
+      "MlMoveMs": 2.608,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2269,
+      "WallDeltaMs": 24.573,
+      "OnTickPluginMs": 17.772,
+      "MlMoveMs": 0.044,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2270,
+      "WallDeltaMs": 28.824,
+      "OnTickPluginMs": 24.345,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2276,
+      "WallDeltaMs": 28.963,
+      "OnTickPluginMs": 25.158,
+      "MlMoveMs": 2.309,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2278,
+      "WallDeltaMs": 29.696,
+      "OnTickPluginMs": 26.08,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2284,
+      "WallDeltaMs": 29.681,
+      "OnTickPluginMs": 25.884,
+      "MlMoveMs": 2.293,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2286,
+      "WallDeltaMs": 24.542,
+      "OnTickPluginMs": 20.567,
+      "MlMoveMs": 0.043,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2287,
+      "WallDeltaMs": 24.355,
+      "OnTickPluginMs": 19.731,
+      "MlMoveMs": 0.043,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2288,
+      "WallDeltaMs": 26.736,
+      "OnTickPluginMs": 22.681,
+      "MlMoveMs": 2.421,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2292,
+      "WallDeltaMs": 28.264,
+      "OnTickPluginMs": 24.903,
+      "MlMoveMs": 2.343,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2296,
+      "WallDeltaMs": 27.157,
+      "OnTickPluginMs": 23.434,
+      "MlMoveMs": 2.51,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2300,
+      "WallDeltaMs": 29.096,
+      "OnTickPluginMs": 25.708,
+      "MlMoveMs": 2.394,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2308,
+      "WallDeltaMs": 28.93,
+      "OnTickPluginMs": 24.984,
+      "MlMoveMs": 2.482,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2310,
+      "WallDeltaMs": 28.152,
+      "OnTickPluginMs": 24.575,
+      "MlMoveMs": 0.039,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2311,
+      "WallDeltaMs": 25.073,
+      "OnTickPluginMs": 20.022,
+      "MlMoveMs": 0.044,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2316,
+      "WallDeltaMs": 27.862,
+      "OnTickPluginMs": 24.32,
+      "MlMoveMs": 2.373,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2324,
+      "WallDeltaMs": 27.603,
+      "OnTickPluginMs": 23.966,
+      "MlMoveMs": 2.288,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2332,
+      "WallDeltaMs": 28.83,
+      "OnTickPluginMs": 24.696,
+      "MlMoveMs": 2.378,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2340,
+      "WallDeltaMs": 27.902,
+      "OnTickPluginMs": 23.969,
+      "MlMoveMs": 2.348,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2348,
+      "WallDeltaMs": 28.547,
+      "OnTickPluginMs": 25.052,
+      "MlMoveMs": 2.347,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2349,
+      "WallDeltaMs": 27.703,
+      "OnTickPluginMs": 21.41,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2356,
+      "WallDeltaMs": 28.593,
+      "OnTickPluginMs": 24.854,
+      "MlMoveMs": 2.344,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2364,
+      "WallDeltaMs": 29.925,
+      "OnTickPluginMs": 26.263,
+      "MlMoveMs": 2.592,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2366,
+      "WallDeltaMs": 29.048,
+      "OnTickPluginMs": 25.508,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2372,
+      "WallDeltaMs": 30.447,
+      "OnTickPluginMs": 26.112,
+      "MlMoveMs": 2.33,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2374,
+      "WallDeltaMs": 24.601,
+      "OnTickPluginMs": 20.067,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2380,
+      "WallDeltaMs": 30.454,
+      "OnTickPluginMs": 27.003,
+      "MlMoveMs": 2.635,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2382,
+      "WallDeltaMs": 27.783,
+      "OnTickPluginMs": 24.253,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2388,
+      "WallDeltaMs": 27.318,
+      "OnTickPluginMs": 23.933,
+      "MlMoveMs": 2.445,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2390,
+      "WallDeltaMs": 24.039,
+      "OnTickPluginMs": 20.555,
+      "MlMoveMs": 0.043,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2391,
+      "WallDeltaMs": 25.717,
+      "OnTickPluginMs": 20.302,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2396,
+      "WallDeltaMs": 27.485,
+      "OnTickPluginMs": 23.985,
+      "MlMoveMs": 2.346,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2398,
+      "WallDeltaMs": 24.382,
+      "OnTickPluginMs": 21.163,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2404,
+      "WallDeltaMs": 29.487,
+      "OnTickPluginMs": 25.649,
+      "MlMoveMs": 2.331,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2406,
+      "WallDeltaMs": 26.913,
+      "OnTickPluginMs": 23.516,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2412,
+      "WallDeltaMs": 29.165,
+      "OnTickPluginMs": 25.968,
+      "MlMoveMs": 2.355,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2420,
+      "WallDeltaMs": 27.818,
+      "OnTickPluginMs": 24.335,
+      "MlMoveMs": 2.779,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2428,
+      "WallDeltaMs": 28.485,
+      "OnTickPluginMs": 25.123,
+      "MlMoveMs": 2.311,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2435,
+      "WallDeltaMs": 24.807,
+      "OnTickPluginMs": 20.393,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2436,
+      "WallDeltaMs": 31.417,
+      "OnTickPluginMs": 27.629,
+      "MlMoveMs": 2.398,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2438,
+      "WallDeltaMs": 26.454,
+      "OnTickPluginMs": 23.276,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2441,
+      "WallDeltaMs": 24.908,
+      "OnTickPluginMs": 19.024,
+      "MlMoveMs": 0.044,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2443,
+      "WallDeltaMs": 24.817,
+      "OnTickPluginMs": 19.665,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2444,
+      "WallDeltaMs": 33.32,
+      "OnTickPluginMs": 29.643,
+      "MlMoveMs": 2.342,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2445,
+      "WallDeltaMs": 27.087,
+      "OnTickPluginMs": 20.687,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2446,
+      "WallDeltaMs": 25.654,
+      "OnTickPluginMs": 22.335,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2452,
+      "WallDeltaMs": 27.862,
+      "OnTickPluginMs": 24.44,
+      "MlMoveMs": 2.421,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2454,
+      "WallDeltaMs": 25.326,
+      "OnTickPluginMs": 21.007,
+      "MlMoveMs": 0.062,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2456,
+      "WallDeltaMs": 25.957,
+      "OnTickPluginMs": 22.164,
+      "MlMoveMs": 2.345,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2460,
+      "WallDeltaMs": 26.56,
+      "OnTickPluginMs": 23.315,
+      "MlMoveMs": 2.367,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2468,
+      "WallDeltaMs": 26.022,
+      "OnTickPluginMs": 22.541,
+      "MlMoveMs": 2.375,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2488,
+      "WallDeltaMs": 26.178,
+      "OnTickPluginMs": 22.716,
+      "MlMoveMs": 2.404,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2496,
+      "WallDeltaMs": 25.48,
+      "OnTickPluginMs": 21.979,
+      "MlMoveMs": 2.376,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2517,
+      "WallDeltaMs": 84.196,
+      "OnTickPluginMs": 78.384,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 6,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2525,
+      "WallDeltaMs": 76.333,
+      "OnTickPluginMs": 70.181,
+      "MlMoveMs": 0.042,
+      "GcGen0Delta": 6,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2548,
+      "WallDeltaMs": 33.512,
+      "OnTickPluginMs": 30.134,
+      "MlMoveMs": 18.257,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2609,
+      "WallDeltaMs": 55.923,
+      "OnTickPluginMs": 49.886,
+      "MlMoveMs": 0.043,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2765,
+      "WallDeltaMs": 48.139,
+      "OnTickPluginMs": 42.731,
+      "MlMoveMs": 0.06,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 2809,
+      "WallDeltaMs": 43.705,
+      "OnTickPluginMs": 5.912,
+      "MlMoveMs": 0.054,
+      "GcGen0Delta": 0,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3124,
+      "WallDeltaMs": 29.045,
+      "OnTickPluginMs": 25.07,
+      "MlMoveMs": 2.578,
+      "GcGen0Delta": 0,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3347,
+      "WallDeltaMs": 31.395,
+      "OnTickPluginMs": 25.818,
+      "MlMoveMs": 0.068,
+      "GcGen0Delta": 0,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3422,
+      "WallDeltaMs": 71.416,
+      "OnTickPluginMs": 67.882,
+      "MlMoveMs": 0.053,
+      "GcGen0Delta": 6,
+      "GcGen1Delta": 1,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3430,
+      "WallDeltaMs": 68.264,
+      "OnTickPluginMs": 64.593,
+      "MlMoveMs": 0.051,
+      "GcGen0Delta": 5,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3490,
+      "WallDeltaMs": 24.646,
+      "OnTickPluginMs": 20.876,
+      "MlMoveMs": 0.039,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3495,
+      "WallDeltaMs": 77.122,
+      "OnTickPluginMs": 71.008,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 6,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3559,
+      "WallDeltaMs": 24.414,
+      "OnTickPluginMs": 19.007,
+      "MlMoveMs": 0.035,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3573,
+      "WallDeltaMs": 25.249,
+      "OnTickPluginMs": 20.084,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3637,
+      "WallDeltaMs": 28.039,
+      "OnTickPluginMs": 11.583,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3712,
+      "WallDeltaMs": 24.231,
+      "OnTickPluginMs": 20.762,
+      "MlMoveMs": 2.482,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3749,
+      "WallDeltaMs": 76.757,
+      "OnTickPluginMs": 71.357,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 6,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 3751,
+      "WallDeltaMs": 84.386,
+      "OnTickPluginMs": 75.278,
+      "MlMoveMs": 0.048,
+      "GcGen0Delta": 6,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4021,
+      "WallDeltaMs": 24.031,
+      "OnTickPluginMs": 5.519,
+      "MlMoveMs": 0.066,
+      "GcGen0Delta": 0,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4024,
+      "WallDeltaMs": 38.127,
+      "OnTickPluginMs": 14.711,
+      "MlMoveMs": 8.341,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4172,
+      "WallDeltaMs": 66.073,
+      "OnTickPluginMs": 62.07,
+      "MlMoveMs": 2.479,
+      "GcGen0Delta": 0,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4173,
+      "WallDeltaMs": 24.718,
+      "OnTickPluginMs": 19.553,
+      "MlMoveMs": 0.041,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4474,
+      "WallDeltaMs": 83.453,
+      "OnTickPluginMs": 78.741,
+      "MlMoveMs": 0.038,
+      "GcGen0Delta": 6,
+      "GcGen1Delta": 2,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4482,
+      "WallDeltaMs": 77.518,
+      "OnTickPluginMs": 74.313,
+      "MlMoveMs": 0.039,
+      "GcGen0Delta": 7,
+      "GcGen1Delta": 1,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4484,
+      "WallDeltaMs": 78.605,
+      "OnTickPluginMs": 75.222,
+      "MlMoveMs": 2.636,
+      "GcGen0Delta": 6,
+      "GcGen1Delta": 2,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4495,
+      "WallDeltaMs": 24.2,
+      "OnTickPluginMs": 19.62,
+      "MlMoveMs": 0.111,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4498,
+      "WallDeltaMs": 24.131,
+      "OnTickPluginMs": 20.97,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 1,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4507,
+      "WallDeltaMs": 24.299,
+      "OnTickPluginMs": 19.076,
+      "MlMoveMs": 0.04,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4555,
+      "WallDeltaMs": 25.242,
+      "OnTickPluginMs": 20.048,
+      "MlMoveMs": 0.043,
+      "GcGen0Delta": 2,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    },
+    {
+      "GameTick": 4585,
+      "WallDeltaMs": 24.92,
+      "OnTickPluginMs": 19.814,
+      "MlMoveMs": 0.06,
+      "GcGen0Delta": 1,
+      "GcGen1Delta": 0,
+      "GcGen2Delta": 0,
+      "ActiveBots": 10
+    }
+  ]
+}

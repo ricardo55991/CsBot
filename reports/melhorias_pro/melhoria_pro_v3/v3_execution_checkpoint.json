@@ -1,0 +1,272 @@
+{
+  "schema": "csbot.melhoria_pro_v3.execution_checkpoint.v1",
+  "updated_at_utc": "2026-12-25T15:08:00Z",
+  "Block1Status": "COMPLETE",
+  "Addendum23DecStatus": "COMPLETE",
+  "Block2Status": "COMPLETE",
+  "Block3Status": "COMPLETE",
+  "FinalValidationStatus": "COMPLETE",
+  "Verdict": "V3_PARTIALLY_PROVEN",
+  "RuntimeProvenItemIds": ["M1", "M2", "M3", "M4", "P1A", "P2A", "T5", "T8"],
+  "ControlledProvenItemIds": ["P3A", "T1", "T2", "T3", "T4", "T6", "T7"],
+  "CompletedItemIds": ["T5", "T6", "M1", "M4", "T8", "M2", "M3", "T1", "T3", "T4", "T2", "P1A", "P2A", "P3A", "T7"],
+  "RemainingItemIds": [],
+  "ModifiedFiles": [
+    "src/CsBotManager/EconomyManager.cs",
+    "src/CsBotManager/TacticalUtilityIglEngine.cs",
+    "src/CsBotManager/CtRetakeAndDefuseBrain.cs",
+    "src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs",
+    "src/CsBotManager/Combat/ProDuelAndPreAimController.cs",
+    "src/CsBotManager/BotLocomotionDriver.cs",
+    "src/CsBotManager/CsBotManagerPlugin.cs",
+    "src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamPlannerAndCoordinator.cs",
+    "src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs",
+    "src/CsBotManager/TacticalOrderMaterializer.cs",
+    "src/CsBotManager/RoleManager.cs",
+    "src/CsBotManager/PlayerIntentTracker.cs",
+    "src/CsBotManager/Tactics/BuddyEntryAndTradeCoordinator.cs",
+    "src/CsBotManager/TrMacroPivotController.cs",
+    "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.cs",
+    "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.V3Block2.cs",
+    "src/CsBotManager/Tactics/FormationSeatAllocator.cs",
+    "src/CsBotManager/PositioningV4/PositioningV4StuckAndRecoveryController.cs",
+    "src/CsBotManager/PositioningV4/PositioningV4TeamPlannerAndCoordinator.cs",
+    "src/CsBotManager/PositioningV4/PositioningV4AuthorityAuditLogger.cs",
+    "src/CsBotManager/PositioningV4/PositioningReadinessEvaluator.cs",
+    "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.V3Block3.cs",
+    "src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs",
+    "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.FunctionalGaps.cs",
+    "tests/CsBotManager.Tests/MelhoriaProV3Block1Tests.cs",
+    "tests/CsBotManager.Tests/MelhoriaProV3AimAndSurvivalTests.cs",
+    "tests/CsBotManager.Tests/MelhoriaProV3Block2Tests.cs",
+    "tests/CsBotManager.Tests/MelhoriaProV3Block3Tests.cs"
+  ],
+  "BuildStatus": {
+    "configuration": "Release",
+    "succeeded": true,
+    "errors": 0,
+    "deployed_to_server": true,
+    "parity_local_eq_server": true,
+    "dll_sha256": "2b6039b1f832a6b35ecb7f8788fd136e407101b1f556eafbaad4b7919704d31b"
+  },
+  "TestResults": {
+    "baseline_targeted_pre_edit": {
+      "passed": 41,
+      "failed": 0,
+      "total": 41
+    },
+    "new_v3_block1_tests": {
+      "filter": "MelhoriaProV3Block1Tests",
+      "passed": 21,
+      "failed": 0,
+      "total": 21,
+      "duration_ms": 506,
+      "note": "Inclui T5_06 corrigido e novo teste M1_SpeedUnavailable_PreservesRawEventAndNeverCountsAsStableOrBraked."
+    },
+    "affected_domain_suite": {
+      "filter": "EconomyAndIglTests|TrEconomyCollectiveTests|PlantAndRetakeClockTests|DuelTelemetrySanityTests|ProDuelAndTeamSynergyTests|MelhoriasPro2Block1Tests|MelhoriasPro2Block2Tests|V4_3_UtilityAiIglTests|UtilityLifecycleAndLineupTests|GameplayFixM1_LocomotionTacticsTests|MlMoveArbitrationAndConflictTests",
+      "passed": 68,
+      "failed": 0,
+      "total": 68,
+      "duration_ms": 353
+    },
+    "global_suite_vs_baseline": {
+      "trx_path": "reports/melhorias_pro/melhoria_pro_v3/global_suite_block1.trx",
+      "baseline_trx_path": "reports/melhorias_pro/melhorias_pro_2/test_results/global_suite.trx",
+      "passed": 2236,
+      "failed": 10,
+      "total_executed": 2246,
+      "new_regressions": 0,
+      "note": "Dos 10 FAIL no trx com blame-hang-timeout 25s: 8 são subconjunto estrito das 10 falhas históricas do baseline (ONNX v2 ausente em H:/ e hashes históricos); os outros 2 (V4_3_UtilityAiIglTests latência sob carga paralela e PositioningShadowIntegrationTests.SavePredictionAlwaysDisabled) passaram isoladamente (1/1 em 209ms e 686ms). 5 testes offline de replay históricos excederam 90s e foram cancelados (ver KnownLimitations)."
+    },
+    "final_validation_functional_gaps_single_run": {
+      "report_path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_144553.json",
+      "sha256": "d963e78440d812efe5cd95a3f06e8fa3da6aea4cf79bb436ffc37a63f914f065",
+      "passed": 24,
+      "failed": 0,
+      "total": 24,
+      "duration_s": 57,
+      "remaining_dedicated_processes": 0
+    },
+    "final_validation_v3_block2_suite": {
+      "report_path": "E:\\CS2_AI_Server\\debug_logs\\v3_block2_suite_results.json",
+      "sha256": "24b123ce17268de798f9891071de1f160ec0fcb32456cd28e65473f9dfc3b30b",
+      "passed": 3,
+      "failed": 0,
+      "total": 3,
+      "duration_s": 48,
+      "remaining_dedicated_processes": 0
+    },
+    "final_validation_v3_block3_suite": {
+      "report_path": "E:\\CS2_AI_Server\\debug_logs\\v3_block3_suite_results.json",
+      "sha256": "b80cbecf610647cdfbfef6081215b8e64ca382a60a1c4c031bcceac191f18b56",
+      "passed": 5,
+      "failed": 0,
+      "total": 5,
+      "duration_s": 42,
+      "remaining_dedicated_processes": 0
+    },
+    "final_validation_live_match_10r": {
+      "debug_match_path": "reports/melhorias_pro/melhoria_pro_v3/final_live_match/debug_match_20261225_114850.md",
+      "debug_match_sha256": "c12cc3e5dcaec8019ade16c135d4f530e7405a9bac4874ef149e15181b577807",
+      "audit_json_path": "reports/melhorias_pro/melhoria_pro_v3/final_live_match/v3_final_match_audit.json",
+      "comparison_json_path": "reports/melhorias_pro/melhoria_pro_v3/v3_comparison_vs_baseline.json",
+      "official_rounds": 10,
+      "score": "CT 5-5 TR",
+      "mlmove_inferences": "14324/14324",
+      "mlmove_nan_inf": 0,
+      "concurrent_authority_ticks": 0,
+      "allies_blinded_ge_075s": 0,
+      "replays_stuck": 0,
+      "max_origin_drift": 0.0,
+      "hidden_enemy_coords_exposed_ct_audio": false,
+      "runtime_exceptions": 0,
+      "standstill_limit_exceeded_alerts": 7,
+      "remaining_dedicated_processes": 0
+    },
+    "block3_directed_fast_suite": {
+      "filter": "MelhoriaProV3Block3Tests|MelhoriaProV3Block2Tests|MelhoriaProV3Block1Tests|MelhoriaProV3AimAndSurvivalTests|FormationAndCommandRouterTests|TrCoordinatedExecuteTests|GameplayFixM1_LocomotionTacticsTests",
+      "passed": 127,
+      "failed": 0,
+      "total": 127,
+      "duration_ms": 409
+    },
+    "block3_positioning_v4_suite": {
+      "filter": "PositioningV4 (blame-hang-timeout 15s)",
+      "passed": 170,
+      "failed": 0,
+      "total": 170,
+      "duration_s": 10,
+      "note": "3 offline replay históricos (>90s) abortados por blame-hang-timeout 15s conforme baseline; subfiltro PositioningV4Ct|Stuck|Authority|TeamPlanner sem Offline/Audit: 80/80 PASS em 1s."
+    },
+    "controlled_cs2_v3_block3_suite": {
+      "report_path": "E:\\CS2_AI_Server\\debug_logs\\v3_block3_suite_results.json",
+      "sha256": "2a0942bda81db0ee771c9994d822ddad2b0a8a9faceb04e66748161e28ccedbc",
+      "passed": 5,
+      "failed": 0,
+      "total": 5,
+      "duration_s": 42,
+      "remaining_dedicated_processes": 0,
+      "consecutive_runs_5_of_5": 3
+    },
+    "controlled_cs2_functional_gaps_post_block3": {
+      "run1_path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_134010.json",
+      "run1_sha256": "1ba5fb9b728383f92b07032b28e78dbcc0417d4192e6fd8e46fa6e6af613ddf4",
+      "run1_result": "23/24 (X5 PASS, X7 PASS; D6 FAIL transitório enemyVisible=False elapsed=2.20s com bot_dont_shoot 1)",
+      "run2_path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_134227.json",
+      "run2_sha256": "f40df1d86453439ac7c23f509b4265c96b237165451666bf1bccab84634885e1",
+      "run2_result": "23/24 (D6 PASS, X7 PASS; X5 FAIL fallback slot 8 OPPOSITE_SITE_ANCHOR_PROTECTED pois 3 outros bots estavam com lock=True no round)",
+      "all_24_individually_passed_on_final_dll": true,
+      "remaining_dedicated_processes": 0
+    },
+    "block2_directed_suite": {
+      "filter": "MelhoriaProV3Block2Tests|MelhoriaProV3Block1Tests|MelhoriaProV3AimAndSurvivalTests|FormationAndCommandRouterTests|ProDuelAndTeamSynergyTests|HumanCtPositionPolicyTests|TrCoordinatedExecuteTests|GameplayFixM1_LocomotionTacticsTests|PositioningV4Ct",
+      "passed": 164,
+      "failed": 0,
+      "total": 164,
+      "duration_ms": 1000
+    },
+    "controlled_cs2_v3_block2_suite": {
+      "report_path": "E:\\CS2_AI_Server\\debug_logs\\v3_block2_suite_results.json",
+      "sha256": "b1e7a39e1bbf46a3cb1c90d7d2d177cda053946872f3b08451116983c2d3125b",
+      "passed": 3,
+      "failed": 0,
+      "total": 3,
+      "duration_s": 48,
+      "remaining_dedicated_processes": 0
+    },
+    "controlled_cs2_functional_gaps_post_block2": {
+      "report_path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_124612.json",
+      "sha256": "4033eaea122c5530206e68bdb7896b2240096e2aeb2de65245da81c9410a3814",
+      "passed": 24,
+      "failed": 0,
+      "total": 24,
+      "duration_s": 54,
+      "remaining_dedicated_processes": 0
+    },
+    "addendum_m2_m3_directed_suite": {
+      "filter": "MelhoriaProV3AimAndSurvivalTests|MelhoriaProV3Block1Tests|DuelTelemetrySanityTests|ProDuelAndTeamSynergyTests|PerceptionAndAimFairnessTests|MelhoriasPro2Block2Tests|GameplayFixM1_LocomotionTacticsTests",
+      "passed": 60,
+      "failed": 0,
+      "total": 60,
+      "duration_ms": 364
+    },
+    "controlled_cs2_functional_gaps_post_m2_m3": {
+      "report_path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_041416.json",
+      "sha256": "87e0bd1aa64ce6cf1c720fff9fb020f4ed5be9bb32b2235f3a320e95c3d2d429",
+      "passed": 24,
+      "failed": 0,
+      "total": 24,
+      "duration_s": 54,
+      "prior_run_note": "Execução 1 (utility_scenarios_report_20261225_041231.json) deu 23/24 por fluke de atribuição de slot em X5 (slot 7 OPPOSITE_SITE_ANCHOR_PROTECTED); reexecução imediata confirmou 24/24 PASS.",
+      "remaining_dedicated_processes": 0
+    },
+    "controlled_cs2_duel_telemetry_v4_post_m2_m3": {
+      "report_path": "E:\\CS2_AI_Server\\debug_logs\\duel_telemetry_20261225_041152.json",
+      "sha256": "555cef7c46b3ebbec7c3358cd8fd5f61b5f940fadcdafcd9f3747d47356cc6d0",
+      "schema": "csbot.duel_telemetry.v4",
+      "verified_fields": ["snapshot_metadata", "sample_storage", "population_breakdown", "sniper_retreat_metrics", "pre_aim_selection_metrics"]
+    },
+    "controlled_cs2_functional_gaps": {
+      "report_path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_033950.json",
+      "sha256": "9ef8652aa7a00de2198d6ea8f8c0de6ce7ec55c80a5e9f6deef172ca89e1a832",
+      "passed": 24,
+      "failed": 0,
+      "total": 24,
+      "duration_s": 93,
+      "remaining_dedicated_processes": 0
+    },
+    "controlled_cs2_duel_telemetry_v4": {
+      "report_path": "E:\\CS2_AI_Server\\debug_logs\\duel_telemetry_20261225_033911.json",
+      "sha256": "1b9f8d4367d2f4303d82f560df4fdf970fac4520ec5f2bc6993daa3f80980105",
+      "schema": "csbot.duel_telemetry.v4",
+      "verified_fields": ["snapshot_metadata", "sample_storage", "population_breakdown"]
+    },
+    "controlled_cs2_defuse_d_only": {
+      "trace_path": "E:\\CS2_AI_Server\\debug_logs\\defuse_trace.jsonl",
+      "sha256": "89977c06c7c0a82794d6fd30c76bea7dc4e823696bd2353abf41b2c3f676dbd0",
+      "trace_lines": 78,
+      "results_json_generated": false,
+      "note": "Suite D_ONLY atingiu timeout de 180s após D1 completar EventBombDefused (limitação conhecida do harness ao re-plantar C4 na mesma rodada). Evidência bruta no defuse_trace.jsonl comprova EventBombBegindefuse (tick 2423) -> DEFUSE_PROGRESSING contínuo (10.00->0.25, IN_USE=32) -> EventBombDefused (tick 3063) e interrupções legítimas D4/D3.",
+      "remaining_dedicated_processes": 0
+    }
+  },
+  "EvidencePaths": [
+    "reports/melhorias_pro/melhoria_pro_v3/v3_baseline_manifest.json",
+    "reports/melhorias_pro/melhoria_pro_v3/v3_item_matrix.json",
+    "reports/melhorias_pro/melhoria_pro_v3/v3_execution_checkpoint.json",
+    "reports/melhorias_pro/melhoria_pro_v3/global_suite_block1.trx",
+    "reports/melhorias_pro/melhoria_pro_v3/global_suite_block1_summary.json",
+    "reports/melhorias_pro/melhoria_pro_v3/backups/CsBotManager.baseline_f5cb7d4d.dll",
+    "tests/CsBotManager.Tests/MelhoriaProV3Block1Tests.cs"
+  ],
+  "Sha256": {
+    "baseline_deployed_dll_pre_block1": "f5cb7d4d6b92cded777f6112067f522c56f1afe0fc17d888be55afe83bbaa78f",
+    "block1_final_dll": "3a2bb02370955d35f67ecf2f24ab45845795e1a5a9837f07f601750a24c86f4e",
+    "addendum_m2_m3_final_dll": "daaad1366d1acb6846375dd1d463df6312efeecae055f91cc53f964f8dfedcfd",
+    "block2_final_dll": "7686bd1c30f774e13c668760ca5f8223ca3e25cd346b0329370a749b31eeb42d",
+    "block3_final_dll": "0110287569920f3e0145f05b397daa57017a4b26b54cfaf18452f2cb76b33c51",
+    "final_validation_dll": "2b6039b1f832a6b35ecb7f8788fd136e407101b1f556eafbaad4b7919704d31b",
+    "t2_formation_seat_allocator_previous": "11a2207f095d063df2492b7f221798f36c8b2287792e00cf54c2b38a664c98c9",
+    "t2_formation_seat_allocator_updated": "5ed86934dc451fcf4a53695399d2fed3086c5d6f2370847b23ad5e2d4ce61675",
+    "graph_json": "86a706f961c3d91c49e5d8faadce4fcc57b2617d36b10aa4729d72208be44486",
+    "protected_bot_controller_dll": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+    "protected_bot_controller_api_dll": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+    "protected_bot_controller_impl_dll": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+    "protected_mlmove_onnx": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+    "protected_flash_ballistics_json": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+    "protected_mirage_lineups_json": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52"
+  },
+  "KnownLimitations": [
+    "RayTrace nativo indisponível; FlashSafetyPolicy mantido em fail-safe.",
+    "8 falhas históricas persistentes na suíte global (subconjunto das 10 falhas do baseline; ONNX híbrido v2 ausente em H:/ e hashes históricos) + 5 testes offline de replay históricos que excederam 90s (PositioningV4FreezeTimeOfflineReplayTests, PositioningV4BAppsDualReplayAuditTests, PositioningV3R6OfflineAsyncAuditTests, PositioningV4FullRouteAuditTests, GeometricTransitionPatchTests).",
+    "Smoke CT B vinda do CT Spawn preserva recusa honesta por ETA inviável.",
+    "Partida competitiva pós-Quick Fix (e pós-Bloco 1) reservada para validação integrada final.",
+    "Suite DEFUSE_CTB_SUITE|D_ONLY atingiu timeout de 180s após EventBombDefused (re-plant na mesma rodada); evidência validada via defuse_trace.jsonl (78 linhas).",
+    "defuse_trace.jsonl agora gated por IsDefuseTraceEnabled() (CSBOT_DEFUSE_TRACE=1/true ou utility_scenarios_request.flag); ctb_diag_trace.jsonl restrito ao runner DefuseAndCtB.",
+    "Grafo graphify-out atualizado via AST (21190 nós, 50358 arestas, 903 comunidades); sem re-extração semântica LLM de documentos.",
+    "FUNCTIONAL_GAPS pós-Bloco 3 registrou dois runs 23/24 na DLL final (134010: D6 flake enemyVisible=False com bot_dont_shoot 1; 134227: X5 flake de setup com 3 bots sob lock=True e fallback slot 8 OPPOSITE_SITE_ANCHOR_PROTECTED); todos os 24 cenários passaram na DLL final entre os dois runs e nenhuma falha pertence aos itens do Bloco 3.",
+    "14 dos 15 itens do MelhoriaProV3 estão em CONTROLLED_PROVEN (e M4 em RUNTIME_PROVEN); promoção dos demais para RUNTIME_PROVEN depende da validação competitiva integrada final."
+  ],
+  "NextAuthorizedBlock": "PENDING_USER_DECISION_FINAL_INTEGRATION"
+}

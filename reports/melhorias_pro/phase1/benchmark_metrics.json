@@ -1,0 +1,208 @@
+{
+  "schema": "csbot.melhorias_pro.benchmark.v1",
+  "stage": "phase1",
+  "generated_at_utc": "2026-12-17T22:18:14.539202+00:00",
+  "data_nature": "REAL",
+  "command": "E:\\CS2_AI_Server\\game\\bin\\win64\\cs2.exe -dedicated -insecure +sv_lan 1 -port 27016 +game_type 0 +game_mode 1 +map de_mirage +bot_quota 10 +bot_quota_mode fill +exec benchmark_headless.cfg",
+  "cfg": "benchmark_headless.cfg",
+  "elapsed_sec": 240.03,
+  "server_dll": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll",
+  "server_dll_sha256": "76383f99349479d3f40cfe99a989ad10ec1b4e3c8af113a56d1470cd6a22a607",
+  "mlmove_model": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+  "mlmove_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+  "console_log": "reports\\melhorias_pro\\phase1\\server_console.log",
+  "console_log_sha256": "b69b0a19f4c2989374de9b34437e7ce314c5e703e16466d0c98b3d398183cf37",
+  "match_summary": {
+    "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_191423.md",
+    "log_size_bytes": 120216,
+    "log_sha256": "14985c1210e7acbaf1d861bb934e503adc56b6a06ae75542c39daab471e939b3",
+    "header_dll_sha256": "76383f99349479d3f40cfe99a989ad10ec1b4e3c8af113a56d1470cd6a22a607",
+    "header_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+    "header_motor_mlmove": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 0.81ms)",
+    "round_headers_count": 2,
+    "fim_rounds_count": 3,
+    "official_fim_rounds_count": 1,
+    "ct_wins": 1,
+    "tr_wins": 0,
+    "kills_total": 4,
+    "headshots": 0,
+    "headshot_ratio_num": 0,
+    "headshot_ratio_den": 4,
+    "mlmove_onnx_events": 60,
+    "mlmove_counter_strafe_events": 0,
+    "mlmove_trade_spacing_events": 12,
+    "jump_events": 0,
+    "invalid_jump_events": 0,
+    "utility_requests": 0,
+    "utility_thrown": 0,
+    "utility_detonated": 0,
+    "trade_alerts": 0,
+    "abandoned_post_events": 0,
+    "abrupt_turns": 0,
+    "bomb_plants": 0,
+    "bomb_defuse_starts": 0,
+    "bomb_defuses": 0,
+    "auto_anomalies": 20,
+    "snapshot_ct_samples": 139,
+    "snapshot_tr_samples": 171,
+    "snapshot_bad_pitch_over_35deg": 0,
+    "snapshot_standstill_zero_samples": 192,
+    "snapshot_standstill_ratio_num": 192,
+    "snapshot_standstill_ratio_den": 310,
+    "snapshot_ct_sectors_top10": [
+      [
+        "CT Spawn",
+        40
+      ],
+      [
+        "Bomb A",
+        40
+      ],
+      [
+        "Mercado / Kitchen",
+        32
+      ],
+      [
+        "Bomb B",
+        17
+      ],
+      [
+        "Jungle",
+        6
+      ],
+      [
+        "Conector",
+        4
+      ]
+    ],
+    "snapshot_tr_sectors_top10": [
+      [
+        "Apartamentos B",
+        51
+      ],
+      [
+        "Catwalk / Short",
+        49
+      ],
+      [
+        "Beco",
+        48
+      ],
+      [
+        "Van",
+        11
+      ],
+      [
+        "TR Spawn",
+        6
+      ],
+      [
+        "Bomb B",
+        5
+      ],
+      [
+        "Top Mid",
+        1
+      ]
+    ],
+    "category_counts": {
+      "MLMOVE - ONNX 16HZ": 60,
+      "COMBATE": 32,
+      "MLMOVE - TRADE SPACING": 12,
+      "MORTE": 4,
+      "FIM_ROUND": 3,
+      "PIVOT TÁTICO TR - REJEITADO": 1,
+      "PIVOT TÁTICO TR": 1
+    },
+    "fim_rounds_raw": [
+      "internal_round_id=1 | round_oficial=1 | Vencedor: Spectator | Motivo: `GameCommencing` (16) — Início da partida oficial (Fim do Warmup) | Placar: CT 0 x 0 TR | tick=75",
+      "internal_round_id=2 | round_oficial=0 | Vencedor: None | Motivo: `GameCommencing` (16) — Transição de Warmup para Partida Oficial (Live) | Placar: CT 0 x 0 TR | tick=331",
+      "internal_round_id=3 | round_oficial=1 | Vencedor: CounterTerrorist | Motivo: `TargetSaved` (12) — Tempo do round esgotado (Bombsite salvo pelos Contraterroristas) | Placar: CT 1 x 0 TR | tick=9067"
+    ]
+  },
+  "runtime_audit_artifacts": {
+    "perception_audit_20261217_221424.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\perception_audit_20261217_221424.json",
+      "sha256": "8ccbdf52cbf79f108cb4aaef48ebc04d23fd2de288f5e1e77adcf955d1309775",
+      "data": {
+        "schema": "csbot.perception_audit.v1",
+        "generated_at_utc": "2026-12-17T22:14:24.8300474Z",
+        "data_nature": "REAL",
+        "spotted_by_mask_checked_samples": 0,
+        "spotted_by_slot_hits": 0,
+        "spotted_by_index_minus_one_hits": 0,
+        "spotted_mask_slot_vs_index_mismatches": 0,
+        "visual_confirmed_count": 0,
+        "native_visible_yield_count": 0,
+        "smoke_occluded_count": 0,
+        "blind_blocked_count": 0
+      }
+    },
+    "runtime_events_audit_20261217_221424.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\runtime_events_audit_20261217_221424.json",
+      "sha256": "b7e5dcd9e8acc12671173812936388e5e40b845f416a1e182b9461393c1a534c",
+      "data": {
+        "schema": "csbot.runtime_events_audit.v1",
+        "generated_at_utc": "2026-12-17T22:17:07.5058703Z",
+        "data_nature": "REAL",
+        "events": {
+          "EventBombPickup": {
+            "trigger_count": 2,
+            "non_null_fields": {
+              "Userid": 2
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Delrow"
+          },
+          "EventBuytimeEnded": {
+            "trigger_count": 1,
+            "non_null_fields": {
+              "Triggered": 1
+            },
+            "null_fields": {},
+            "last_sample": "Triggered=46.7"
+          },
+          "EventItemPickup": {
+            "trigger_count": 95,
+            "non_null_fields": {
+              "Defindex": 95,
+              "Item": 95,
+              "Silent": 95,
+              "Userid": 95
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Delrow, Item=c4, Defindex=49, Silent=False"
+          },
+          "EventItemPurchase": {
+            "trigger_count": 33,
+            "non_null_fields": {
+              "Loadout": 33,
+              "Team": 33,
+              "Userid": 33,
+              "Weapon": 33
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Steel, Weapon=weapon_p250, Team=3, Loadout=4"
+          }
+        }
+      }
+    },
+    "perception_audit_20261217_221707.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\perception_audit_20261217_221707.json",
+      "sha256": "b3b65ea7148f3e5c6846441cc18d77f0e89333fbd2d831a28f236d215e45645c",
+      "data": {
+        "schema": "csbot.perception_audit.v1",
+        "generated_at_utc": "2026-12-17T22:17:07.5213334Z",
+        "data_nature": "REAL",
+        "spotted_by_mask_checked_samples": 232459,
+        "spotted_by_slot_hits": 1362,
+        "spotted_by_index_minus_one_hits": 1362,
+        "spotted_mask_slot_vs_index_mismatches": 0,
+        "visual_confirmed_count": 1362,
+        "native_visible_yield_count": 1413,
+        "smoke_occluded_count": 0,
+        "blind_blocked_count": 0
+      }
+    }
+  }
+}

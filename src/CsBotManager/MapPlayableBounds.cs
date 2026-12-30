@@ -75,12 +75,33 @@ public sealed class MapPlayableBounds
         }
     };
 
-    public static MapPlayableBounds GetBoundsForMap(string? mapName)
+    private static readonly MapPlayableBounds DefaultMirageBounds = KnownMapBounds["de_mirage"];
+
+    public static void RegisterBounds(MapPlayableBounds bounds)
     {
-        if (string.IsNullOrWhiteSpace(mapName))
+        if (bounds == null || string.IsNullOrWhiteSpace(bounds.MapName)) return;
+        string key = bounds.MapName.Trim().ToLowerInvariant();
+        lock (KnownMapBounds)
         {
-            return KnownMapBounds["de_mirage"];
+            KnownMapBounds[key] = bounds;
         }
+    }
+
+    public static bool UnregisterBounds(string? mapName)
+    {
+        if (string.IsNullOrWhiteSpace(mapName)) return false;
+        string key = mapName.Trim().ToLowerInvariant();
+        if (string.Equals(key, "de_mirage", StringComparison.OrdinalIgnoreCase)) return false;
+        lock (KnownMapBounds)
+        {
+            return KnownMapBounds.Remove(key);
+        }
+    }
+
+    public static bool TryGetBoundsForMap(string? mapName, out MapPlayableBounds bounds)
+    {
+        bounds = DefaultMirageBounds;
+        if (string.IsNullOrWhiteSpace(mapName)) return false;
 
         string clean = mapName.Trim().ToLowerInvariant();
         if (clean.StartsWith("workshop/"))
@@ -92,15 +113,23 @@ public sealed class MapPlayableBounds
             }
         }
 
-        foreach (var kvp in KnownMapBounds)
+        lock (KnownMapBounds)
         {
-            if (clean.Contains(kvp.Key))
+            foreach (var kvp in KnownMapBounds)
             {
-                return kvp.Value;
+                if (clean.Contains(kvp.Key))
+                {
+                    bounds = kvp.Value;
+                    return true;
+                }
             }
         }
+        return false;
+    }
 
-        return KnownMapBounds["de_mirage"];
+    public static MapPlayableBounds GetBoundsForMap(string? mapName)
+    {
+        return TryGetBoundsForMap(mapName, out var bounds) ? bounds : DefaultMirageBounds;
     }
 
     /// <summary>

@@ -1,0 +1,64 @@
+﻿{
+    "schema":  "csbot.melhorias_pro_2.baseline_protected_hashes.v1",
+    "generated_at_utc":  "2026-12-20T10:45:49.9153169Z",
+    "data_nature":  "REAL",
+    "rollback_procedure":  "Copy reports/melhorias_pro/melhorias_pro_2/backups/CsBotManager.baseline_1c9b955d.dll to E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll and verify SHA-256 == 1c9b955d1511e026fb86a4038207983e36e38664607ad50ce784095bc880fe13.",
+    "artifacts":  [
+                      {
+                          "name":  "CsBotManager.dll (baseline)",
+                          "path":  "src\\CsBotManager\\bin\\Release\\net10.0\\CsBotManager.dll",
+                          "exists":  true,
+                          "size_bytes":  4268544,
+                          "sha256":  "1c9b955d1511e026fb86a4038207983e36e38664607ad50ce784095bc880fe13"
+                      },
+                      {
+                          "name":  "CsBotManager.dll (backup)",
+                          "path":  "reports\\melhorias_pro\\melhorias_pro_2\\backups\\CsBotManager.baseline_1c9b955d.dll",
+                          "exists":  true,
+                          "size_bytes":  4268544,
+                          "sha256":  "1c9b955d1511e026fb86a4038207983e36e38664607ad50ce784095bc880fe13"
+                      },
+                      {
+                          "name":  "BotController.dll",
+                          "path":  "E:\\CS2_AI_Server\\game\\csgo\\addons\\BotController\\bin\\win64\\BotController.dll",
+                          "exists":  true,
+                          "size_bytes":  2197504,
+                          "sha256":  "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756"
+                      },
+                      {
+                          "name":  "BotControllerApi.dll",
+                          "path":  "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\shared\\BotControllerApi\\BotControllerApi.dll",
+                          "exists":  true,
+                          "size_bytes":  9216,
+                          "sha256":  "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849"
+                      },
+                      {
+                          "name":  "BotControllerImpl.dll",
+                          "path":  "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\BotControllerImpl\\BotControllerImpl.dll",
+                          "exists":  true,
+                          "size_bytes":  27136,
+                          "sha256":  "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2"
+                      },
+                      {
+                          "name":  "mlmove_de_mirage.onnx",
+                          "path":  "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+                          "exists":  true,
+                          "size_bytes":  22004817,
+                          "sha256":  "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522"
+                      },
+                      {
+                          "name":  "de_mirage_lineups.json",
+                          "path":  "src\\CsBotManager\\MapProfiles\\de_mirage_lineups.json",
+                          "exists":  true,
+                          "size_bytes":  7494,
+                          "sha256":  "ed6ed3e2588f0760fb05bc0d0bd139ea4a75ca8e944fb344c92e5bba84216b7f"
+                      },
+                      {
+                          "name":  "cs2_flash_ballistics.json",
+                          "path":  "src\\CsBotManager\\MapProfiles\\cs2_flash_ballistics.json",
+                          "exists":  true,
+                          "size_bytes":  427,
+                          "sha256":  "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879"
+                      }
+                  ]
+}

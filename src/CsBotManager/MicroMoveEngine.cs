@@ -1,12 +1,15 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text.Json;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 using BotControllerApi;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
+using CsBotManager.Serialization;
 
 namespace CsBotManager;
 
@@ -239,6 +242,39 @@ public interface IMicroMovePredictor
 
 public class MicroMoveEngine : IMicroMovePredictor, IDisposable
 {
+    /// <summary>
+    /// V02: Classificação causal de congestionamento sem transformar toda parada em GeometryBlock/salto.
+    /// </summary>
+    public enum CongestionCause
+    {
+        None = 0,
+        LegitimateHold = 1,
+        BuddyBlock = 2,
+        WorldBlock = 3,
+        NoWinningIntent = 4,
+        NavFailure = 5
+    }
+
+    public static (CongestionCause Cause, string RecommendedAction) ClassifyCongestionEpisode(
+        bool isLegitimateHoldOrObjective,
+        bool hasFreshWinningMoveIntent,
+        bool hasPathRemaining,
+        float displacement2D,
+        float nearestAllyDistAheadUnits,
+        bool allyAheadAlreadyInCorridor,
+        float buddyBlockRadiusUnits = 95.0f)
+    {
+        if (isLegitimateHoldOrObjective) return (CongestionCause.LegitimateHold, "KeepHold");
+        if (!hasFreshWinningMoveIntent) return (CongestionCause.NoWinningIntent, "InspectAuthority");
+        if (!hasPathRemaining) return (CongestionCause.NavFailure, "RecomputePath");
+        if (displacement2D >= 24.0f) return (CongestionCause.None, "Progressing");
+        if (nearestAllyDistAheadUnits <= buddyBlockRadiusUnits)
+        {
+            return (CongestionCause.BuddyBlock, allyAheadAlreadyInCorridor ? "YieldAtWideNode" : "HoldCorridorPriority");
+        }
+        return (CongestionCause.WorldBlock, "LocalRepath");
+    }
+
     public static StandstillClassification ClassifyStandstillState(
         bool isPlantingOrDefusing,
         bool isAirborne,
@@ -264,6 +300,9 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
     public MovementArbitrator? Arbitrator { get; set; }
     public RoundLifecycleManager? Lifecycle { get; set; }
     public Func<int, bool>? IsSlotProtectedFromOverride { get; set; }
+    public Func<int, bool>? IsUtilityTaskActive { get; set; }
+    public Func<int, bool>? IsUtilityTaskBrakingOrThrowing { get; set; }
+    public Func<int, float, bool>? HasRecentCombatDamage { get; set; }
     public long CurrentInternalRoundId => Lifecycle?.CurrentInternalRoundId ?? 0L;
 
     private readonly Dictionary<(int Slot, string ChokepointName), float> _hotzoneEntryTimes = new();
@@ -271,6 +310,48 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
     private readonly Dictionary<int, (Vector Pos, float SinceTime)> _stationaryTrackers = new();
     private readonly Dictionary<int, float> _standStillAccumulatedSeconds = new();
     private readonly Dictionary<(int SlotA, int SlotB), TradeSpacingPairState> _pairSpacingStates = new();
+    private readonly Dictionary<int, float> _confirmedVisualAtBySlot = new();
+    private readonly Dictionary<int, float> _transitYieldCooldownUntil = new();
+    private readonly Dictionary<int, (float X, float Y, float StartTime)> _transitProgressWindow = new();
+    private readonly Dictionary<int, float> _usercmdStallSince = new();
+    private readonly Dictionary<int, (float X, float Y, float Time, float DispSpeed)> _usercmdDispSample = new();
+    private readonly Dictionary<int, float> _usercmdStallBackoffUntil = new();
+
+    public static bool EvaluateMicroMoveWallStall(
+        bool isCounterStrafe,
+        bool onGround,
+        float speed2D,
+        float currentTime,
+        float? stallSince,
+        float backoffUntil,
+        out float? newStallSince,
+        out float newBackoffUntil)
+    {
+        newStallSince = stallSince;
+        newBackoffUntil = backoffUntil;
+        if (isCounterStrafe) return false;
+        if (currentTime < backoffUntil) return true;
+        if (speed2D >= 15.0f)
+        {
+            newStallSince = null;
+            return false;
+        }
+        if (onGround && speed2D < 8.0f)
+        {
+            if (!stallSince.HasValue)
+            {
+                newStallSince = currentTime;
+                return false;
+            }
+            if ((currentTime - stallSince.Value) >= 1.2f)
+            {
+                newStallSince = null;
+                newBackoffUntil = currentTime + 2.0f;
+                return true;
+            }
+        }
+        return false;
+    }
 
     public const int MaxPlayers = 10;
     public const int FeatureDim = 18;
@@ -279,6 +360,7 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
     public const string OnnxInputName = "input_state";
     public const string OnnxOutputName = "output_logits";
     public const string DefaultModelsDir = @"E:\CS2_AI_Server\models";
+    public const string DisableFlagPath = @"E:\CS2_AI_Server\debug_logs\mlmove_disabled.flag";
 
     private readonly MapProfileManager _mapProfileManager;
     private readonly RoleManager _roleManager;
@@ -287,11 +369,21 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
 
     public MatchTelemetryLogger? TelemetryLogger { get; set; }
     public TacticalCalloutSystem? CalloutSystem { get; set; }
+    public bool IsEnabledByConfig { get; set; } = true;
+
+    public bool IsEffectiveEnabled()
+    {
+        if (!IsEnabledByConfig) return false;
+        try { return !File.Exists(DisableFlagPath); } catch { return true; }
+    }
 
     private readonly ConcurrentDictionary<int, MicroMoveTrajectory> _trajectories = new();
     private readonly float[,] _ctFogInputTensor = new float[MaxPlayers, FeatureDim];
     private readonly float[,] _trFogInputTensor = new float[MaxPlayers, FeatureDim];
     private readonly float[] _onnxBatchInputBuffer = new float[2 * MaxPlayers * FeatureDim];
+    private readonly int[] _onnxInputShape = new[] { 2, MaxPlayers, FeatureDim };
+    private DenseTensor<float>? _reusableInputTensor;
+    private List<NamedOnnxValue>? _reusableInputs;
     private readonly float[,,,] _onnxBatchOutputLogits = new float[2, MaxPlayers, HorizonsCount, ActionSpaceSize];
     private InferenceSession? _onnxSession;
     private static bool _nativeOnnxLoaded;
@@ -304,17 +396,53 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
     private long _pendingModelReloadAtMs = 0;
     private string _loadedMapName = string.Empty;
     private string _loadedOnnxPath = string.Empty;
+    private string _loadedModelSha256 = string.Empty;
     private bool _isNeuralModelLoaded = false;
+    private bool _sessionCreated = false;
     private FileSystemWatcher? _onnxWatcher;
+
+    private const int LatencyRingCapacity = 8192;
+    private readonly double[] _latencyRingMs = new double[LatencyRingCapacity];
+    private int _latencyRingWriteIdx;
+    private int _latencyRingCount;
+    private long _histLe2ms, _hist2to5ms, _hist5to10ms, _hist10to20ms, _hist20to40ms, _histGt40ms;
+    private int _gc0DuringInference, _gc1DuringInference, _gc2DuringInference;
+    private int _lastInferenceTick = -1;
+    private int _inferencesInCurrentTick;
+    private int _maxInferencesPerTick;
+    private double _warmupLatencyMs;
+    private int _spikesOver10msCount;
+    private readonly List<object> _recentSpikesOver10ms = new(32);
+    public Action<double>? OnInferenceLatencyMeasured { get; set; }
+
+    private readonly List<float> _latencySamplesMs = new(512);
+    private readonly ConcurrentDictionary<string, long> _triggerCounts = new(StringComparer.Ordinal);
+    private long _inputTotalElements;
+    private long _inputNonZeroElements;
+    private long _inputNanInfCount;
+    private long _outputNanInfCount;
+    private long _validOutputsCount;
+    private long _intentsPublished;
+    private long _intentsPublishedHoldStop;
+    private long _holdStopSuppressedInSafeTransitCount;
+    private readonly ConcurrentDictionary<string, long> _standstillClassCounts = new(StringComparer.Ordinal);
+    private long _jumpsRequestedByMlmove;
+    private double _appliedSpeedSum;
+    private long _appliedSpeedSamples;
+    private float _firstInferenceTime = -1f;
+    private float _lastInferenceTime = -1f;
 
     public float LastInferenceLatencyMs { get; private set; }
     public long TotalOnnxInferences { get; private set; }
 
-    public string BackendName => _isNeuralModelLoaded
-        ? $"[Modo ONNX Ativo] ONNX-CPU-L3 ({Path.GetFileName(_loadedOnnxPath)} | {LastInferenceLatencyMs:F2}ms)"
-        : "PotentialFields-16Hz-CPU (FogOfWar + 3Triggers + Softmax97)";
+    public string BackendName => !IsEffectiveEnabled()
+        ? "[MLMOVE OFF (Flag/Config)] Desabilitado para comparacao"
+        : (_isNeuralModelLoaded
+            ? $"[Modo ONNX Ativo] ONNX-CPU-L3 ({Path.GetFileName(_loadedOnnxPath)} | {LastInferenceLatencyMs:F2}ms)"
+            : "PotentialFields-16Hz-CPU (FogOfWar + 3Triggers + Softmax97)");
 
     public bool IsNeuralModelLoaded => _isNeuralModelLoaded;
+    public string LoadedModelSha256 => _loadedModelSha256;
 
     public MicroMoveEngine(MapProfileManager mapProfileManager, RoleManager roleManager)
     {
@@ -624,6 +752,12 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
         _stationaryTrackers.Clear();
         _standStillAccumulatedSeconds.Clear();
         _pairSpacingStates.Clear();
+        _confirmedVisualAtBySlot.Clear();
+        _transitYieldCooldownUntil.Clear();
+        _transitProgressWindow.Clear();
+        _usercmdStallSince.Clear();
+        _usercmdDispSample.Clear();
+        _usercmdStallBackoffUntil.Clear();
         _tickCounter = 0;
     }
 
@@ -680,13 +814,16 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
 
                     var sessionOptions = new SessionOptions
                     {
-                        IntraOpNumThreads = 4,
+                        IntraOpNumThreads = 1,
                         InterOpNumThreads = 1,
                         ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
                         GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL
                     };
+                    sessionOptions.AddSessionConfigEntry("session.intra_op.allow_spinning", "0");
+                    sessionOptions.AddSessionConfigEntry("session.inter_op.allow_spinning", "0");
 
                     var newSession = new InferenceSession(modelBytes, sessionOptions);
+                    string shaHex = Convert.ToHexString(SHA256.HashData(modelBytes)).ToLowerInvariant();
 
                     lock (_onnxLock)
                     {
@@ -694,10 +831,13 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                         _onnxSession = newSession;
                         oldSession?.Dispose();
                         _loadedOnnxPath = candidatePath;
+                        _loadedModelSha256 = shaHex;
+                        _sessionCreated = true;
                         _isNeuralModelLoaded = true;
                     }
 
-                    RunOnnxBatchInference(_ctFogInputTensor, _trFogInputTensor);
+                    RunOnnxBatchInference(_ctFogInputTensor, _trFogInputTensor, currentTick: -1, isWarmup: true);
+                    _warmupLatencyMs = LastInferenceLatencyMs;
 
                     Server.PrintToConsole($"[MicroMoveEngine] [Modo ONNX Ativo] Modelo ONNX (CPU L3 Cache) carregado para {cleanMap}: {candidatePath} ({info.Length / 1024} KB | Warmup: {LastInferenceLatencyMs:F2}ms).");
                     TelemetryLogger?.LogEvent("MLMOVE-ONNX", $"**[Modo ONNX Ativo]** Modelo neural `{Path.GetFileName(candidatePath)}` ({info.Length / 1024} KB) carregado em CPU para `{cleanMap}` (Latência 16Hz: `{LastInferenceLatencyMs:F2}ms`).");
@@ -715,7 +855,7 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
         return false;
     }
 
-    public bool RunOnnxBatchInference(float[,] ctFogTensor, float[,] trFogTensor)
+    public bool RunOnnxBatchInference(float[,] ctFogTensor, float[,] trFogTensor, int currentTick = -1, bool isWarmup = false)
     {
         if (!_isNeuralModelLoaded || _onnxSession == null) return false;
 
@@ -726,30 +866,41 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
             try
             {
                 long t0 = Stopwatch.GetTimestamp();
+                int gc0Before = GC.CollectionCount(0);
+                int gc1Before = GC.CollectionCount(1);
+                int gc2Before = GC.CollectionCount(2);
 
                 int idx = 0;
                 for (int p = 0; p < MaxPlayers; p++)
                 {
                     for (int f = 0; f < FeatureDim; f++)
                     {
-                        _onnxBatchInputBuffer[idx++] = ctFogTensor[p, f];
+                        float v = ctFogTensor[p, f];
+                        _onnxBatchInputBuffer[idx++] = v;
+                        _inputTotalElements++;
+                        if (float.IsNaN(v) || float.IsInfinity(v)) _inputNanInfCount++;
+                        else if (MathF.Abs(v) > 1e-6f) _inputNonZeroElements++;
                     }
                 }
                 for (int p = 0; p < MaxPlayers; p++)
                 {
                     for (int f = 0; f < FeatureDim; f++)
                     {
-                        _onnxBatchInputBuffer[idx++] = trFogTensor[p, f];
+                        float v = trFogTensor[p, f];
+                        _onnxBatchInputBuffer[idx++] = v;
+                        _inputTotalElements++;
+                        if (float.IsNaN(v) || float.IsInfinity(v)) _inputNanInfCount++;
+                        else if (MathF.Abs(v) > 1e-6f) _inputNonZeroElements++;
                     }
                 }
 
-                var inputTensor = new DenseTensor<float>(_onnxBatchInputBuffer, new[] { 2, MaxPlayers, FeatureDim });
-                var inputs = new List<NamedOnnxValue>(1)
+                _reusableInputTensor ??= new DenseTensor<float>(_onnxBatchInputBuffer, _onnxInputShape);
+                _reusableInputs ??= new List<NamedOnnxValue>(1)
                 {
-                    NamedOnnxValue.CreateFromTensor(OnnxInputName, inputTensor)
+                    NamedOnnxValue.CreateFromTensor(OnnxInputName, _reusableInputTensor)
                 };
 
-                using var results = _onnxSession.Run(inputs);
+                using var results = _onnxSession.Run(_reusableInputs);
                 var firstOutput = results.FirstOrDefault()?.AsTensor<float>();
                 if (firstOutput == null) return false;
 
@@ -789,8 +940,75 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                 }
 
                 long t1 = Stopwatch.GetTimestamp();
-                LastInferenceLatencyMs = (float)((t1 - t0) * 500.0 / Stopwatch.Frequency);
+                float latMs = (float)((t1 - t0) * 1000.0 / Stopwatch.Frequency);
+                LastInferenceLatencyMs = latMs;
+                if (isWarmup)
+                {
+                    _warmupLatencyMs = latMs;
+                    return true;
+                }
+                int dGc0 = GC.CollectionCount(0) - gc0Before;
+                int dGc1 = GC.CollectionCount(1) - gc1Before;
+                int dGc2 = GC.CollectionCount(2) - gc2Before;
+                _gc0DuringInference += dGc0;
+                _gc1DuringInference += dGc1;
+                _gc2DuringInference += dGc2;
+
                 TotalOnnxInferences++;
+                if (_latencySamplesMs.Count < 4096) _latencySamplesMs.Add(latMs);
+                _latencyRingMs[_latencyRingWriteIdx] = latMs;
+                _latencyRingWriteIdx = (_latencyRingWriteIdx + 1) & (LatencyRingCapacity - 1);
+                if (_latencyRingCount < LatencyRingCapacity) _latencyRingCount++;
+
+                if (latMs <= 2.0f) _histLe2ms++;
+                else if (latMs <= 5.0f) _hist2to5ms++;
+                else if (latMs <= 10.0f) _hist5to10ms++;
+                else if (latMs <= 20.0f) _hist10to20ms++;
+                else if (latMs <= 40.0f) _hist20to40ms++;
+                else _histGt40ms++;
+
+                int curTick = currentTick;
+                if (curTick == _lastInferenceTick && curTick >= 0)
+                {
+                    _inferencesInCurrentTick++;
+                }
+                else
+                {
+                    _lastInferenceTick = curTick;
+                    _inferencesInCurrentTick = 1;
+                }
+                if (_inferencesInCurrentTick > _maxInferencesPerTick) _maxInferencesPerTick = _inferencesInCurrentTick;
+
+                if (latMs > 10.0f)
+                {
+                    _spikesOver10msCount++;
+                    if (_recentSpikesOver10ms.Count < 64)
+                    {
+                        _recentSpikesOver10ms.Add(new { tick = curTick, latency_ms = Math.Round(latMs, 3), gc0 = dGc0, gc1 = dGc1, gc2 = dGc2 });
+                    }
+                }
+                OnInferenceLatencyMeasured?.Invoke(latMs);
+
+                bool batchValid = true;
+                for (int b = 0; b < 2; b++)
+                {
+                    for (int p = 0; p < MaxPlayers; p++)
+                    {
+                        for (int h = 0; h < HorizonsCount; h++)
+                        {
+                            for (int a = 0; a < ActionSpaceSize; a++)
+                            {
+                                float lv = _onnxBatchOutputLogits[b, p, h, a];
+                                if (float.IsNaN(lv) || float.IsInfinity(lv))
+                                {
+                                    _outputNanInfCount++;
+                                    batchValid = false;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (batchValid) _validOutputsCount++;
                 return true;
             }
             catch (Exception ex)
@@ -799,6 +1017,11 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                 return false;
             }
         }
+    }
+
+    private static int SafeServerTickOrNeg1()
+    {
+        try { return MatchTelemetryLogger.SafeTickCount; } catch { return -1; }
     }
 
     public MicroMoveTrajectory? GetTrajectory(int slot)
@@ -843,6 +1066,49 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
         return len - 1;
     }
 
+    /// <summary>
+    /// Item 1: Avaliação pura de gatilhos visuais vs. sonoros. Nunca promove pista sonora isolada para Vision_Spotted.
+    /// </summary>
+    public static AdrenalineTriggerType EvaluateVisualVsAudioAdrenalinePure(
+        bool isEnemyVisible,
+        bool hasConfirmedVisualContact,
+        bool hasRecentSectorAudio,
+        bool hasNearbyCombatAllyAudio,
+        bool hasActiveHotzone)
+    {
+        if (isEnemyVisible || hasConfirmedVisualContact)
+        {
+            return AdrenalineTriggerType.Vision_Spotted;
+        }
+
+        if (hasRecentSectorAudio || hasNearbyCombatAllyAudio)
+        {
+            return AdrenalineTriggerType.Audio_HeardCue;
+        }
+
+        if (hasActiveHotzone)
+        {
+            return AdrenalineTriggerType.Hotzone_PreMapped;
+        }
+
+        return AdrenalineTriggerType.None_SafeTransitGps;
+    }
+
+    /// <summary>
+    /// Item 2: MicroMove (8) só pode interromper trânsito ativo de TacticalNavigation (9)
+    /// com ameaça visual confirmada ou dano de combate recente, e nunca durante cooldown de yield anti-stall.
+    /// </summary>
+    public static bool ShouldSuppressMicroMoveDuringTransit(
+        bool isActiveTacticalTransit,
+        bool hasConfirmedVisualThreat,
+        bool hasRecentCombatDamage,
+        bool isYieldCooldownActive)
+    {
+        if (!isActiveTacticalTransit) return false;
+        if (isYieldCooldownActive) return true;
+        return !hasConfirmedVisualThreat && !hasRecentCombatDamage;
+    }
+
     public AdrenalineTriggerType EvaluateLegitimateAdrenalineTrigger(
         CCSPlayerController bot,
         List<CCSPlayerController> allPlayers)
@@ -854,16 +1120,19 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
             return AdrenalineTriggerType.None_SafeTransitGps;
         }
 
+        float nowTime = Server.CurrentTime;
         if (csBot.IsEnemyVisible)
         {
+            _confirmedVisualAtBySlot[bot.Slot] = nowTime;
             return AdrenalineTriggerType.Vision_Spotted;
         }
 
         foreach (var other in allPlayers)
         {
             if (other == null || !other.IsValid || !other.PawnIsAlive || other.Team == bot.Team) continue;
-            if (TacticalCalloutSystem.CanBotPerceiveEnemy(bot, other, CalloutSystem, _mapProfileManager))
+            if (TacticalCalloutSystem.HasConfirmedVisualContact(bot, other, CalloutSystem, _mapProfileManager))
             {
+                _confirmedVisualAtBySlot[bot.Slot] = nowTime;
                 return AdrenalineTriggerType.Vision_Spotted;
             }
         }
@@ -876,6 +1145,17 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
         if (CalloutSystem != null && currentCp != null && CalloutSystem.HasRecentEnemyAudioInSector(currentCp.Name, 4.0f))
         {
             return AdrenalineTriggerType.Audio_HeardCue;
+        }
+
+        var intel = CalloutSystem?.PerceptionService;
+        if (intel != null && currentCp != null)
+        {
+            var freshCues = intel.GetFreshHostileAudioCues(bot.Slot, bot.Team, nowTime);
+            if (freshCues.Any(c => string.Equals(c.HeardSectorId, currentCp.Id, StringComparison.OrdinalIgnoreCase) ||
+                                   string.Equals(c.HeardSectorId, currentCp.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                return AdrenalineTriggerType.Audio_HeardCue;
+            }
         }
 
         foreach (var ally in allPlayers)
@@ -894,7 +1174,6 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
 
         if (currentCp != null)
         {
-            float nowTime = Server.CurrentTime;
             var hzKey = (bot.Slot, currentCp.Name);
 
             if (_hotzoneCooldowns.TryGetValue(hzKey, out float cdExpire) && nowTime < cdExpire)
@@ -936,8 +1215,15 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
         float roundTimeRemaining,
         bool isBombPlanted,
         ConcurrentDictionary<int, TrackedBotNavState> navStates,
-        IBotControllerApi? botApi)
+        IBotControllerApi? botApi,
+        IReadOnlyList<CCSPlayerController>? preFetchedPlayers = null)
     {
+        if (!IsEffectiveEnabled())
+        {
+            _trajectories.Clear();
+            return;
+        }
+
         _tickCounter++;
         int gameTick = Server.TickCount;
 
@@ -950,7 +1236,8 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
 
         if (_tickCounter % 4 == 0)
         {
-            var allPlayers = Utilities.GetPlayers()
+            var playersSource = preFetchedPlayers ?? Utilities.GetPlayers();
+            var allPlayers = playersSource
                 .Where(p => p != null && p.IsValid && (p.Team == CsTeam.CounterTerrorist || p.Team == CsTeam.Terrorist))
                 .OrderBy(p => p.Team)
                 .ThenBy(p => p.Slot)
@@ -991,6 +1278,13 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                 traj.SuggestedGoalOverride = null;
                 continue;
             }
+            // Nunca deixa o bot de utilitária estacionar em Hotzone/StandStill no meio do caminho até o StandSpot
+            if (IsUtilityTaskActive?.Invoke(slot) == true)
+            {
+                traj.IsOverrideActive = false;
+                traj.SuggestedGoalOverride = null;
+                continue;
+            }
             bool isDefusing = false;
             try { isDefusing = pawn.IsDefusing; } catch { }
             if (isDefusing) continue;
@@ -1002,17 +1296,103 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                 continue;
             }
 
+            // Item 2: Proteção anti-stall e exigência de ameaça visual/dano durante trânsito ativo de TacticalNavigation (9)
+            bool enemyVisibleNow = pawn.Bot?.IsEnemyVisible ?? false;
+            bool hasConfirmedVisual = enemyVisibleNow ||
+                (_confirmedVisualAtBySlot.TryGetValue(slot, out float visAt) && (currentTime - visAt) <= 0.6f);
+            bool hasRecentDamage = HasRecentCombatDamage?.Invoke(slot, currentTime) == true;
+            bool isActiveTacticalTransit = navStates.TryGetValue(slot, out var navSt) &&
+                !navSt.IsHoldingSpot && !navSt.HasReachedDestination;
+
+            bool isYieldCooldown = (_transitYieldCooldownUntil.TryGetValue(slot, out float yieldUntil) && currentTime < yieldUntil) ||
+                Arbitrator.IsTransitYieldCooldownActive(slot, currentTime);
+
+            if (isActiveTacticalTransit && !hasConfirmedVisual && !hasRecentDamage)
+            {
+                bool wonBySpacingOrMicro = Arbitrator.TryGetLastAppliedDecision(slot, out var lastApplied) &&
+                    (lastApplied.WinningSource == MovementIntentSource.TradeSpacing ||
+                     lastApplied.WinningSource == MovementIntentSource.MicroMove);
+                if (wonBySpacingOrMicro)
+                {
+                    if (!_transitProgressWindow.TryGetValue(slot, out var win))
+                    {
+                        _transitProgressWindow[slot] = (pawn.AbsOrigin.X, pawn.AbsOrigin.Y, currentTime);
+                    }
+                    else
+                    {
+                        float elapsed = currentTime - win.StartTime;
+                        float moved2D = MathF.Sqrt(
+                            (pawn.AbsOrigin.X - win.X) * (pawn.AbsOrigin.X - win.X) +
+                            (pawn.AbsOrigin.Y - win.Y) * (pawn.AbsOrigin.Y - win.Y));
+                        if (moved2D >= 15.0f)
+                        {
+                            _transitProgressWindow[slot] = (pawn.AbsOrigin.X, pawn.AbsOrigin.Y, currentTime);
+                        }
+                        else if (elapsed >= 0.75f)
+                        {
+                            float cooldownUntil = currentTime + 1.5f;
+                            _transitYieldCooldownUntil[slot] = cooldownUntil;
+                            Arbitrator.NotifyTransitYieldCooldown(slot, cooldownUntil);
+                            _transitProgressWindow.Remove(slot);
+                            isYieldCooldown = true;
+                        }
+                    }
+                }
+                else
+                {
+                    _transitProgressWindow.Remove(slot);
+                }
+            }
+            else
+            {
+                _transitProgressWindow.Remove(slot);
+            }
+
+            if (traj.IntentPriority == MovementIntentSource.MicroMove &&
+                ShouldSuppressMicroMoveDuringTransit(isActiveTacticalTransit, hasConfirmedVisual, hasRecentDamage, isYieldCooldown))
+            {
+                traj.IsOverrideActive = false;
+                traj.SuggestedGoalOverride = null;
+                continue;
+            }
+
+            if (traj.IntentPriority == MovementIntentSource.TradeSpacing &&
+                isYieldCooldown &&
+                !hasConfirmedVisual &&
+                !hasRecentDamage)
+            {
+                traj.IsOverrideActive = false;
+                traj.SuggestedGoalOverride = null;
+                continue;
+            }
+
             var activeStep = traj.GetStepForElapsed(currentTime);
 
             if (activeStep.ActionId == 0 || activeStep.SpeedScale <= 0.1f)
             {
+                if (traj.IntentPriority == MovementIntentSource.TradeSpacing && isActiveTacticalTransit)
+                {
+                    traj.IsOverrideActive = false;
+                    traj.SuggestedGoalOverride = null;
+                    continue;
+                }
+
+                bool isSafeTransitTag = ShouldSuppressStandStillInSafeTransit(traj.ActiveBehaviorTag, enemyVisibleNow);
+                if (isSafeTransitTag)
+                {
+                    _holdStopSuppressedInSafeTransitCount++;
+                    traj.IsOverrideActive = false;
+                    _standStillAccumulatedSeconds[slot] = 0f;
+                    continue;
+                }
+
                 bool isTrObjectiveBot = bot.Team == CsTeam.Terrorist &&
                     (BotLocomotionDriver.HasC4(bot) ||
                      pawn.InBombZone ||
-                     (Plugin?.CurrentPlan?.CurrentPhase == RoundPhase.Executing) ||
+                     (Plugin?.GetIsolatedPlanForTeam(CsTeam.Terrorist)?.CurrentPhase == RoundPhase.Executing) ||
                      (Plugin?.TrPivotController?.HasPivotedThisRound == true));
 
-                if (isTrObjectiveBot && !(pawn.Bot?.IsEnemyVisible ?? false))
+                if (isTrObjectiveBot && !enemyVisibleNow)
                 {
                     traj.IsOverrideActive = false;
                     continue;
@@ -1022,7 +1402,7 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                 float dt = 0.015625f;
                 float accum = _standStillAccumulatedSeconds.GetValueOrDefault(slot, 0f) + dt;
                 _standStillAccumulatedSeconds[slot] = accum;
-                float maxAllowedStandStill = (pawn.Bot?.IsEnemyVisible ?? false)
+                float maxAllowedStandStill = enemyVisibleNow
                     ? Config.StandStillMaxDefensiveSeconds
                     : Config.StandStillMaxAggressiveSeconds;
 
@@ -1033,7 +1413,22 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                     continue;
                 }
 
-                Arbitrator.PublishIntent(new MovementIntent
+                var standClass = ClassifyStandstillState(
+                    isPlantingOrDefusing: isDefusing,
+                    isAirborne: ((pawn.Flags & 1u) == 0u),
+                    enemyVisible: enemyVisibleNow,
+                    isCounterStrafing: traj.ActiveBehaviorTag == "CounterStrafe",
+                    isAuthorizedHold: traj.ActiveBehaviorTag.Contains("Hotzone", StringComparison.OrdinalIgnoreCase),
+                    isUtilityAction: false,
+                    hasActiveUtilityNearby: false,
+                    expectedMovement: !enemyVisibleNow);
+                _standstillClassCounts.AddOrUpdate(standClass.ToString(), 1, (_, c) => c + 1);
+
+                bool holdAuthorized = standClass is StandstillClassification.CombatHold
+                    or StandstillClassification.CounterStrafe
+                    or StandstillClassification.AuthorizedHold
+                    or StandstillClassification.PlantOrDefuse;
+                if (Arbitrator.PublishIntent(new MovementIntent
                 {
                     BotSlot = slot,
                     BotName = bot.PlayerName,
@@ -1044,17 +1439,82 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                     Reason = $"{traj.ActiveBehaviorTag}_StandStill",
                     ExpiresAtTime = traj.OverrideExpiresAt,
                     IsStopping = true,
+                    IsHoldAuthorized = holdAuthorized,
+                    ExpectedMovement = false,
                     WaitDurationSeconds = 0.12f,
                     GoalX = traj.SuggestedGoalOverride?.X,
                     GoalY = traj.SuggestedGoalOverride?.Y,
                     GoalZ = traj.SuggestedGoalOverride?.Z
-                });
+                }))
+                {
+                    _intentsPublishedHoldStop++;
+                }
             }
             else
             {
                 _standStillAccumulatedSeconds[slot] = 0f;
+                var curVel = pawn.AbsVelocity;
+                float curSpd2D = curVel != null ? MathF.Sqrt(curVel.X * curVel.X + curVel.Y * curVel.Y) : 0f;
+                float effSpd2D = curSpd2D;
+                if (!_usercmdDispSample.TryGetValue(slot, out var dSamp))
+                {
+                    _usercmdDispSample[slot] = (pawn.AbsOrigin.X, pawn.AbsOrigin.Y, currentTime, curSpd2D);
+                }
+                else
+                {
+                    float dDt = currentTime - dSamp.Time;
+                    if (dDt >= 0.25f)
+                    {
+                        float ddx = pawn.AbsOrigin.X - dSamp.X;
+                        float ddy = pawn.AbsOrigin.Y - dSamp.Y;
+                        float dispSpd = MathF.Sqrt(ddx * ddx + ddy * ddy) / dDt;
+                        _usercmdDispSample[slot] = (pawn.AbsOrigin.X, pawn.AbsOrigin.Y, currentTime, dispSpd);
+                        effSpd2D = MathF.Min(curSpd2D, dispSpd);
+                    }
+                    else
+                    {
+                        effSpd2D = MathF.Min(curSpd2D, dSamp.DispSpeed);
+                    }
+                }
+                bool isCounterStrafeTag = traj.ActiveBehaviorTag == "CounterStrafe";
+                bool onGroundNow = (pawn.Flags & 1u) != 0u;
+                float? prevStallSince = _usercmdStallSince.TryGetValue(slot, out float ssVal) ? ssVal : null;
+                float prevBackoff = _usercmdStallBackoffUntil.GetValueOrDefault(slot, -1f);
+                if (EvaluateMicroMoveWallStall(
+                        isCounterStrafeTag,
+                        onGroundNow,
+                        effSpd2D,
+                        currentTime,
+                        prevStallSince,
+                        prevBackoff,
+                        out float? nextStallSince,
+                        out float nextBackoff))
+                {
+                    if (nextStallSince.HasValue) _usercmdStallSince[slot] = nextStallSince.Value;
+                    else _usercmdStallSince.Remove(slot);
+                    _usercmdStallBackoffUntil[slot] = nextBackoff;
+                    traj.IsOverrideActive = false;
+                    traj.SuggestedGoalOverride = null;
+                    continue;
+                }
+                if (nextStallSince.HasValue) _usercmdStallSince[slot] = nextStallSince.Value;
+                else _usercmdStallSince.Remove(slot);
+                _usercmdStallBackoffUntil[slot] = nextBackoff;
+
                 float botYaw = pawn.EyeAngles?.Y ?? 0.0f;
-                var (forwardMove, sideMove) = activeStep.ToBotRelativeMoves(botYaw);
+                float forwardMove;
+                float sideMove;
+                if (string.Equals(traj.ActiveBehaviorTag, "CounterStrafe", StringComparison.Ordinal))
+                {
+                    float cvx = pawn.AbsVelocity?.X ?? 0f;
+                    float cvy = pawn.AbsVelocity?.Y ?? 0f;
+                    (forwardMove, sideMove) = BotLocomotionDriver.ComputeCounterStrafeUsercmdMoves(
+                        cvx, cvy, botYaw, curSpd2D, 0f);
+                }
+                else
+                {
+                    (forwardMove, sideMove) = activeStep.ToBotRelativeMoves(botYaw);
+                }
 
                 bool isEnemyVisible = pawn.Bot?.IsEnemyVisible ?? false;
                 bool isCombatTrigger = traj.ActiveBehaviorTag.Contains("Vision_Spotted", StringComparison.OrdinalIgnoreCase)
@@ -1063,13 +1523,17 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                 float? targetDeltaZ = traj.SuggestedGoalOverride != null
                     ? (traj.SuggestedGoalOverride.Z - pawn.AbsOrigin.Z)
                     : (float?)null;
+                if ((activeStep.Buttons & BotLocomotionDriver.IN_JUMP) != 0UL)
+                {
+                    _jumpsRequestedByMlmove++;
+                }
                 ulong safeButtons = StripForbiddenMicroMoveJump(
                     activeStep.Buttons,
                     isEnemyVisible,
                     isCombatTrigger,
                     targetDeltaZ);
 
-                Arbitrator.PublishIntent(new MovementIntent
+                if (Arbitrator.PublishIntent(new MovementIntent
                 {
                     BotSlot = slot,
                     BotName = bot.PlayerName,
@@ -1087,7 +1551,16 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                     GoalX = traj.SuggestedGoalOverride?.X,
                     GoalY = traj.SuggestedGoalOverride?.Y,
                     GoalZ = traj.SuggestedGoalOverride?.Z
-                });
+                }))
+                {
+                    _intentsPublished++;
+                    var vel = pawn.AbsVelocity;
+                    if (vel != null)
+                    {
+                        _appliedSpeedSum += MathF.Sqrt(vel.X * vel.X + vel.Y * vel.Y);
+                        _appliedSpeedSamples++;
+                    }
+                }
             }
         }
     }
@@ -1228,7 +1701,12 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
             }
         }
 
-        bool onnxRan = _isNeuralModelLoaded && RunOnnxBatchInference(ctFogTensor, trFogTensor);
+        bool onnxRan = _isNeuralModelLoaded && RunOnnxBatchInference(ctFogTensor, trFogTensor, currentTick: SafeServerTickOrNeg1());
+        if (onnxRan)
+        {
+            if (_firstInferenceTime < 0f) _firstInferenceTime = currentTime;
+            _lastInferenceTime = currentTime;
+        }
 
         Span<float> logits = stackalloc float[ActionSpaceSize];
         for (int playerRowIdx = 0; playerRowIdx < orderedPlayers.Count && playerRowIdx < MaxPlayers; playerRowIdx++)
@@ -1249,6 +1727,11 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                 traj.IsOverrideActive = false;
                 continue;
             }
+            if (IsUtilityTaskBrakingOrThrowing?.Invoke(bot.Slot) == true)
+            {
+                traj.IsOverrideActive = false;
+                continue;
+            }
 
             if (traj.IsOverrideActive &&
                 traj.ActiveBehaviorTag == "CounterStrafe" &&
@@ -1260,6 +1743,7 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
 
             var trigger = EvaluateLegitimateAdrenalineTrigger(bot, orderedPlayers);
             traj.LastTrigger = trigger;
+            _triggerCounts.AddOrUpdate(trigger.ToString(), 1, (_, cur) => cur + 1);
 
             if (trigger == AdrenalineTriggerType.None_SafeTransitGps)
             {
@@ -1314,7 +1798,7 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                     if (enemy == null || !enemy.IsValid || !enemy.PawnIsAlive || enemy.Team == bot.Team) continue;
                     var eOrigin = enemy.PlayerPawn.Value?.AbsOrigin;
                     if (eOrigin == null) continue;
-                    if (!TacticalCalloutSystem.CanBotPerceiveEnemy(bot, enemy, CalloutSystem, _mapProfileManager)) continue;
+                    if (!TacticalCalloutSystem.HasConfirmedVisualContact(bot, enemy, CalloutSystem, _mapProfileManager)) continue;
 
                     float edx = eOrigin.X - curX;
                     float edy = eOrigin.Y - curY;
@@ -1353,7 +1837,7 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                     traj.GeneratedAtTime = currentTime;
                     traj.IsOverrideActive = true;
                     traj.ActiveBehaviorTag = "CounterStrafe";
-                    traj.IntentPriority = MovementIntentSource.CounterStrafe;
+                    traj.IntentPriority = MovementIntentSource.MicroMove;
                     traj.OverrideExpiresAt = currentTime + Config.CounterStrafeDurationSeconds;
 
                     LogDebugWithCooldown(
@@ -1587,7 +2071,7 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
                 bool isTrObjective = bot.Team == CsTeam.Terrorist &&
                     (BotLocomotionDriver.HasC4(bot) ||
                      pawn.InBombZone ||
-                     (Plugin?.CurrentPlan?.CurrentPhase == RoundPhase.Executing) ||
+                     (Plugin?.GetIsolatedPlanForTeam(CsTeam.Terrorist)?.CurrentPhase == RoundPhase.Executing) ||
                      (Plugin?.TrPivotController?.HasPivotedThisRound == true) ||
                      (isStationary && !csBot.IsEnemyVisible));
 
@@ -1679,5 +2163,176 @@ public class MicroMoveEngine : IMicroMovePredictor, IDisposable
             weaponDesignerName.Contains("ump45", StringComparison.OrdinalIgnoreCase) ||
             weaponDesignerName.Contains("p90", StringComparison.OrdinalIgnoreCase)) return 0.6f;
         return 0.4f;
+    }
+
+    public static bool ShouldSuppressStandStillInSafeTransit(string? activeBehaviorTag, bool enemyVisible)
+    {
+        if (enemyVisible) return false;
+        if (string.IsNullOrEmpty(activeBehaviorTag)) return false;
+        return activeBehaviorTag.Contains("None_SafeTransitGps", StringComparison.OrdinalIgnoreCase)
+            || activeBehaviorTag.Contains("NavMesh_GPS", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public string ExportAuditJson(string outputDir, MovementArbitrator? arbitrator, string tag = "auto")
+    {
+        Directory.CreateDirectory(outputDir);
+        string safeTag = string.IsNullOrWhiteSpace(tag) ? "auto" : tag.ToLowerInvariant().Trim();
+        string path = Path.Combine(outputDir, $"mlmove_audit_{safeTag}_{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
+
+        float p50 = 0f, p95 = 0f, maxLat = 0f;
+        if (_latencySamplesMs.Count > 0)
+        {
+            var sorted = _latencySamplesMs.OrderBy(x => x).ToArray();
+            p50 = sorted[sorted.Length / 2];
+            p95 = sorted[Math.Min(sorted.Length - 1, (int)(sorted.Length * 0.95))];
+            maxLat = sorted[^1];
+        }
+
+        double spanSec = (_firstInferenceTime >= 0f && _lastInferenceTime > _firstInferenceTime)
+            ? (_lastInferenceTime - _firstInferenceTime)
+            : 0.0;
+        double observedHz = (spanSec > 0.5 && TotalOnnxInferences > 0) ? (TotalOnnxInferences / spanSec) : 0.0;
+
+        var arbSnap = arbitrator?.GetAuditSnapshot();
+        long arbPubMm = arbSnap != null && arbSnap.PublishedBySource.TryGetValue("MicroMove", out long pm) ? pm : 0L;
+        long arbDirectWinMm = arbSnap != null && arbSnap.DirectWinsBySource.TryGetValue("MicroMove", out long dw) ? dw : 0L;
+        long arbHystMm = arbSnap != null && arbSnap.HysteresisReappliedBySource.TryGetValue("MicroMove", out long hr) ? hr : 0L;
+        long arbSkipMm = arbSnap != null && arbSnap.SameTickSkippedBySource.TryGetValue("MicroMove", out long sk) ? sk : 0L;
+        long arbAppMm = arbSnap != null && arbSnap.AppliedBySource.TryGetValue("MicroMove", out long ap) ? ap : 0L;
+        long arbSupMm = arbSnap != null
+            ? arbSnap.SuppressedPairs.Where(kv => kv.Key.StartsWith("MicroMove_suppressed_by_", StringComparison.Ordinal)).Sum(kv => kv.Value)
+            : 0L;
+
+        var payload = new
+        {
+            schema = "csbot.mlmove_audit.v2",
+            generated_at_utc = DateTime.UtcNow.ToString("O"),
+            data_nature = "REAL",
+            tag = safeTag,
+            enabled_by_config = IsEnabledByConfig,
+            enabled_effectively = IsEffectiveEnabled(),
+            disable_flag_exists = File.Exists(DisableFlagPath),
+            model_path = _loadedOnnxPath,
+            model_exists = !string.IsNullOrEmpty(_loadedOnnxPath) && File.Exists(_loadedOnnxPath),
+            model_sha256 = _loadedModelSha256,
+            native_onnxruntime_loaded = _nativeOnnxLoaded,
+            session_created = _sessionCreated,
+            is_neural_model_loaded = _isNeuralModelLoaded,
+            backend_name = BackendName,
+            input_tensor_shape = new[] { 2, MaxPlayers, FeatureDim },
+            input_total_elements = _inputTotalElements,
+            input_nonzero_elements = _inputNonZeroElements,
+            input_nonzero_ratio = _inputTotalElements > 0 ? Math.Round((double)_inputNonZeroElements / _inputTotalElements, 4) : 0.0,
+            input_nan_or_inf_count = _inputNanInfCount,
+            total_onnx_inferences = TotalOnnxInferences,
+            observed_inference_hz = Math.Round(observedHz, 2),
+            latency_ms = new { p50 = Math.Round(p50, 3), p95 = Math.Round(p95, 3), max = Math.Round(maxLat, 3) },
+            output_nan_or_inf_count = _outputNanInfCount,
+            valid_outputs_count = _validOutputsCount,
+            triggers_count = _triggerCounts.ToDictionary(k => k.Key, k => k.Value),
+            intents_published_by_mlmove = _intentsPublished + _intentsPublishedHoldStop,
+            intents_published_usercmd_vector = _intentsPublished,
+            intents_published_holdstop_standstill = _intentsPublishedHoldStop,
+            holdstop_suppressed_in_safe_transit = _holdStopSuppressedInSafeTransitCount,
+            standstill_classifications = _standstillClassCounts.ToDictionary(k => k.Key, k => k.Value),
+            jumps_requested_by_mlmove = _jumpsRequestedByMlmove,
+            physical_avg_speed2d_when_publishing = _appliedSpeedSamples > 0 ? Math.Round(_appliedSpeedSum / _appliedSpeedSamples, 2) : 0.0,
+            micromove_reconciliation = new
+            {
+                published = arbPubMm,
+                direct_wins = arbDirectWinMm,
+                suppressed = arbSupMm,
+                hysteresis_reapplied = arbHystMm,
+                same_tick_skipped = arbSkipMm,
+                applied = arbAppMm,
+                residual_published_minus_wins_plus_suppressed = arbPubMm - (arbDirectWinMm + arbSupMm),
+                residual_applied_minus_wins_plus_hyst_minus_skip = arbAppMm - (arbDirectWinMm + arbHystMm - arbSkipMm)
+            },
+            arbitrator_summary = arbSnap
+        };
+
+        File.WriteAllText(path, JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented));
+        return path;
+    }
+
+    public string ExportLatencyAuditJson(string outputDir, string? suffix = null, string? buildDllSha256 = null, string? benchMode = null)
+    {
+        Directory.CreateDirectory(outputDir);
+        string sfx = string.IsNullOrWhiteSpace(suffix) ? string.Empty : $"_{suffix.Trim().ToLowerInvariant()}";
+        string path = Path.Combine(outputDir, $"mlmove_latency_audit{sfx}.json");
+
+        double p50 = 0, p95 = 0, p99 = 0, maxLat = 0, meanLat = 0;
+        int n = _latencyRingCount;
+        if (n > 0)
+        {
+            var sorted = new double[n];
+            Array.Copy(_latencyRingMs, sorted, n);
+            Array.Sort(sorted);
+            p50 = sorted[Math.Min(n - 1, n / 2)];
+            p95 = sorted[Math.Min(n - 1, (int)(n * 0.95))];
+            p99 = sorted[Math.Min(n - 1, (int)(n * 0.99))];
+            maxLat = sorted[^1];
+            double sum = 0;
+            for (int i = 0; i < n; i++) sum += sorted[i];
+            meanLat = sum / n;
+        }
+
+        double spanSec = (_firstInferenceTime >= 0f && _lastInferenceTime > _firstInferenceTime)
+            ? (_lastInferenceTime - _firstInferenceTime)
+            : 0.0;
+        double observedHz = (spanSec > 0.5 && TotalOnnxInferences > 0) ? (TotalOnnxInferences / spanSec) : 0.0;
+
+        var payload = new
+        {
+            schema = "csbot.mlmove_latency_audit.v1",
+            generated_at_utc = DateTime.UtcNow.ToString("O"),
+            data_nature = "REAL",
+            bench_mode = benchMode ?? "standard",
+            build_dll_sha256 = buildDllSha256 ?? string.Empty,
+            enabled_effectively = IsEffectiveEnabled(),
+            is_neural_model_loaded = _isNeuralModelLoaded,
+            model_sha256 = _loadedModelSha256,
+            execution_mode = "SYNCHRONOUS_MAIN_THREAD",
+            execution_provider = "CPUExecutionProvider",
+            intra_op_num_threads = 1,
+            inter_op_num_threads = 1,
+            allow_spinning = false,
+            warmup_latency_ms = Math.Round(_warmupLatencyMs, 3),
+            total_onnx_inferences = TotalOnnxInferences,
+            valid_outputs_count = _validOutputsCount,
+            input_nan_or_inf_count = _inputNanInfCount,
+            output_nan_or_inf_count = _outputNanInfCount,
+            observed_inference_hz = Math.Round(observedHz, 2),
+            inferences_per_tick_max = _maxInferencesPerTick,
+            latency_ms = new
+            {
+                samples = n,
+                mean = Math.Round(meanLat, 3),
+                p50 = Math.Round(p50, 3),
+                p95 = Math.Round(p95, 3),
+                p99 = Math.Round(p99, 3),
+                max = Math.Round(maxLat, 3)
+            },
+            histogram = new
+            {
+                le_2ms = _histLe2ms,
+                ms_2_to_5 = _hist2to5ms,
+                ms_5_to_10 = _hist5to10ms,
+                ms_10_to_20 = _hist10to20ms,
+                ms_20_to_40 = _hist20to40ms,
+                gt_40ms = _histGt40ms
+            },
+            gc_during_inference = new
+            {
+                gen0 = _gc0DuringInference,
+                gen1 = _gc1DuringInference,
+                gen2 = _gc2DuringInference
+            },
+            spikes_over_10ms_total = _spikesOver10msCount,
+            recent_spikes_over_10ms = _recentSpikesOver10ms
+        };
+
+        File.WriteAllText(path, JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented));
+        return path;
     }
 }

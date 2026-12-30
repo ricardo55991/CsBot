@@ -1,6 +1,6 @@
 import numpy as np
 
-d = np.load(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage\100-thieves-vs-magic-m2-mirage_16hz.npz")
+d = np.load(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage\100-thieves-vs-magic-m2-mirage_16hz.npz")
 X = d["X"]
 r_time_norm = X[:, 0, 17]
 

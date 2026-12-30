@@ -1,0 +1,22 @@
+{
+  "schema": "csbot.melhorias_pro.test_result.v1",
+  "phase": "phase1",
+  "generated_at_utc": "2026-12-17T22:13:42.177958+00:00",
+  "data_nature": "REAL",
+  "filter": "FullyQualifiedName~PerceptionAndAimFairnessTests|FullyQualifiedName~GameplayBehaviorFixesTests|FullyQualifiedName~TeamPlanStoreAndEventsTests|FullyQualifiedName~PositioningV4HumanDebugAndNamingTests",
+  "passed": true,
+  "deployed_hashes": {
+    "CsBotManager.dll": "76383f99349479d3f40cfe99a989ad10ec1b4e3c8af113a56d1470cd6a22a607",
+    "CsBotManager.pdb": "d30576516a1123951435c3dd329151e13900934e0b650cb99ac8a2c69e0cd06c"
+  },
+  "summary_tail": [
+    "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RunIsolation2B912Tests.cs(41,9): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+    "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RunIsolation2B912Tests.cs(48,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+    "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RuntimeRoundIdentity2B103Tests.cs(552,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+    "  CsBotManager.Tests -> C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll",
+    "Execu\u00e7\u00e3o de teste para C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll (.NETCoreApp,Version=v10.0)",
+    "1 arquivos de teste no total corresponderam ao padr\u00e3o especificado.",
+    "",
+    "Aprovado!  \u2013 Com falha:     0, Aprovado:    26, Ignorado:     0, Total:    26, Dura\u00e7\u00e3o: 481 ms - CsBotManager.Tests.dll (net10.0)"
+  ]
+}

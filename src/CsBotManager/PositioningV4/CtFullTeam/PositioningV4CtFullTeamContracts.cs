@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using CsBotManager.Serialization;
 
 namespace CsBotManager.PositioningV4.CtFullTeam;
 
@@ -250,7 +251,8 @@ public sealed record PositioningV4CtFullTeamPlan(
     string CtDistributionHash,
     string CtRoleAssignmentHash,
     string WatchIntentHash,
-    bool IsShadowOnly);
+    bool IsShadowOnly,
+    IReadOnlyList<string>? ComplementaryPairLogs = null);
 
 public sealed record CtRotationDecision(
     bool Allowed,
@@ -289,10 +291,19 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
 {
     public const int MaxTraceQueueCapacity = 4096;
     private readonly string _logDir;
-    private readonly BlockingCollection<string> _traceQueue = new(MaxTraceQueueCapacity);
+    private readonly BlockingCollection<(string? Line, TaskCompletionSource<bool>? Barrier)> _traceQueue = new(MaxTraceQueueCapacity);
+    private readonly BlockingCollection<(string? Line, TaskCompletionSource<bool>? Barrier)> _eventsQueue = new(1024);
     private readonly Task _traceWriterTask;
+    private readonly Task _eventsWriterTask;
     private int _disposed;
+    private int _traceOverflowCount;
+    private int _traceWriteErrors;
+    private int _traceRecordsWritten;
+    private int _eventsWritten;
 
+    public string SessionId { get; }
+    public string TraceFilePath { get; }
+    public string EventsFilePath { get; }
     public string RunId { get; set; } = $"ct_r1_{DateTime.UtcNow:yyyyMMddTHHmmssZ}";
     public int PlansCommitted { get; set; }
     public int ShadowPlansLogged { get; set; }
@@ -301,15 +312,19 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
     public int DegradedCompletions { get; set; }
     public int PlansCancelled { get; set; }
     public int CollectiveCancellations { get; set; }
+    public Dictionary<string, int> CancellationsByReason { get; } = new(StringComparer.Ordinal);
+    public int ConcurrentAuthorityTicks { get; set; }
     public int HandoffsV4ToV3Approved { get; set; }
     public int Full5Of5Handoffs { get; set; }
     public int DegradedSurvivorHandoffs { get; set; }
     public int MemberLosses { get; set; }
     public int TransientInvalidRecoveries { get; set; }
     public int CleanupFailures { get; set; }
-    public int TraceOverflowCount { get; private set; }
-    public int TraceWriteErrors { get; private set; }
-    public int TraceRecordsWritten { get; private set; }
+    public int SuppressedWeaponWritesCount { get; set; }
+    public int TraceOverflowCount => Volatile.Read(ref _traceOverflowCount);
+    public int TraceWriteErrors => Volatile.Read(ref _traceWriteErrors);
+    public int TraceRecordsWritten => Volatile.Read(ref _traceRecordsWritten);
+    public int EventsWritten => Volatile.Read(ref _eventsWritten);
     public int RotationShadowOrExecuted { get; set; }
     public int RetakeDefuseShadowEvents { get; set; }
     public int KnifeAtRiskViolations { get; set; }
@@ -355,35 +370,65 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
     public int ShadowOnlyIntentExecutionViolations { get; set; }
     public Dictionary<string, int> IntentsCommitted { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    public PositioningV4CtTelemetryLogger(string logDir)
+    public PositioningV4CtTelemetryLogger(string logDir, string? sessionId = null)
     {
         _logDir = logDir;
-        _traceWriterTask = Task.Run(DrainTraceLoop);
+        SessionId = PositioningV4TelemetryLogger.SanitizeOrCreateSessionId(sessionId);
+        TraceFilePath = Path.Combine(_logDir, $"positioning_v4_ct_tick_trace_{SessionId}.jsonl");
+        EventsFilePath = Path.Combine(_logDir, $"positioning_v4_ct_full_team_events_{SessionId}.jsonl");
+        _traceWriterTask = Task.Run(() => DrainJsonlLoop(_traceQueue, TraceFilePath, isTrace: true));
+        _eventsWriterTask = Task.Run(() => DrainJsonlLoop(_eventsQueue, EventsFilePath, isTrace: false));
     }
 
-    private void DrainTraceLoop()
+    private void DrainJsonlLoop(
+        BlockingCollection<(string? Line, TaskCompletionSource<bool>? Barrier)> queue,
+        string path,
+        bool isTrace)
     {
+        StreamWriter? sw = null;
         try
         {
             Directory.CreateDirectory(_logDir);
-            string tracePath = Path.Combine(_logDir, "positioning_v4_ct_tick_trace.jsonl");
-            using var sw = new StreamWriter(tracePath, append: true, Encoding.UTF8) { AutoFlush = false };
+            sw = new StreamWriter(path, append: false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)) { AutoFlush = false };
             int batch = 0;
-            foreach (string line in _traceQueue.GetConsumingEnumerable())
+            foreach (var item in queue.GetConsumingEnumerable())
             {
-                sw.WriteLine(line);
-                TraceRecordsWritten++;
-                if (++batch >= 64)
+                if (item.Line != null)
+                {
+                    sw.WriteLine(item.Line);
+                    if (isTrace) Interlocked.Increment(ref _traceRecordsWritten);
+                    else Interlocked.Increment(ref _eventsWritten);
+                    if (++batch >= 64)
+                    {
+                        sw.Flush();
+                        batch = 0;
+                    }
+                }
+                if (item.Barrier != null)
                 {
                     sw.Flush();
                     batch = 0;
+                    item.Barrier.TrySetResult(true);
                 }
             }
             sw.Flush();
         }
         catch
         {
-            TraceWriteErrors++;
+            Interlocked.Increment(ref _traceWriteErrors);
+        }
+        finally
+        {
+            try { sw?.Flush(); } catch { }
+            try { sw?.Dispose(); } catch { }
+            try
+            {
+                while (queue.TryTake(out var rem))
+                {
+                    rem.Barrier?.TrySetResult(false);
+                }
+            }
+            catch { }
         }
     }
 
@@ -391,16 +436,62 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
     {
         if (Volatile.Read(ref _disposed) != 0)
         {
-            TraceOverflowCount++;
+            Interlocked.Increment(ref _traceOverflowCount);
             return false;
         }
-        string line = JsonSerializer.Serialize(traceRecord);
-        if (!_traceQueue.TryAdd(line))
+        try
         {
-            TraceOverflowCount++;
+            string line = JsonSerializer.Serialize(traceRecord);
+            if (!_traceQueue.TryAdd((line, null)))
+            {
+                Interlocked.Increment(ref _traceOverflowCount);
+                return false;
+            }
+            return true;
+        }
+        catch
+        {
+            Interlocked.Increment(ref _traceWriteErrors);
             return false;
         }
-        return true;
+    }
+
+    public void FlushTraceQueue(TimeSpan timeout)
+    {
+        FlushQueue(_traceQueue, _traceWriterTask, timeout);
+        FlushQueue(_eventsQueue, _eventsWriterTask, timeout);
+    }
+
+    private void FlushQueue(
+        BlockingCollection<(string? Line, TaskCompletionSource<bool>? Barrier)> queue,
+        Task writerTask,
+        TimeSpan timeout)
+    {
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            try { writerTask.Wait(timeout); } catch { }
+            return;
+        }
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        try
+        {
+            int addWaitMs = (int)Math.Clamp(timeout.TotalMilliseconds, 1.0, 500.0);
+            if (queue.TryAdd((null, tcs), addWaitMs))
+            {
+                tcs.Task.Wait(timeout);
+            }
+            else if (Volatile.Read(ref _disposed) != 0)
+            {
+                writerTask.Wait(timeout);
+            }
+        }
+        catch
+        {
+            if (Volatile.Read(ref _disposed) != 0)
+            {
+                try { writerTask.Wait(timeout); } catch { }
+            }
+        }
     }
 
     public void RecordEvent(string eventType, int roundId, int tick, object details)
@@ -409,6 +500,7 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
         {
             ts_utc = DateTime.UtcNow.ToString("O"),
             run_id = RunId,
+            session_id = SessionId,
             side = "CT",
             event_type = eventType,
             round_id = roundId,
@@ -416,21 +508,28 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
             aim_quality_status = "AIM_QUALITY_NOT_INSTRUMENTED",
             details,
         };
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            Interlocked.Increment(ref _traceOverflowCount);
+            return;
+        }
         try
         {
-            Directory.CreateDirectory(_logDir);
-            File.AppendAllText(
-                Path.Combine(_logDir, "positioning_v4_ct_full_team_events.jsonl"),
-                JsonSerializer.Serialize(ev) + "\n");
+            string line = JsonSerializer.Serialize(ev);
+            if (!_eventsQueue.TryAdd((line, null)))
+            {
+                Interlocked.Increment(ref _traceOverflowCount);
+            }
         }
         catch
         {
-            TraceWriteErrors++;
+            Interlocked.Increment(ref _traceWriteErrors);
         }
     }
 
     public void PersistSummary(int activeLeasesRemaining, int activeReservationsRemaining, int activeWeaponOwnersRemaining, int activeSafeTimeOwnersRemaining)
     {
+        FlushTraceQueue(TimeSpan.FromSeconds(2));
         try
         {
             Directory.CreateDirectory(_logDir);
@@ -439,6 +538,9 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
                 schema_version = "ct_full_team_summary_v2",
                 generated_at_utc = DateTime.UtcNow.ToString("O"),
                 run_id = RunId,
+                session_id = SessionId,
+                trace_file = Path.GetFileName(TraceFilePath),
+                events_file = Path.GetFileName(EventsFilePath),
                 aim_quality_status = "AIM_QUALITY_NOT_INSTRUMENTED",
                 initial_5_of_5_commits = PlansCommitted,
                 plans_committed = PlansCommitted,
@@ -448,6 +550,8 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
                 degraded_completions = DegradedCompletions,
                 plans_cancelled = PlansCancelled,
                 collective_cancellations = CollectiveCancellations,
+                cancellations_by_reason = CancellationsByReason,
+                concurrent_authority_ticks = ConcurrentAuthorityTicks,
                 handoffs_v4_to_v3_approved = HandoffsV4ToV3Approved,
                 full_5_of_5_handoffs = Full5Of5Handoffs,
                 degraded_survivor_handoffs = DegradedSurvivorHandoffs,
@@ -501,24 +605,28 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
                 active_reservations_remaining = activeReservationsRemaining,
                 active_weapon_owners_remaining = activeWeaponOwnersRemaining,
                 active_safetime_owners_remaining = activeSafeTimeOwnersRemaining,
+                suppressed_weapon_writes_count = SuppressedWeaponWritesCount,
             };
             File.WriteAllText(
                 Path.Combine(_logDir, "positioning_v4_ct_full_team_summary.json"),
-                JsonSerializer.Serialize(summary, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+                JsonSerializer.Serialize(summary, CsBotJsonOptions.Indented) + "\n");
         }
         catch
         {
-            TraceWriteErrors++;
+            Interlocked.Increment(ref _traceWriteErrors);
         }
     }
 
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) == 0)
-        {
-            _traceQueue.CompleteAdding();
-            try { _traceWriterTask.Wait(TimeSpan.FromSeconds(3)); } catch { }
-            _traceQueue.Dispose();
-        }
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        try { _traceQueue.CompleteAdding(); } catch { }
+        try { _eventsQueue.CompleteAdding(); } catch { }
+        bool tDone = false;
+        bool eDone = false;
+        try { tDone = _traceWriterTask.Wait(TimeSpan.FromSeconds(3)); } catch { }
+        try { eDone = _eventsWriterTask.Wait(TimeSpan.FromSeconds(3)); } catch { }
+        if (tDone) { try { _traceQueue.Dispose(); } catch { } }
+        if (eDone) { try { _eventsQueue.Dispose(); } catch { } }
     }
 }

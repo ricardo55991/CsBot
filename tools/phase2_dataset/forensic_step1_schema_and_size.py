@@ -101,7 +101,7 @@ def audit_parquet_dataset(ds_name: str, shards_dir: Path):
         "dataset_storage_role": "ANNOTATION_INDEX_AND_SUPERVISED_TARGETS",
         "external_temporal_tensor_storage": {
             "source_tensor_format": "NUMPY_NPZ_ARCHIVE",
-            "source_tensor_path": "F:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\",
+            "source_tensor_path": "H:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\",
             "total_npz_files": 444,
             "total_npz_compressed_bytes": 858993459, # ~0.80 GB
             "uncompressed_tensor_bytes_estimate": 4294967296, # ~4.0 GB
@@ -159,7 +159,7 @@ def main():
         "explanation": (
             "Os arquivos Parquet em datasets/mirage_v2/ operam como tabelas de metadados, índices supervisionados "
             "e rótulos táticos (Annotation & Index Layer). Os tensores brutos densos com a locomoção contínua de "
-            "todos os jogadores ao longo do tempo residem nos 444 arquivos NPZ em F:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\ "
+            "todos os jogadores ao longo do tempo residem nos 444 arquivos NPZ em H:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\ "
             "(0,80 GB comprimidos, shape [num_frames, 10, 18] a 16Hz). "
             "O DataLoader de produção reconstrói a janela temporal [sequence_length, feature_dim] em tempo de lote "
             "usando ponteiros exatos (demo_id, round_index, slot, tick), garantindo acesso ultra-rápido sem duplicar "
@@ -199,7 +199,7 @@ Os arquivos Parquet materializados em `datasets/mirage_v2/` **não são matrizes
 1. **Onde estão os dados temporais densos?**
    Estão armazenados nos **444 arquivos `.npz`** consolidados em:
    ```text
-   F:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\
+   H:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\
    ```
    - **Tamanho Físico Total:** **0,80 GB** (compactado zip/blosc) / **$\\approx 4,2$ GB** (matriz descompactada em memória).
    - **Formato dos Tensores:** Cada demo possui o array `X` com shape `[num_frames, 10, 18]` em `float32` gravado a 16Hz contínuos.

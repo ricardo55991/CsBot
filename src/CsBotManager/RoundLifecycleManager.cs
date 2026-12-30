@@ -401,6 +401,18 @@ public sealed class RoundLifecycleManager
         }
     }
 
+    public static bool ShouldSwapSidesBeforeOfficialRound(int officialRoundNumber, int roundsPerHalf, int overtimeRoundsPerHalf)
+    {
+        if (roundsPerHalf <= 0) return false;
+        if (officialRoundNumber == roundsPerHalf + 1) return true;
+        if (overtimeRoundsPerHalf > 0 && officialRoundNumber > (2 * roundsPerHalf) + 1)
+        {
+            int sealedPrev = officialRoundNumber - 1;
+            return ((sealedPrev - 2 * roundsPerHalf) % overtimeRoundsPerHalf) == 0;
+        }
+        return false;
+    }
+
     public bool TryTransitionToActivePhase(int gameTick)
     {
         lock (_lock)

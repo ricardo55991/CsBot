@@ -1,0 +1,37 @@
+{
+  "dll_sha256_before": "087e3e5184e56d64f8dbed87699324da9366757c83db78611068ba196cbe73dc",
+  "dll_bytes": 5922304,
+  "runs": [
+    {
+      "mode": "PREHOMOLOGATION_RESIDUAL_SUITE",
+      "attempt": 1,
+      "report": "prehomologation_residual_suite_report.json",
+      "passed": 6,
+      "total": 6,
+      "elapsed_s": 54.9,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "failed": []
+    },
+    {
+      "mode": "BLOCK4_UTILITY_SUITE",
+      "attempt": 1,
+      "report": "block4_utility_suite_report.json",
+      "passed": 7,
+      "total": 8,
+      "elapsed_s": 68.9,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "failed": [
+        {
+          "id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "summary": "MOL_REJ:CONTEXTUAL_THROW_WALL_OBSTRUCTION"
+        }
+      ]
+    }
+  ],
+  "dll_sha256_after": "087e3e5184e56d64f8dbed87699324da9366757c83db78611068ba196cbe73dc",
+  "deploy_parity_after": true,
+  "protected_intact_after": "20/20",
+  "running_dedicated_after": 0
+}

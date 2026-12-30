@@ -1,0 +1,594 @@
+{
+  "schema": "csbot.melhorias_pro_2.deliverable_evidence.v1",
+  "review_seal": "AGENT_REVIEWED",
+  "capture_seal": "SCRIPT_CAPTURED",
+  "human_approval_verified": false,
+  "verdict": "MELHORIASPRO2_PARTIALLY_PROVEN",
+  "dll_sha256_baseline": "1c9b955d1511e026fb86a4038207983e36e38664607ad50ce784095bc880fe13",
+  "dll_sha256_final": "1aea19a3921bca5de9503c6ada253965ec253d774b529d620f02203eb244277e",
+  "official_rounds_completed": 11,
+  "admin_warmup_ends_excluded": 2,
+  "partial_score": {
+    "ct": 4,
+    "tr": 7
+  },
+  "gates": {
+    "gate_1_integrity": true,
+    "gate_2_mechanics": false,
+    "gate_3_tactics": true,
+    "gate_4_integration": true,
+    "gate_5_comparison": false,
+    "zero_compile_errors": true,
+    "zero_new_unit_regressions": true,
+    "functional_gaps_24_of_24": true,
+    "protected_binaries_intact": true,
+    "dll_parity_workspace_server": true,
+    "zero_stuck_replays": true,
+    "zero_physical_inconsistencies": true,
+    "zero_concurrent_v4_authority_ticks": true,
+    "zero_hidden_coord_leaks": true,
+    "zero_allies_blinded_ge_075s": false,
+    "mlmove_operational_no_nan": true
+  },
+  "metrics_summary": {
+    "global_tests": {
+      "passed": 2158,
+      "failed": 10,
+      "total": 2168
+    },
+    "functional_gaps": {
+      "passed": 24,
+      "total": 24
+    },
+    "mp2_scenarios": {
+      "passed": 10,
+      "total": 13
+    },
+    "v4_ct": {
+      "plans_committed": 12,
+      "plans_completed": 1,
+      "plans_cancelled": 11,
+      "concurrent_authority_ticks": 0,
+      "active_leases_remaining": 0
+    },
+    "v4_tr": {
+      "plans_committed": 12,
+      "plans_completed": 5,
+      "plans_cancelled": 7,
+      "concurrent_authority_ticks": 0,
+      "active_leases_remaining": 0
+    },
+    "v4_tracks": {
+      "count": 77,
+      "movement_observed": 77,
+      "arrivals": 57,
+      "facing_sector": 56,
+      "held": 52
+    },
+    "mlmove": {
+      "inferences": 13955,
+      "valid_outputs": 13955,
+      "input_nan_inf": 0,
+      "output_nan_inf": 0,
+      "intents_published": 72714
+    },
+    "utilities": {
+      "tasks_planned": 83,
+      "tasks_accepted": 72,
+      "throws_started": 21,
+      "throws_confirmed": 18,
+      "detonations_confirmed": 15,
+      "unattributed_detonations": 2,
+      "tactical_effects_verified": 11,
+      "allies_blinded": 5,
+      "max_ally_blind_s": 1.6,
+      "throws_by_kind_side": {
+        "CT:smoke": 5,
+        "TR:flashbang": 3,
+        "TR:smoke": 8,
+        "TR:molotov": 2
+      },
+      "continuity_classifications": {
+        "MOVEMENT_OBSERVED": 13,
+        "AUTHORITY_CONFLICT": 1,
+        "GEOMETRY_BLOCK": 1,
+        "LEGITIMATE_HOLD": 3
+      },
+      "no_movement_unexpected": 0,
+      "post_plant_decisions": {
+        "PRESERVED": 94,
+        "HONEST_FALLBACK_NO_VALID_RANGE(dist2D=135u)": 2,
+        "ENQUEUED_POST_PLANT_MOLOTOV": 2,
+        "COOLDOWN_ACTIVE": 12
+      },
+      "reassignments_triggered": 26,
+      "reassignments_succeeded": 2
+    },
+    "throws_safety": {
+      "stuck_replays": 0,
+      "physical_inconsistencies": 0,
+      "max_origin_drift": 0
+    },
+    "economy": {
+      "rounds_recorded": 22,
+      "smokes": 69,
+      "flashes": 69,
+      "molotovs": 24,
+      "he": 17,
+      "utility_value": 50600,
+      "downgrades": 1
+    },
+    "duels": {
+      "finished_duels": 110,
+      "mean_initial_angular_error_deg": 3.82,
+      "causal_firearm_metrics": {
+        "firearm_shots_fired": 1143,
+        "unique_shots_with_damage": 411,
+        "unique_shot_damage_ratio": 0.3596,
+        "damage_events_total": 444,
+        "damage_events_firearm": 444,
+        "damage_events_non_firearm": 0,
+        "damage_events_unattributed": 27,
+        "damage_events_ambiguous": 0,
+        "multiple_victims_same_shot": 6,
+        "kills_total": 76,
+        "kills_firearm": 76,
+        "kills_non_firearm": 0,
+        "headshot_kills_firearm": 5,
+        "headshot_kill_ratio": 0.0658,
+        "aim_error_before_contact_deg_mean": 19.77,
+        "aim_horizontal_error_before_contact_deg_mean": 18.19,
+        "aim_height_error_before_contact_deg_mean": 6.14,
+        "pre_contact_samples": 31,
+        "angular_velocity_p50_deg_s": 10.6,
+        "angular_velocity_p95_deg_s": 179.5,
+        "angular_accel_p95_deg_s2": 1203.8
+      },
+      "counter_strafe_causal": {
+        "counts_by_outcome": {
+          "NoShot": 84,
+          "AlreadyStable": 171,
+          "BrakedBeforeShot": 18,
+          "ShotWhileMoving": 2,
+          "InterruptedByObjective": 0
+        },
+        "needed_brake_and_fired": 20,
+        "braked_before_shot": 18,
+        "braked_before_shot_ratio": 0.9,
+        "brake_requests": 20,
+        "return_to_cover_triggered": 0
+      }
+    },
+    "perception": {
+      "spotted_mismatches": 0,
+      "smoke_occluded": 18379,
+      "target_switches_total": 32,
+      "hysteresis_prevented": 3
+    },
+    "ct_audio": {
+      "total_evaluations": 122,
+      "hidden_exposed": false,
+      "classifications": {
+        "DECISION_OBSERVED": 77,
+        "ACTION_APPLIED": 40,
+        "BLOCKED": 5
+      },
+      "action_stages": {
+        "Applied": 24,
+        "Requested": 23,
+        "Rejected": 5
+      }
+    },
+    "t02_left_physical_proof": {
+      "approach": "T02_MarketSmoke_Left",
+      "final_stage": "Completed",
+      "release_delta_from_stand_spot": [
+        14.32,
+        -0.2,
+        -3.97
+      ],
+      "release_velocity": [
+        0,
+        0,
+        0
+      ],
+      "landing_position": [
+        -2096.7,
+        -632.3,
+        -166
+      ],
+      "detail": "withinRadius=False(err2D=321u/280u,dz=2u), blocksSightline=False(segDist=256u)"
+    },
+    "t02_live_comparison": {
+      "task_id": "utask_5_32",
+      "release_delta_from_stand_spot": [
+        -13.72,
+        -4.13,
+        -3.97
+      ],
+      "release_velocity": [
+        0,
+        0,
+        0
+      ],
+      "landing_position": [
+        -1886.6,
+        -689.6,
+        -166
+      ],
+      "tactical_effect_verified": true,
+      "detail": "withinRadius=True(err2D=129u/280u,dz=2u), blocksSightline=True(segDist=55u)"
+    },
+    "runtime_events": {
+      "EventBombAbortdefuse": {
+        "trigger_count": 1,
+        "non_null_fields": {
+          "Userid": 1
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Wolf"
+      },
+      "EventBombBegindefuse": {
+        "trigger_count": 1,
+        "non_null_fields": {
+          "Haskit": 1,
+          "Userid": 1
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Wolf, Haskit=True"
+      },
+      "EventBombBeginplant": {
+        "trigger_count": 5,
+        "non_null_fields": {
+          "Site": 5,
+          "Userid": 5
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Stone, Site=88"
+      },
+      "EventBombDropped": {
+        "trigger_count": 7,
+        "non_null_fields": {
+          "Entindex": 7,
+          "Userid": 7
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Stone, Entindex=277"
+      },
+      "EventBombExploded": {
+        "trigger_count": 1,
+        "non_null_fields": {
+          "C4": 1,
+          "Site": 1,
+          "Userid": 1
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Muhlik, Site=88, C4=-1462533877"
+      },
+      "EventBombPickup": {
+        "trigger_count": 18,
+        "non_null_fields": {
+          "Userid": 18
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Stone"
+      },
+      "EventBombPlanted": {
+        "trigger_count": 4,
+        "non_null_fields": {
+          "C4": 4,
+          "Site": 4,
+          "Userid": 4
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Stone, Site=88, C4=-1115651897"
+      },
+      "EventBuytimeEnded": {
+        "trigger_count": 11,
+        "non_null_fields": {
+          "Triggered": 11
+        },
+        "null_fields": {},
+        "last_sample": "Triggered=834.9"
+      },
+      "EventFlashbangDetonate": {
+        "trigger_count": 3,
+        "non_null_fields": {
+          "Entityid": 3,
+          "Userid": 3,
+          "X": 3
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Crew, Entityid=444, X=385"
+      },
+      "EventGrenadeThrown": {
+        "trigger_count": 18,
+        "non_null_fields": {
+          "Userid": 18,
+          "Weapon": 18
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Ava, Weapon=smokegrenade"
+      },
+      "EventInfernoStartburn": {
+        "trigger_count": 1,
+        "non_null_fields": {
+          "Entityid": 1,
+          "X": 1,
+          "Y": 1,
+          "Z": 1
+        },
+        "null_fields": {},
+        "last_sample": "Entityid=209, X=-765, Y=-1312, Z=-166"
+      },
+      "EventItemPickup": {
+        "trigger_count": 500,
+        "non_null_fields": {
+          "Defindex": 500,
+          "Item": 500,
+          "Silent": 500,
+          "Userid": 500
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Ava, Item=smokegrenade, Defindex=45, Silent=True"
+      },
+      "EventItemPurchase": {
+        "trigger_count": 32,
+        "non_null_fields": {
+          "Loadout": 32,
+          "Team": 32,
+          "Userid": 32,
+          "Weapon": 32
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Gunner, Weapon=weapon_fiveseven, Team=3, Loadout=5"
+      },
+      "EventPlayerBlind": {
+        "trigger_count": 6,
+        "non_null_fields": {
+          "Attacker": 6,
+          "BlindDuration": 6,
+          "Entityid": 6,
+          "Userid": 6
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Muhlik, Attacker=Crew, Entityid=444, BlindDuration=0.68"
+      },
+      "EventSmokegrenadeDetonate": {
+        "trigger_count": 13,
+        "non_null_fields": {
+          "Entityid": 13,
+          "Userid": 13,
+          "X": 13,
+          "Y": 13,
+          "Z": 13
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Ava, Entityid=454, X=-1097, Y=-2380, Z=-166"
+      },
+      "EventSmokegrenadeExpired": {
+        "trigger_count": 5,
+        "non_null_fields": {
+          "Entityid": 5,
+          "Userid": 5,
+          "X": 5
+        },
+        "null_fields": {},
+        "last_sample": "Userid=Crew, Entityid=331, X=-1103"
+      }
+    }
+  },
+  "protected_hashes_verified": [
+    {
+      "name": "BotController.dll",
+      "location": "server",
+      "bytes": 2197504,
+      "sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "match_baseline": true
+    },
+    {
+      "name": "BotControllerApi.dll",
+      "location": "server",
+      "bytes": 9216,
+      "sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "match_baseline": true
+    },
+    {
+      "name": "BotControllerImpl.dll",
+      "location": "server",
+      "bytes": 27136,
+      "sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "match_baseline": true
+    },
+    {
+      "name": "mlmove_de_mirage.onnx",
+      "location": "server",
+      "bytes": 22004817,
+      "sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "match_baseline": true
+    },
+    {
+      "name": "de_mirage_lineups.json",
+      "location": "server",
+      "bytes": 7494,
+      "sha256": "ed6ed3e2588f0760fb05bc0d0bd139ea4a75ca8e944fb344c92e5bba84216b7f",
+      "match_baseline": true
+    },
+    {
+      "name": "cs2_flash_ballistics.json",
+      "location": "server",
+      "bytes": 427,
+      "sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+      "match_baseline": true
+    },
+    {
+      "name": "CsBotManager.dll",
+      "location": "server",
+      "bytes": 4465664,
+      "sha256": "1aea19a3921bca5de9503c6ada253965ec253d774b529d620f02203eb244277e"
+    },
+    {
+      "name": "CsBotManager.dll",
+      "location": "workspace-release",
+      "bytes": 4465664,
+      "sha256": "1aea19a3921bca5de9503c6ada253965ec253d774b529d620f02203eb244277e"
+    }
+  ],
+  "evidences": [
+    {
+      "evidence_id": "EV-MATCH",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/debug_match_20261220_083756.md",
+      "sha256": "3ef6e8709e1e00484baba5963b1cfbe3272cf5441c123da5550d5550f2106fec",
+      "bytes": 764716,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "rounds_oficiais_sem_warmup = 11/11 (CT 4 x 7 TR)",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-V4-AUTH",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/positioning_v4_authority_audit_20261220_115257.json",
+      "sha256": "04138c325a8d23c3e6310cde7d2c2a80890fabd875ec04d8e9c7fb339f3f9ecf",
+      "bytes": 439419,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "movement_observed/tracks = 77/77, arrivals=57, facing=56, held=52",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-V4-CT",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/positioning_v4_ct_full_team_summary.json",
+      "sha256": "bb48681dcbcd103c55aff103583868b72f18828ac7a5c79b922f09bb517505ad",
+      "bytes": 2537,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "ct_plans_committed = 12, completed = 1, concurrent_ticks = 0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-V4-TR",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/positioning_v4_full_route_summary.json",
+      "sha256": "62a936d7f8ff966db876b9b103e150bdb169aa551a931d6940e5ec87e1103b9e",
+      "bytes": 794,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "tr_plans_committed = 12, completed = 5, concurrent_ticks = 0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-ECO",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/economy_audit_20261220_115257.json",
+      "sha256": "5fa328a3e856fcc1ec37d869fe55f88cb5c6b20ad81cc1cca9e7aee5fe7cb1fc",
+      "bytes": 30064,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "rounds_recorded = 22, UtilityValue = $50600",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-TASK",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/utility_task_audit_20261220_115257.json",
+      "sha256": "d32171ad8d0ba41c98ee422875a7ddb99336a95dab23a1c89f3df79381249fb1",
+      "bytes": 496215,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "throws_confirmed/started = 18/21, unattributed = 2, blind = 5/18",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-THROW",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/utility_throw_audit_20261220_115257.json",
+      "sha256": "001be2dcf267bf4a84a8ae6e5bd0500101046d4b6e5833867c44ed1ed099e1b0",
+      "bytes": 53871,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "confirmed/started = 18/21, stuck = 0, drift = 0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-CT-AUDIO",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/ct_audio_defense_audit_20261220_115257.json",
+      "sha256": "ee979dd1a81e4a901f9cf32604f14da48f4f471acaaeadb56ed88a7e666e6f8c",
+      "bytes": 110003,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "evaluations = 122, hidden_exposed = False",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-MLMOVE",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/mlmove_audit_on_20261220_115257.json",
+      "sha256": "027c1d26ce8993c47bd3cab5e746c828b6201f65822ca4dc813949d9f13ab294",
+      "bytes": 4628,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "valid_outputs/inferences = 13955/13955, nan_inf = 0+0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-EVENTS",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/runtime_events_audit_20261220_113757.json",
+      "sha256": "537488cfb8049b8b228e9edc4443c0544dda5370b011aba6968a4eefb2d4d98a",
+      "bytes": 4099,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "eventos de runtime registrados na partida oficial",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-PERC",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/perception_audit_20261220_115257.json",
+      "sha256": "bdc39caa764ec17f3d2a9d9584595d2e2e1161d10ea11051b8be3142b8c7681c",
+      "bytes": 516,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "spotted_mismatches = 0, hysteresis_prevented = 3",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-LIFECYCLE",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/utility_lifecycle_audit_20261220_115257.json",
+      "sha256": "2919c66718b9b4d3a523d34607e968a56a30f21303d4a1c6506aaa53a566d546",
+      "bytes": 288,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "released/reservations = 18/74, detonated = 17",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-DUEL",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/duel_telemetry_20261220_115257.json",
+      "sha256": "de4136b370bd987f1984ab6a563adbb40efc7b8fa84d68aa3d0477aedfb8913e",
+      "bytes": 33370,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "finished_duels = 110",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-HASHES",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/live_match/protected_hashes_verified.json",
+      "sha256": "f925325a214dcf0e7b923983111880164955085778d6931f4f0b588b4afc2fe9",
+      "bytes": 1842,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "protected_matched = 6/6, dll_parity = True",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-FG",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/scenarios/functional_gaps_melhoriaspro2.json",
+      "sha256": "b7658ec7a6406b492f561e99fefba8a7fc8dd2523f7ce32071136d96a2eabfde",
+      "bytes": 76097,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "passed/total = 24/24",
+      "data_nature": "SIMULATED",
+      "protocol": "REAL_SERVER_SCRIPTED_SETUP"
+    },
+    {
+      "evidence_id": "EV-MP2-SCEN",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/scenarios/melhoriaspro2_scenarios_result.json",
+      "sha256": "7199f80b95e0e49f28b93314792fbb70415c4002d14923be0c9a67bde65dfe45",
+      "bytes": 24145,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "passed/total = 10/13 (T02 diagnostico fisico comprovou rebote)",
+      "data_nature": "SIMULATED",
+      "protocol": "CONTROLLED_SERVER_SCENARIO"
+    },
+    {
+      "evidence_id": "EV-GLOBAL-TESTS",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/global_test_summary.json",
+      "sha256": "4d47f1dc2959a9891dda3476a106d448bb51fd5c7594b657f52251e316adfbcd",
+      "bytes": 3021,
+      "reproducible_command": "python tools/reconcile_melhorias_pro_2.py",
+      "aggregation_formula": "passed/total = 2158/2168, failed = 10 (mesmas 10 historicas)",
+      "data_nature": "REAL"
+    }
+  ]
+}

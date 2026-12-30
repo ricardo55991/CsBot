@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CsBotManager;
 
 namespace CsBotManager.PositioningV4.CtFullTeam;
 
@@ -45,6 +46,96 @@ public sealed class PositioningV4CtFullTeamPlanner
         _ => CtRoleReleaseStatus.BLOCKED,
     };
 
+    /// <summary>
+    /// TAC-06: Avalia compatibilidade entre a tática escolhida pelo IGL CT e o escopo ativo 2A-1M-2B do V4 CT.
+    /// Formações não-2-1-2 (Eco Stack A/B, 1-3-1 Mid Dominance, Cheese 4-stack) retornam false e são diferidas
+    /// ao TacticalOrderMaterializer + CtDefenseController sem sequestrar os 5 bots para 2-1-2.
+    /// </summary>
+    public static bool EvaluateIglCtPlanCompatibilityForV4(
+        string? selectedTactic,
+        string? tacticName,
+        string? playId,
+        bool isCheesePlay,
+        out CtTeamIntent? mappedIntent,
+        out string decisionReason)
+    {
+        string sel = selectedTactic ?? string.Empty;
+        string name = tacticName ?? string.Empty;
+        string pid = playId ?? string.Empty;
+
+        bool isStackOrGamble = CsBotManager.Domain.HumanCtPositionPolicy.IsStackOrGambleTactic(sel, name, out _);
+        bool isMid131 =
+            pid.Contains("CT_MID_AGGRESSIVE_DOMINANCE", StringComparison.OrdinalIgnoreCase) ||
+            sel.Contains("1-3-1", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("1-3-1", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Domínio Agressivo de Meio", StringComparison.OrdinalIgnoreCase) ||
+            sel.Contains("Domínio Agressivo de Meio", StringComparison.OrdinalIgnoreCase);
+        bool isCheeseOrExplicitStack =
+            isCheesePlay ||
+            pid.Contains("CHEESE", StringComparison.OrdinalIgnoreCase) ||
+            pid.Contains("ECO_STACK", StringComparison.OrdinalIgnoreCase) ||
+            sel.Contains("CHEESE", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("CHEESE", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Stack Tático", StringComparison.OrdinalIgnoreCase) ||
+            sel.Contains("Stack Tático", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Eco Stack", StringComparison.OrdinalIgnoreCase) ||
+            sel.Contains("Eco Stack", StringComparison.OrdinalIgnoreCase);
+
+        if (isStackOrGamble || isMid131 || isCheeseOrExplicitStack)
+        {
+            mappedIntent = null;
+            string tag = !string.IsNullOrWhiteSpace(pid) && !string.Equals(pid, "CT_STANDARD_212", StringComparison.OrdinalIgnoreCase)
+                ? pid
+                : (!string.IsNullOrWhiteSpace(sel) && !string.Equals(sel, "CT_STANDARD_212", StringComparison.OrdinalIgnoreCase)
+                    ? sel
+                    : (!string.IsNullOrWhiteSpace(name) ? name : "NON_2_1_2"));
+            decisionReason = $"DEFERRED_TO_IGL_NON_2_1_2_FORMATION:{tag}";
+            return false;
+        }
+
+        bool isPassiveOrRetake =
+            pid.Contains("CT_RETAKE_PASSIVE_SETUP", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Retake", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Passivo", StringComparison.OrdinalIgnoreCase) ||
+            sel.Contains("Retake", StringComparison.OrdinalIgnoreCase) ||
+            sel.Contains("Passivo", StringComparison.OrdinalIgnoreCase);
+        if (isPassiveOrRetake)
+        {
+            mappedIntent = CtTeamIntent.PASSIVE_DEFAULT;
+            decisionReason = "COMPATIBLE_2_1_2_PASSIVE_RETAKE";
+            return true;
+        }
+
+        bool isHeavy212 =
+            pid.Contains("CT_2_1_2_HEAVY_ANCHOR_B", StringComparison.OrdinalIgnoreCase) ||
+            pid.Contains("CT_2_1_2_HEAVY_PALACE_RAMP_A", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Anti-Rush B", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Crossfire Pesado", StringComparison.OrdinalIgnoreCase) ||
+            sel.Contains("Anti-Rush B", StringComparison.OrdinalIgnoreCase) ||
+            sel.Contains("Crossfire Pesado", StringComparison.OrdinalIgnoreCase);
+        if (isHeavy212)
+        {
+            mappedIntent = CtTeamIntent.STANDARD_2A_1MID_2B;
+            decisionReason = "COMPATIBLE_2_1_2_HEAVY_OVERLAY";
+            return true;
+        }
+
+        bool isStandard =
+            pid.Contains("CT_STANDARD_2_1_2_BALANCED", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Padrão", StringComparison.OrdinalIgnoreCase) ||
+            sel.Contains("Padrão", StringComparison.OrdinalIgnoreCase);
+        if (isStandard)
+        {
+            mappedIntent = CtTeamIntent.STANDARD_2A_1MID_2B;
+            decisionReason = "COMPATIBLE_2_1_2_STANDARD";
+            return true;
+        }
+
+        mappedIntent = null;
+        decisionReason = "COMPATIBLE_DEFAULT_FALLBACK";
+        return true;
+    }
+
     public PositioningV4CtFullTeamPlan? BuildFreezeTimePlan(
         int roundId,
         string mapId,
@@ -55,7 +146,8 @@ public sealed class PositioningV4CtFullTeamPlanner
         int targetParticipants = 5,
         CtTeamIntent? forcedIntent = null,
         NavMeshGraph? nav = null,
-        bool enforceCertifiedActiveScope = false)
+        bool enforceCertifiedActiveScope = false,
+        string? humanOccupiedSector = null)
     {
         if (!flags.IsCtFullTeamActive) return null;
         if (!string.Equals(mapId, CertifiedMapId, StringComparison.OrdinalIgnoreCase)) return null;
@@ -79,7 +171,7 @@ public sealed class PositioningV4CtFullTeamPlanner
         if (intent is CtTeamIntent.A_RETAKE or CtTeamIntent.B_RETAKE or CtTeamIntent.SAVE_SETUP)
             return null;
 
-        var (countA, countMid, countB, roleOrder) = ResolveDistributionAndRoles(intent, targetParticipants);
+        var (countA, countMid, countB, roleOrder) = ResolveDistributionAndRoles(intent, targetParticipants, humanOccupiedSector);
         if (targetParticipants == 5 && (countA == 5 || countB == 5 || (countA == 0 && countB == 0)))
             return null;
 
@@ -98,19 +190,89 @@ public sealed class PositioningV4CtFullTeamPlanner
         if (bySector["A"].Count < countA || bySector["Mid"].Count < countMid || bySector["B"].Count < countB)
             return null;
 
-        var registry = PositioningV4CtEdgeProfileRegistry.CreateDefaultMirageR2();
+        var registry = PositioningV4CtEdgeProfileRegistry.GetCachedForMap(PositioningV4CtEdgeProfileRegistry.MirageMapId);
         var sectorAssignments = new List<(string Sector, CtSpotInput Spot, CtCertifiedPhaseRoute Route, CtCertifiedPhaseRoute? AltRoute)>();
         var usedSpots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var complementaryPairLogs = new List<string>();
 
         bool TryAssignForIntent(int cA, int cMid, int cB)
         {
             sectorAssignments.Clear();
             usedSpots.Clear();
+            complementaryPairLogs.Clear();
 
             bool PickFrom(string sec, int n, int botStartIdx)
             {
                 var pool = bySector[sec];
                 int offset = Math.Max(0, roundId - 1) % Math.Max(1, pool.Count);
+
+                // P3A: Quando houver exatamente 2 defensores em A ou B e mais de 2 spots certificados elegíveis,
+                // seleciona o melhor par complementar via ComplementaryCoverageScorer.
+                if (n == 2 && (sec == "A" || sec == "B") && pool.Count >= 2)
+                {
+                    var certifiedPairs = new List<(CtSpotInput Spot, CtCertifiedPhaseRoute Route, CtCertifiedPhaseRoute? Alt)>();
+                    for (int i = 0; i < pool.Count; i++)
+                    {
+                        var sp = pool[(offset + i) % pool.Count];
+                        if (usedSpots.Contains(sp.SpotId)) continue;
+                        var refBot = selectedBots[botStartIdx];
+                        var cert = PositioningV4CtPhysicalRouteCertifier.Certify(
+                            nav, registry,
+                            PositioningV4CtEdgeProfileRegistry.MirageMapId,
+                            PositioningV4CtEdgeProfileRegistry.MirageNavMeshSha256,
+                            PositioningV4CtEdgeProfileRegistry.MirageR2EvidenceDigest,
+                            (float)refBot.X, (float)refBot.Y, (float)refBot.Z, sp);
+                        if (cert.PrimaryRoute == null) continue;
+                        certifiedPairs.Add((sp, cert.PrimaryRoute, cert.AlternativeRoute));
+                    }
+
+                    if (certifiedPairs.Count >= 2)
+                    {
+                        var tacticalCandidates = certifiedPairs
+                            .Select(cp => new TacticalSpot
+                            {
+                                Id = cp.Spot.SpotId,
+                                Sector = sec == "A" ? "Bombsite A" : "Bombsite B",
+                                X = (float)cp.Spot.X,
+                                Y = (float)cp.Spot.Y,
+                                Z = (float)cp.Spot.Z,
+                                Yaw = (float)cp.Spot.WatchYaw
+                            })
+                            .ToList();
+                        var priorities = sec == "A" ? new[] { "Ramp", "Palace" } : new[] { "Apps", "Short" };
+                        var ctx = new ComplementaryCoverageContext(sec, priorities);
+                        var sel = ComplementaryCoverageScorer.SelectBestComplementaryPair(tacticalCandidates, ctx, hasReliableVisibilityProof: false);
+                        if (sel != null)
+                        {
+                            var chosenA = certifiedPairs.First(x => string.Equals(x.Spot.SpotId, sel.SpotA.Id, StringComparison.OrdinalIgnoreCase));
+                            var chosenB = certifiedPairs.First(x => string.Equals(x.Spot.SpotId, sel.SpotB.Id, StringComparison.OrdinalIgnoreCase));
+                            var bot0 = selectedBots[botStartIdx];
+                            var bot1 = selectedBots[botStartIdx + 1];
+                            var certA = PositioningV4CtPhysicalRouteCertifier.Certify(
+                                nav, registry,
+                                PositioningV4CtEdgeProfileRegistry.MirageMapId,
+                                PositioningV4CtEdgeProfileRegistry.MirageNavMeshSha256,
+                                PositioningV4CtEdgeProfileRegistry.MirageR2EvidenceDigest,
+                                (float)bot0.X, (float)bot0.Y, (float)bot0.Z, chosenA.Spot);
+                            var certB = PositioningV4CtPhysicalRouteCertifier.Certify(
+                                nav, registry,
+                                PositioningV4CtEdgeProfileRegistry.MirageMapId,
+                                PositioningV4CtEdgeProfileRegistry.MirageNavMeshSha256,
+                                PositioningV4CtEdgeProfileRegistry.MirageR2EvidenceDigest,
+                                (float)bot1.X, (float)bot1.Y, (float)bot1.Z, chosenB.Spot);
+                            if (certA.PrimaryRoute != null && certB.PrimaryRoute != null)
+                            {
+                                usedSpots.Add(chosenA.Spot.SpotId);
+                                usedSpots.Add(chosenB.Spot.SpotId);
+                                sectorAssignments.Add((sec, chosenA.Spot, certA.PrimaryRoute, certA.AlternativeRoute));
+                                sectorAssignments.Add((sec, chosenB.Spot, certB.PrimaryRoute, certB.AlternativeRoute));
+                                complementaryPairLogs.Add($"sector={sec} pair={chosenA.Spot.SpotId}+{chosenB.Spot.SpotId} score={sel.Score.TotalScore:F2}");
+                                return true;
+                            }
+                        }
+                    }
+                }
+
                 int picked = 0;
                 for (int i = 0; i < pool.Count && picked < n; i++)
                 {
@@ -133,54 +295,106 @@ public sealed class PositioningV4CtFullTeamPlanner
 
             if (enforceCertifiedActiveScope && targetParticipants == 5 && cA == 2 && cMid == 1 && cB == 2)
             {
-                // Alocação por proximidade física (começando pelo spot mais longo b_forest_bench_hold_apps)
-                // para eliminar body-block no funil do CT Spawn e evitar que um spawn traseiro estoure 18.0s.
-                var orderedSpots = new List<(string Sec, CtSpotInput Sp)>();
-                foreach (var sp in bySector["B"].OrderByDescending(s => s.SpotId.Contains("bench") ? 1 : 0)) orderedSpots.Add(("B", sp));
-                foreach (var sp in bySector["Mid"]) orderedSpots.Add(("Mid", sp));
-                foreach (var sp in bySector["A"].OrderByDescending(s => s.SpotId.Contains("triple") ? 1 : 0)) orderedSpots.Add(("A", sp));
-
-                if (orderedSpots.Count < 5) return false;
-                var remainingBots = new List<CtFreezeBotInput>(selectedBots);
-                var chosen = new List<(CtFreezeBotInput Bot, string Sec, CtSpotInput Sp, CtCertifiedPhaseRoute Route, CtCertifiedPhaseRoute? Alt)>();
-
-                foreach (var (sec, sp) in orderedSpots.Take(5))
+                // P3A: Seleciona os 2 spots de A e os 2 spots de B via ComplementaryCoverageScorer (fallback ao pool original se não certificar rota <= 18s),
+                // mantendo alocação bot->spot por proximidade física para eliminar body-block no funil do CT Spawn.
+                List<CtSpotInput> PickComplementarySectorSpots(string sec, List<CtSpotInput> pool)
                 {
-                    CtFreezeBotInput? bestBot = null;
-                    CtPhysicalRouteCertificationResult? bestCert = null;
-                    foreach (var cand in remainingBots.OrderBy(b => (b.X - sp.X) * (b.X - sp.X) + (b.Y - sp.Y) * (b.Y - sp.Y)))
+                    if (pool.Count >= 2)
                     {
-                        var cert = PositioningV4CtPhysicalRouteCertifier.Certify(
-                            nav, registry,
-                            PositioningV4CtEdgeProfileRegistry.MirageMapId,
-                            PositioningV4CtEdgeProfileRegistry.MirageNavMeshSha256,
-                            PositioningV4CtEdgeProfileRegistry.MirageR2EvidenceDigest,
-                            (float)cand.X, (float)cand.Y, (float)cand.Z, sp);
-                        if (cert.PrimaryRoute != null)
+                        var tacticalCandidates = pool
+                            .Select(sp => new TacticalSpot
+                            {
+                                Id = sp.SpotId,
+                                Sector = sec == "A" ? "Bombsite A" : "Bombsite B",
+                                X = (float)sp.X,
+                                Y = (float)sp.Y,
+                                Z = (float)sp.Z,
+                                Yaw = (float)sp.WatchYaw
+                            })
+                            .ToList();
+                        var priorities = sec == "A" ? new[] { "Ramp", "Palace" } : new[] { "Apps", "Short" };
+                        var sel = ComplementaryCoverageScorer.SelectBestComplementaryPair(
+                            tacticalCandidates, new ComplementaryCoverageContext(sec, priorities), hasReliableVisibilityProof: false);
+                        if (sel != null)
                         {
-                            bestBot = cand;
-                            bestCert = cert;
-                            break;
+                            var spA = pool.FirstOrDefault(p => string.Equals(p.SpotId, sel.SpotA.Id, StringComparison.OrdinalIgnoreCase));
+                            var spB = pool.FirstOrDefault(p => string.Equals(p.SpotId, sel.SpotB.Id, StringComparison.OrdinalIgnoreCase));
+                            if (spA != null && spB != null && !string.Equals(spA.SpotId, spB.SpotId, StringComparison.OrdinalIgnoreCase))
+                            {
+                                complementaryPairLogs.Add($"sector={sec} pair={spA.SpotId}+{spB.SpotId} score={sel.Score.TotalScore:F2}");
+                                return new List<CtSpotInput> { spA, spB };
+                            }
                         }
                     }
-                    if (bestBot == null || bestCert?.PrimaryRoute == null) return false;
-                    remainingBots.Remove(bestBot);
-                    usedSpots.Add(sp.SpotId);
-                    chosen.Add((bestBot, sec, sp, bestCert.PrimaryRoute, bestCert.AlternativeRoute));
+                    return pool.Take(2).ToList();
                 }
 
-                // Reordenar chosen para casar com roleOrder (A, A, Mid, B, B) e atualizar selectedBots
-                var reordered = chosen.Where(x => x.Sec == "A")
-                    .Concat(chosen.Where(x => x.Sec == "Mid"))
-                    .Concat(chosen.Where(x => x.Sec == "B"))
-                    .ToList();
-                selectedBots.Clear();
-                foreach (var item in reordered)
+                bool TryMatchFiveOrdered(List<(string Sec, CtSpotInput Sp)> ordered)
                 {
-                    selectedBots.Add(item.Bot);
-                    sectorAssignments.Add((item.Sec, item.Sp, item.Route, item.Alt));
+                    if (ordered.Count < 5) return false;
+                    var rem = new List<CtFreezeBotInput>(selectedBots);
+                    var pickedList = new List<(CtFreezeBotInput Bot, string Sec, CtSpotInput Sp, CtCertifiedPhaseRoute Route, CtCertifiedPhaseRoute? Alt)>();
+                    var localUsed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                    foreach (var (sec, sp) in ordered.Take(5))
+                    {
+                        CtFreezeBotInput? bestBot = null;
+                        CtPhysicalRouteCertificationResult? bestCert = null;
+                        foreach (var cand in rem.OrderBy(b => (b.X - sp.X) * (b.X - sp.X) + (b.Y - sp.Y) * (b.Y - sp.Y)))
+                        {
+                            var cert = PositioningV4CtPhysicalRouteCertifier.Certify(
+                                nav, registry,
+                                PositioningV4CtEdgeProfileRegistry.MirageMapId,
+                                PositioningV4CtEdgeProfileRegistry.MirageNavMeshSha256,
+                                PositioningV4CtEdgeProfileRegistry.MirageR2EvidenceDigest,
+                                (float)cand.X, (float)cand.Y, (float)cand.Z, sp);
+                            if (cert.PrimaryRoute != null)
+                            {
+                                bestBot = cand;
+                                bestCert = cert;
+                                break;
+                            }
+                        }
+                        if (bestBot == null || bestCert?.PrimaryRoute == null) return false;
+                        rem.Remove(bestBot);
+                        localUsed.Add(sp.SpotId);
+                        pickedList.Add((bestBot, sec, sp, bestCert.PrimaryRoute, bestCert.AlternativeRoute));
+                    }
+
+                    var reordered = pickedList.Where(x => x.Sec == "A")
+                        .Concat(pickedList.Where(x => x.Sec == "Mid"))
+                        .Concat(pickedList.Where(x => x.Sec == "B"))
+                        .ToList();
+                    selectedBots.Clear();
+                    usedSpots.Clear();
+                    foreach (var item in reordered)
+                    {
+                        selectedBots.Add(item.Bot);
+                        usedSpots.Add(item.Sp.SpotId);
+                        sectorAssignments.Add((item.Sec, item.Sp, item.Route, item.Alt));
+                    }
+                    return sectorAssignments.Count == 5;
                 }
-                return sectorAssignments.Count == 5;
+
+                var compB = PickComplementarySectorSpots("B", bySector["B"]);
+                var compA = PickComplementarySectorSpots("A", bySector["A"]);
+                var compOrdered = new List<(string Sec, CtSpotInput Sp)>();
+                foreach (var sp in compB.OrderByDescending(s => s.SpotId.Contains("bench") ? 1 : 0)) compOrdered.Add(("B", sp));
+                foreach (var sp in bySector["Mid"].Take(1)) compOrdered.Add(("Mid", sp));
+                foreach (var sp in compA.OrderByDescending(s => s.SpotId.Contains("triple") ? 1 : 0)) compOrdered.Add(("A", sp));
+
+                if (TryMatchFiveOrdered(compOrdered))
+                    return true;
+
+                // Fallback determinístico ao pool original se o par complementar não certificar rota <= 18s
+                complementaryPairLogs.Clear();
+                sectorAssignments.Clear();
+                usedSpots.Clear();
+                var fallbackOrdered = new List<(string Sec, CtSpotInput Sp)>();
+                foreach (var sp in bySector["B"].OrderByDescending(s => s.SpotId.Contains("bench") ? 1 : 0)) fallbackOrdered.Add(("B", sp));
+                foreach (var sp in bySector["Mid"]) fallbackOrdered.Add(("Mid", sp));
+                foreach (var sp in bySector["A"].OrderByDescending(s => s.SpotId.Contains("triple") ? 1 : 0)) fallbackOrdered.Add(("A", sp));
+                return TryMatchFiveOrdered(fallbackOrdered);
             }
 
             return PickFrom("A", cA, 0) && PickFrom("Mid", cMid, cA) && PickFrom("B", cB, cA + cMid);
@@ -276,7 +490,8 @@ public sealed class PositioningV4CtFullTeamPlanner
             CtDistributionHash: distHash,
             CtRoleAssignmentHash: roleHash,
             WatchIntentHash: watchHash,
-            IsShadowOnly: flags.PositioningV4CtShadowOnlyEnabled);
+            IsShadowOnly: flags.PositioningV4CtShadowOnlyEnabled,
+            ComplementaryPairLogs: complementaryPairLogs.Count > 0 ? complementaryPairLogs.ToArray() : null);
     }
 
     public static CtTeamIntent SelectDeterministicIntent(int roundId)
@@ -293,30 +508,107 @@ public sealed class PositioningV4CtFullTeamPlanner
         return cycle[Math.Abs(roundId - 1) % cycle.Length];
     }
 
-    public static (int A, int Mid, int B, CtRoleType[] Roles) ResolveDistributionAndRoles(CtTeamIntent intent, int n)
+    public static (int A, int Mid, int B, CtRoleType[] Roles) ResolveDistributionAndRoles(
+        CtTeamIntent intent,
+        int n,
+        string? humanOccupiedSector = null)
     {
-        if (n == 5)
+        var (baseA, baseMid, baseB) = intent switch
         {
-            return intent switch
-            {
-                CtTeamIntent.A_HEAVY or CtTeamIntent.A_ROTATION =>
-                    (3, 1, 1, new[] { CtRoleType.A_ANCHOR, CtRoleType.CONNECTOR_ROTATOR, CtRoleType.SUPPORT, CtRoleType.WINDOW_CONTROL, CtRoleType.B_ANCHOR }),
-                CtTeamIntent.B_HEAVY or CtTeamIntent.B_ROTATION =>
-                    (1, 1, 3, new[] { CtRoleType.A_ANCHOR, CtRoleType.MID_CONTROL, CtRoleType.B_ANCHOR, CtRoleType.FLEX_ROTATOR, CtRoleType.SUPPORT }),
-                CtTeamIntent.MID_HEAVY or CtTeamIntent.AGGRESSIVE_MID_CONTROL =>
-                    (1, 2, 2, new[] { CtRoleType.A_ANCHOR, CtRoleType.WINDOW_CONTROL, CtRoleType.MID_CONTROL, CtRoleType.B_ANCHOR, CtRoleType.FLEX_ROTATOR }),
-                CtTeamIntent.PASSIVE_DEFAULT =>
-                    (2, 1, 2, new[] { CtRoleType.A_ANCHOR, CtRoleType.SUPPORT, CtRoleType.MID_CONTROL, CtRoleType.B_ANCHOR, CtRoleType.FLEX_ROTATOR }),
-                _ =>
-                    (2, 1, 2, new[] { CtRoleType.A_ANCHOR, CtRoleType.CONNECTOR_ROTATOR, CtRoleType.WINDOW_CONTROL, CtRoleType.B_ANCHOR, CtRoleType.FLEX_ROTATOR }),
-            };
-        }
-        return n switch
-        {
-            4 => (2, 1, 1, new[] { CtRoleType.A_ANCHOR, CtRoleType.CONNECTOR_ROTATOR, CtRoleType.WINDOW_CONTROL, CtRoleType.B_ANCHOR }),
-            3 => (1, 1, 1, new[] { CtRoleType.A_ANCHOR, CtRoleType.WINDOW_CONTROL, CtRoleType.B_ANCHOR }),
-            _ => (1, 0, 1, new[] { CtRoleType.A_ANCHOR, CtRoleType.B_ANCHOR }),
+            CtTeamIntent.A_HEAVY or CtTeamIntent.A_ROTATION => (3, 1, 1),
+            CtTeamIntent.B_HEAVY or CtTeamIntent.B_ROTATION => (1, 1, 3),
+            CtTeamIntent.MID_HEAVY or CtTeamIntent.AGGRESSIVE_MID_CONTROL => (1, 2, 2),
+            CtTeamIntent.PASSIVE_DEFAULT => (2, 1, 2),
+            _ => (2, 1, 2),
         };
+
+        string normHuman = (humanOccupiedSector ?? string.Empty).Trim();
+        bool humanInA = normHuman.Equals("A", StringComparison.OrdinalIgnoreCase);
+        bool humanInMid = normHuman.Equals("Mid", StringComparison.OrdinalIgnoreCase);
+        bool humanInB = normHuman.Equals("B", StringComparison.OrdinalIgnoreCase);
+
+        static CtRoleType[] BuildRoles(CtTeamIntent it, int a, int m, int b)
+        {
+            var roles = new List<CtRoleType>(a + m + b);
+            for (int i = 0; i < a; i++)
+            {
+                roles.Add(i == 0
+                    ? CtRoleType.A_ANCHOR
+                    : (i == 1
+                        ? (it == CtTeamIntent.PASSIVE_DEFAULT ? CtRoleType.SUPPORT : CtRoleType.CONNECTOR_ROTATOR)
+                        : CtRoleType.SUPPORT));
+            }
+            for (int i = 0; i < m; i++)
+            {
+                roles.Add(i == 0
+                    ? (it == CtTeamIntent.PASSIVE_DEFAULT ? CtRoleType.MID_CONTROL : CtRoleType.WINDOW_CONTROL)
+                    : CtRoleType.MID_CONTROL);
+            }
+            for (int i = 0; i < b; i++)
+            {
+                roles.Add(i == 0
+                    ? CtRoleType.B_ANCHOR
+                    : (i == 1 ? CtRoleType.FLEX_ROTATOR : CtRoleType.SUPPORT));
+            }
+            return roles.ToArray();
+        }
+
+        if (n >= 5)
+        {
+            return (baseA, baseMid, baseB, BuildRoles(intent, baseA, baseMid, baseB));
+        }
+
+        int a = baseA, m = baseMid, b = baseB;
+
+        if (n == 4)
+        {
+            if (humanInA && a > 0) a--;
+            else if (humanInMid && m > 0) m--;
+            else if (humanInB && b > 0) b--;
+            else
+            {
+                // Sem humano (ou setor humano já zerado): desconta do setor de maior folga preservando A>=1 e B>=1
+                if (b >= a && b > 1) b--;
+                else if (a > 1) a--;
+                else if (m > 0) m--;
+                else if (b > 0) b--;
+            }
+            return (a, m, b, BuildRoles(intent, a, m, b));
+        }
+
+        if (n == 3)
+        {
+            if (humanInMid)
+            {
+                int ta = intent is CtTeamIntent.A_HEAVY or CtTeamIntent.A_ROTATION ? 2 : 1;
+                int tb = 3 - ta;
+                return (ta, 0, tb, BuildRoles(intent, ta, 0, tb));
+            }
+            if (humanInA)
+            {
+                if (intent is CtTeamIntent.B_HEAVY or CtTeamIntent.B_ROTATION)
+                    return (0, 1, 2, BuildRoles(intent, 0, 1, 2));
+                return (1, 1, 1, BuildRoles(intent, 1, 1, 1));
+            }
+            if (humanInB)
+            {
+                if (intent is CtTeamIntent.A_HEAVY or CtTeamIntent.A_ROTATION)
+                    return (2, 1, 0, BuildRoles(intent, 2, 1, 0));
+                return (1, 1, 1, BuildRoles(intent, 1, 1, 1));
+            }
+            return (1, 1, 1, BuildRoles(intent, 1, 1, 1));
+        }
+
+        if (n == 2)
+        {
+            if (humanInA) return (0, 1, 1, BuildRoles(intent, 0, 1, 1));
+            if (humanInB) return (1, 1, 0, BuildRoles(intent, 1, 1, 0));
+            return (1, 0, 1, BuildRoles(intent, 1, 0, 1));
+        }
+
+        // n <= 1
+        if (humanInA) return (0, 0, 1, BuildRoles(intent, 0, 0, 1));
+        return (1, 0, 0, BuildRoles(intent, 1, 0, 0));
     }
 
     private static CtSubgroupType ResolveSubgroup(string sector, CtRoleType role)
@@ -402,7 +694,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         : (ActivePlan != null && _leasedSlots.Count == 5 ? "ACTIVE_FULL_TEAM_5_OF_5" : "INACTIVE");
     public bool IsActive => ActivePlan != null && !ActivePlan.IsShadowOnly && _leasedSlots.Count > 0;
 
-    public PositioningV4CtEdgeProfileRegistry EdgeRegistry { get; } = PositioningV4CtEdgeProfileRegistry.CreateDefaultMirageR2();
+    public PositioningV4CtEdgeProfileRegistry EdgeRegistry { get; } = PositioningV4CtEdgeProfileRegistry.GetCachedForMap(PositioningV4CtEdgeProfileRegistry.MirageMapId);
     public PositioningV4CtLocalEdgeTraversalController LocalEdgeController { get; } = new();
     public PositioningV4CtSpawnDepartureScheduler DepartureScheduler { get; } = new();
     public PositioningV4CtTeamSpawnEgressController TeamSpawnEgress { get; } = new();
@@ -414,12 +706,15 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
     private readonly HashSet<int> _safeTimeOwnerSlots = new();
     private readonly HashSet<string> _activeReservations = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<int> _tombstonedSlots = new();
+    private readonly HashSet<int> _combatPreemptedSlots = new();
     private readonly Dictionary<int, CtExecutionPhase> _phaseBySlot = new();
     private readonly Dictionary<int, int> _waypointIndexBySlot = new();
     private readonly Dictionary<int, int> _holdStartTickBySlot = new();
     private readonly Dictionary<int, CtMemberRevalidationState> _revalidationBySlot = new();
+    private readonly Dictionary<int, bool> _lastHoldStopBySlot = new();
     private readonly HashSet<int> _handoffApprovedSlots = new();
     private bool _teamHandoffEmitted;
+    private bool _rotationExecutedThisPlan;
     private int _planStartTick;
 
     public int ActiveLeaseCount => _leasedSlots.Count;
@@ -427,15 +722,57 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
     public int ActiveSafeTimeOwnerCount => _safeTimeOwnerSlots.Count;
     public int ActiveReservationCount => _activeReservations.Count;
     public int TombstonedMemberCount => _tombstonedSlots.Count;
+    public int CombatPreemptedCount => _combatPreemptedSlots.Count;
+    public IReadOnlyList<int> LastCompletedSlots { get; private set; } = Array.Empty<int>();
+    public int SuppressedWeaponWritesCount { get; private set; }
 
-    public PositioningV4CtFullTeamExecutionCoordinator(PositioningV4CtFeatureFlags flags, string? logDir = null)
+    public PositioningV4CtFullTeamExecutionCoordinator(PositioningV4CtFeatureFlags flags, string? logDir = null, string? sessionId = null)
     {
         Flags = flags;
         if (!string.IsNullOrWhiteSpace(logDir))
-            Telemetry = new PositioningV4CtTelemetryLogger(logDir);
+            Telemetry = new PositioningV4CtTelemetryLogger(logDir, sessionId);
     }
 
     public bool IsSlotControlledByCtV4(int slot) => IsActive && _leasedSlots.Contains(slot) && !_tombstonedSlots.Contains(slot);
+
+    public bool IsWeaponAuthorityActiveForSlot(int slot) =>
+        IsActive && _weaponOwnerSlots.Contains(slot) && !_tombstonedSlots.Contains(slot);
+
+    /// <summary>
+    /// Consulta pura (AUTH-03): não incrementa SuppressedWeaponWritesCount.
+    /// </summary>
+    public bool CanExternalWriterModifyWeapon(int botSlot, bool isCombatEmergency) =>
+        !IsWeaponAuthorityActiveForSlot(botSlot) || isCombatEmergency;
+
+    public bool TryAuthorizeExternalWeaponWriter(int botSlot, string writerId, bool isCombatEmergency, int tick)
+    {
+        if (!IsWeaponAuthorityActiveForSlot(botSlot))
+            return true;
+        if (isCombatEmergency)
+            return true;
+        SuppressedWeaponWritesCount++;
+        if (Telemetry != null)
+            Telemetry.SuppressedWeaponWritesCount++;
+        return false;
+    }
+
+    public bool IsSlotHoldingOrAnchored(int slot) =>
+        IsSlotControlledByCtV4(slot) &&
+        ((_lastHoldStopBySlot.TryGetValue(slot, out bool lastHold) && lastHold) ||
+         (_phaseBySlot.TryGetValue(slot, out var phase) &&
+          phase >= CtExecutionPhase.DEFENSIVE_HOLD &&
+          phase != CtExecutionPhase.ROTATION_TRANSIT &&
+          phase != CtExecutionPhase.FINAL_APPROACH_V3 &&
+          phase != CtExecutionPhase.PLAN_CANCELLED));
+
+    private CtBotTickCommand RecordAndReturnCommand(CtBotTickCommand cmd)
+    {
+        if (cmd.V4Controlling)
+            _lastHoldStopBySlot[cmd.BotSlot] = cmd.HoldStop;
+        else
+            _lastHoldStopBySlot.Remove(cmd.BotSlot);
+        return cmd;
+    }
 
     public bool IsSlotPendingRevalidation(int slot) =>
         _revalidationBySlot.TryGetValue(slot, out var st) && st.Result == CtRevalidationResult.PENDING_MEMBER_REVALIDATION;
@@ -448,6 +785,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         {
             ActivePlan = plan;
             DegradedIdentity = null;
+            LastCompletedSlots = Array.Empty<int>();
             _planStartTick = tick;
             DepartureScheduler.BuildSchedule(plan, tick);
             TeamSpawnEgress.InitializeForPlan(plan, tick);
@@ -525,6 +863,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
 
             ActivePlan = plan;
             DegradedIdentity = null;
+            LastCompletedSlots = Array.Empty<int>();
             _planStartTick = tick;
             DepartureScheduler.BuildSchedule(plan, tick);
             TeamSpawnEgress.InitializeForPlan(plan, tick);
@@ -556,6 +895,97 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
             ReleaseAllResources();
             return false;
         }
+    }
+
+    /// <summary>
+    /// TAC-06: Libera apenas os slots autorizados a rotacionar, preservando os âncoras remanescentes
+    /// SEM chamar HandleConfirmedMemberLoss, SEM incrementar MemberLosses e SEM gravar DegradedIdentity.
+    /// </summary>
+    public bool ReleaseSlotsForAuthorizedRotation(
+        IReadOnlyList<int> rotatingSlots,
+        int tick,
+        string targetSite,
+        string reason)
+    {
+        if (!IsActive || ActivePlan == null || rotatingSlots == null || rotatingSlots.Count == 0)
+            return false;
+
+        // TAC-06 safety invariant: revalida contra os slots realmente vivos (_leasedSlots), nunca contra plan.Members
+        // que podem conter membros já mortos/tombstoned, evitando abandonar o bombsite oposto ou zerar _leasedSlots!
+        string oppositeSite = string.Equals(targetSite, "A", StringComparison.OrdinalIgnoreCase) ? "B" : "A";
+        var liveToRotate = new List<int>(rotatingSlots.Count);
+        for (int i = 0; i < rotatingSlots.Count; i++)
+        {
+            int s = rotatingSlots[i];
+            if (_leasedSlots.Contains(s) && !_tombstonedSlots.Contains(s) && !liveToRotate.Contains(s))
+                liveToRotate.Add(s);
+        }
+        if (liveToRotate.Count == 0)
+            return false;
+
+        int liveAfterCount = _leasedSlots.Count - liveToRotate.Count;
+        int liveOppositeAfterCount = 0;
+        for (int mi = 0; mi < ActivePlan.Members.Count; mi++)
+        {
+            var m = ActivePlan.Members[mi];
+            if (!_leasedSlots.Contains(m.Slot) || _tombstonedSlots.Contains(m.Slot)) continue;
+            if (liveToRotate.Contains(m.Slot)) continue;
+            if (string.Equals(m.TargetSector, oppositeSite, StringComparison.OrdinalIgnoreCase))
+                liveOppositeAfterCount++;
+        }
+        if (liveAfterCount < 1 || liveOppositeAfterCount < 1)
+            return false;
+
+        int roundId = ActivePlan.RoundId;
+        string planId = ActivePlan.CtTeamPlanId;
+        int releasedCount = 0;
+        var releasedList = new List<int>(liveToRotate.Count);
+
+        for (int i = 0; i < liveToRotate.Count; i++)
+        {
+            int slot = liveToRotate[i];
+
+            _leasedSlots.Remove(slot);
+            _weaponOwnerSlots.Remove(slot);
+            _safeTimeOwnerSlots.Remove(slot);
+            _activeReservations.RemoveWhere(r => r.EndsWith($":{slot}", StringComparison.OrdinalIgnoreCase));
+            LocalEdgeController.ResetSlot(slot, "AUTHORIZED_ROTATION");
+            DepartureScheduler.OnMemberRemoved(slot);
+            TeamSpawnEgress.OnMemberRemoved(slot, tick);
+            _activeRouteOverrideBySlot.Remove(slot);
+            _liveBotStateBySlot.Remove(slot);
+            _phaseBySlot.Remove(slot);
+            _waypointIndexBySlot.Remove(slot);
+            _holdStartTickBySlot.Remove(slot);
+            _revalidationBySlot.Remove(slot);
+            _lastHoldStopBySlot.Remove(slot);
+            _handoffApprovedSlots.Remove(slot);
+
+            releasedList.Add(slot);
+            releasedCount++;
+        }
+
+        if (releasedCount == 0)
+            return false;
+
+        _rotationExecutedThisPlan = true;
+        if (Telemetry != null)
+        {
+            Telemetry.RotationShadowOrExecuted++;
+            Telemetry.RecordEvent("V4_CT_ROTATION_EXECUTED", roundId, tick, new
+            {
+                plan_id = planId,
+                target_site = targetSite,
+                rotating_slots = releasedList.ToArray(),
+                remaining_active_members = _leasedSlots.Count,
+                reason,
+            });
+        }
+        TryEmitTeamHandoffIfReady(
+            tick,
+            IsDegraded ? ExecutionClassification : "ACTIVE_TEAM_AFTER_AUTHORIZED_ROTATION",
+            isFull5: false);
+        return true;
     }
 
     /// <summary>
@@ -657,6 +1087,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         _waypointIndexBySlot.Remove(slot);
         _holdStartTickBySlot.Remove(slot);
         _revalidationBySlot.Remove(slot);
+        _lastHoldStopBySlot.Remove(slot);
         _handoffApprovedSlots.Remove(slot);
         _activeReservations.RemoveWhere(r => r.EndsWith($":{slot}", StringComparison.OrdinalIgnoreCase));
 
@@ -728,6 +1159,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
 
         if (activeSlots.Count >= 3 && hasDualSiteCoverage && destinationsUnique && routesValid && noBlockedRole)
         {
+            TryEmitTeamHandoffIfReady(tick, ExecutionClassification, isFull5: false);
             return CtDegradedPolicyDecision.CONTINUE_DEGRADED_DEFENSE;
         }
         if (activeSlots.Count == 0)
@@ -739,6 +1171,82 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         // Cobertura defensiva inviável (ex.: site A ou B abandonado sem C4 confirmada, ou < 3 sobreviventes)
         CancelAndRestoreUtilityAi($"DEGRADED_COVERAGE_UNSAFE_{kind}", tick);
         return CtDegradedPolicyDecision.FALLBACK_SURVIVORS_TO_UTILITY;
+    }
+
+    /// <summary>
+    /// CT-D2: Libera exclusivamente o slot em combate vivo sem marcar como membro morto/tombstoned,
+    /// sem inflar MemberLosses e sem cancelar coletivamente os outros CTs do plano.
+    /// </summary>
+    public bool ReleaseMemberForCombatPreemption(int slot, int tick, string reason)
+    {
+        if (!IsActive || ActivePlan == null || !_leasedSlots.Contains(slot) || _tombstonedSlots.Contains(slot))
+            return false;
+
+        int roundId = ActivePlan.RoundId;
+        string planId = ActivePlan.CtTeamPlanId;
+
+        _leasedSlots.Remove(slot);
+        _weaponOwnerSlots.Remove(slot);
+        _safeTimeOwnerSlots.Remove(slot);
+        _activeReservations.RemoveWhere(r => r.EndsWith($":{slot}", StringComparison.OrdinalIgnoreCase));
+        LocalEdgeController.ResetSlot(slot, "COMBAT_PREEMPTION");
+        DepartureScheduler.OnMemberRemoved(slot);
+        TeamSpawnEgress.OnMemberRemoved(slot, tick);
+        _activeRouteOverrideBySlot.Remove(slot);
+        _liveBotStateBySlot.Remove(slot);
+        _phaseBySlot.Remove(slot);
+        _waypointIndexBySlot.Remove(slot);
+        _holdStartTickBySlot.Remove(slot);
+        _revalidationBySlot.Remove(slot);
+        _lastHoldStopBySlot.Remove(slot);
+        _handoffApprovedSlots.Remove(slot);
+        _combatPreemptedSlots.Add(slot);
+
+        Telemetry?.RecordEvent("V4_CT_MEMBER_COMBAT_PREEMPTED", roundId, tick, new
+        {
+            plan_id = planId,
+            slot,
+            reason,
+            remaining_active_members = _leasedSlots.Count,
+            combat_preempted_count = _combatPreemptedSlots.Count,
+        });
+
+        if (_leasedSlots.Count == 0)
+        {
+            CancelAndRestoreUtilityAi(reason, tick);
+            return true;
+        }
+
+        TryEmitTeamHandoffIfReady(tick, "ACTIVE_TEAM_AFTER_COMBAT_PREEMPTION", isFull5: false);
+        return true;
+    }
+
+    private void TryEmitTeamHandoffIfReady(int tick, string classification, bool isFull5)
+    {
+        if (ActivePlan == null || _leasedSlots.Count == 0) return;
+        if (_teamHandoffEmitted || _handoffApprovedSlots.Count < _leasedSlots.Count) return;
+
+        _teamHandoffEmitted = true;
+        if (Telemetry != null)
+        {
+            Telemetry.HandoffsV4ToV3Approved++;
+            if (isFull5) Telemetry.Full5Of5Handoffs++;
+            else Telemetry.DegradedSurvivorHandoffs++;
+            Telemetry.RecordEvent("V4_CT_TO_V3_HANDOFF_APPROVED", ActivePlan.RoundId, tick, new
+            {
+                plan_id = ActivePlan.CtTeamPlanId,
+                parent_plan_hash = ActivePlan.CtTeamPlanHash,
+                degraded_execution_id = DegradedIdentity?.CtDegradedExecutionId,
+                execution_classification = classification,
+                is_full_5_of_5 = isFull5,
+                members_handed_off = _handoffApprovedSlots.Count,
+                active_v4_members = _leasedSlots.Count,
+                combat_preempted_count = _combatPreemptedSlots.Count,
+                ownership_gap_ticks = 0,
+                dual_owner_ticks = 0,
+                v4_safetime_owners_remaining = _safeTimeOwnerSlots.Count,
+            });
+        }
     }
 
     public CtBotTickCommand EvaluateBotTick(
@@ -756,11 +1264,19 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         double speed2D = 0.0)
     {
         if (!IsActive || ActivePlan == null || !_leasedSlots.Contains(botSlot) || _tombstonedSlots.Contains(botSlot))
-            return new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, "INACTIVE");
+            return RecordAndReturnCommand(new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, "INACTIVE"));
 
-        var member = ActivePlan.Members.FirstOrDefault(m => m.Slot == botSlot);
+        PositioningV4CtMemberPlan? member = null;
+        for (int mi = 0; mi < ActivePlan.Members.Count; mi++)
+        {
+            if (ActivePlan.Members[mi].Slot == botSlot)
+            {
+                member = ActivePlan.Members[mi];
+                break;
+            }
+        }
         if (member?.CertifiedRoute == null)
-            return new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, "ROUTE_MISSING");
+            return RecordAndReturnCommand(new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, "ROUTE_MISSING"));
 
         // Se estava em PENDING_MEMBER_REVALIDATION e voltou válido/vivo, recupera sem cancelar!
         TryMarkMemberRevalidated(botSlot, tick);
@@ -768,13 +1284,13 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         if (!isAlive)
         {
             HandleConfirmedMemberLoss(botSlot, tick, CtMemberLossKind.MEMBER_DEAD_CONFIRMED, isBombPlanted);
-            return new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, "MEMBER_DEAD_CONFIRMED");
+            return RecordAndReturnCommand(new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, "MEMBER_DEAD_CONFIRMED"));
         }
         if (enemyVisible || tookDamage)
         {
             string reason = enemyVisible ? "ENEMY_VISIBLE_INTERRUPTION" : "DAMAGE_INTERRUPTION";
-            HandleConfirmedMemberLoss(botSlot, tick, CtMemberLossKind.COMBAT_PREEMPTION, isBombPlanted);
-            return new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, reason);
+            ReleaseMemberForCombatPreemption(botSlot, tick, reason);
+            return RecordAndReturnCommand(new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, reason));
         }
 
         // Deadline congelado de 18.0s para deployment até handoff (não aumentado!)
@@ -782,7 +1298,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         if (!_handoffApprovedSlots.Contains(botSlot) && elapsedS > PositioningV4CtRouteNavigator.FrozenMaxRouteDeadlineSeconds)
         {
             CancelAndRestoreUtilityAi("CT_GLOBAL_DEADLINE_EXCEEDED", tick);
-            return new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, "CT_GLOBAL_DEADLINE_EXCEEDED");
+            return RecordAndReturnCommand(new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, "CT_GLOBAL_DEADLINE_EXCEEDED"));
         }
 
         bool isKnife = PositioningV4WeaponPolicyController.IsKnife(activeWeapon);
@@ -794,7 +1310,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         // Stage 2-SCOPE-R1 (Fase C): Egress Global Team-Level (FunnelCapacity = 1 antes da divergência física A/Mid/B)
         if (!TeamSpawnEgress.EvaluateMember(botSlot, tick, x, y, currentNavAreaId, wpIdx, speed2D, _liveBotStateBySlot, out string egressReason))
         {
-            return new CtBotTickCommand(
+            return RecordAndReturnCommand(new CtBotTickCommand(
                 BotSlot: botSlot,
                 V4Controlling: true,
                 Phase: CtExecutionPhase.OPENING_DEPLOYMENT,
@@ -804,7 +1320,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
                 TargetZ: (float)z,
                 RequirePrimarySwitch: isKnife,
                 Reason: egressReason,
-                UseInternalNavSteerFallback: false);
+                UseInternalNavSteerFallback: false));
         }
 
         var activeRoute = _activeRouteOverrideBySlot.GetValueOrDefault(botSlot, member.CertifiedRoute);
@@ -826,7 +1342,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         {
             SyncR2Telemetry();
             HandleConfirmedMemberLoss(botSlot, tick, CtMemberLossKind.MEMBER_INVALID_PERSISTENT, isBombPlanted);
-            return new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, edgeStep.Reason, false);
+            return RecordAndReturnCommand(new CtBotTickCommand(botSlot, false, CtExecutionPhase.UTILITY_RESTORED, false, 0, 0, 0, false, edgeStep.Reason, false));
         }
         var nextWp = edgeStep.SteeringTarget;
         _waypointIndexBySlot[botSlot] = wpIdx;
@@ -848,37 +1364,28 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
             _safeTimeOwnerSlots.Remove(botSlot);
             LocalEdgeController.ResetSlot(botSlot, "HANDOFF");
 
-            if (!_teamHandoffEmitted && _handoffApprovedSlots.Count >= _leasedSlots.Count)
+            bool isFull5 = !IsDegraded && !_rotationExecutedThisPlan && _combatPreemptedSlots.Count == 0 && _leasedSlots.Count == 5 && ActivePlan.Members.Count == 5;
+            TryEmitTeamHandoffIfReady(tick, ExecutionClassification, isFull5);
+        }
+
+        // Conclusão limpa somente após TODOS os slots ativos cumprirem dwell de 1.0s (64 ticks) no hold defensivo,
+        // garantindo tempo de orientação e hold efetivo ao último CT a chegar (ex.: WINDOW_CONTROL).
+        bool allActiveHeldMinDwell = _teamHandoffEmitted && _leasedSlots.Count > 0;
+        if (allActiveHeldMinDwell)
+        {
+            foreach (int activeSlot in _leasedSlots)
             {
-                _teamHandoffEmitted = true;
-                bool isFull5 = !IsDegraded && _leasedSlots.Count == 5 && ActivePlan.Members.Count == 5;
-                if (Telemetry != null)
+                if (!_holdStartTickBySlot.TryGetValue(activeSlot, out int activeHoldStart) || (tick - activeHoldStart) < 64)
                 {
-                    Telemetry.HandoffsV4ToV3Approved++;
-                    if (isFull5) Telemetry.Full5Of5Handoffs++;
-                    else Telemetry.DegradedSurvivorHandoffs++;
-                    Telemetry.RecordEvent("V4_CT_TO_V3_HANDOFF_APPROVED", ActivePlan.RoundId, tick, new
-                    {
-                        plan_id = ActivePlan.CtTeamPlanId,
-                        parent_plan_hash = ActivePlan.CtTeamPlanHash,
-                        degraded_execution_id = DegradedIdentity?.CtDegradedExecutionId,
-                        execution_classification = ExecutionClassification,
-                        is_full_5_of_5 = isFull5,
-                        members_handed_off = _handoffApprovedSlots.Count,
-                        active_v4_members = _leasedSlots.Count,
-                        ownership_gap_ticks = 0,
-                        dual_owner_ticks = 0,
-                        v4_safetime_owners_remaining = _safeTimeOwnerSlots.Count,
-                    });
+                    allActiveHeldMinDwell = false;
+                    break;
                 }
             }
         }
-
-        // Conclusão limpa após dwell de 1.0s (64 ticks) no hold defensivo
-        if (_teamHandoffEmitted && _holdStartTickBySlot.TryGetValue(botSlot, out int holdStart) && (tick - holdStart) >= 64)
+        if (allActiveHeldMinDwell)
         {
             CompletePlanCleanly(tick);
-            return new CtBotTickCommand(botSlot, false, CtExecutionPhase.PLAN_COMPLETED, false, 0, 0, 0, false, "V4_CT_PLAN_COMPLETED");
+            return RecordAndReturnCommand(new CtBotTickCommand(botSlot, false, CtExecutionPhase.PLAN_COMPLETED, false, 0, 0, 0, false, "V4_CT_PLAN_COMPLETED"));
         }
 
         // Telemetria tick trace (amostragem a cada 8 ticks para manter baixa sobrecarga)
@@ -916,7 +1423,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         }
 
         bool holdStop = _handoffApprovedSlots.Contains(botSlot);
-        return new CtBotTickCommand(
+        return RecordAndReturnCommand(new CtBotTickCommand(
             BotSlot: botSlot,
             V4Controlling: true,
             Phase: _phaseBySlot.GetValueOrDefault(botSlot, CtExecutionPhase.OPENING_DEPLOYMENT),
@@ -926,7 +1433,7 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
             TargetZ: nextWp.Z,
             RequirePrimarySwitch: isKnife,
             Reason: holdStop ? "CT_DEFENSIVE_HOLD_READY" : (nextWp.IsFinalSpot ? "CT_FINAL_SPOT_APPROACH" : edgeStep.Reason),
-            UseInternalNavSteerFallback: edgeStep.UseInternalNavSteerFallback);
+            UseInternalNavSteerFallback: edgeStep.UseInternalNavSteerFallback));
     }
 
     public void OnRoundEndOrUnload(int tick, string reason = "ROUND_END_CLEANUP")
@@ -954,11 +1461,13 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         int roundId = ActivePlan?.RoundId ?? 0;
         string planId = ActivePlan?.CtTeamPlanId ?? string.Empty;
         string? degId = DegradedIdentity?.CtDegradedExecutionId;
+        LastCompletedSlots = Array.Empty<int>();
         ReleaseAllResources();
         if (Telemetry != null && !string.IsNullOrEmpty(planId))
         {
             Telemetry.PlansCancelled++;
             Telemetry.CollectiveCancellations++;
+            Telemetry.CancellationsByReason[reason] = Telemetry.CancellationsByReason.GetValueOrDefault(reason) + 1;
             Telemetry.RecordEvent("V4_CT_PLAN_CANCELLED_UTILITY_RESTORED", roundId, tick, new
             {
                 plan_id = planId,
@@ -980,9 +1489,14 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
     {
         int roundId = ActivePlan?.RoundId ?? 0;
         string planId = ActivePlan?.CtTeamPlanId ?? string.Empty;
-        bool isFull5 = !IsDegraded && ActivePlan != null && _leasedSlots.Count == 5 && ActivePlan.Members.Count == 5;
-        string classification = ExecutionClassification;
+        bool isFull5 = !IsDegraded && !_rotationExecutedThisPlan && _combatPreemptedSlots.Count == 0 && ActivePlan != null && _leasedSlots.Count == 5 && ActivePlan.Members.Count == 5;
+        string classification = _rotationExecutedThisPlan && !IsDegraded
+            ? "ACTIVE_TEAM_AFTER_AUTHORIZED_ROTATION"
+            : (_combatPreemptedSlots.Count > 0 && !IsDegraded
+                ? "ACTIVE_TEAM_AFTER_COMBAT_PREEMPTION"
+                : ExecutionClassification);
         string? degId = DegradedIdentity?.CtDegradedExecutionId;
+        LastCompletedSlots = _leasedSlots.Count > 0 ? _leasedSlots.OrderBy(s => s).ToArray() : Array.Empty<int>();
         ReleaseAllResources();
         if (Telemetry != null && !string.IsNullOrEmpty(planId))
         {
@@ -1051,11 +1565,14 @@ public sealed class PositioningV4CtFullTeamExecutionCoordinator
         _safeTimeOwnerSlots.Clear();
         _activeReservations.Clear();
         _tombstonedSlots.Clear();
+        _combatPreemptedSlots.Clear();
         _phaseBySlot.Clear();
         _waypointIndexBySlot.Clear();
         _holdStartTickBySlot.Clear();
         _revalidationBySlot.Clear();
+        _lastHoldStopBySlot.Clear();
         _handoffApprovedSlots.Clear();
         _teamHandoffEmitted = false;
+        _rotationExecutedThisPlan = false;
     }
 }

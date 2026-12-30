@@ -1,0 +1,27 @@
+{
+  "schema_version": "2b12_r1_v4_runtime_telemetry_summary_v1",
+  "generated_at_utc": "2026-12-26T02:16:34.0610521Z",
+  "aim_quality_status": "AIM_QUALITY_NOT_INSTRUMENTED",
+  "plans_committed": 19,
+  "plans_completed": 9,
+  "plans_cancelled": 10,
+  "cancellations_by_reason": {
+    "ENEMY_VISIBLE_INTERRUPTION": 9,
+    "V4_RECOVERY_BUDGET_EXHAUSTED": 1
+  },
+  "concurrent_authority_ticks": 0,
+  "handoffs_v4_to_v3_approved": 9,
+  "intents_committed": {
+    "B_EXECUTE": 9,
+    "A_EXECUTE": 10
+  },
+  "knife_at_risk_violations": 0,
+  "simultaneous_choke_violations": 0,
+  "unrecovered_stuck_count": 1,
+  "fallback_restorations": 10,
+  "suppressed_weapon_writes_count": 50380,
+  "tick_trace_records_written": 6280,
+  "active_leases_remaining": 0,
+  "active_corridor_tokens_remaining": 0,
+  "total_events": 66
+}

@@ -1,6 +1,8 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
+using CsBotManager.Domain;
+using CsBotManager.Tactics;
 
 namespace CsBotManager;
 
@@ -36,6 +38,50 @@ public sealed class PivotDecisionContext
     public float Confidence { get; init; }
 }
 
+public enum TrContextualPivotAction
+{
+    CONTINUE_EXECUTE = 0,
+    ADAPT_SLOW_CLEAR = 1,
+    WAIT_FOR_COVERAGE = 2,
+    PIVOT_OTHER_SITE = 3,
+    ABORT_UNSAFE_EXECUTE = 4
+}
+
+public sealed record TrPivotDecisionInput(
+    string CurrentTargetSite,
+    float RoundTimeRemainingSeconds,
+    int AliveTrCount,
+    int RemainingTeamSmokes,
+    int RemainingTeamFlashes,
+    int RemainingTeamMolotovs,
+    bool CriticalSmokeCoverageConfirmed,
+    bool CriticalSmokeInFlightOrQueued,
+    float PerceivedEnemyPressureCurrentSite,
+    float PerceivedEnemyPressureOtherSite,
+    int ActiveBlockingUtilitiesAtChoke,
+    bool HasMapControlForOtherSitePivot,
+    float EstimatedPivotTravelSecondsToOtherSite,
+    bool EntryAlive,
+    bool ViableTraderAvailable,
+    bool C4AvailableAndReachable,
+    string? HumanExplicitOrder = null,
+    int DeterministicSeed = 0);
+
+public sealed record TrPivotDecisionResult(
+    TrContextualPivotAction Action,
+    string Reason,
+    IReadOnlyDictionary<TrContextualPivotAction, float> Scores,
+    bool UsedSeededTieBreak);
+
+public sealed record V4MacroReplanOutcome(
+    bool Dispatched,
+    TrContextualPivotAction Action,
+    string PreviousSite,
+    string NewSite,
+    int NewTacticRevision,
+    string Reason,
+    int BotsReassigned);
+
 public class TrMacroPivotController
 {
     private readonly CsBotManagerPlugin _plugin;
@@ -57,8 +103,20 @@ public class TrMacroPivotController
     private readonly Dictionary<int, (float KillTime, string Bombsite, Vector KillPos)> _pendingLurkerChecks = new();
     private readonly Dictionary<int, float> _lastDamageTimeBySlot = new();
 
-    private static readonly Vector BombACenter = new(-1160.0f, -2150.0f, -168.0f);
-    private static readonly Vector BombBCenter = new(-1750.0f, 380.0f, -160.0f);
+    private static readonly Vector DefaultMirageBombACenter = new(-400.0f, -2100.0f, -170.0f);
+    private static readonly Vector DefaultMirageBombBCenter = new(-1800.0f, 300.0f, -160.0f);
+
+    internal static Vector ResolveBombsiteCenter(string site, MapProfileManager? mapProfileManager)
+    {
+        var zone = mapProfileManager?.GetPlantZone(site);
+        if (zone != null)
+        {
+            return new Vector(zone.Center.X, zone.Center.Y, zone.Center.Z);
+        }
+        return site.Equals("B", StringComparison.OrdinalIgnoreCase)
+            ? DefaultMirageBombBCenter
+            : DefaultMirageBombACenter;
+    }
 
     public TrMacroPivotController(
         CsBotManagerPlugin plugin,
@@ -118,8 +176,8 @@ public class TrMacroPivotController
         BotSystemConfig? config = null)
     {
         var cfg = config ?? BotSystemConfig.Default;
-        var sectorInfo = MirageSectorClassifier.Classify(botX, botY, botZ, nativeLastPlaceName, inBombZoneFlag);
-        bool insidePlantPerimeter = MirageSectorClassifier.IsInsideBombsitePlantPerimeter(
+        var sectorInfo = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.Classify(botX, botY, botZ, nativeLastPlaceName, inBombZoneFlag);
+        bool insidePlantPerimeter = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.IsInsideBombsitePlantPerimeter(
             botX, botY, botZ, claimedBombSite, inBombZoneFlag, nativeLastPlaceName, out var testedVol, out var testedDist);
 
         if (!insidePlantPerimeter)
@@ -215,14 +273,17 @@ public class TrMacroPivotController
         int aliveTrCount,
         int aliveCtCount,
         float roundTimeRemaining,
-        string currentTargetSite)
+        string currentTargetSite,
+        MapProfileManager? mapProfileManager = null)
     {
-        var killerSec = MirageSectorClassifier.Classify(killerX, killerY, killerZ, killerNativePlace);
-        var victimSec = MirageSectorClassifier.Classify(victimX, victimY, victimZ, victimNativePlace);
-        var c4Sec = MirageSectorClassifier.Classify(c4X, c4Y, c4Z, c4NativePlace);
+        var killerSec = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.Classify(killerX, killerY, killerZ, killerNativePlace);
+        var victimSec = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.Classify(victimX, victimY, victimZ, victimNativePlace);
+        var c4Sec = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.Classify(c4X, c4Y, c4Z, c4NativePlace);
 
-        float distToA = MathF.Sqrt((c4X - BombACenter.X) * (c4X - BombACenter.X) + (c4Y - BombACenter.Y) * (c4Y - BombACenter.Y));
-        float distToB = MathF.Sqrt((c4X - BombBCenter.X) * (c4X - BombBCenter.X) + (c4Y - BombBCenter.Y) * (c4Y - BombBCenter.Y));
+        var bombACenter = ResolveBombsiteCenter("A", mapProfileManager);
+        var bombBCenter = ResolveBombsiteCenter("B", mapProfileManager);
+        float distToA = MathF.Sqrt((c4X - bombACenter.X) * (c4X - bombACenter.X) + (c4Y - bombACenter.Y) * (c4Y - bombACenter.Y));
+        float distToB = MathF.Sqrt((c4X - bombBCenter.X) * (c4X - bombBCenter.X) + (c4Y - bombBCenter.Y) * (c4Y - bombBCenter.Y));
 
         string selectedSite;
         if (victimSec.AssociatedBomb == "A" || victimSec.AssociatedBomb == "B")
@@ -272,22 +333,404 @@ public class TrMacroPivotController
         };
     }
 
+    public static bool HasViableTradePartnerNearby(
+        float victimX, float victimY, float victimZ,
+        IReadOnlyList<(int Slot, float X, float Y, float Z)> aliveTeammates,
+        float maxTradeTimeSeconds = 2.2f,
+        float moveSpeedUnitsPerSec = 215f)
+    {
+        float maxTradeDist = maxTradeTimeSeconds * moveSpeedUnitsPerSec; // ~473u reais (~2.2s)
+        foreach (var (slot, tx, ty, tz) in aliveTeammates)
+        {
+            if (slot < 0) continue;
+            float d = MathF.Sqrt((tx - victimX) * (tx - victimX) + (ty - victimY) * (ty - victimY) + (tz - victimZ) * (tz - victimZ));
+            if (d <= maxTradeDist) return true;
+        }
+        return false;
+    }
+
+    public static bool HasViableTradePartner(
+        IReadOnlyList<TradeOpportunityInput> candidates,
+        out TradeViabilityEvaluation? bestEval)
+    {
+        bestEval = null;
+        if (candidates == null || candidates.Count == 0) return false;
+        foreach (var cand in candidates)
+        {
+            var eval = BuddyEntryAndTradeCoordinator.EvaluateTradeOpportunity(cand);
+            if (eval.IsViable)
+            {
+                if (bestEval == null || eval.EstimatedEtaSeconds < bestEval.EstimatedEtaSeconds)
+                {
+                    bestEval = eval;
+                }
+            }
+            else if (bestEval == null)
+            {
+                bestEval = eval;
+            }
+        }
+        return bestEval != null && bestEval.IsViable;
+    }
+
     public void CheckBrickWallOnEntryDeath(CCSPlayerController victim, CCSPlayerController? killer, TacticalPlan plan, List<CCSPlayerController> trBots)
     {
         if (_hasPivotedThisRound) return;
         if (plan.CurrentPhase != RoundPhase.Executing && !_pacingController.IsExecuting) return;
 
-        float timeSinceExecute = Server.CurrentTime - _executeStartTime;
+        float now = Server.CurrentTime;
+        float timeSinceExecute = now - _executeStartTime;
         bool isEarlyEntryDeath = timeSinceExecute >= 0.0f && timeSinceExecute <= 3.5f;
 
         var role = _roleManager.GetBotRole(victim);
-        bool isEntry = role == BotRole.EntryFragger || role == BotRole.Rotator;
+        bool isEntry = role == BotRole.EntryFragger || role == BotRole.Rotator || !victim.IsBot;
+        if (!isEarlyEntryDeath || !isEntry) return;
 
-        if (isEarlyEntryDeath && isEntry)
+        // Item 15 / V3-T4: Avalia viabilidade real (ETA navegável, nível vertical, arma pronta, C4, objetivo, cegueira e alvo legítimo)
+        var vp = victim.PlayerPawn.Value?.AbsOrigin;
+        if (vp != null)
         {
-            var victimSec = MirageSectorClassifier.ClassifyPlayer(victim);
-            TriggerBrickWallPivot(plan, trBots, $"Entry Fragger ({victim.PlayerName}) eliminado sem trade em {victimSec.SectorName}", "EntryDeathNoTrade");
+            if (_locomotionDriver?.BuddyCoordinator.HasActiveTradeWindowForEntry(victim.Slot, now) == true)
+            {
+                return;
+            }
+
+            var lastSeenByVictim = _locomotionDriver?.PerceptionService.GetMostRecentVisualContactByObserver(victim.Slot, 1.5f, now);
+            var tradeCandidates = new List<TradeOpportunityInput>();
+            foreach (var b in trBots)
+            {
+                if (b == null || !b.IsValid || !b.PawnIsAlive || b.Slot == victim.Slot) continue;
+                var bp = b.PlayerPawn.Value;
+                var bo = bp?.AbsOrigin;
+                if (bo == null) continue;
+                double? navDist = NavMeshGraph.Default?.GetNavDistance(bo.X, bo.Y, bo.Z, vp.X, vp.Y, vp.Z);
+                string activeWep = bp?.WeaponServices?.ActiveWeapon.Value?.DesignerName ?? string.Empty;
+                bool wepReady = Combat.ProDuelAndPreAimController.IsFirearmWeapon(activeWep);
+                bool hasC4 = BotLocomotionDriver.HasC4(b);
+                bool objLock = _locomotionDriver?.UtilityTaskCoordinator.IsSlotObjectiveOrLeaseLocked(b.Slot, out _) == true;
+                float flashDur = 0f;
+                try { flashDur = bp?.FlashDuration ?? 0f; } catch { }
+                bool blinded = _locomotionDriver?.PerceptionService.IsObserverBlind(b.Slot, flashDur, now) == true;
+                var seenByTrader = _locomotionDriver?.PerceptionService.GetMostRecentVisualContactByObserver(b.Slot, 1.0f, now);
+                var legit = seenByTrader ?? lastSeenByVictim;
+
+                tradeCandidates.Add(new TradeOpportunityInput(
+                    FallenEntrySlot: victim.Slot,
+                    CandidateTraderSlot: b.Slot,
+                    EntryX: vp.X, EntryY: vp.Y, EntryZ: vp.Z,
+                    TraderX: bo.X, TraderY: bo.Y, TraderZ: bo.Z,
+                    NavPathDistanceToTradePointUnits: navDist.HasValue ? (float)navDist.Value : null,
+                    TargetX: legit?.TargetGround.X,
+                    TargetY: legit?.TargetGround.Y,
+                    TargetZ: legit?.TargetGround.Z,
+                    HasLegitimateTargetIntel: legit.HasValue,
+                    HasVerifiableSightlineOrOpening: seenByTrader.HasValue,
+                    TraderWeaponReady: wepReady,
+                    TraderCarryingC4: hasC4,
+                    TraderObjectiveLocked: objLock,
+                    TraderBlinded: blinded,
+                    WeaponReadyDelaySeconds: wepReady ? 0.12f : 0.75f,
+                    ElapsedSinceEntryDeathSeconds: 0f));
+            }
+
+            if (HasViableTradePartner(tradeCandidates, out _))
+            {
+                return;
+            }
         }
+
+        var victimSec = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.ClassifyPlayer(victim);
+        TriggerBrickWallPivot(plan, trBots, $"Entry Fragger ({victim.PlayerName}) eliminado sem trade viável em {victimSec.SectorName}", "EntryDeathNoTrade");
+    }
+
+    /// <summary>
+    /// T7: Avaliador puro, determinístico e sem informação oculta para decidir reação TR a bloqueios,
+    /// baixas e perda de utilitárias. Usa aleatoriedade com seed apenas para desempates exatos.
+    /// </summary>
+    public static TrPivotDecisionResult EvaluateContextualPivot(TrPivotDecisionInput input)
+    {
+        var scores = new Dictionary<TrContextualPivotAction, float>
+        {
+            [TrContextualPivotAction.CONTINUE_EXECUTE] = 0f,
+            [TrContextualPivotAction.ADAPT_SLOW_CLEAR] = 0f,
+            [TrContextualPivotAction.WAIT_FOR_COVERAGE] = 0f,
+            [TrContextualPivotAction.PIVOT_OTHER_SITE] = 0f,
+            [TrContextualPivotAction.ABORT_UNSAFE_EXECUTE] = 0f
+        };
+
+        // 1. Ordens humanas explícitas fisicamente viáveis têm precedência
+        if (!string.IsNullOrWhiteSpace(input.HumanExplicitOrder))
+        {
+            string ord = input.HumanExplicitOrder.Trim().ToUpperInvariant();
+            if (ord == "FORCE_EXECUTE" && input.AliveTrCount > 0 && input.C4AvailableAndReachable)
+            {
+                scores[TrContextualPivotAction.CONTINUE_EXECUTE] = 100f;
+                return new(TrContextualPivotAction.CONTINUE_EXECUTE, "HUMAN_EXPLICIT_FORCE_EXECUTE", scores, false);
+            }
+            if (ord == "PIVOT_OTHER" && input.C4AvailableAndReachable &&
+                input.RoundTimeRemainingSeconds >= input.EstimatedPivotTravelSecondsToOtherSite + 10f)
+            {
+                scores[TrContextualPivotAction.PIVOT_OTHER_SITE] = 100f;
+                return new(TrContextualPivotAction.PIVOT_OTHER_SITE, "HUMAN_EXPLICIT_PIVOT_OTHER", scores, false);
+            }
+            if (ord == "ABORT_SAVE")
+            {
+                scores[TrContextualPivotAction.ABORT_UNSAFE_EXECUTE] = 100f;
+                return new(TrContextualPivotAction.ABORT_UNSAFE_EXECUTE, "HUMAN_EXPLICIT_ABORT_SAVE", scores, false);
+            }
+        }
+
+        float pressureCur = Math.Clamp(input.PerceivedEnemyPressureCurrentSite, 0f, 1f);
+        float pressureOther = Math.Clamp(input.PerceivedEnemyPressureOtherSite, 0f, 1f);
+        bool pivotFeasible = input.C4AvailableAndReachable &&
+                             input.RoundTimeRemainingSeconds >= input.EstimatedPivotTravelSecondsToOtherSite + 12f;
+
+        // 2. CONTINUE_EXECUTE: saudável com cobertura confirmada, Entry/Trader e tempo ou pressão controlada
+        float cont = 1.0f;
+        if (input.CriticalSmokeCoverageConfirmed) cont += 2.6f;
+        if (input.EntryAlive) cont += 0.9f;
+        if (input.ViableTraderAvailable) cont += 0.8f;
+        if (input.RemainingTeamFlashes > 0) cont += 0.4f;
+        if (input.ActiveBlockingUtilitiesAtChoke == 0) cont += 0.9f;
+        else if (input.ActiveBlockingUtilitiesAtChoke == 1) cont += 0.2f;
+        else cont -= 1.8f * input.ActiveBlockingUtilitiesAtChoke;
+        cont -= pressureCur * 2.2f;
+        if (input.RoundTimeRemainingSeconds <= 18f && input.C4AvailableAndReachable && input.AliveTrCount >= 1)
+            cont += 2.8f; // Obrigado a tentar finalizar com relógio crítico
+        if (!input.CriticalSmokeCoverageConfirmed && !input.CriticalSmokeInFlightOrQueued && input.RemainingTeamSmokes == 0 && pressureCur >= 0.45f)
+            cont -= 1.8f;
+        if (input.AliveTrCount <= 2 && input.ActiveBlockingUtilitiesAtChoke >= 2)
+            cont -= 2.0f;
+        scores[TrContextualPivotAction.CONTINUE_EXECUTE] = MathF.Round(cont, 3);
+
+        // 3. WAIT_FOR_COVERAGE: smoke crítica em voo/fila ou utilitária bloqueando temporariamente com tempo suficiente
+        float wait = 0.5f;
+        if (input.CriticalSmokeInFlightOrQueued && !input.CriticalSmokeCoverageConfirmed) wait += 3.2f;
+        if (input.ActiveBlockingUtilitiesAtChoke >= 1 && input.RoundTimeRemainingSeconds >= 30f && input.RemainingTeamSmokes > 0)
+            wait += 1.6f;
+        if (input.RoundTimeRemainingSeconds < 24f) wait -= 2.8f;
+        if (!input.CriticalSmokeInFlightOrQueued && input.RemainingTeamSmokes == 0) wait -= 1.6f;
+        if (pressureCur >= 0.80f && input.ActiveBlockingUtilitiesAtChoke >= 2) wait -= 1.4f;
+        scores[TrContextualPivotAction.WAIT_FOR_COVERAGE] = MathF.Round(wait, 3);
+
+        // 4. ADAPT_SLOW_CLEAR: sem smokes suficientes ou Entry caído, mas com tempo e jogadores para limpar no padrão
+        float slow = 0.4f;
+        if (input.RemainingTeamSmokes == 0 && !input.CriticalSmokeCoverageConfirmed && !input.CriticalSmokeInFlightOrQueued)
+            slow += 2.3f;
+        if (!input.EntryAlive) slow += 1.1f;
+        if (input.RoundTimeRemainingSeconds >= 35f) slow += 1.2f;
+        else if (input.RoundTimeRemainingSeconds < 25f) slow -= 2.4f;
+        if (input.AliveTrCount >= 3) slow += 0.7f;
+        if (pressureCur >= 0.70f && pivotFeasible && input.HasMapControlForOtherSitePivot) slow -= 0.8f;
+        if (input.RemainingTeamMolotovs > 0 || input.RemainingTeamFlashes > 0) slow += 0.5f;
+        scores[TrContextualPivotAction.ADAPT_SLOW_CLEAR] = MathF.Round(slow, 3);
+
+        // 5. PIVOT_OTHER_SITE: exige C4 acessível e tempo real; recompensa alta pressão aqui + controle de mapa + outro site mais leve
+        if (!pivotFeasible)
+        {
+            scores[TrContextualPivotAction.PIVOT_OTHER_SITE] = -999f;
+        }
+        else
+        {
+            float piv = -0.3f;
+            piv += (pressureCur - pressureOther) * 3.8f;
+            if (input.ActiveBlockingUtilitiesAtChoke >= 2) piv += 1.4f;
+            if (input.HasMapControlForOtherSitePivot) piv += 1.8f;
+            else piv -= 1.2f;
+            if (input.RoundTimeRemainingSeconds >= input.EstimatedPivotTravelSecondsToOtherSite + 22f) piv += 0.9f;
+            if (input.AliveTrCount <= 1) piv -= 1.5f;
+            if (input.CriticalSmokeCoverageConfirmed && pressureCur < 0.65f) piv -= 1.6f;
+            scores[TrContextualPivotAction.PIVOT_OTHER_SITE] = MathF.Round(piv, 3);
+        }
+
+        // 6. ABORT_UNSAFE_EXECUTE: poucos TRs sem utilitária/cobertura e alta pressão ou C4 perdida
+        float abort = -0.5f;
+        if (!input.C4AvailableAndReachable) abort += 4.5f;
+        if (input.AliveTrCount <= 2 && input.RemainingTeamSmokes == 0 && input.RemainingTeamFlashes == 0 && pressureCur >= 0.65f)
+            abort += 3.6f;
+        if (input.ActiveBlockingUtilitiesAtChoke >= 2 && !input.EntryAlive && !input.ViableTraderAvailable && input.RemainingTeamSmokes == 0)
+            abort += 2.1f;
+        if (input.RoundTimeRemainingSeconds <= 18f && input.C4AvailableAndReachable && pressureCur < 0.85f)
+            abort -= 2.5f;
+        if (input.CriticalSmokeCoverageConfirmed && input.AliveTrCount >= 3)
+            abort -= 2.8f;
+        scores[TrContextualPivotAction.ABORT_UNSAFE_EXECUTE] = MathF.Round(abort, 3);
+
+        // 7. Seleção máxima com desempate determinístico por seed
+        float maxScore = scores.Values.Max();
+        var tied = scores
+            .Where(kv => MathF.Abs(kv.Value - maxScore) <= 1e-4f)
+            .Select(kv => kv.Key)
+            .OrderBy(a => (int)a)
+            .ToList();
+
+        TrContextualPivotAction chosen;
+        bool usedTieBreak = false;
+        if (tied.Count > 1)
+        {
+            var seededRng = new Random(input.DeterministicSeed);
+            chosen = tied[seededRng.Next(tied.Count)];
+            usedTieBreak = true;
+        }
+        else
+        {
+            chosen = tied[0];
+        }
+
+        string reason = !pivotFeasible && pressureCur >= 0.70f && chosen != TrContextualPivotAction.PIVOT_OTHER_SITE
+            ? $"PIVOT_INFEASIBLE_SELECTED_{chosen}"
+            : $"CONTEXTUAL_SCORE_{chosen}";
+        return new(chosen, reason, scores, usedTieBreak);
+    }
+
+    /// <summary>
+    /// Constroi de forma pura e deterministica o input contextual para replanejamento macro oriundo de ADAPT_OR_REPLAN do TR V4 (T3).
+    /// Usa apenas informacoes legitimas observadas pela equipe TR.
+    /// </summary>
+    public static TrPivotDecisionInput BuildV4MacroReplanInput(
+        string currentSite,
+        float roundTimeRemainingSeconds,
+        int aliveTrCount,
+        int remainingTeamSmokes,
+        int remainingTeamFlashes,
+        int remainingTeamMolotovs,
+        int confirmedEnemiesCurrentSite,
+        int confirmedEnemiesOtherSite,
+        bool c4AvailableAndReachable,
+        bool entryAlive,
+        float estimatedPivotTravelSecondsToOtherSite,
+        bool criticalSmokeConfirmed = false,
+        bool criticalSmokeInFlight = false,
+        int deterministicSeed = 0,
+        int activeBlockingUtilitiesAtChoke = 0)
+    {
+        float pressureCur = Math.Clamp(0.32f * Math.Max(0, confirmedEnemiesCurrentSite) + (entryAlive ? 0f : 0.22f), 0f, 1f);
+        float pressureOther = Math.Clamp(0.32f * Math.Max(0, confirmedEnemiesOtherSite), 0f, 1f);
+        return new TrPivotDecisionInput(
+            CurrentTargetSite: string.Equals(currentSite, "B", StringComparison.OrdinalIgnoreCase) ? "B" : "A",
+            RoundTimeRemainingSeconds: roundTimeRemainingSeconds,
+            AliveTrCount: aliveTrCount,
+            RemainingTeamSmokes: remainingTeamSmokes,
+            RemainingTeamFlashes: remainingTeamFlashes,
+            RemainingTeamMolotovs: remainingTeamMolotovs,
+            CriticalSmokeCoverageConfirmed: criticalSmokeConfirmed,
+            CriticalSmokeInFlightOrQueued: criticalSmokeInFlight,
+            PerceivedEnemyPressureCurrentSite: pressureCur,
+            PerceivedEnemyPressureOtherSite: pressureOther,
+            ActiveBlockingUtilitiesAtChoke: Math.Max(0, activeBlockingUtilitiesAtChoke),
+            HasMapControlForOtherSitePivot: aliveTrCount >= 3 || (aliveTrCount >= 2 && confirmedEnemiesOtherSite == 0),
+            EstimatedPivotTravelSecondsToOtherSite: Math.Clamp(estimatedPivotTravelSecondsToOtherSite, 8.0f, 35.0f),
+            EntryAlive: entryAlive,
+            ViableTraderAvailable: aliveTrCount >= 2,
+            C4AvailableAndReachable: c4AvailableAndReachable,
+            HumanExplicitOrder: null,
+            DeterministicSeed: deterministicSeed);
+    }
+
+    /// <summary>
+    /// Despacha ADAPT_OR_REPLAN do TR V4 para o IGL/Pivot/Pacing existente (T3), preservando TAC-05 (DecisionId imutavel).
+    /// </summary>
+    public V4MacroReplanOutcome TryHandleV4MacroReplan(
+        TacticalPlan plan,
+        List<CCSPlayerController> trBots,
+        string currentSite,
+        string replanReason,
+        int confirmedEnemiesCurrentSite,
+        int confirmedEnemiesOtherSite,
+        bool c4AvailableAndReachable,
+        float roundTimeRemaining)
+    {
+        string normCur = string.Equals(currentSite, "B", StringComparison.OrdinalIgnoreCase) ? "B" : "A";
+        if (_hasPivotedThisRound)
+        {
+            return new V4MacroReplanOutcome(false, TrContextualPivotAction.CONTINUE_EXECUTE, normCur, normCur, plan.TacticRevision, "ALREADY_PIVOTED_THIS_ROUND", 0);
+        }
+
+        var aliveTrs = trBots.Where(b => b != null && b.IsValid && b.PawnIsAlive).ToList();
+        if (aliveTrs.Count == 0)
+        {
+            return new V4MacroReplanOutcome(false, TrContextualPivotAction.ABORT_UNSAFE_EXECUTE, normCur, normCur, plan.TacticRevision, "NO_ALIVE_TRS", 0);
+        }
+
+        string otherSite = normCur == "A" ? "B" : "A";
+        int smokes = 0, flashes = 0, molotovs = 0;
+        bool entryAlive = false;
+        float pivotTravelSeconds = 18.0f;
+        var otherCenter = ResolveBombsiteCenter(otherSite, _mapProfileManager);
+        foreach (var b in aliveTrs)
+        {
+            if (_roleManager.GetBotRole(b) == BotRole.EntryFragger) entryAlive = true;
+            if (BotLocomotionDriver.HasC4(b))
+            {
+                var bp = b.PlayerPawn.Value?.AbsOrigin;
+                if (bp != null)
+                {
+                    float dist = MathF.Sqrt((bp.X - otherCenter.X) * (bp.X - otherCenter.X) + (bp.Y - otherCenter.Y) * (bp.Y - otherCenter.Y));
+                    pivotTravelSeconds = Math.Clamp(dist / 215.0f, 8.0f, 35.0f);
+                }
+            }
+            try
+            {
+                var weps = b.PlayerPawn.Value?.WeaponServices?.MyWeapons;
+                if (weps != null)
+                {
+                    foreach (var w in weps)
+                    {
+                        string dn = w.Value?.DesignerName ?? string.Empty;
+                        if (dn.Contains("smokegrenade", StringComparison.OrdinalIgnoreCase)) smokes++;
+                        else if (dn.Contains("flashbang", StringComparison.OrdinalIgnoreCase)) flashes++;
+                        else if (dn.Contains("molotov", StringComparison.OrdinalIgnoreCase) || dn.Contains("incgrenade", StringComparison.OrdinalIgnoreCase)) molotovs++;
+                    }
+                }
+            }
+            catch { }
+        }
+
+        bool smokeConfirmed = plan.ExecuteCoordination != null &&
+            (plan.ExecuteCoordination.TacticalEffectConfirmedAt.HasValue || plan.ExecuteCoordination.SmokeDetonatedAt.HasValue);
+        bool smokeInFlight = plan.ExecuteCoordination != null && !smokeConfirmed &&
+            (plan.ExecuteCoordination.SmokeThrownAt.HasValue || plan.ExecuteCoordination.SmokeRequestedAt.HasValue);
+        int seed = HashCode.Combine(plan.TacticRevision, Server.TickCount / 64, normCur, replanReason);
+
+        var decision = EvaluateContextualPivot(BuildV4MacroReplanInput(
+            normCur, roundTimeRemaining, aliveTrs.Count, smokes, flashes, molotovs,
+            confirmedEnemiesCurrentSite, confirmedEnemiesOtherSite, c4AvailableAndReachable,
+            entryAlive, pivotTravelSeconds, smokeConfirmed, smokeInFlight, seed));
+
+        var iglBot = aliveTrs[0];
+        string iglName = iglBot.PlayerName ?? "IGL";
+        string fullReason = $"V4:{replanReason} [{decision.Reason}]";
+        string newSite = normCur;
+
+        switch (decision.Action)
+        {
+            case TrContextualPivotAction.PIVOT_OTHER_SITE:
+                _hasPivotedThisRound = true;
+                newSite = otherSite;
+                ExecuteHardPivotSilent(iglBot, iglName, plan, aliveTrs, otherSite, fullReason, "V4AdaptOrReplan");
+                break;
+            case TrContextualPivotAction.ADAPT_SLOW_CLEAR:
+                _hasPivotedThisRound = true;
+                ExecuteResetToDefault(iglBot, iglName, plan, aliveTrs, normCur, fullReason, "V4AdaptOrReplan");
+                break;
+            case TrContextualPivotAction.WAIT_FOR_COVERAGE:
+                _hasPivotedThisRound = true;
+                ExecuteHoldAndReExecute(iglBot, iglName, plan, aliveTrs, normCur, fullReason, "V4AdaptOrReplan");
+                break;
+            case TrContextualPivotAction.ABORT_UNSAFE_EXECUTE:
+                _hasPivotedThisRound = true;
+                ExecuteAbortUnsafeExecute(iglBot, iglName, plan, aliveTrs, normCur, fullReason, "V4AdaptOrReplan");
+                break;
+            case TrContextualPivotAction.CONTINUE_EXECUTE:
+            default:
+                _pacingController.TriggerExecute($"V4AdaptContinue:{replanReason}", aliveTrs);
+                break;
+        }
+
+        TelemetryLogger?.LogEvent("V4_MACRO_REPLAN",
+            $"Action={decision.Action} | `{normCur}->{newSite}` | `rev={plan.TacticRevision}` | `reason={fullReason}` | `bots={aliveTrs.Count}` | `confCur={confirmedEnemiesCurrentSite}` | `confOther={confirmedEnemiesOtherSite}`");
+
+        return new V4MacroReplanOutcome(true, decision.Action, normCur, newSite, plan.TacticRevision, fullReason, aliveTrs.Count);
     }
 
     public void CheckBrickWallOnHeavyUtility(float utilX, float utilY, float utilZ, TacticalPlan plan, List<CCSPlayerController> trBots)
@@ -295,12 +738,9 @@ public class TrMacroPivotController
         if (_hasPivotedThisRound) return;
         if (plan.CurrentPhase != RoundPhase.Executing && !_pacingController.IsExecuting) return;
 
-        var utilSec = MirageSectorClassifier.Classify(utilX, utilY, utilZ);
-        string currentSite = plan.CurrentTargetSite;
-        if (string.IsNullOrEmpty(currentSite))
-        {
-            currentSite = plan.TacticName.Contains("B", StringComparison.OrdinalIgnoreCase) ? "B" : "A";
-        }
+        var utilSec = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.Classify(utilX, utilY, utilZ);
+        var resolvedSite = MapSiteResolver.ResolveFromTacticIdOrOrder(plan.SelectedTactic, plan.CurrentTargetSite, null, _mapProfileManager);
+        string currentSite = resolvedSite == ResolvedSite.B ? "B" : "A";
 
         if (utilSec.AssociatedBomb.Equals(currentSite, StringComparison.OrdinalIgnoreCase))
         {
@@ -309,38 +749,161 @@ public class TrMacroPivotController
 
             if (trsNearBlock >= 2)
             {
-                TriggerBrickWallPivot(plan, trBots, $"Paredão de utilitárias em {utilSec.SectorName} bloqueando Bomb {currentSite}", "HeavyUtilityBlock");
+                TriggerBrickWallPivot(plan, trBots, $"Paredão de utilitárias em {utilSec.SectorName} bloqueando Bomb {currentSite}", "HeavyUtilityBlock", activeBlockingUtilities: 1);
             }
         }
     }
 
-    private void TriggerBrickWallPivot(TacticalPlan plan, List<CCSPlayerController> trBots, string reason, string triggerEvent)
+    private void TriggerBrickWallPivot(
+        TacticalPlan plan,
+        List<CCSPlayerController> trBots,
+        string reason,
+        string triggerEvent,
+        int activeBlockingUtilities = 1)
     {
         if (_hasPivotedThisRound) return;
-        _hasPivotedThisRound = true;
 
         var aliveTrs = trBots.Where(b => b.PawnIsAlive).ToList();
         if (aliveTrs.Count == 0) return;
 
         var iglBot = aliveTrs.FirstOrDefault();
         string iglName = iglBot?.PlayerName ?? "IGL";
-        string currentSite = !string.IsNullOrEmpty(plan.CurrentTargetSite)
-            ? plan.CurrentTargetSite
-            : (plan.TacticName.Contains("B", StringComparison.OrdinalIgnoreCase) ? "B" : "A");
+        var resolvedPivotSite = MapSiteResolver.ResolveFromTacticIdOrOrder(plan.SelectedTactic, plan.CurrentTargetSite, null, _mapProfileManager);
+        string currentSite = resolvedPivotSite == ResolvedSite.B ? "B" : "A";
         string otherSite = currentSite == "A" ? "B" : "A";
 
-        int roll = _random.Next(100);
-        if (roll < 60)
+        int smokes = 0, flashes = 0, molotovs = 0;
+        bool entryAlive = false;
+        bool c4Reachable = false;
+        float pivotTravelSeconds = 18.0f;
+        foreach (var b in aliveTrs)
         {
-            ExecuteHoldAndReExecute(iglBot, iglName, plan, aliveTrs, currentSite, reason, triggerEvent);
+            if (_roleManager.GetBotRole(b) == BotRole.EntryFragger) entryAlive = true;
+            if (BotLocomotionDriver.HasC4(b))
+            {
+                c4Reachable = true;
+                var bp = b.PlayerPawn.Value?.AbsOrigin;
+                if (bp != null)
+                {
+                    var otherCenter = ResolveBombsiteCenter(otherSite, _mapProfileManager);
+                    float dist = MathF.Sqrt((bp.X - otherCenter.X) * (bp.X - otherCenter.X) + (bp.Y - otherCenter.Y) * (bp.Y - otherCenter.Y));
+                    pivotTravelSeconds = Math.Clamp(dist / 215.0f, 8.0f, 35.0f);
+                }
+            }
+            try
+            {
+                var weps = b.PlayerPawn.Value?.WeaponServices?.MyWeapons;
+                if (weps != null)
+                {
+                    foreach (var w in weps)
+                    {
+                        string dn = w.Value?.DesignerName ?? string.Empty;
+                        if (dn.Contains("smokegrenade", StringComparison.OrdinalIgnoreCase)) smokes++;
+                        else if (dn.Contains("flashbang", StringComparison.OrdinalIgnoreCase)) flashes++;
+                        else if (dn.Contains("molotov", StringComparison.OrdinalIgnoreCase) || dn.Contains("incgrenade", StringComparison.OrdinalIgnoreCase)) molotovs++;
+                    }
+                }
+            }
+            catch { }
         }
-        else if (roll < 94)
+
+        bool smokeConfirmed = plan.ExecuteCoordination != null &&
+            (plan.ExecuteCoordination.TacticalEffectConfirmedAt.HasValue || plan.ExecuteCoordination.SmokeDetonatedAt.HasValue);
+        bool smokeInFlight = plan.ExecuteCoordination != null && !smokeConfirmed &&
+            (plan.ExecuteCoordination.SmokeThrownAt.HasValue || plan.ExecuteCoordination.SmokeRequestedAt.HasValue);
+        float timeRem = _locomotionDriver.RoundTimeRemaining;
+        float pressureCur = Math.Clamp(0.25f * activeBlockingUtilities + (entryAlive ? 0f : 0.25f), 0f, 1f);
+        float pressureOther = 0.20f;
+        bool hasMidOrMapControl = aliveTrs.Count >= 3;
+        int seed = HashCode.Combine(plan.TacticRevision, Server.TickCount / 64, currentSite);
+
+        var decision = EvaluateContextualPivot(new TrPivotDecisionInput(
+            CurrentTargetSite: currentSite,
+            RoundTimeRemainingSeconds: timeRem,
+            AliveTrCount: aliveTrs.Count,
+            RemainingTeamSmokes: smokes,
+            RemainingTeamFlashes: flashes,
+            RemainingTeamMolotovs: molotovs,
+            CriticalSmokeCoverageConfirmed: smokeConfirmed,
+            CriticalSmokeInFlightOrQueued: smokeInFlight,
+            PerceivedEnemyPressureCurrentSite: pressureCur,
+            PerceivedEnemyPressureOtherSite: pressureOther,
+            ActiveBlockingUtilitiesAtChoke: activeBlockingUtilities,
+            HasMapControlForOtherSitePivot: hasMidOrMapControl,
+            EstimatedPivotTravelSecondsToOtherSite: pivotTravelSeconds,
+            EntryAlive: entryAlive,
+            ViableTraderAvailable: aliveTrs.Count >= 2,
+            C4AvailableAndReachable: c4Reachable,
+            HumanExplicitOrder: null,
+            DeterministicSeed: seed));
+
+        if (decision.Action == TrContextualPivotAction.CONTINUE_EXECUTE)
         {
-            ExecuteResetToDefault(iglBot, iglName, plan, aliveTrs, currentSite, reason, triggerEvent);
+            TelemetryLogger?.LogEvent("PIVOT TÁTICO TR",
+                $"Brick Wall avaliado em Bomb {currentSite}: `CONTINUE_EXECUTE` (não pivotou) | `reason={decision.Reason}` | `smokes={smokes}` | `time={timeRem:F1}s`.");
+            return;
         }
-        else
+
+        _hasPivotedThisRound = true;
+        switch (decision.Action)
         {
-            ExecuteHardPivotSilent(iglBot, iglName, plan, aliveTrs, otherSite, reason, triggerEvent);
+            case TrContextualPivotAction.WAIT_FOR_COVERAGE:
+                ExecuteHoldAndReExecute(iglBot, iglName, plan, aliveTrs, currentSite, $"{reason} [{decision.Reason}]", triggerEvent);
+                break;
+            case TrContextualPivotAction.ADAPT_SLOW_CLEAR:
+                ExecuteResetToDefault(iglBot, iglName, plan, aliveTrs, currentSite, $"{reason} [{decision.Reason}]", triggerEvent);
+                break;
+            case TrContextualPivotAction.PIVOT_OTHER_SITE:
+                ExecuteHardPivotSilent(iglBot, iglName, plan, aliveTrs, otherSite, $"{reason} [{decision.Reason}]", triggerEvent);
+                break;
+            case TrContextualPivotAction.ABORT_UNSAFE_EXECUTE:
+                ExecuteAbortUnsafeExecute(iglBot, iglName, plan, aliveTrs, currentSite, $"{reason} [{decision.Reason}]", triggerEvent);
+                break;
+        }
+    }
+
+    private void ExecuteAbortUnsafeExecute(
+        CCSPlayerController? iglBot,
+        string iglName,
+        TacticalPlan plan,
+        List<CCSPlayerController> aliveTrs,
+        string currentSite,
+        string reason,
+        string triggerEvent)
+    {
+        string newTactic = $"Abort Unsafe Execute -> Save/Regroup (Ex-Bomb {currentSite})";
+        plan.ApplyPivotRevision(
+            newTacticName: newTactic,
+            newTargetSite: currentSite,
+            changeReason: reason,
+            triggeringEvent: triggerEvent,
+            gameTick: Server.TickCount,
+            roundTime: TelemetryLogger?.GetRoundClockFormatted() ?? "00:35",
+            confidence: 0.82f);
+
+        UtilityAndClockCoordinator.PrintTeamChatAndRadio(
+            iglBot,
+            CsTeam.Terrorist,
+            iglName,
+            "Execução inviável sem utilitária/entrada! Recua e preserva equipamento!",
+            "fallback");
+
+        TelemetryLogger?.LogEvent("PIVOT TÁTICO TR",
+            $"Brick Wall em Bomb {currentSite}: `ABORT_UNSAFE_EXECUTE` | `rev={plan.TacticRevision}` | `motivo={reason}`.");
+
+        foreach (var bot in aliveTrs)
+        {
+            var role = _roleManager.GetBotRole(bot);
+            if (role != null && plan.BotOrders.TryGetValue(RoleManager.GetOrderKey(role.Value), out var order))
+            {
+                order.Stance = EngagementStance.PASSIVE_HOLD;
+                var fallbackSpot = _mapProfileManager.GetSpotById(order.FallbackSpotId)
+                    ?? _mapProfileManager.GetSpotById(order.StagingSpotId);
+                if (fallbackSpot != null)
+                {
+                    _locomotionDriver.NavigateToSpot(bot, fallbackSpot, hurry: false, EngagementStance.PASSIVE_HOLD);
+                }
+            }
         }
     }
 
@@ -501,7 +1064,7 @@ public class TrMacroPivotController
         try { placeName = killerPawn.LastPlaceName; } catch { }
         try { inBombZone = killerPawn.InBombZone; } catch { }
 
-        var killerSec = MirageSectorClassifier.Classify(
+        var killerSec = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.Classify(
             killerPawn.AbsOrigin.X,
             killerPawn.AbsOrigin.Y,
             killerPawn.AbsOrigin.Z,
@@ -642,7 +1205,8 @@ public class TrMacroPivotController
             aliveTrCount: aliveTrs.Count,
             aliveCtCount: aliveCts,
             roundTimeRemaining: _locomotionDriver.RoundTimeRemaining,
-            currentTargetSite: plan.CurrentTargetSite);
+            currentTargetSite: plan.CurrentTargetSite,
+            mapProfileManager: _mapProfileManager);
 
         plan.ApplyPivotRevision(
             newTacticName: ctx.SelectedTacticName,

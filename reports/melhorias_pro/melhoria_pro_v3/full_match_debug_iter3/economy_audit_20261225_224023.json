@@ -1,0 +1,2322 @@
+{
+  "schema": "csbot.economy_audit.v1",
+  "generated_at_utc": "2026-12-25T22:40:23.1079721Z",
+  "data_nature": "REAL",
+  "rounds_recorded": 36,
+  "total_smokes_post_buy": 124,
+  "total_flashes_post_buy": 116,
+  "total_molotovs_post_buy": 27,
+  "total_he_post_buy": 32,
+  "total_utility_value_post_buy": 82600,
+  "post_buy_downgrades_count": 2,
+  "enemy_economy_audit": {
+    "comparisons_recorded": 38,
+    "mean_cash_abs_error": 1537.9,
+    "buy_state_exact_matches": 20,
+    "records": [
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 1,
+        "ActualAverageCashBeforeBuy": 13830,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 0,
+        "EstimatedAverageCash": 800,
+        "EstimatedBuyState": 0,
+        "CashEstimationAbsError": 13030,
+        "BuyStateMatched": true,
+        "EstimationBasis": "PistolRound"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 1,
+        "ActualAverageCashBeforeBuy": 14020,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 0,
+        "EstimatedAverageCash": 800,
+        "EstimatedBuyState": 0,
+        "CashEstimationAbsError": 13220,
+        "BuyStateMatched": true,
+        "EstimationBasis": "PistolRound"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 1,
+        "ActualAverageCashBeforeBuy": 800,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 0,
+        "EstimatedAverageCash": 800,
+        "EstimatedBuyState": 0,
+        "CashEstimationAbsError": 0,
+        "BuyStateMatched": true,
+        "EstimationBasis": "PistolRound"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 1,
+        "ActualAverageCashBeforeBuy": 800,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 0,
+        "EstimatedAverageCash": 800,
+        "EstimatedBuyState": 0,
+        "CashEstimationAbsError": 0,
+        "BuyStateMatched": true,
+        "EstimationBasis": "PistolRound"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 2,
+        "ActualAverageCashBeforeBuy": 2110,
+        "ActualLossBonus": 1900,
+        "ActualBuyState": 3,
+        "EstimatedAverageCash": 2110,
+        "EstimatedBuyState": 3,
+        "CashEstimationAbsError": 0,
+        "BuyStateMatched": true,
+        "EstimationBasis": "LossNoPlant(streak=2)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 2,
+        "ActualAverageCashBeforeBuy": 3940,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 4,
+        "EstimatedAverageCash": 3640,
+        "EstimatedBuyState": 4,
+        "CashEstimationAbsError": 300,
+        "BuyStateMatched": true,
+        "EstimationBasis": "Win(surv=4)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 3,
+        "ActualAverageCashBeforeBuy": 2970,
+        "ActualLossBonus": 2400,
+        "ActualBuyState": 4,
+        "EstimatedAverageCash": 2580,
+        "EstimatedBuyState": 1,
+        "CashEstimationAbsError": 390,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=3)\u002BObsSmg(5)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 3,
+        "ActualAverageCashBeforeBuy": 5820,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 4830,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 990,
+        "BuyStateMatched": true,
+        "EstimationBasis": "Win(surv=2)\u002BObsSmg(5)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 4,
+        "ActualAverageCashBeforeBuy": 4150,
+        "ActualLossBonus": 2900,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 3300,
+        "EstimatedBuyState": 4,
+        "CashEstimationAbsError": 850,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=4)\u002BObsSmg(5)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 4,
+        "ActualAverageCashBeforeBuy": 4560,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 4020,
+        "EstimatedBuyState": 6,
+        "CashEstimationAbsError": 540,
+        "BuyStateMatched": false,
+        "EstimationBasis": "Win(surv=3)\u002BObsHeavy(rifles=5,awp=False)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 5,
+        "ActualAverageCashBeforeBuy": 3850,
+        "ActualLossBonus": 2400,
+        "ActualBuyState": 4,
+        "EstimatedAverageCash": 3370,
+        "EstimatedBuyState": 4,
+        "CashEstimationAbsError": 480,
+        "BuyStateMatched": true,
+        "EstimationBasis": "Win(surv=0)\u002BObsHeavy(rifles=4,awp=False)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 5,
+        "ActualAverageCashBeforeBuy": 3670,
+        "ActualLossBonus": 1900,
+        "ActualBuyState": 4,
+        "EstimatedAverageCash": 2920,
+        "EstimatedBuyState": 6,
+        "CashEstimationAbsError": 750,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=1)\u002BObsHeavy(rifles=5,awp=False)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 6,
+        "ActualAverageCashBeforeBuy": 5680,
+        "ActualLossBonus": 1900,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 4560,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 1120,
+        "BuyStateMatched": true,
+        "EstimationBasis": "Win(surv=3)\u002BObsSmg(3)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 6,
+        "ActualAverageCashBeforeBuy": 4110,
+        "ActualLossBonus": 2400,
+        "ActualBuyState": 4,
+        "EstimatedAverageCash": 2640,
+        "EstimatedBuyState": 1,
+        "CashEstimationAbsError": 1470,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=2)\u002BObsSmg(3)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 7,
+        "ActualAverageCashBeforeBuy": 4870,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 4150,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 720,
+        "BuyStateMatched": true,
+        "EstimationBasis": "Win(surv=2)\u002BObsHeavy(rifles=5,awp=False)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 7,
+        "ActualAverageCashBeforeBuy": 4800,
+        "ActualLossBonus": 2900,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 2920,
+        "EstimatedBuyState": 1,
+        "CashEstimationAbsError": 1880,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=3)\u002BObsSmg(4)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 8,
+        "ActualAverageCashBeforeBuy": 5550,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 4680,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 870,
+        "BuyStateMatched": true,
+        "EstimationBasis": "Win(surv=4)\u002BObsHeavy(rifles=3,awp=False)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 8,
+        "ActualAverageCashBeforeBuy": 3650,
+        "ActualLossBonus": 3400,
+        "ActualBuyState": 4,
+        "EstimatedAverageCash": 2960,
+        "EstimatedBuyState": 6,
+        "CashEstimationAbsError": 690,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=4)\u002BObsHeavy(rifles=3,awp=False)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 9,
+        "ActualAverageCashBeforeBuy": 5040,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 5420,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 380,
+        "BuyStateMatched": true,
+        "EstimationBasis": "Win(surv=5)\u002BObsHeavy(rifles=5,awp=True)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 9,
+        "ActualAverageCashBeforeBuy": 5080,
+        "ActualLossBonus": 3400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 4060,
+        "EstimatedBuyState": 4,
+        "CashEstimationAbsError": 1020,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=4)\u002BObsSmg(5)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 10,
+        "ActualAverageCashBeforeBuy": 4230,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 7510,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 3280,
+        "BuyStateMatched": true,
+        "EstimationBasis": "Win(surv=2)\u002BObsHeavy(rifles=4,awp=False)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 10,
+        "ActualAverageCashBeforeBuy": 3990,
+        "ActualLossBonus": 3400,
+        "ActualBuyState": 4,
+        "EstimatedAverageCash": 3580,
+        "EstimatedBuyState": 6,
+        "CashEstimationAbsError": 410,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=4)\u002BObsHeavy(rifles=5,awp=False)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 11,
+        "ActualAverageCashBeforeBuy": 4840,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 8100,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 3260,
+        "BuyStateMatched": true,
+        "EstimationBasis": "Win(surv=3)\u002BObsHeavy(rifles=5,awp=False)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 11,
+        "ActualAverageCashBeforeBuy": 5510,
+        "ActualLossBonus": 3400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 4800,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 710,
+        "BuyStateMatched": true,
+        "EstimationBasis": "LossNoPlant(streak=4)\u002BObsSmg(4)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 12,
+        "ActualAverageCashBeforeBuy": 5630,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 8780,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 3150,
+        "BuyStateMatched": true,
+        "EstimationBasis": "LastRoundHalf\u002BWin(surv=1)\u002BObsHeavy(rifles=5,awp=True)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 12,
+        "ActualAverageCashBeforeBuy": 4360,
+        "ActualLossBonus": 3400,
+        "ActualBuyState": 3,
+        "EstimatedAverageCash": 4140,
+        "EstimatedBuyState": 6,
+        "CashEstimationAbsError": 220,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LastRoundHalf\u002BLossNoPlant(streak=4)\u002BObsHeavy(rifles=4,awp=False)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 13,
+        "ActualAverageCashBeforeBuy": 800,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 0,
+        "EstimatedAverageCash": 800,
+        "EstimatedBuyState": 0,
+        "CashEstimationAbsError": 0,
+        "BuyStateMatched": true,
+        "EstimationBasis": "PistolRound"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 13,
+        "ActualAverageCashBeforeBuy": 800,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 0,
+        "EstimatedAverageCash": 800,
+        "EstimatedBuyState": 0,
+        "CashEstimationAbsError": 0,
+        "BuyStateMatched": true,
+        "EstimationBasis": "PistolRound"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 14,
+        "ActualAverageCashBeforeBuy": 3950,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 3640,
+        "EstimatedBuyState": 4,
+        "CashEstimationAbsError": 310,
+        "BuyStateMatched": false,
+        "EstimationBasis": "Win(surv=4)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 14,
+        "ActualAverageCashBeforeBuy": 2300,
+        "ActualLossBonus": 1900,
+        "ActualBuyState": 3,
+        "EstimatedAverageCash": 2110,
+        "EstimatedBuyState": 3,
+        "CashEstimationAbsError": 190,
+        "BuyStateMatched": true,
+        "EstimationBasis": "LossNoPlant(streak=2)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 15,
+        "ActualAverageCashBeforeBuy": 1410,
+        "ActualLossBonus": 1900,
+        "ActualBuyState": 2,
+        "EstimatedAverageCash": 1580,
+        "EstimatedBuyState": 6,
+        "CashEstimationAbsError": 170,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=1)\u002BObsHeavy(rifles=5,awp=False)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 15,
+        "ActualAverageCashBeforeBuy": 4110,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 3490,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 620,
+        "BuyStateMatched": true,
+        "EstimationBasis": "Win(surv=2)\u002BObsSmg(3)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 16,
+        "ActualAverageCashBeforeBuy": 2130,
+        "ActualLossBonus": 2400,
+        "ActualBuyState": 1,
+        "EstimatedAverageCash": 3020,
+        "EstimatedBuyState": 5,
+        "CashEstimationAbsError": 890,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=2)\u002BObsHeavy(rifles=1,awp=False)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 16,
+        "ActualAverageCashBeforeBuy": 4620,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 3430,
+        "EstimatedBuyState": 6,
+        "CashEstimationAbsError": 1190,
+        "BuyStateMatched": false,
+        "EstimationBasis": "Win(surv=1)\u002BObsHeavy(rifles=5,awp=False)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 17,
+        "ActualAverageCashBeforeBuy": 4650,
+        "ActualLossBonus": 2900,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 2690,
+        "EstimatedBuyState": 4,
+        "CashEstimationAbsError": 1960,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=3)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 17,
+        "ActualAverageCashBeforeBuy": 4890,
+        "ActualLossBonus": 1400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 3490,
+        "EstimatedBuyState": 6,
+        "CashEstimationAbsError": 1400,
+        "BuyStateMatched": false,
+        "EstimationBasis": "Win(surv=3)\u002BObsHeavy(rifles=5,awp=False)"
+      },
+      {
+        "EnemyTeam": 2,
+        "RoundNumber": 18,
+        "ActualAverageCashBeforeBuy": 4180,
+        "ActualLossBonus": 2400,
+        "ActualBuyState": 5,
+        "EstimatedAverageCash": 3490,
+        "EstimatedBuyState": 6,
+        "CashEstimationAbsError": 690,
+        "BuyStateMatched": false,
+        "EstimationBasis": "Win(surv=3)\u002BObsHeavy(rifles=4,awp=False)"
+      },
+      {
+        "EnemyTeam": 3,
+        "RoundNumber": 18,
+        "ActualAverageCashBeforeBuy": 3150,
+        "ActualLossBonus": 1900,
+        "ActualBuyState": 4,
+        "EstimatedAverageCash": 1860,
+        "EstimatedBuyState": 6,
+        "CashEstimationAbsError": 1290,
+        "BuyStateMatched": false,
+        "EstimationBasis": "LossNoPlant(streak=1)\u002BObsHeavy(rifles=5,awp=True)"
+      }
+    ]
+  },
+  "records": [
+    {
+      "RoundNumber": 1,
+      "Team": "CT",
+      "CapturedAtServerTime": 16.797,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "PISTOL_ROUND",
+      "FinalBuyState": "PISTOL_ROUND",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 4000,
+      "AverageCashBeforeBuy": 800,
+      "CashAfterBuy": 700,
+      "AverageCashAfterBuy": 140,
+      "SpentDuringFreezeTime": 3300,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 3900,
+      "PrimaryWeaponCount": 0,
+      "RifleCount": 0,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 4,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 1,
+      "FlashCount": 0,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 300,
+      "OriginalTacticId": "CT_ECO_STACK_GAMBLE_B",
+      "PostBuyTacticId": "CT_ECO_STACK_GAMBLE_B",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [],
+        "4": [],
+        "6": [],
+        "8": [
+          "smoke"
+        ],
+        "10": []
+      }
+    },
+    {
+      "RoundNumber": 1,
+      "Team": "TR",
+      "CapturedAtServerTime": 16.797,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "PISTOL_ROUND",
+      "FinalBuyState": "PISTOL_ROUND",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 4000,
+      "AverageCashBeforeBuy": 800,
+      "CashAfterBuy": 750,
+      "AverageCashAfterBuy": 150,
+      "SpentDuringFreezeTime": 3250,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 4250,
+      "PrimaryWeaponCount": 0,
+      "RifleCount": 0,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 0,
+      "FlashCount": 0,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 0,
+      "OriginalTacticId": "TR_EXEC_B_APARTMENTS_RUSH",
+      "PostBuyTacticId": "TR_EXEC_B_APARTMENTS_RUSH",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [],
+        "3": [],
+        "5": [],
+        "7": [],
+        "9": []
+      }
+    },
+    {
+      "RoundNumber": 2,
+      "Team": "CT",
+      "CapturedAtServerTime": 120.672,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "HALF_BUY",
+      "FinalBuyState": "HALF_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 19700,
+      "AverageCashBeforeBuy": 3940,
+      "CashAfterBuy": 8600,
+      "AverageCashAfterBuy": 1720,
+      "SpentDuringFreezeTime": 11100,
+      "EquipmentValueBeforeBuy": 2950,
+      "EquipmentValueAfterBuy": 12100,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 0,
+      "SmgCount": 5,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 2,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1600,
+      "OriginalTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke"
+        ],
+        "4": [
+          "smoke"
+        ],
+        "6": [
+          "smoke",
+          "flashbang"
+        ],
+        "8": [
+          "smoke",
+          "flashbang"
+        ],
+        "10": []
+      }
+    },
+    {
+      "RoundNumber": 2,
+      "Team": "TR",
+      "CapturedAtServerTime": 120.672,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FORCE_BUY",
+      "FinalBuyState": "FORCE_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 10550,
+      "AverageCashBeforeBuy": 2110,
+      "CashAfterBuy": 1050,
+      "AverageCashAfterBuy": 210,
+      "SpentDuringFreezeTime": 9500,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 10500,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 0,
+      "SmgCount": 5,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 0,
+      "FlashCount": 5,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1000,
+      "OriginalTacticId": "TR_FAKE_B_EXEC_A",
+      "PostBuyTacticId": "TR_EXEC_B_APARTMENTS_RUSH",
+      "PostBuyDowngradeApplied": true,
+      "PostBuyDowngradeReason": "PostBuyDowngrade(smokes=0/2,readiness=NON_FULL_BUY)",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "flashbang"
+        ],
+        "3": [
+          "flashbang"
+        ],
+        "5": [
+          "flashbang"
+        ],
+        "7": [
+          "flashbang"
+        ],
+        "9": [
+          "flashbang"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 3,
+      "Team": "CT",
+      "CapturedAtServerTime": 205.188,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 29100,
+      "AverageCashBeforeBuy": 5820,
+      "CashAfterBuy": 3800,
+      "AverageCashAfterBuy": 760,
+      "SpentDuringFreezeTime": 25300,
+      "EquipmentValueBeforeBuy": 5300,
+      "EquipmentValueAfterBuy": 23550,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 5,
+      "FlashCount": 5,
+      "MolotovCount": 2,
+      "HeCount": 2,
+      "UtilityValue": 4300,
+      "OriginalTacticId": "CT_2_1_2_HEAVY_PALACE_RAMP_A",
+      "PostBuyTacticId": "CT_2_1_2_HEAVY_PALACE_RAMP_A",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "4": [
+          "smoke",
+          "flashbang"
+        ],
+        "6": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "8": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "10": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 3,
+      "Team": "TR",
+      "CapturedAtServerTime": 205.188,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "HALF_BUY",
+      "FinalBuyState": "HALF_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 14850,
+      "AverageCashBeforeBuy": 2970,
+      "CashAfterBuy": 5050,
+      "AverageCashAfterBuy": 1010,
+      "SpentDuringFreezeTime": 9800,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 10800,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 0,
+      "SmgCount": 5,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 3,
+      "FlashCount": 2,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1300,
+      "OriginalTacticId": "TR_SPLIT_A_MID_TO_CONNECTOR",
+      "PostBuyTacticId": "TR_SPLIT_A_MID_TO_CONNECTOR",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke"
+        ],
+        "3": [
+          "smoke"
+        ],
+        "5": [
+          "flashbang"
+        ],
+        "7": [
+          "smoke",
+          "flashbang"
+        ],
+        "9": []
+      }
+    },
+    {
+      "RoundNumber": 4,
+      "Team": "CT",
+      "CapturedAtServerTime": 253.703,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 22800,
+      "AverageCashBeforeBuy": 4560,
+      "CashAfterBuy": 8600,
+      "AverageCashAfterBuy": 1720,
+      "SpentDuringFreezeTime": 14200,
+      "EquipmentValueBeforeBuy": 14350,
+      "EquipmentValueAfterBuy": 23050,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 4,
+      "MolotovCount": 2,
+      "HeCount": 2,
+      "UtilityValue": 3800,
+      "OriginalTacticId": "CT_2_1_2_HEAVY_ANCHOR_B",
+      "PostBuyTacticId": "CT_2_1_2_HEAVY_ANCHOR_B",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "flashbang",
+          "molotov",
+          "smoke",
+          "hegrenade"
+        ],
+        "4": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "6": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "8": [],
+        "10": [
+          "smoke",
+          "flashbang"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 4,
+      "Team": "TR",
+      "CapturedAtServerTime": 253.703,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 20750,
+      "AverageCashBeforeBuy": 4150,
+      "CashAfterBuy": 850,
+      "AverageCashAfterBuy": 170,
+      "SpentDuringFreezeTime": 19900,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 19150,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 5,
+      "FlashCount": 4,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 2300,
+      "OriginalTacticId": "TR_FAKE_A_EXEC_B",
+      "PostBuyTacticId": "TR_FAKE_A_EXEC_B",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke",
+          "flashbang"
+        ],
+        "3": [
+          "smoke",
+          "flashbang"
+        ],
+        "5": [
+          "smoke"
+        ],
+        "7": [
+          "smoke",
+          "flashbang"
+        ],
+        "9": [
+          "smoke",
+          "flashbang"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 5,
+      "Team": "CT",
+      "CapturedAtServerTime": 353.062,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "HALF_BUY",
+      "FinalBuyState": "HALF_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 18350,
+      "AverageCashBeforeBuy": 3670,
+      "CashAfterBuy": 9650,
+      "AverageCashAfterBuy": 1930,
+      "SpentDuringFreezeTime": 8700,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 8300,
+      "PrimaryWeaponCount": 3,
+      "RifleCount": 0,
+      "SmgCount": 3,
+      "AwpCount": 0,
+      "ArmorCount": 3,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 2,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1600,
+      "OriginalTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke"
+        ],
+        "4": [
+          "smoke"
+        ],
+        "6": [
+          "smoke",
+          "flashbang"
+        ],
+        "8": [],
+        "10": [
+          "smoke",
+          "flashbang"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 5,
+      "Team": "TR",
+      "CapturedAtServerTime": 353.062,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "HALF_BUY",
+      "FinalBuyState": "HALF_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 19250,
+      "AverageCashBeforeBuy": 3850,
+      "CashAfterBuy": 9450,
+      "AverageCashAfterBuy": 1890,
+      "SpentDuringFreezeTime": 9800,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 10800,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 0,
+      "SmgCount": 5,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 3,
+      "FlashCount": 2,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1300,
+      "OriginalTacticId": "TR_SPLIT_B_MID_TO_SHORT_CATWALK",
+      "PostBuyTacticId": "TR_SPLIT_B_MID_TO_SHORT_CATWALK",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke"
+        ],
+        "3": [
+          "smoke"
+        ],
+        "5": [
+          "flashbang"
+        ],
+        "7": [
+          "smoke",
+          "flashbang"
+        ],
+        "9": []
+      }
+    },
+    {
+      "RoundNumber": 6,
+      "Team": "CT",
+      "CapturedAtServerTime": 431.609,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "HALF_BUY",
+      "FinalBuyState": "HALF_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 20550,
+      "AverageCashBeforeBuy": 4110,
+      "CashAfterBuy": 9450,
+      "AverageCashAfterBuy": 1890,
+      "SpentDuringFreezeTime": 11100,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 12100,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 0,
+      "SmgCount": 5,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 2,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1600,
+      "OriginalTacticId": "CT_MID_AGGRESSIVE_DOMINANCE",
+      "PostBuyTacticId": "CT_MID_AGGRESSIVE_DOMINANCE",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke"
+        ],
+        "4": [
+          "smoke"
+        ],
+        "6": [
+          "smoke",
+          "flashbang"
+        ],
+        "8": [
+          "smoke",
+          "flashbang"
+        ],
+        "10": []
+      }
+    },
+    {
+      "RoundNumber": 6,
+      "Team": "TR",
+      "CapturedAtServerTime": 431.609,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 28400,
+      "AverageCashBeforeBuy": 5680,
+      "CashAfterBuy": 6600,
+      "AverageCashAfterBuy": 1320,
+      "SpentDuringFreezeTime": 21800,
+      "EquipmentValueBeforeBuy": 7100,
+      "EquipmentValueAfterBuy": 22050,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 5,
+      "FlashCount": 5,
+      "MolotovCount": 3,
+      "HeCount": 2,
+      "UtilityValue": 4300,
+      "OriginalTacticId": "TR_SPLIT_A_MID_TO_CONNECTOR",
+      "PostBuyTacticId": "TR_SPLIT_A_MID_TO_CONNECTOR",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "3": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "5": [
+          "flashbang",
+          "smoke",
+          "hegrenade"
+        ],
+        "7": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "9": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 7,
+      "Team": "CT",
+      "CapturedAtServerTime": 502.516,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 24000,
+      "AverageCashBeforeBuy": 4800,
+      "CashAfterBuy": 2450,
+      "AverageCashAfterBuy": 490,
+      "SpentDuringFreezeTime": 21550,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 19100,
+      "PrimaryWeaponCount": 4,
+      "RifleCount": 4,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 5,
+      "FlashCount": 4,
+      "MolotovCount": 2,
+      "HeCount": 1,
+      "UtilityValue": 3800,
+      "OriginalTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke"
+        ],
+        "4": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "6": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "8": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "10": [
+          "smoke",
+          "flashbang"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 7,
+      "Team": "TR",
+      "CapturedAtServerTime": 502.516,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 24350,
+      "AverageCashBeforeBuy": 4870,
+      "CashAfterBuy": 9050,
+      "AverageCashAfterBuy": 1810,
+      "SpentDuringFreezeTime": 15300,
+      "EquipmentValueBeforeBuy": 9400,
+      "EquipmentValueAfterBuy": 21650,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 5,
+      "MolotovCount": 2,
+      "HeCount": 3,
+      "UtilityValue": 3900,
+      "OriginalTacticId": "TR_SLOW_DEFAULT_MAP_CONTROL",
+      "PostBuyTacticId": "TR_SLOW_DEFAULT_MAP_CONTROL",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke",
+          "flashbang",
+          "molotov",
+          "hegrenade"
+        ],
+        "3": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "5": [
+          "flashbang",
+          "smoke",
+          "hegrenade"
+        ],
+        "7": [
+          "flashbang"
+        ],
+        "9": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 8,
+      "Team": "CT",
+      "CapturedAtServerTime": 596.188,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "HALF_BUY",
+      "FinalBuyState": "HALF_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 18250,
+      "AverageCashBeforeBuy": 3650,
+      "CashAfterBuy": 7150,
+      "AverageCashAfterBuy": 1430,
+      "SpentDuringFreezeTime": 11100,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 12100,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 0,
+      "SmgCount": 5,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 2,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1600,
+      "OriginalTacticId": "CT_2_1_2_HEAVY_PALACE_RAMP_A",
+      "PostBuyTacticId": "CT_2_1_2_HEAVY_PALACE_RAMP_A",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke"
+        ],
+        "4": [
+          "smoke"
+        ],
+        "6": [
+          "smoke",
+          "flashbang"
+        ],
+        "8": [
+          "smoke",
+          "flashbang"
+        ],
+        "10": []
+      }
+    },
+    {
+      "RoundNumber": 8,
+      "Team": "TR",
+      "CapturedAtServerTime": 596.188,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 27750,
+      "AverageCashBeforeBuy": 5550,
+      "CashAfterBuy": 6600,
+      "AverageCashAfterBuy": 1320,
+      "SpentDuringFreezeTime": 21150,
+      "EquipmentValueBeforeBuy": 4550,
+      "EquipmentValueAfterBuy": 23300,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 4,
+      "SmgCount": 0,
+      "AwpCount": 1,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 4,
+      "MolotovCount": 3,
+      "HeCount": 1,
+      "UtilityValue": 3500,
+      "OriginalTacticId": "TR_FAKE_A_EXEC_B",
+      "PostBuyTacticId": "TR_FAKE_A_EXEC_B",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "3": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "5": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "7": [
+          "flashbang",
+          "smoke",
+          "molotov"
+        ],
+        "9": []
+      }
+    },
+    {
+      "RoundNumber": 9,
+      "Team": "CT",
+      "CapturedAtServerTime": 678.719,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 25400,
+      "AverageCashBeforeBuy": 5080,
+      "CashAfterBuy": 1300,
+      "AverageCashAfterBuy": 260,
+      "SpentDuringFreezeTime": 24100,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 21850,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 5,
+      "FlashCount": 4,
+      "MolotovCount": 0,
+      "HeCount": 1,
+      "UtilityValue": 2600,
+      "OriginalTacticId": "CT_RETAKE_PASSIVE_SETUP",
+      "PostBuyTacticId": "CT_RETAKE_PASSIVE_SETUP",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke"
+        ],
+        "4": [
+          "smoke",
+          "flashbang"
+        ],
+        "6": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "8": [
+          "smoke",
+          "flashbang"
+        ],
+        "10": [
+          "smoke",
+          "flashbang"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 9,
+      "Team": "TR",
+      "CapturedAtServerTime": 678.719,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 25200,
+      "AverageCashBeforeBuy": 5040,
+      "CashAfterBuy": 3100,
+      "AverageCashAfterBuy": 620,
+      "SpentDuringFreezeTime": 22100,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 21350,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 5,
+      "FlashCount": 5,
+      "MolotovCount": 2,
+      "HeCount": 1,
+      "UtilityValue": 3600,
+      "OriginalTacticId": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+      "PostBuyTacticId": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke",
+          "flashbang"
+        ],
+        "3": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "5": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "7": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "9": [
+          "smoke",
+          "flashbang"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 10,
+      "Team": "CT",
+      "CapturedAtServerTime": 739.141,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "HALF_BUY",
+      "FinalBuyState": "HALF_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 19950,
+      "AverageCashBeforeBuy": 3990,
+      "CashAfterBuy": 8850,
+      "AverageCashAfterBuy": 1770,
+      "SpentDuringFreezeTime": 11100,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 12100,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 0,
+      "SmgCount": 5,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 2,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1600,
+      "OriginalTacticId": "CT_MID_AGGRESSIVE_DOMINANCE",
+      "PostBuyTacticId": "CT_MID_AGGRESSIVE_DOMINANCE",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke"
+        ],
+        "4": [
+          "smoke"
+        ],
+        "6": [
+          "smoke",
+          "flashbang"
+        ],
+        "8": [
+          "smoke",
+          "flashbang"
+        ],
+        "10": []
+      }
+    },
+    {
+      "RoundNumber": 10,
+      "Team": "TR",
+      "CapturedAtServerTime": 739.141,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 21150,
+      "AverageCashBeforeBuy": 4230,
+      "CashAfterBuy": 6450,
+      "AverageCashAfterBuy": 1290,
+      "SpentDuringFreezeTime": 14700,
+      "EquipmentValueBeforeBuy": 9100,
+      "EquipmentValueAfterBuy": 20750,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 4,
+      "MolotovCount": 1,
+      "HeCount": 2,
+      "UtilityValue": 3000,
+      "OriginalTacticId": "TR_SPLIT_A_MID_TO_CONNECTOR",
+      "PostBuyTacticId": "TR_SPLIT_A_MID_TO_CONNECTOR",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "3": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "5": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "7": [
+          "smoke"
+        ],
+        "9": [
+          "flashbang"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 11,
+      "Team": "CT",
+      "CapturedAtServerTime": 790.672,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 27550,
+      "AverageCashBeforeBuy": 5510,
+      "CashAfterBuy": 2350,
+      "AverageCashAfterBuy": 470,
+      "SpentDuringFreezeTime": 25200,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 22950,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 5,
+      "FlashCount": 5,
+      "MolotovCount": 1,
+      "HeCount": 2,
+      "UtilityValue": 3700,
+      "OriginalTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke",
+          "flashbang"
+        ],
+        "4": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "6": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "8": [
+          "smoke",
+          "flashbang"
+        ],
+        "10": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 11,
+      "Team": "TR",
+      "CapturedAtServerTime": 790.672,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 24200,
+      "AverageCashBeforeBuy": 4840,
+      "CashAfterBuy": 9450,
+      "AverageCashAfterBuy": 1890,
+      "SpentDuringFreezeTime": 14750,
+      "EquipmentValueBeforeBuy": 12450,
+      "EquipmentValueAfterBuy": 23500,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 4,
+      "SmgCount": 0,
+      "AwpCount": 1,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 5,
+      "FlashCount": 4,
+      "MolotovCount": 2,
+      "HeCount": 2,
+      "UtilityValue": 3700,
+      "OriginalTacticId": "TR_SPLIT_B_MID_TO_SHORT_CATWALK",
+      "PostBuyTacticId": "TR_SPLIT_B_MID_TO_SHORT_CATWALK",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke"
+        ],
+        "3": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "5": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "7": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "9": [
+          "flashbang",
+          "smoke",
+          "hegrenade"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 12,
+      "Team": "CT",
+      "CapturedAtServerTime": 887,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FORCE_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 21800,
+      "AverageCashBeforeBuy": 4360,
+      "CashAfterBuy": 9900,
+      "AverageCashAfterBuy": 1980,
+      "SpentDuringFreezeTime": 11900,
+      "EquipmentValueBeforeBuy": 5550,
+      "EquipmentValueAfterBuy": 17450,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 2,
+      "FlashCount": 5,
+      "MolotovCount": 1,
+      "HeCount": 0,
+      "UtilityValue": 2000,
+      "OriginalTacticId": "CT_2_1_2_HEAVY_ANCHOR_B",
+      "PostBuyTacticId": "CT_2_1_2_HEAVY_ANCHOR_B",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "4": [
+          "flashbang",
+          "smoke"
+        ],
+        "6": [
+          "flashbang"
+        ],
+        "8": [
+          "flashbang"
+        ],
+        "10": [
+          "flashbang"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 12,
+      "Team": "TR",
+      "CapturedAtServerTime": 887,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 28150,
+      "AverageCashBeforeBuy": 5630,
+      "CashAfterBuy": 5100,
+      "AverageCashAfterBuy": 1020,
+      "SpentDuringFreezeTime": 23050,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 22300,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 4,
+      "SmgCount": 0,
+      "AwpCount": 1,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 5,
+      "FlashCount": 4,
+      "MolotovCount": 2,
+      "HeCount": 1,
+      "UtilityValue": 3400,
+      "OriginalTacticId": "TR_SLOW_DEFAULT_MAP_CONTROL",
+      "PostBuyTacticId": "TR_SLOW_DEFAULT_MAP_CONTROL",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "3": [
+          "smoke",
+          "flashbang"
+        ],
+        "5": [
+          "smoke"
+        ],
+        "7": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "9": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 13,
+      "Team": "CT",
+      "CapturedAtServerTime": 943.562,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "PISTOL_ROUND",
+      "FinalBuyState": "PISTOL_ROUND",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 4000,
+      "AverageCashBeforeBuy": 800,
+      "CashAfterBuy": 700,
+      "AverageCashAfterBuy": 140,
+      "SpentDuringFreezeTime": 3300,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 3900,
+      "PrimaryWeaponCount": 0,
+      "RifleCount": 0,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 4,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 1,
+      "FlashCount": 0,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 300,
+      "OriginalTacticId": "CT_ECO_STACK_GAMBLE_B",
+      "PostBuyTacticId": "CT_ECO_STACK_GAMBLE_B",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "2": [],
+        "3": [],
+        "5": [],
+        "7": [
+          "smoke"
+        ],
+        "9": []
+      }
+    },
+    {
+      "RoundNumber": 13,
+      "Team": "TR",
+      "CapturedAtServerTime": 943.562,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "PISTOL_ROUND",
+      "FinalBuyState": "PISTOL_ROUND",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 4000,
+      "AverageCashBeforeBuy": 800,
+      "CashAfterBuy": 750,
+      "AverageCashAfterBuy": 150,
+      "SpentDuringFreezeTime": 3250,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 4250,
+      "PrimaryWeaponCount": 0,
+      "RifleCount": 0,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 0,
+      "FlashCount": 0,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 0,
+      "OriginalTacticId": "TR_EXEC_B_APARTMENTS_RUSH",
+      "PostBuyTacticId": "TR_EXEC_B_APARTMENTS_RUSH",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "1": [],
+        "4": [],
+        "6": [],
+        "8": [],
+        "10": []
+      }
+    },
+    {
+      "RoundNumber": 14,
+      "Team": "CT",
+      "CapturedAtServerTime": 1059.969,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FORCE_BUY",
+      "FinalBuyState": "FORCE_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 11500,
+      "AverageCashBeforeBuy": 2300,
+      "CashAfterBuy": 1500,
+      "AverageCashAfterBuy": 300,
+      "SpentDuringFreezeTime": 10000,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 9600,
+      "PrimaryWeaponCount": 3,
+      "RifleCount": 0,
+      "SmgCount": 3,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 2,
+      "FlashCount": 5,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1600,
+      "OriginalTacticId": "CT_2_1_2_HEAVY_PALACE_RAMP_A",
+      "PostBuyTacticId": "CT_2_1_2_HEAVY_PALACE_RAMP_A",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "flashbang"
+        ],
+        "3": [
+          "flashbang"
+        ],
+        "5": [
+          "smoke",
+          "flashbang"
+        ],
+        "7": [
+          "smoke",
+          "flashbang"
+        ],
+        "9": [
+          "flashbang"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 14,
+      "Team": "TR",
+      "CapturedAtServerTime": 1059.969,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 19750,
+      "AverageCashBeforeBuy": 3950,
+      "CashAfterBuy": 550,
+      "AverageCashAfterBuy": 110,
+      "SpentDuringFreezeTime": 19200,
+      "EquipmentValueBeforeBuy": 1650,
+      "EquipmentValueAfterBuy": 18450,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 5,
+      "MolotovCount": 0,
+      "HeCount": 1,
+      "UtilityValue": 2500,
+      "OriginalTacticId": "TR_SPLIT_B_MID_TO_SHORT_CATWALK",
+      "PostBuyTacticId": "TR_SPLIT_B_MID_TO_SHORT_CATWALK",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke",
+          "flashbang"
+        ],
+        "4": [
+          "smoke",
+          "flashbang"
+        ],
+        "6": [
+          "smoke",
+          "flashbang"
+        ],
+        "8": [
+          "flashbang"
+        ],
+        "10": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 15,
+      "Team": "CT",
+      "CapturedAtServerTime": 1183.969,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 20550,
+      "AverageCashBeforeBuy": 4110,
+      "CashAfterBuy": 5200,
+      "AverageCashAfterBuy": 1040,
+      "SpentDuringFreezeTime": 15350,
+      "EquipmentValueBeforeBuy": 7500,
+      "EquipmentValueAfterBuy": 17800,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 5,
+      "FlashCount": 4,
+      "MolotovCount": 0,
+      "HeCount": 2,
+      "UtilityValue": 2900,
+      "OriginalTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "flashbang",
+          "smoke",
+          "hegrenade"
+        ],
+        "3": [
+          "smoke",
+          "flashbang"
+        ],
+        "5": [
+          "flashbang",
+          "smoke",
+          "hegrenade"
+        ],
+        "7": [
+          "smoke",
+          "flashbang"
+        ],
+        "9": [
+          "smoke"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 15,
+      "Team": "TR",
+      "CapturedAtServerTime": 1183.969,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "LIGHT_BUY",
+      "FinalBuyState": "FORCE_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 7050,
+      "AverageCashBeforeBuy": 1410,
+      "CashAfterBuy": 3750,
+      "AverageCashAfterBuy": 750,
+      "SpentDuringFreezeTime": 3300,
+      "EquipmentValueBeforeBuy": 4850,
+      "EquipmentValueAfterBuy": 5350,
+      "PrimaryWeaponCount": 1,
+      "RifleCount": 1,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 1,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 2,
+      "FlashCount": 2,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1000,
+      "OriginalTacticId": "TR_SPLIT_A_MID_TO_CONNECTOR",
+      "PostBuyTacticId": "TR_EXEC_B_APARTMENTS_RUSH",
+      "PostBuyDowngradeApplied": true,
+      "PostBuyDowngradeReason": "PostBuyDowngrade(weapons=1/3)",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke",
+          "flashbang"
+        ],
+        "4": [],
+        "6": [
+          "smoke",
+          "flashbang"
+        ],
+        "8": [],
+        "10": []
+      }
+    },
+    {
+      "RoundNumber": 16,
+      "Team": "CT",
+      "CapturedAtServerTime": 1308.078,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 23100,
+      "AverageCashBeforeBuy": 4620,
+      "CashAfterBuy": 5450,
+      "AverageCashAfterBuy": 1090,
+      "SpentDuringFreezeTime": 17650,
+      "EquipmentValueBeforeBuy": 5150,
+      "EquipmentValueAfterBuy": 18500,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 3,
+      "MolotovCount": 0,
+      "HeCount": 2,
+      "UtilityValue": 2400,
+      "OriginalTacticId": "CT_2_1_2_HEAVY_ANCHOR_B",
+      "PostBuyTacticId": "CT_2_1_2_HEAVY_ANCHOR_B",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "flashbang",
+          "hegrenade",
+          "smoke"
+        ],
+        "3": [
+          "smoke",
+          "flashbang"
+        ],
+        "5": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "7": [
+          "smoke"
+        ],
+        "9": []
+      }
+    },
+    {
+      "RoundNumber": 16,
+      "Team": "TR",
+      "CapturedAtServerTime": 1308.078,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_ECO",
+      "FinalBuyState": "FULL_ECO",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 10650,
+      "AverageCashBeforeBuy": 2130,
+      "CashAfterBuy": 10650,
+      "AverageCashAfterBuy": 2130,
+      "SpentDuringFreezeTime": 0,
+      "EquipmentValueBeforeBuy": 1700,
+      "EquipmentValueAfterBuy": 1700,
+      "PrimaryWeaponCount": 0,
+      "RifleCount": 0,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 0,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 1,
+      "FlashCount": 2,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 700,
+      "OriginalTacticId": "TR_EXEC_B_APARTMENTS_RUSH",
+      "PostBuyTacticId": "TR_EXEC_B_APARTMENTS_RUSH",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke",
+          "flashbang"
+        ],
+        "4": [
+          "flashbang"
+        ],
+        "6": [],
+        "8": [],
+        "10": []
+      }
+    },
+    {
+      "RoundNumber": 17,
+      "Team": "CT",
+      "CapturedAtServerTime": 1397.766,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 24450,
+      "AverageCashBeforeBuy": 4890,
+      "CashAfterBuy": 7650,
+      "AverageCashAfterBuy": 1530,
+      "SpentDuringFreezeTime": 16800,
+      "EquipmentValueBeforeBuy": 9900,
+      "EquipmentValueAfterBuy": 21000,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 4,
+      "SmgCount": 0,
+      "AwpCount": 1,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 4,
+      "MolotovCount": 2,
+      "HeCount": 2,
+      "UtilityValue": 3800,
+      "OriginalTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyTacticId": "CT_STANDARD_2_1_2_BALANCED",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "3": [],
+        "5": [
+          "flashbang",
+          "hegrenade",
+          "smoke"
+        ],
+        "7": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "9": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 17,
+      "Team": "TR",
+      "CapturedAtServerTime": 1397.766,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 23250,
+      "AverageCashBeforeBuy": 4650,
+      "CashAfterBuy": 2850,
+      "AverageCashAfterBuy": 570,
+      "SpentDuringFreezeTime": 20400,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 19650,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 3,
+      "MolotovCount": 1,
+      "HeCount": 2,
+      "UtilityValue": 2800,
+      "OriginalTacticId": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+      "PostBuyTacticId": "TR_EXEC_A_PALACE_RAMP_SPLIT",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke"
+        ],
+        "4": [],
+        "6": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "8": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "10": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ]
+      }
+    },
+    {
+      "RoundNumber": 18,
+      "Team": "CT",
+      "CapturedAtServerTime": 1447.328,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "HALF_BUY",
+      "FinalBuyState": "HALF_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 15750,
+      "AverageCashBeforeBuy": 3150,
+      "CashAfterBuy": 6150,
+      "AverageCashAfterBuy": 1230,
+      "SpentDuringFreezeTime": 9600,
+      "EquipmentValueBeforeBuy": 1000,
+      "EquipmentValueAfterBuy": 9900,
+      "PrimaryWeaponCount": 4,
+      "RifleCount": 0,
+      "SmgCount": 4,
+      "AwpCount": 0,
+      "ArmorCount": 4,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 3,
+      "FlashCount": 2,
+      "MolotovCount": 0,
+      "HeCount": 0,
+      "UtilityValue": 1300,
+      "OriginalTacticId": "CT_2_1_2_HEAVY_PALACE_RAMP_A",
+      "PostBuyTacticId": "CT_2_1_2_HEAVY_PALACE_RAMP_A",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "CT_OK",
+      "SlotUtilitiesBySlot": {
+        "2": [
+          "smoke"
+        ],
+        "3": [],
+        "5": [
+          "smoke",
+          "flashbang"
+        ],
+        "7": [
+          "smoke",
+          "flashbang"
+        ],
+        "9": []
+      }
+    },
+    {
+      "RoundNumber": 18,
+      "Team": "TR",
+      "CapturedAtServerTime": 1447.328,
+      "CapturedDuringFreezeTime": true,
+      "PreBuyIntent": "FULL_BUY",
+      "FinalBuyState": "FULL_BUY",
+      "CompletionState": "STABILIZED",
+      "CashBeforeBuy": 20900,
+      "AverageCashBeforeBuy": 4180,
+      "CashAfterBuy": 9300,
+      "AverageCashAfterBuy": 1860,
+      "SpentDuringFreezeTime": 11600,
+      "EquipmentValueBeforeBuy": 12450,
+      "EquipmentValueAfterBuy": 20350,
+      "PrimaryWeaponCount": 5,
+      "RifleCount": 5,
+      "SmgCount": 0,
+      "AwpCount": 0,
+      "ArmorCount": 5,
+      "HelmetCount": 0,
+      "DefuseKitCount": 0,
+      "SmokeCount": 4,
+      "FlashCount": 5,
+      "MolotovCount": 1,
+      "HeCount": 3,
+      "UtilityValue": 3500,
+      "OriginalTacticId": "TR_SPLIT_A_MID_TO_CONNECTOR",
+      "PostBuyTacticId": "TR_SPLIT_A_MID_TO_CONNECTOR",
+      "PostBuyDowngradeApplied": false,
+      "PostBuyDowngradeReason": "RequirementsMet",
+      "SlotUtilitiesBySlot": {
+        "1": [
+          "smoke",
+          "hegrenade",
+          "flashbang"
+        ],
+        "4": [
+          "flashbang"
+        ],
+        "6": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ],
+        "8": [
+          "smoke",
+          "flashbang",
+          "molotov"
+        ],
+        "10": [
+          "smoke",
+          "flashbang",
+          "hegrenade"
+        ]
+      }
+    }
+  ]
+}

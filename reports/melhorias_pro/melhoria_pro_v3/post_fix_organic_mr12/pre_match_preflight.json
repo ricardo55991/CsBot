@@ -1,0 +1,29 @@
+{
+  "schema": "csbot.post_fix_mr12_preflight.v1",
+  "generated_at_utc": "2026-12-30T08:16:07.579116+00:00",
+  "data_nature": "REAL",
+  "git_head": "b629cdc5f2eceb617a481a8fe2e6f1971cacab14",
+  "git_dirty_entries_count": 256,
+  "local_dll_path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+  "local_dll_bytes": 5951488,
+  "local_dll_sha256": "f85c803fbfe02385a9cb932f349b10414719a1f509ef6dd92f26f8913d6c2290",
+  "server_dll_sha256": "f85c803fbfe02385a9cb932f349b10414719a1f509ef6dd92f26f8913d6c2290",
+  "deploy_parity": true,
+  "cfg_sha256": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+  "cfg_matches_previous_mr12": true,
+  "protected_artifacts_intact": "20/20",
+  "running_dedicated_before": 0,
+  "subsystems_expected_active": {
+    "MLMOVE_ONNX_16Hz": true,
+    "PositioningV4_TR": true,
+    "PositioningV4_CT": true,
+    "OBS01_DecisionTraceAudit_WithIntent": true,
+    "TR04_FreezeTimeGuard_And_Audit": true,
+    "PERF10_LatencyAlertCorrelationBuffer": true,
+    "PERF10_Caps": "32_total_24_auto_8_manual_1_per_round",
+    "PERF10_DetectsClientHudColor": false,
+    "PerceptionAndIntelService_ProfilerSpan": true,
+    "X7_PreThrowCancelWeaponAudit": true
+  },
+  "launch_command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/post_fix_organic_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700"
+}

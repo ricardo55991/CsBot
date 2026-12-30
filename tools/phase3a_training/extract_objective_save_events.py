@@ -81,7 +81,7 @@ def extract_from_corpus(limit_demos: int = None):
     runs_dir.mkdir(parents=True, exist_ok=True)
     
     demo_to_split = load_splits(ds_dir)
-    tensors_dir = Path(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
+    tensors_dir = Path(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
     if not tensors_dir.exists():
         tensors_dir = BASE_DIR / "extracted_tensors"
         

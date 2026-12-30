@@ -1,0 +1,51 @@
+{
+  "schema": "csbot_checkpoint_v1",
+  "mission": "POST_MR12_RESIDUAL_CLOSURE",
+  "generated_at_utc": "2026-12-30T12:48:52.593877+00:00",
+  "verdict": "POST_MR12_RESIDUAL_PARTIAL",
+  "data_nature": "CONTROLLED_SERVER_SCENARIO",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NONE",
+  "mr12_executed": false,
+  "running_dedicated_after_stop": 0,
+  "active_subagents_after": 0,
+  "auto_advance_blocked_rule08": true,
+  "backup_dll_sha256": "f85c803fbfe02385a9cb932f349b10414719a1f509ef6dd92f26f8913d6c2290",
+  "final_dll": {
+    "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "bytes": 5954560,
+    "sha256": "e95426d0eb8c057933a0128c003b3f5bca37b3cbdbe783369f2463d3dfcb3b2b",
+    "deploy_parity": true
+  },
+  "protected_artifacts": "20/20",
+  "independent_review": {
+    "round1": "CHANGES_REQUESTED",
+    "round2": "APPROVED",
+    "p0": 0,
+    "p1": 0,
+    "p2": 0
+  },
+  "tests": {
+    "xunit_targeted": "91/91",
+    "python_unit": "18/18",
+    "controlled_cs2_attempt1": "64/65",
+    "controlled_cs2_final": "65/65",
+    "controlled_cs2_exceptions": 0
+  },
+  "deliverables": {
+    "report_md": {
+      "path": "CsBot_Fechamento_Residual_PosMR12.md",
+      "sha256": "cd514fcccf1be66326ebaa6d5e42db4751fdd2d02e0fd55a5e55d68f2c8183ca"
+    },
+    "evidence_matrix_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/phase_evidence_matrix.json",
+      "sha256": "e053e97ad1d7ad824796d4f9be9379740f5a07c572046440214f844d0bbd46d2"
+    },
+    "skeptic_audit_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/skeptic_audit_report.json",
+      "sha256": "08ef80715348f18c815df762317838f4f9b818ba55111c5c13e9ed78dbef2b88",
+      "verdict": "PASS"
+    }
+  }
+}

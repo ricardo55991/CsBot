@@ -217,6 +217,8 @@ public sealed class PositioningOneBotCanaryController
     private readonly Dictionary<int, PositioningAuthorityLease> _leasesByRound = new();
     private readonly List<PositioningCanaryTelemetryEvent> _events = new();
     private string _logFilePath = string.Empty;
+    private SessionJsonlAsyncWriter? _logWriter;
+    public string LogFilePath => _logFilePath;
 
     // ---- 2B.10.3: binding da instância física de round ----
     private long _boundInstanceId;
@@ -302,10 +304,26 @@ public sealed class PositioningOneBotCanaryController
         Enabled = enabled ?? ParseEnabledFromEnv();
     }
 
-    public void ConfigureLogPath(string logDirectory)
+    public void ConfigureLogPath(string logDirectory, string? sessionId = null)
     {
         Directory.CreateDirectory(logDirectory);
-        _logFilePath = Path.Combine(logDirectory, "positioning_one_bot_canary.jsonl");
+        string fileName = string.IsNullOrWhiteSpace(sessionId)
+            ? "positioning_one_bot_canary.jsonl"
+            : $"positioning_one_bot_canary_{sessionId}.jsonl";
+        _logFilePath = Path.Combine(logDirectory, fileName);
+        _logWriter?.Dispose();
+        _logWriter = new SessionJsonlAsyncWriter(_logFilePath, append: !string.IsNullOrWhiteSpace(sessionId) ? false : true);
+    }
+
+    public void FlushLogWriter(TimeSpan timeout)
+    {
+        try { _logWriter?.Flush(timeout); } catch { }
+    }
+
+    public void DisposeLogWriter()
+    {
+        try { _logWriter?.Dispose(); } catch { }
+        _logWriter = null;
     }
 
     public static PositioningAuthorityMode ParseModeFromEnv()
@@ -787,9 +805,14 @@ public sealed class PositioningOneBotCanaryController
         }
 
         _events.Add(ev);
-        if (!string.IsNullOrEmpty(_logFilePath))
+        var writer = _logWriter;
+        if (writer != null)
         {
-            try { File.AppendAllText(_logFilePath, JsonSerializer.Serialize(ev) + "\n"); } catch { }
+            try { writer.EnqueueLine(JsonSerializer.Serialize(ev)); } catch { }
+        }
+        else if (!string.IsNullOrEmpty(_logFilePath))
+        {
+            try { File.AppendAllText(_logFilePath, JsonSerializer.Serialize(ev) + "\n", new System.Text.UTF8Encoding(false)); } catch { }
         }
     }
 }

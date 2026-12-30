@@ -1,0 +1,403 @@
+{
+  "schema": "csbot.post_mr12_fase_a_forensic.v1",
+  "generated_at_utc": "2026-12-30T01:35:32.096156+00:00",
+  "data_nature": "REAL",
+  "source_match_id": "match_20261230_001509",
+  "baseline_dll_sha256": "0f7ef41c62e9253d77d5740b836ab5d871dca2895d7289d1c921c96855c189e2",
+  "portal_1139_1219_off_route": {
+    "count": 8,
+    "root_cause": "Bot salta no degrau em 1139->1219 (vz=+277.5->+27.5), atinge z=-12.3 no ar, ProjectPoint projeta no trim elevado adjacente area=1204 (z=-44) sem aresta direta para 1219 (z=-64.7), e EvaluateTraversal dispara OFF_ROUTE_UNRECOVERABLE no ar porque ignora velZ, pula idx+1 (dstArea) no loop M3 e exige |botZ - av.Cz| <= 24u.",
+    "episodes": [
+      {
+        "round_id": 1,
+        "plan_id": "v4_r1_B_EXECUTE_s2_7",
+        "tick": 3616,
+        "bot_slot": 2,
+        "portal": "1139->1219",
+        "area": 1204,
+        "pos": [
+          -1416.4,
+          694.8,
+          -12.3
+        ],
+        "vel": [
+          -135.2,
+          -36.3,
+          27.5
+        ],
+        "phase": "FINAL_APPROACH_V3"
+      },
+      {
+        "round_id": 2,
+        "plan_id": "v4_r2_B_EXECUTE_s6_7",
+        "tick": 11947,
+        "bot_slot": 6,
+        "portal": "1139->1219",
+        "area": 1204,
+        "pos": [
+          -1416.4,
+          694.8,
+          -12.3
+        ],
+        "vel": [
+          -135.2,
+          -36.3,
+          27.5
+        ],
+        "phase": "FINAL_APPROACH_V3"
+      },
+      {
+        "round_id": 6,
+        "plan_id": "v4_r6_B_EXECUTE_s6_7",
+        "tick": 32045,
+        "bot_slot": 6,
+        "portal": "1139->1219",
+        "area": 1204,
+        "pos": [
+          -1416.4,
+          694.8,
+          -12.3
+        ],
+        "vel": [
+          -135.2,
+          -36.3,
+          27.5
+        ],
+        "phase": "FINAL_APPROACH_V3"
+      },
+      {
+        "round_id": 10,
+        "plan_id": "v4_r10_B_EXECUTE_s2_7",
+        "tick": 50016,
+        "bot_slot": 2,
+        "portal": "1139->1219",
+        "area": 1204,
+        "pos": [
+          -1416.4,
+          694.8,
+          -12.3
+        ],
+        "vel": [
+          -135.2,
+          -36.3,
+          27.5
+        ],
+        "phase": "FINAL_APPROACH_V3"
+      },
+      {
+        "round_id": 13,
+        "plan_id": "v4_r13_B_EXECUTE_s1_8",
+        "tick": 62067,
+        "bot_slot": 1,
+        "portal": "1139->1219",
+        "area": 1204,
+        "pos": [
+          -1416.4,
+          694.8,
+          -12.3
+        ],
+        "vel": [
+          -135.2,
+          -36.4,
+          27.5
+        ],
+        "phase": "FINAL_APPROACH_V3"
+      },
+      {
+        "round_id": 14,
+        "plan_id": "v4_r14_B_EXECUTE_s5_10",
+        "tick": 68911,
+        "bot_slot": 5,
+        "portal": "1139->1219",
+        "area": 1204,
+        "pos": [
+          -1416.4,
+          694.8,
+          -12.3
+        ],
+        "vel": [
+          -135.2,
+          -36.3,
+          27.5
+        ],
+        "phase": "FINAL_APPROACH_V3"
+      },
+      {
+        "round_id": 19,
+        "plan_id": "v4_r19_B_EXECUTE_s5_8",
+        "tick": 94410,
+        "bot_slot": 5,
+        "portal": "1139->1219",
+        "area": 1204,
+        "pos": [
+          -1416.4,
+          694.8,
+          -12.3
+        ],
+        "vel": [
+          -135.2,
+          -36.3,
+          27.5
+        ],
+        "phase": "FINAL_APPROACH_V3"
+      },
+      {
+        "round_id": 22,
+        "plan_id": "v4_r22_B_EXECUTE_s1_8",
+        "tick": 111511,
+        "bot_slot": 1,
+        "portal": "1139->1219",
+        "area": 1204,
+        "pos": [
+          -1416.4,
+          694.8,
+          -12.3
+        ],
+        "vel": [
+          -135.2,
+          -36.3,
+          27.5
+        ],
+        "phase": "FINAL_APPROACH_V3"
+      }
+    ]
+  },
+  "portals_723_722_and_722_724_recovery_exhausted": {
+    "count": 6,
+    "root_cause": "(a) PositioningV4TeamPlannerAndCoordinator zera ConsecutivePhysicalWallContactTicks quando stepDisp >= 1.5 || speed2D >= 60.0 (so incrementa se speed2D < 25.0), entao deslize tangencial contra parede nunca grava RecentObstacle antes dos 64 ticks; (b) PositioningV4CertifiedPortalTraversalController no bloco PostRecoveryMemory escolhe candidato sem validar IsLineClearForSteering e seta usedPostRecoveryAltTarget=true, pulando Passo B (contorno de 2 segmentos).",
+    "episodes": [
+      {
+        "round_id": 5,
+        "plan_id": "v4_r5_B_EXECUTE_s2_7",
+        "tick": 26142,
+        "bot_slot": 2,
+        "portal": "722->724",
+        "area": 722,
+        "pos": [
+          1232.3,
+          132.1,
+          -166.7
+        ],
+        "vel": [
+          3.7,
+          -140,
+          0
+        ],
+        "stuck_classification": "RECOVERY_EXHAUSTED",
+        "recovery_attempt": false,
+        "phase": "OPENING_TRANSIT"
+      },
+      {
+        "round_id": 9,
+        "plan_id": "v4_r9_B_EXECUTE_s6_9",
+        "tick": 41684,
+        "bot_slot": 6,
+        "portal": "723->722",
+        "area": 723,
+        "pos": [
+          1188.7,
+          120,
+          -163.9
+        ],
+        "vel": [
+          -108.1,
+          0,
+          0
+        ],
+        "stuck_classification": "RECOVERY_EXHAUSTED",
+        "recovery_attempt": false,
+        "phase": "OPENING_TRANSIT"
+      },
+      {
+        "round_id": 16,
+        "plan_id": "v4_r16_B_EXECUTE_s5_10",
+        "tick": 78026,
+        "bot_slot": 5,
+        "portal": "722->724",
+        "area": 722,
+        "pos": [
+          1232.5,
+          137.8,
+          -166.8
+        ],
+        "vel": [
+          9.3,
+          -139.8,
+          0
+        ],
+        "stuck_classification": "RECOVERY_EXHAUSTED",
+        "recovery_attempt": false,
+        "phase": "OPENING_TRANSIT"
+      },
+      {
+        "round_id": 20,
+        "plan_id": "v4_r20_B_EXECUTE_s8_10",
+        "tick": 98312,
+        "bot_slot": 8,
+        "portal": "723->722",
+        "area": 723,
+        "pos": [
+          1183.9,
+          128,
+          -164
+        ],
+        "vel": [
+          0,
+          0.3,
+          0
+        ],
+        "stuck_classification": "RECOVERY_EXHAUSTED",
+        "recovery_attempt": false,
+        "phase": "OPENING_TRANSIT"
+      },
+      {
+        "round_id": 20,
+        "plan_id": "v4_r20_B_EXECUTE_s8_10",
+        "tick": 98312,
+        "bot_slot": 10,
+        "portal": "723->722",
+        "area": 723,
+        "pos": [
+          1216,
+          120,
+          -164
+        ],
+        "vel": [
+          0,
+          0,
+          0
+        ],
+        "stuck_classification": "OPENING_TRANSIT_STUCK",
+        "recovery_attempt": true,
+        "phase": "OPENING_TRANSIT"
+      },
+      {
+        "round_id": 23,
+        "plan_id": "v4_r23_B_EXECUTE_s1_10",
+        "tick": 118681,
+        "bot_slot": 1,
+        "portal": "723->722",
+        "area": 723,
+        "pos": [
+          1187.1,
+          119.9,
+          -163.9
+        ],
+        "vel": [
+          -104.6,
+          0,
+          0
+        ],
+        "stuck_classification": "RECOVERY_EXHAUSTED",
+        "recovery_attempt": false,
+        "phase": "OPENING_TRANSIT"
+      }
+    ]
+  },
+  "healthy_partners_at_collective_cancel_574_541_and_718_719": {
+    "count": 4,
+    "note": "NAO sao falhas de navegacao (stuck_classification=NOT_STUCK, recovery_attempt=false); sao parceiros saudaveis no tick de cancelamento coletivo quando o outro bot esgotou recovery em 723->722 ou 722->724.",
+    "episodes": [
+      {
+        "round_id": 5,
+        "plan_id": "v4_r5_B_EXECUTE_s2_7",
+        "tick": 26142,
+        "bot_slot": 7,
+        "portal": "723->722",
+        "area": 723,
+        "pos": [
+          1185.7,
+          119.9,
+          -164
+        ],
+        "vel": [
+          -101.2,
+          0,
+          0
+        ],
+        "stuck_classification": "NOT_STUCK",
+        "recovery_attempt": false,
+        "phase": "OPENING_TRANSIT"
+      },
+      {
+        "round_id": 9,
+        "plan_id": "v4_r9_B_EXECUTE_s6_9",
+        "tick": 41684,
+        "bot_slot": 9,
+        "portal": "574->541",
+        "area": 574,
+        "pos": [
+          864.4,
+          626.4,
+          -224.2
+        ],
+        "vel": [
+          -154.7,
+          -11.8,
+          0
+        ],
+        "stuck_classification": "NOT_STUCK",
+        "recovery_attempt": false,
+        "phase": "OPENING_TRANSIT"
+      },
+      {
+        "round_id": 16,
+        "plan_id": "v4_r16_B_EXECUTE_s5_10",
+        "tick": 78026,
+        "bot_slot": 10,
+        "portal": "718->719",
+        "area": 718,
+        "pos": [
+          1255.4,
+          24.7,
+          -167.9
+        ],
+        "vel": [
+          122,
+          68.7,
+          0
+        ],
+        "stuck_classification": "NOT_STUCK",
+        "recovery_attempt": false,
+        "phase": "OPENING_TRANSIT"
+      },
+      {
+        "round_id": 23,
+        "plan_id": "v4_r23_B_EXECUTE_s1_10",
+        "tick": 118681,
+        "bot_slot": 10,
+        "portal": "574->541",
+        "area": 574,
+        "pos": [
+          846.2,
+          625.1,
+          -212
+        ],
+        "vel": [
+          -131.5,
+          -8.9,
+          0
+        ],
+        "stuck_classification": "NOT_STUCK",
+        "recovery_attempt": false,
+        "phase": "OPENING_TRANSIT"
+      }
+    ]
+  },
+  "latency_vs_navigation_causality": {
+    "causal_link_established": false,
+    "evidence": "8/8 falhas 1139->1219 sao identicas (+36 ticks, z=-12.3, vz=+27.5, pos=[-1416.4,694.8,-12.3]) independente de spikes; nos 128 spikes recentes >24ms, 0/128 tem OnTickPluginMs >= 12ms (max=8.907ms) e 128/128 sao SERVER_TICK_SPIKE.",
+    "recent_spikes_total": 128,
+    "recent_spikes_plugin_ge_12ms": 0,
+    "recent_spikes_server_only": 128,
+    "recent_spikes_max_ontick_ms": 8.907,
+    "perf10_windows_total": 32,
+    "perf10_windows_by_round": {
+      "1": 12,
+      "2": 10,
+      "3": 6,
+      "4": 4
+    },
+    "perf10_exhaustion_cause": "Sem cota por round e sem supressao de warmup/pausa, os 32/32 slots foram consumidos em R1..R4."
+  }
+}

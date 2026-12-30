@@ -1,0 +1,818 @@
+{
+  "schema": "csbot.prehomologation_matrix.v1",
+  "generated_at_utc": "2026-12-29T19:27:34.869034+00:00",
+  "data_nature": "CONTROLLED_SERVER_SCENARIO",
+  "dll_sha256_before": "60466d45d86b3c9ebe6e88a5211afe62f71a6aa9b27ce95a9d60306d26a07984",
+  "dll_bytes_before": 5922304,
+  "dll_sha256_after": "60466d45d86b3c9ebe6e88a5211afe62f71a6aa9b27ce95a9d60306d26a07984",
+  "deploy_parity_after": true,
+  "protected_intact_after": "20/20",
+  "running_dedicated_after": 0,
+  "total_runs": 10,
+  "total_passed": 108,
+  "total_scenarios": 111,
+  "stdout_exceptions_total": 0,
+  "perf10_copied": [
+    "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/perf10_latency_windows_match_20261229_192637.jsonl",
+    "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/perf10_latency_windows_match_20261229_192533.jsonl",
+    "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/perf10_latency_windows_match_20261229_192436.jsonl",
+    "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/perf10_latency_windows_match_20261229_192314.jsonl",
+    "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/perf10_latency_windows_match_20261229_192218.jsonl",
+    "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/perf10_latency_windows_match_20261229_192127.jsonl",
+    "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/perf10_latency_windows_match_20261229_192035.jsonl",
+    "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/perf10_latency_windows_match_20261229_191936.jsonl",
+    "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/perf10_latency_windows_match_20261229_191818.jsonl",
+    "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/perf10_latency_windows_match_20261229_191720.jsonl"
+  ],
+  "runs": [
+    {
+      "mode": "PREHOMOLOGATION_RESIDUAL_SUITE",
+      "run_label": "prehomologation_residual_suite_report.json",
+      "attempt": 1,
+      "passed": 6,
+      "total": 6,
+      "elapsed_s": 52.9,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/prehomologation_residual_suite_report.json",
+      "copied_artifacts": {
+        "latency": [],
+        "decision_trace": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/decision_trace_audit_match_20261229_191720.jsonl"
+        ],
+        "freeze_time": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_audit_match_20261229_191720.jsonl",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_summary_match_20261229_191720.json"
+        ]
+      },
+      "scenarios": [
+        {
+          "ScenarioId": "PH_UTL01_TrMolotov_OpenLane_BallisticFireVerified",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "PH_UTL01_TrMolotov_WallObstruction_FailClosed",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "PH_UTL02_CtIncendiary_RushDenial_FireVerified",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "PH_CT01_WindowControl_FullDwellFacingAndHeld",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "PH_OBS01_IntentStage_CausalChainObserved",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "PH_PERF10_MarkerWindow_JsonlGenerated",
+          "Passed": true,
+          "Detail": ""
+        }
+      ]
+    },
+    {
+      "mode": "BLOCK4_UTILITY_SUITE",
+      "run_label": "block4_utility_suite_report.json",
+      "attempt": 1,
+      "passed": 7,
+      "total": 8,
+      "elapsed_s": 72.9,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block4_utility_suite_report.json",
+      "copied_artifacts": {
+        "latency": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block5_component_latency_audit.json",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block5_server_tick_latency_audit.json",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block5_mlmove_latency_audit.json"
+        ],
+        "decision_trace": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/decision_trace_audit_match_20261229_191818.jsonl"
+        ],
+        "freeze_time": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_audit_match_20261229_191818.jsonl",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_summary_match_20261229_191818.json"
+        ]
+      },
+      "scenarios": [
+        {
+          "ScenarioId": "B4_01_TrCoordinatedFlash_EntryTraderSafeAndEffective",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B4_02_FlashLegitimatelyBlocked_AllyExposedAndOpenLos",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B4_03_ProtectedOpeningSmoke_LineupVerified",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B4_04_InternalContextualUtility_PostPlantAllowed",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B4_06_CtRetakeFlash_CoveredThrowerSafeAndEffective",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B4_07_EnemyVisibleDuringEquip_And_StandSpotSafety",
+          "Passed": false,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "Passed": true,
+          "Detail": ""
+        }
+      ]
+    },
+    {
+      "mode": "P1_TR04_MOV01_SUITE",
+      "run_label": "p1_tr04_mov01_suite_report.json",
+      "attempt": 1,
+      "passed": 6,
+      "total": 6,
+      "elapsed_s": 54.9,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/p1_tr04_mov01_suite_report.json",
+      "copied_artifacts": {
+        "latency": [],
+        "decision_trace": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/decision_trace_audit_match_20261229_191936.jsonl"
+        ],
+        "freeze_time": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_audit_match_20261229_191936.jsonl",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_summary_match_20261229_191936.json"
+        ]
+      },
+      "scenarios": [
+        {
+          "ScenarioId": "P1_TR04_FreezeTime_C4Carrier_TrNoC4_Ct_ZeroEarlyMovement",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "P1_TR04_FreezeTime_Restart_And_HalftimeSync",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "P1_MOV01_Chain_723_722_724_RealProgress",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "P1_MOV01_Corner_722_724_Direct_1237_129",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "P1_MOV01_Portal_748_746_747_709",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "P1_MOV01_Portal_205_230",
+          "Passed": true,
+          "Detail": ""
+        }
+      ]
+    },
+    {
+      "mode": "WAVE4_FLASH_SUITE",
+      "run_label": "wave4_flash_suite_report.json",
+      "attempt": 1,
+      "passed": 4,
+      "total": 4,
+      "elapsed_s": 46.8,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/wave4_flash_suite_report.json",
+      "copied_artifacts": {
+        "latency": [],
+        "decision_trace": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/decision_trace_audit_match_20261229_192035.jsonl"
+        ],
+        "freeze_time": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_audit_match_20261229_192035.jsonl",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_summary_match_20261229_192035.json"
+        ]
+      },
+      "scenarios": [
+        {
+          "ScenarioId": "W4F1_CtRetakeFlash_ExposedOpenLos_Rejected",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "W4F2_CtRetakeFlash_FromCoverBehindWall_ApprovedAndSafe",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "W4F3_CtRetakeFlash_EnemyVisiblePreemption_CombatsInsteadOfBlind",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "W4F4_TrExecuteUtility_HeAndMolotovToEnemyHolds",
+          "Passed": true,
+          "Detail": ""
+        }
+      ]
+    },
+    {
+      "mode": "BLOCK1_MOV01_SUITE",
+      "run_label": "block1_mov01_suite_report.json",
+      "attempt": 1,
+      "passed": 5,
+      "total": 5,
+      "elapsed_s": 46.8,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block1_mov01_suite_report.json",
+      "copied_artifacts": {
+        "latency": [],
+        "decision_trace": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/decision_trace_audit_match_20261229_192127.jsonl"
+        ],
+        "freeze_time": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_audit_match_20261229_192127.jsonl",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_summary_match_20261229_192127.json"
+        ]
+      },
+      "scenarios": [
+        {
+          "ScenarioId": "B1_M1_M2_PORTAL_723_722",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B1_M1_PORTAL_722_724",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B1_M3_OVERSHOOT_1139_1219",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B1_M4_LOW_OBSTACLE_HULL_PROBE",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B1_C6_ALLY_BLOCK_AND_C10_FAILCLOSED",
+          "Passed": true,
+          "Detail": ""
+        }
+      ]
+    },
+    {
+      "mode": "BLOCK2_TR02_SUITE",
+      "run_label": "block2_tr02_suite_report.json",
+      "attempt": 1,
+      "passed": 5,
+      "total": 5,
+      "elapsed_s": 50.8,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block2_tr02_suite_report.json",
+      "copied_artifacts": {
+        "latency": [],
+        "decision_trace": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/decision_trace_audit_match_20261229_192218.jsonl"
+        ],
+        "freeze_time": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_audit_match_20261229_192218.jsonl",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_summary_match_20261229_192218.json"
+        ]
+      },
+      "scenarios": [
+        {
+          "ScenarioId": "B2_CYCLE_PREEMPT_RESUME_COMPLETE",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B2_CYCLE_ADAPT_OR_REPLAN_PROGRESS",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B2_T1_T6_SUPPORT_AND_C4_COVER",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B2_T4_T5_OTHER_SECTOR_AND_SPACED_FIGHTS",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B2_C16_PARTNER_DEATH_AND_INVIABLE_ABORT",
+          "Passed": true,
+          "Detail": ""
+        }
+      ]
+    },
+    {
+      "mode": "BLOCK3_CT01_SUITE",
+      "run_label": "block3_ct01_suite_report.json",
+      "attempt": 1,
+      "passed": 5,
+      "total": 5,
+      "elapsed_s": 76.9,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block3_ct01_suite_report.json",
+      "copied_artifacts": {
+        "latency": [],
+        "decision_trace": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/decision_trace_audit_match_20261229_192314.jsonl"
+        ],
+        "freeze_time": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_audit_match_20261229_192314.jsonl",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_summary_match_20261229_192314.json"
+        ]
+      },
+      "scenarios": [
+        {
+          "ScenarioId": "B3_C1_C2_C12_C13_FullTeamArrivalFacingAndHold",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B3_C3_C5_C9_IsolatedContactFakeAndSimultaneousAB",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B3_C4_C8_ConfirmedRushAuthorizedRotation",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B3_C7_C11_CombatPreemptionReturnAndExpiredOrder",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "B3_C6_C10_AllyDeathRedistributionAndBombPlantRetake",
+          "Passed": true,
+          "Detail": ""
+        }
+      ]
+    },
+    {
+      "mode": "FUNCTIONAL_GAPS",
+      "run_label": "functional_gaps_run1_report.json",
+      "attempt": 1,
+      "passed": 24,
+      "total": 24,
+      "elapsed_s": 52.8,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/functional_gaps_run1_report.json",
+      "copied_artifacts": {
+        "latency": [],
+        "decision_trace": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/decision_trace_audit_match_20261229_192436.jsonl"
+        ],
+        "freeze_time": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_audit_match_20261229_192436.jsonl",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_summary_match_20261229_192436.json"
+        ]
+      },
+      "scenarios": [
+        {
+          "ScenarioId": "E1_FullEcoCollective",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E2_ForceBuyLimited",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E3_FullBuyRifleAndUtilDistribution",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E4_ExecuteA_SufficientResources",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E5_ExecuteA_InsufficientSmokes",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E6_PostBuyDowngradeApplied",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E7_PostPlantUtilityPreservation",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X1_SmokeThrownNotDetonated_EntryWaits",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X2_SmokeDetonatedCoverageConfirmed_EntryAdvances",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X3_SafeFlashSyncedWithEntryAndTrader",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X4_FlashCancelled_NoIndefiniteBlock",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X5_ThrowerDied_ReassignsWhenSubViable",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X6_ThrowerDied_NoSub_AdaptsExplicitly",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D1_IsolatedStepNearB",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D2_MultipleStepsSameEnemy",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D3_MultipleEnemiesAudio",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D4_ConfirmedRushByLegitEvidence",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D5_FakeAB",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D6_CtWithMolotovSurprisedCloseEnemy",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D7_CtWithCoveringAlly",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D8_CtAloneNoCover",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D9_RotateWithoutAbandoningOppositeSite",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D10_PreserveUtilityForRetake",
+          "Passed": true,
+          "Detail": ""
+        }
+      ]
+    },
+    {
+      "mode": "FUNCTIONAL_GAPS",
+      "run_label": "functional_gaps_run2_report.json",
+      "attempt": 2,
+      "passed": 23,
+      "total": 24,
+      "elapsed_s": 58.9,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/functional_gaps_run2_report.json",
+      "copied_artifacts": {
+        "latency": [],
+        "decision_trace": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/decision_trace_audit_match_20261229_192533.jsonl"
+        ],
+        "freeze_time": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_audit_match_20261229_192533.jsonl",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_summary_match_20261229_192533.json"
+        ]
+      },
+      "scenarios": [
+        {
+          "ScenarioId": "E1_FullEcoCollective",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E2_ForceBuyLimited",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E3_FullBuyRifleAndUtilDistribution",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E4_ExecuteA_SufficientResources",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E5_ExecuteA_InsufficientSmokes",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E6_PostBuyDowngradeApplied",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E7_PostPlantUtilityPreservation",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X1_SmokeThrownNotDetonated_EntryWaits",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X2_SmokeDetonatedCoverageConfirmed_EntryAdvances",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X3_SafeFlashSyncedWithEntryAndTrader",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X4_FlashCancelled_NoIndefiniteBlock",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X5_ThrowerDied_ReassignsWhenSubViable",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X6_ThrowerDied_NoSub_AdaptsExplicitly",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "Passed": false,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D1_IsolatedStepNearB",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D2_MultipleStepsSameEnemy",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D3_MultipleEnemiesAudio",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D4_ConfirmedRushByLegitEvidence",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D5_FakeAB",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D6_CtWithMolotovSurprisedCloseEnemy",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D7_CtWithCoveringAlly",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D8_CtAloneNoCover",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D9_RotateWithoutAbandoningOppositeSite",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D10_PreserveUtilityForRetake",
+          "Passed": true,
+          "Detail": ""
+        }
+      ]
+    },
+    {
+      "mode": "FUNCTIONAL_GAPS",
+      "run_label": "functional_gaps_run3_report.json",
+      "attempt": 3,
+      "passed": 23,
+      "total": 24,
+      "elapsed_s": 60.9,
+      "stdout_exceptions": 0,
+      "timeout": false,
+      "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/functional_gaps_run3_report.json",
+      "copied_artifacts": {
+        "latency": [],
+        "decision_trace": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/decision_trace_audit_match_20261229_192637.jsonl"
+        ],
+        "freeze_time": [
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_audit_match_20261229_192637.jsonl",
+          "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/freeze_time_c4_summary_match_20261229_192637.json"
+        ]
+      },
+      "scenarios": [
+        {
+          "ScenarioId": "E1_FullEcoCollective",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E2_ForceBuyLimited",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E3_FullBuyRifleAndUtilDistribution",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E4_ExecuteA_SufficientResources",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E5_ExecuteA_InsufficientSmokes",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E6_PostBuyDowngradeApplied",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "E7_PostPlantUtilityPreservation",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X1_SmokeThrownNotDetonated_EntryWaits",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X2_SmokeDetonatedCoverageConfirmed_EntryAdvances",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X3_SafeFlashSyncedWithEntryAndTrader",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X4_FlashCancelled_NoIndefiniteBlock",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X5_ThrowerDied_ReassignsWhenSubViable",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X6_ThrowerDied_NoSub_AdaptsExplicitly",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "Passed": false,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D1_IsolatedStepNearB",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D2_MultipleStepsSameEnemy",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D3_MultipleEnemiesAudio",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D4_ConfirmedRushByLegitEvidence",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D5_FakeAB",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D6_CtWithMolotovSurprisedCloseEnemy",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D7_CtWithCoveringAlly",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D8_CtAloneNoCover",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D9_RotateWithoutAbandoningOppositeSite",
+          "Passed": true,
+          "Detail": ""
+        },
+        {
+          "ScenarioId": "D10_PreserveUtilityForRetake",
+          "Passed": true,
+          "Detail": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "schema": "csbot.tactical_utility_intelligence.summary.v1",
+  "generated_at_utc": "2026-12-18T21:59:55.139495+00:00",
+  "status": "AUTOMATED_CHECK_PASS",
+  "approval_label": "AUTOMATED_CHECK_PASS",
+  "human_homologation": "PENDING_USER_APPROVAL",
+  "native_botcontroller_preserved": true,
+  "hashes": {
+    "BotController.dll": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+    "BotControllerApi.dll": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+    "BotControllerImpl.dll": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+    "CsBotManager.dll": "47db176f9081d02fd18de27de3da4f22cec0400c18fe4d2fe91daf15c0b874ab",
+    "de_mirage_lineups.json": "ed6ed3e2588f0760fb05bc0d0bd139ea4a75ca8e944fb344c92e5bba84216b7f",
+    "cs2_flash_ballistics.json": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+    "backup_de_mirage_lineups.pre_block1.json": "32053782f316a83d2528ecf1bc59b63380761c6810edcc485e38d93a4739745b",
+    "backup_cs2_flash_ballistics.pre_block1.json": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879"
+  },
+  "unit_tests": {
+    "passed": 36,
+    "failed": 0,
+    "total": 36
+  },
+  "lineups_enabled_real_validated": [
+    "tr_a_ct_smoke_from_ramp_staging",
+    "tr_a_entry_flash_over_ramp",
+    "tr_b_market_smoke_from_apps",
+    "ct_a_caverna_smoke_from_site",
+    "ct_a_caverna_molotov_from_underpalace",
+    "ct_b_apps_smoke_from_van"
+  ],
+  "lineups_disabled": [
+    "tr_a_stairs_smoke_from_ramp_staging",
+    "ct_b_apps_molotov_from_short",
+    "ct_a_support_flash_from_stairs",
+    "ct_b_retake_flash_from_market"
+  ],
+  "scenarios_run": {
+    "passed": 9,
+    "total": 10
+  },
+  "live_match": {
+    "candidates_evaluated": 6462,
+    "tasks_planned": 32,
+    "tasks_accepted": 28,
+    "standspot_arrivals": 11,
+    "throws_started": 11,
+    "throws_confirmed": 10,
+    "detonations_confirmed": 9,
+    "tactical_effects_verified": 8,
+    "continuity_resumed": 10,
+    "legitimate_cancellations": 14,
+    "allies_blinded_in_match": 0,
+    "max_ally_blind_duration_s": 0,
+    "flash_safety_evaluations": 200,
+    "flash_safety_approved": 23,
+    "flash_safety_blocked": 177,
+    "flash_safety_false_negatives": 0,
+    "stuck_replays": 0,
+    "physical_inconsistencies": 0,
+    "max_origin_drift_units": 0,
+    "mlmove_inferences": 6735,
+    "mlmove_hz": 16,
+    "mlmove_p50_ms": 1.436,
+    "mlmove_p95_ms": 2.089,
+    "mlmove_intents_published": 36995,
+    "mlmove_nan_or_inf": 0,
+    "opposite_site_anchor_protected_blocks": 57,
+    "inventory_missing_post_plan": 0,
+    "reassignments_triggered": 2,
+    "reassignments_succeeded": 0
+  },
+  "artifacts": {
+    "reports/melhorias_pro/tactical_utility_intelligence/backups/cs2_flash_ballistics.pre_block1.json": {
+      "bytes": 427,
+      "sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879"
+    },
+    "reports/melhorias_pro/tactical_utility_intelligence/backups/de_mirage_lineups.pre_block1.json": {
+      "bytes": 7836,
+      "sha256": "32053782f316a83d2528ecf1bc59b63380761c6810edcc485e38d93a4739745b"
+    },
+    "reports/melhorias_pro/tactical_utility_intelligence/calibration/lineup_calibration_report_20261218_213551.json": {
+      "bytes": 22243,
+      "sha256": "0d16111807788e4ca0b3ffc0311abc84d07334cbebace68fd016ea480ea54986"
+    },
+    "reports/melhorias_pro/tactical_utility_intelligence/calibration/lineup_calibration_report_20261218_213737.json": {
+      "bytes": 13272,
+      "sha256": "4c3d7f3441949d1d5b1c04562f3e709feb7e5f194d6cc0ba3b8f8b1482e6a0c0"
+    },
+    "reports/melhorias_pro/tactical_utility_intelligence/calibration/lineup_calibration_report_20261218_214223.json": {
+      "bytes": 8930,
+      "sha256": "e1841d765387542fbe7dc5b98363539c60dafcdb2392b3c8d4d66be6176c4257"
+    },
+    "reports/melhorias_pro/tactical_utility_intelligence/live_match/duel_telemetry_20261218_215754.json": {
+      "bytes": 17331,
+      "sha256": "d4bb44352c71f234e60d026316711ed7002f827878eb56313ab3c8d613ccef3a"
+    },
+    "reports/melhorias_pro/tactical_utility_intelligence/live_match/mlmove_audit_on_20261218_215754.json": {
+      "bytes": 4671,
+      "sha256": "005834b5698681e78cc54679424ddad38269bd3307e538b3a8cdc20a83f16c98"
+    },
+    "reports/melhorias_pro/tactical_utility_intelligence/live_match/perception_audit_20261218_215754.json": {
+      "bytes": 433,
+      "sha256": "f0786be4dca433eadf4a7a17bda21d7df71208d52091717e5da3daea36ee3eed"
+    },
+    "reports/melhorias_pro/tactical_utility_intelligence/live_match/utility_task_audit_20261218_215754.json": {
+      "bytes": 42275,
+      "sha256": "6132f3a0d33f6442499e7e73dfeb40f8d11f3d41d2a62204f512b212bc31e0f9"
+    },
+    "reports/melhorias_pro/tactical_utility_intelligence/live_match/utility_throw_audit_20261218_215754.json": {
+      "bytes": 22844,
+      "sha256": "9bcef174172bc7b3ad54fbfa68f903b91a2431d3ff0de6842c2dd58daa262a01"
+    },
+    "reports/melhorias_pro/tactical_utility_intelligence/scenarios/utility_scenarios_report_20261218_214949.json": {
+      "bytes": 11723,
+      "sha256": "cba33f04a372b5e7f326c53265bbf2de7f3ebe47d0269e13f305d6a2f888cc33"
+    }
+  }
+}

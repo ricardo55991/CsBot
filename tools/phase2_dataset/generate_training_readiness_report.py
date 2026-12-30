@@ -35,7 +35,7 @@ def main():
 ### 1.2 Bloqueador 2: Tamanho Físico dos Parquets vs. Janelas Temporais
 - **Elucidação Forense e Arquitetural:**
   - Os Parquets (`7,19 MB` e `2,06 MB`) operam como a **Camada de Índice e Anotação Supervisionada (Annotation & Index Layer)** com compressão Snappy eficiente de inteiros, flags e referências escalares.
-  - A massa densa de tensores brutos com o histórico contínuo de locomoção reside nos **444 arquivos `.npz`** em `F:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\` (**0,80 GB compactados / ~4,2 GB descompactados**, shape `[num_frames, 10, 18]` a 16Hz).
+  - A massa densa de tensores brutos com o histórico contínuo de locomoção reside nos **444 arquivos `.npz`** em `H:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\` (**0,80 GB compactados / ~4,2 GB descompactados**, shape `[num_frames, 10, 18]` a 16Hz).
   - O `DataLoader` de produção (`PositioningDatasetV1` e `MovementDatasetV2`) reconstrói e monta a janela temporal completa:
     - Positioning: `history` de `[64, 32, 18]`, `teammates` de `[64, 32, 4, 18]`, `candidate_mask` de `[64, 53]`;
     - Movement: `movement_history` de `[64, 16, 18]`;

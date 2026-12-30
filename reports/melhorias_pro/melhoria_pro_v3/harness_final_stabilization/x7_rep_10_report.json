@@ -1,0 +1,103 @@
+{
+  "schema": "csbot.functional_gaps_validation.v1",
+  "mode": "FUNCTIONAL_GAPS",
+  "generated_at_utc": "2026-12-29T22:42:14.5509195Z",
+  "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+  "total_scenarios": 1,
+  "passed_scenarios": 1,
+  "failed_scenarios": 0,
+  "flash_safety": {
+    "model_data_nature": "REAL_CALIBRATED",
+    "model_calibrated_from_server": true,
+    "model_sample_count": 6,
+    "evaluations_total": 0,
+    "approved_total": 0,
+    "blocked_total": 0,
+    "false_negatives_total": 0,
+    "blocks_by_reason": {},
+    "diagnostic_breakdown": {},
+    "decision_samples_count": 0,
+    "decision_samples": [],
+    "observed_detonation_samples": 0,
+    "mean_prediction_error_3d": null,
+    "max_prediction_error_3d": null,
+    "records": []
+  },
+  "scenarios": [
+    {
+      "ScenarioId": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+      "Description": "CT avan\u00E7a durante prepara\u00E7\u00E3o: cancela utilit\u00E1ria e recupera arma",
+      "Passed": true,
+      "Summary": "cancel=COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+      "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+      "ThrowerSlot": 2,
+      "TaskEnqueued": true,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 1.34,
+      "DataNature": "REAL"
+    }
+  ],
+  "detailed_records": [
+    {
+      "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+      "description": "CT avan\u00E7a durante prepara\u00E7\u00E3o: cancela utilit\u00E1ria e recupera arma",
+      "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+      "passed": true,
+      "summary": "cancel=COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+      "server_time": 25.344,
+      "tick": 1622,
+      "transitions": [
+        {
+          "transition": "TrPrepTaskStarted",
+          "server_time": 24.359,
+          "tick": 1559,
+          "detail": "actor=2 ok=True"
+        },
+        {
+          "transition": "CtRevealedInFrontOfTr",
+          "server_time": 24.812,
+          "tick": 1588,
+          "detail": "ct=1 pos=(-353,-1888,-180)"
+        },
+        {
+          "transition": "TaskCancelled_AwaitingWeaponSettle",
+          "server_time": 25.344,
+          "tick": 1622,
+          "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 replaying=False"
+        },
+        {
+          "transition": "TaskCancelled_WeaponRestored",
+          "server_time": 25.344,
+          "tick": 1622,
+          "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 wepSettled=weapon_ak47 settleMs=0 replaying=False"
+        }
+      ],
+      "details": {
+        "cancel_category": "COMBAT_INTERRUPTION",
+        "cancel_detail": "EnemyVisibleBeforeThrow",
+        "weapon_at_cancel": "weapon_ak47",
+        "active_weapon": "weapon_ak47",
+        "weapon_settle_ms": 0,
+        "is_valid_firearm": true,
+        "replaying": false
+      }
+    }
+  ]
+}

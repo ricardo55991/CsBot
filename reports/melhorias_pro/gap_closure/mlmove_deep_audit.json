@@ -1,0 +1,405 @@
+{
+  "schema": "csbot.mlmove_deep_audit.v2",
+  "data_nature": "REAL",
+  "config": "benchmark_armed.cfg",
+  "target_rounds_per_condition": 4,
+  "mlmove_on": {
+    "match_summary": {
+      "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_235956.md",
+      "log_size_bytes": 64287,
+      "log_sha256": "875aa77e4a69352ce76b0b07fe82d78340816a544b9257ece88bcf75dfdc3709",
+      "header_dll_sha256": "08cfd0e85d55b608365bc3562f657ceb02dafd94cfff4717a42c4ad9e5906ba8",
+      "header_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "header_motor_mlmove": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 2.84ms)",
+      "round_headers_count": 2,
+      "fim_rounds_count": 3,
+      "official_fim_rounds_count": 1,
+      "ct_wins": 0,
+      "tr_wins": 1,
+      "kills_total": 9,
+      "headshots": 0,
+      "headshot_ratio_num": 0,
+      "headshot_ratio_den": 9,
+      "mlmove_onnx_events": 47,
+      "mlmove_counter_strafe_events": 0,
+      "mlmove_trade_spacing_events": 13,
+      "jump_events": 0,
+      "invalid_jump_events": 0,
+      "utility_requests": 0,
+      "utility_thrown": 0,
+      "utility_detonated": 0,
+      "trade_alerts": 0,
+      "abandoned_post_events": 0,
+      "abrupt_turns": 0,
+      "bomb_plants": 0,
+      "bomb_defuse_starts": 0,
+      "bomb_defuses": 0,
+      "auto_anomalies": 3,
+      "snapshot_ct_samples": 53,
+      "snapshot_tr_samples": 42,
+      "snapshot_bad_pitch_over_35deg": 0,
+      "snapshot_standstill_zero_samples": 49,
+      "snapshot_standstill_ratio_num": 49,
+      "snapshot_standstill_ratio_den": 95,
+      "snapshot_ct_sectors_top10": [
+        [
+          "Bomb A",
+          46
+        ],
+        [
+          "CT Spawn",
+          7
+        ]
+      ],
+      "snapshot_tr_sectors_top10": [
+        [
+          "Palácio A",
+          27
+        ],
+        [
+          "Rampa A",
+          8
+        ],
+        [
+          "TR Spawn",
+          7
+        ]
+      ],
+      "category_counts": {
+        "COMBATE": 62,
+        "MLMOVE - ONNX 16HZ": 47,
+        "MLMOVE - TRADE SPACING": 13,
+        "MORTE": 9,
+        "FIM_ROUND": 3,
+        "PIVOT TÁTICO TR - REJEITADO": 2
+      },
+      "fim_rounds_raw": [
+        "internal_round_id=1 | round_oficial=1 | Vencedor: Spectator | Motivo: `GameCommencing` (16) — Início da partida oficial (Fim do Warmup) | Placar: CT 0 x 0 TR | tick=72",
+        "internal_round_id=2 | round_oficial=0 | Vencedor: None | Motivo: `GameCommencing` (16) — Transição de Warmup para Partida Oficial (Live) | Placar: CT 0 x 0 TR | tick=329",
+        "internal_round_id=3 | round_oficial=1 | Vencedor: Terrorist | Motivo: `TerroristsWin` (9) — Eliminação total dos Contraterroristas pelos Terroristas | Placar: CT 0 x 1 TR | tick=5013"
+      ]
+    },
+    "mlmove_audit": {
+      "schema": "csbot.mlmove_audit.v2",
+      "generated_at_utc": "2026-12-18T03:07:47.9966483Z",
+      "data_nature": "REAL",
+      "tag": "on",
+      "enabled_by_config": true,
+      "enabled_effectively": true,
+      "disable_flag_exists": false,
+      "model_path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+      "model_exists": true,
+      "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "native_onnxruntime_loaded": false,
+      "session_created": true,
+      "is_neural_model_loaded": true,
+      "backend_name": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.52ms)",
+      "input_tensor_shape": [
+        2,
+        10,
+        18
+      ],
+      "input_total_elements": 2650680,
+      "input_nonzero_elements": 953686,
+      "input_nonzero_ratio": 0.3598,
+      "input_nan_or_inf_count": 0,
+      "total_onnx_inferences": 7363,
+      "observed_inference_hz": 16,
+      "latency_ms": {
+        "p50": 1.402,
+        "p95": 2.035,
+        "max": 57.241
+      },
+      "output_nan_or_inf_count": 0,
+      "valid_outputs_count": 7363,
+      "triggers_count": {
+        "None_SafeTransitGps": 41362,
+        "Audio_HeardCue": 1868,
+        "Hotzone_PreMapped": 3123,
+        "Vision_Spotted": 5093
+      },
+      "intents_published_by_mlmove": 36436,
+      "intents_published_usercmd_vector": 27203,
+      "intents_published_holdstop_standstill": 9233,
+      "holdstop_suppressed_in_safe_transit": 0,
+      "standstill_classifications": {
+        "Airborne": 87,
+        "CombatHold": 3379,
+        "AuthorizedHold": 1495,
+        "GeometryBlock": 4272
+      },
+      "jumps_requested_by_mlmove": 5147,
+      "physical_avg_speed2d_when_publishing": 46.44,
+      "micromove_reconciliation": {
+        "published": 34861,
+        "direct_wins": 29062,
+        "suppressed": 5799,
+        "hysteresis_reapplied": 1663,
+        "same_tick_skipped": 0,
+        "applied": 30725,
+        "residual_published_minus_wins_plus_suppressed": 0,
+        "residual_applied_minus_wins_plus_hyst_minus_skip": 0
+      },
+      "arbitrator_summary": {
+        "PublishedBySource": {
+          "RoundLifecycle": 22,
+          "BombObjective": 8308,
+          "Unstuck": 56,
+          "CounterStrafe": 340,
+          "EmergencyFallback": 22458,
+          "TradeSpacing": 872,
+          "MicroMove": 34861,
+          "TacticalNavigation": 90803
+        },
+        "DirectWinsBySource": {
+          "RoundLifecycle": 22,
+          "BombObjective": 8308,
+          "Unstuck": 53,
+          "CounterStrafe": 270,
+          "EmergencyFallback": 22150,
+          "TradeSpacing": 781,
+          "MicroMove": 29062,
+          "TacticalNavigation": 82089
+        },
+        "HysteresisReappliedBySource": {
+          "RoundLifecycle": 196,
+          "BombObjective": 44,
+          "Unstuck": 1325,
+          "CounterStrafe": 38,
+          "EmergencyFallback": 998,
+          "TradeSpacing": 760,
+          "MicroMove": 1663
+        },
+        "SameTickSkippedBySource": {},
+        "AppliedBySource": {
+          "RoundLifecycle": 218,
+          "BombObjective": 8352,
+          "Unstuck": 1378,
+          "CounterStrafe": 308,
+          "EmergencyFallback": 23148,
+          "TradeSpacing": 1541,
+          "MicroMove": 30725,
+          "TacticalNavigation": 82089
+        },
+        "SuppressedPairs": {
+          "EmergencyFallback_suppressed_by_RoundLifecycle": 151,
+          "TacticalNavigation_suppressed_by_EmergencyFallback": 18,
+          "EmergencyFallback_suppressed_by_BombObjective": 44,
+          "MicroMove_suppressed_by_Unstuck": 64,
+          "TacticalNavigation_suppressed_by_TacticalNavigation": 92,
+          "CounterStrafe_suppressed_by_CounterStrafe": 52,
+          "MicroMove_suppressed_by_BombObjective": 1226,
+          "TacticalNavigation_suppressed_by_MicroMove": 6888,
+          "TradeSpacing_suppressed_by_EmergencyFallback": 75,
+          "EmergencyFallback_suppressed_by_Unstuck": 104,
+          "TacticalNavigation_suppressed_by_Unstuck": 1258,
+          "MicroMove_suppressed_by_CounterStrafe": 167,
+          "TradeSpacing_suppressed_by_BombObjective": 12,
+          "EmergencyFallback_suppressed_by_CounterStrafe": 9,
+          "Unstuck_suppressed_by_BombObjective": 3,
+          "TacticalNavigation_suppressed_by_TradeSpacing": 402,
+          "TradeSpacing_suppressed_by_Unstuck": 4,
+          "CounterStrafe_suppressed_by_BombObjective": 18,
+          "MicroMove_suppressed_by_TradeSpacing": 602,
+          "TacticalNavigation_suppressed_by_RoundLifecycle": 50,
+          "MicroMove_suppressed_by_RoundLifecycle": 24,
+          "MicroMove_suppressed_by_EmergencyFallback": 3716,
+          "TacticalNavigation_suppressed_by_BombObjective": 6
+        },
+        "JumpsRequested": 78,
+        "JumpsAllowed": 3,
+        "JumpsSuppressed": 75,
+        "NativeJumpSuppressionsSent": 3,
+        "UsercmdUpdatedInPlaceCount": 23695,
+        "UsercmdRecreatedCount": 1244,
+        "UsercmdCancelledCleanlyCount": 13392,
+        "EffectiveOnnxDeltaAppliedCount": 21620
+      }
+    }
+  },
+  "mlmove_off": {
+    "match_summary": {
+      "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261218_000922.md",
+      "log_size_bytes": 35852,
+      "log_sha256": "a8a39f322ffc9d01ede579bfbd0ddbf28318f07ef8119a3923baeaa8277cd89e",
+      "header_dll_sha256": "08cfd0e85d55b608365bc3562f657ceb02dafd94cfff4717a42c4ad9e5906ba8",
+      "header_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "header_motor_mlmove": "[MLMOVE OFF (Flag/Config)] Desabilitado para comparacao",
+      "round_headers_count": 2,
+      "fim_rounds_count": 3,
+      "official_fim_rounds_count": 1,
+      "ct_wins": 0,
+      "tr_wins": 1,
+      "kills_total": 7,
+      "headshots": 1,
+      "headshot_ratio_num": 1,
+      "headshot_ratio_den": 7,
+      "mlmove_onnx_events": 0,
+      "mlmove_counter_strafe_events": 0,
+      "mlmove_trade_spacing_events": 0,
+      "jump_events": 0,
+      "invalid_jump_events": 0,
+      "utility_requests": 0,
+      "utility_thrown": 0,
+      "utility_detonated": 0,
+      "trade_alerts": 0,
+      "abandoned_post_events": 0,
+      "abrupt_turns": 0,
+      "bomb_plants": 0,
+      "bomb_defuse_starts": 0,
+      "bomb_defuses": 0,
+      "auto_anomalies": 0,
+      "snapshot_ct_samples": 32,
+      "snapshot_tr_samples": 37,
+      "snapshot_bad_pitch_over_35deg": 0,
+      "snapshot_standstill_zero_samples": 16,
+      "snapshot_standstill_ratio_num": 16,
+      "snapshot_standstill_ratio_den": 69,
+      "snapshot_ct_sectors_top10": [
+        [
+          "Bomb A",
+          12
+        ],
+        [
+          "Palácio A",
+          9
+        ],
+        [
+          "CT Spawn",
+          7
+        ],
+        [
+          "Rampa A",
+          4
+        ]
+      ],
+      "snapshot_tr_sectors_top10": [
+        [
+          "TR Spawn",
+          20
+        ],
+        [
+          "Palácio A",
+          17
+        ]
+      ],
+      "category_counts": {
+        "COMBATE": 36,
+        "MORTE": 7,
+        "FIM_ROUND": 3,
+        "PIVOT TÁTICO TR - REJEITADO": 2
+      },
+      "fim_rounds_raw": [
+        "internal_round_id=1 | round_oficial=1 | Vencedor: Spectator | Motivo: `GameCommencing` (16) — Início da partida oficial (Fim do Warmup) | Placar: CT 0 x 0 TR | tick=76",
+        "internal_round_id=2 | round_oficial=0 | Vencedor: None | Motivo: `GameCommencing` (16) — Transição de Warmup para Partida Oficial (Live) | Placar: CT 0 x 0 TR | tick=332",
+        "internal_round_id=3 | round_oficial=1 | Vencedor: Terrorist | Motivo: `TerroristsWin` (9) — Eliminação total dos Contraterroristas pelos Terroristas | Placar: CT 0 x 1 TR | tick=3407"
+      ]
+    },
+    "mlmove_audit": {
+      "schema": "csbot.mlmove_audit.v2",
+      "generated_at_utc": "2026-12-18T03:17:26.9337672Z",
+      "data_nature": "REAL",
+      "tag": "off",
+      "enabled_by_config": true,
+      "enabled_effectively": false,
+      "disable_flag_exists": true,
+      "model_path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+      "model_exists": true,
+      "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "native_onnxruntime_loaded": false,
+      "session_created": true,
+      "is_neural_model_loaded": true,
+      "backend_name": "[MLMOVE OFF (Flag/Config)] Desabilitado para comparacao",
+      "input_tensor_shape": [
+        2,
+        10,
+        18
+      ],
+      "input_total_elements": 720,
+      "input_nonzero_elements": 0,
+      "input_nonzero_ratio": 0,
+      "input_nan_or_inf_count": 0,
+      "total_onnx_inferences": 2,
+      "observed_inference_hz": 0,
+      "latency_ms": {
+        "p50": 43.895,
+        "p95": 43.895,
+        "max": 43.895
+      },
+      "output_nan_or_inf_count": 0,
+      "valid_outputs_count": 2,
+      "triggers_count": {},
+      "intents_published_by_mlmove": 0,
+      "intents_published_usercmd_vector": 0,
+      "intents_published_holdstop_standstill": 0,
+      "holdstop_suppressed_in_safe_transit": 0,
+      "standstill_classifications": {},
+      "jumps_requested_by_mlmove": 0,
+      "physical_avg_speed2d_when_publishing": 0,
+      "micromove_reconciliation": {
+        "published": 0,
+        "direct_wins": 0,
+        "suppressed": 0,
+        "hysteresis_reapplied": 0,
+        "same_tick_skipped": 0,
+        "applied": 0,
+        "residual_published_minus_wins_plus_suppressed": 0,
+        "residual_applied_minus_wins_plus_hyst_minus_skip": 0
+      },
+      "arbitrator_summary": {
+        "PublishedBySource": {
+          "RoundLifecycle": 21,
+          "BombObjective": 11741,
+          "Unstuck": 104,
+          "CounterStrafe": 2520,
+          "EmergencyFallback": 28298,
+          "TacticalNavigation": 81271
+        },
+        "DirectWinsBySource": {
+          "RoundLifecycle": 21,
+          "BombObjective": 11741,
+          "Unstuck": 100,
+          "CounterStrafe": 2520,
+          "EmergencyFallback": 27223,
+          "TacticalNavigation": 79308
+        },
+        "HysteresisReappliedBySource": {
+          "RoundLifecycle": 189,
+          "BombObjective": 102,
+          "Unstuck": 2490,
+          "CounterStrafe": 948,
+          "EmergencyFallback": 342
+        },
+        "SameTickSkippedBySource": {},
+        "AppliedBySource": {
+          "RoundLifecycle": 210,
+          "BombObjective": 11843,
+          "Unstuck": 2590,
+          "CounterStrafe": 3468,
+          "EmergencyFallback": 27565,
+          "TacticalNavigation": 79308
+        },
+        "SuppressedPairs": {
+          "TacticalNavigation_suppressed_by_CounterStrafe": 7,
+          "TacticalNavigation_suppressed_by_RoundLifecycle": 103,
+          "TacticalNavigation_suppressed_by_EmergencyFallback": 42,
+          "TacticalNavigation_suppressed_by_BombObjective": 22,
+          "EmergencyFallback_suppressed_by_RoundLifecycle": 98,
+          "TacticalNavigation_suppressed_by_Unstuck": 1686,
+          "EmergencyFallback_suppressed_by_Unstuck": 884,
+          "TacticalNavigation_suppressed_by_TacticalNavigation": 103,
+          "EmergencyFallback_suppressed_by_BombObjective": 93,
+          "Unstuck_suppressed_by_BombObjective": 4
+        },
+        "JumpsRequested": 0,
+        "JumpsAllowed": 0,
+        "JumpsSuppressed": 0,
+        "NativeJumpSuppressionsSent": 0,
+        "UsercmdUpdatedInPlaceCount": 3517,
+        "UsercmdRecreatedCount": 83,
+        "UsercmdCancelledCleanlyCount": 15887,
+        "EffectiveOnnxDeltaAppliedCount": 0
+      }
+    }
+  }
+}

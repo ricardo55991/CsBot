@@ -3,27 +3,166 @@ using System.Text.Json;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
+using CsBotManager.Domain;
+using CsBotManager.Tactics;
 
 namespace CsBotManager;
 
 public class MapProfileManager
 {
     private Dictionary<string, TacticalSpot> _spotsById = new(StringComparer.OrdinalIgnoreCase);
+    private sealed class ProfileIndexSnapshot
+    {
+        public MapProfile Profile { get; init; } = new();
+        public Dictionary<string, TacticalSpot> SpotsById { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, MapPlantZone> PlantZonesBySite { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, IReadOnlyList<MapPlantSpot>> PlantSpotsBySite { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+        public IReadOnlyList<TacticalSpot> CtEscapeCandidates { get; init; } = Array.Empty<TacticalSpot>();
+        public IReadOnlyList<TacticalSpot> TrEscapeCandidates { get; init; } = Array.Empty<TacticalSpot>();
+        public TacticalSpot? CtDefaultSafeSpot { get; init; }
+        public TacticalSpot? TrDefaultSafeSpot { get; init; }
+    }
+
+    private ProfileIndexSnapshot _snapshot = BuildSnapshot(new MapProfile(), new(StringComparer.OrdinalIgnoreCase));
     private readonly object _profileLock = new();
     private readonly Random _random = new();
 
     public MapProfile CurrentProfile { get; private set; } = new();
 
+    private static MapPlantZone BuildDefaultZone(string site) =>
+        site.Equals("B", StringComparison.OrdinalIgnoreCase)
+            ? new MapPlantZone
+            {
+                Center = new MapVector3 { X = -1800.0f, Y = 300.0f, Z = -160.0f },
+                BoundsMin = new MapVector3 { X = -2150.0f, Y = 150.0f, Z = -220.0f },
+                BoundsMax = new MapVector3 { X = -1450.0f, Y = 650.0f, Z = -100.0f },
+                Radius2D = 420.0f
+            }
+            : new MapPlantZone
+            {
+                Center = new MapVector3 { X = -400.0f, Y = -2100.0f, Z = -170.0f },
+                BoundsMin = new MapVector3 { X = -650.0f, Y = -2400.0f, Z = -220.0f },
+                BoundsMax = new MapVector3 { X = -150.0f, Y = -1800.0f, Z = -120.0f },
+                Radius2D = 380.0f
+            };
+
+    private static TacticalSpot? ResolveSpotFromMap(Dictionary<string, TacticalSpot> spotsById, string spotId)
+    {
+        if (string.IsNullOrEmpty(spotId)) return null;
+        if (spotsById.TryGetValue(spotId, out var direct)) return direct;
+        if (LegacySpotAliases.TryGetValue(spotId, out var alias) && spotsById.TryGetValue(alias, out var aliased))
+            return aliased;
+        return null;
+    }
+
+    private static IReadOnlyList<TacticalSpot> BuildEscapeCandidates(
+        Dictionary<string, TacticalSpot> spotsById,
+        string normalizedSide,
+        TacticalSpot? resolvedDefault,
+        TacticalSpot builtInDefault)
+    {
+        var list = new List<TacticalSpot>();
+        var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var s in spotsById.Values)
+        {
+            if (s.Side.Equals(normalizedSide, StringComparison.OrdinalIgnoreCase) ||
+                s.Side.Equals("ANY", StringComparison.OrdinalIgnoreCase))
+            {
+                list.Add(s);
+                seenIds.Add(s.Id);
+            }
+        }
+        if (resolvedDefault != null && seenIds.Add(resolvedDefault.Id))
+            list.Add(resolvedDefault);
+        if (seenIds.Add(builtInDefault.Id))
+            list.Add(builtInDefault);
+        return Array.AsReadOnly(list.ToArray());
+    }
+
+    private static ProfileIndexSnapshot BuildSnapshot(MapProfile profile, Dictionary<string, TacticalSpot> spotsById)
+    {
+        var zones = new Dictionary<string, MapPlantZone>(StringComparer.OrdinalIgnoreCase);
+        if (profile.PlantZones != null)
+        {
+            foreach (var kv in profile.PlantZones)
+            {
+                if (!string.IsNullOrWhiteSpace(kv.Key) && kv.Value != null)
+                    zones[kv.Key.Trim()] = kv.Value;
+            }
+        }
+        if (!zones.ContainsKey("A")) zones["A"] = BuildDefaultZone("A");
+        if (!zones.ContainsKey("B")) zones["B"] = BuildDefaultZone("B");
+
+        var groupedSpots = new Dictionary<string, List<MapPlantSpot>>(StringComparer.OrdinalIgnoreCase);
+        if (profile.PlantSpots != null)
+        {
+            foreach (var ps in profile.PlantSpots)
+            {
+                if (ps == null || string.IsNullOrWhiteSpace(ps.Site)) continue;
+                string key = ps.Site.Trim();
+                if (!groupedSpots.TryGetValue(key, out var list))
+                {
+                    list = new List<MapPlantSpot>();
+                    groupedSpots[key] = list;
+                }
+                list.Add(ps);
+            }
+        }
+        var plantSpotsBySite = new Dictionary<string, IReadOnlyList<MapPlantSpot>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var kv in groupedSpots)
+        {
+            plantSpotsBySite[kv.Key] = Array.AsReadOnly(kv.Value.OrderBy(s => s.IsOpen ? 1 : 0).ToArray());
+        }
+        foreach (var kv in zones)
+        {
+            if (!plantSpotsBySite.ContainsKey(kv.Key))
+            {
+                plantSpotsBySite[kv.Key] = new[]
+                {
+                    new MapPlantSpot
+                    {
+                        Id = $"{kv.Key.ToLowerInvariant()}_zone_center",
+                        Site = kv.Key.ToUpperInvariant(),
+                        IsOpen = false,
+                        X = kv.Value.Center.X,
+                        Y = kv.Value.Center.Y,
+                        Z = kv.Value.Center.Z
+                    }
+                };
+            }
+        }
+
+        var ctDefault = ResolveSpotFromMap(spotsById, "ct_spawn_safe");
+        var trDefault = ResolveSpotFromMap(spotsById, "tr_spawn_safe");
+        return new ProfileIndexSnapshot
+        {
+            Profile = profile,
+            SpotsById = spotsById,
+            PlantZonesBySite = zones,
+            PlantSpotsBySite = plantSpotsBySite,
+            CtDefaultSafeSpot = ctDefault,
+            TrDefaultSafeSpot = trDefault,
+            CtEscapeCandidates = BuildEscapeCandidates(spotsById, "CT", ctDefault, BuiltInCtSpawnSafeSpot),
+            TrEscapeCandidates = BuildEscapeCandidates(spotsById, "TR", trDefault, BuiltInTrSpawnSafeSpot),
+        };
+    }
+
     public void SetSpotsForTesting(IEnumerable<TacticalSpot> spots)
     {
+        var newSpots = spots.ToDictionary(s => s.Id, s => s, StringComparer.OrdinalIgnoreCase);
         lock (_profileLock)
         {
-            _spotsById = spots.ToDictionary(s => s.Id, s => s, StringComparer.OrdinalIgnoreCase);
+            _spotsById = newSpots;
+            _snapshot = BuildSnapshot(CurrentProfile, newSpots);
         }
     }
 
     public void LoadProfile(string? mapName, string? pluginDir = null)
     {
+        if (!string.IsNullOrWhiteSpace(pluginDir))
+        {
+            CsBotManager.Domain.Maps.NavGraphFileLocator.RegisterSearchDirectory(pluginDir);
+        }
         string cleanMap = string.IsNullOrWhiteSpace(mapName) ? "de_mirage" : mapName.ToLowerInvariant().Trim();
         string fileName = $"{cleanMap}.json";
         string filePath = string.Empty;
@@ -70,7 +209,10 @@ public class MapProfileManager
                     {
                         CurrentProfile = profile;
                         _spotsById = newSpots;
+                        _snapshot = BuildSnapshot(profile, newSpots);
                     }
+                    CsBotManager.Domain.Maps.SectorClassifierRegistry.SetActiveForMap(cleanMap, this);
+                    CsBotManager.Domain.Maps.MapUtilityTargetRegistry.SetActiveForMap(cleanMap, this);
 
                     MatchTelemetryLogger.SafePrintToConsole($"[MapProfileManager] Perfil universal '{profile.FriendlyName}' carregado ({newSpots.Count} spots, {profile.Chokepoints.Count} chokepoints).");
                     return;
@@ -94,7 +236,10 @@ public class MapProfileManager
         {
             CurrentProfile = fallbackProfile;
             _spotsById = fallbackSpots;
+            _snapshot = BuildSnapshot(fallbackProfile, fallbackSpots);
         }
+        CsBotManager.Domain.Maps.SectorClassifierRegistry.SetActiveForMap(cleanMap, this);
+        CsBotManager.Domain.Maps.MapUtilityTargetRegistry.SetActiveForMap(cleanMap, this);
 
         MatchTelemetryLogger.SafePrintToConsole($"[MapProfileManager] Perfil genérico universal ativado para '{cleanMap}' ({fallbackSpots.Count} spots).");
     }
@@ -144,8 +289,44 @@ public class MapProfileManager
         ["ct_mid_underpass_peek"] = "mid_underground_sub",
         ["ct_jungle_safe"] = "ct_retake_a_jungle_entry_site",
         ["tr_staging_t_roof"] = "mid_top_mid_boxes",
-        ["a_sandwich_hide_control"] = "a_sandwich_sand_pit_hold_ramp"
+        ["a_sandwich_hide_control"] = "a_sandwich_sand_pit_hold_ramp",
+        ["ct_spawn_safe"] = "ct_retake_a_market_to_ctspawn"
     };
+
+    private static readonly TacticalSpot BuiltInCtSpawnSafeSpot = new()
+    {
+        Id = "ct_spawn_safe",
+        Name = "Base CT Segura",
+        Sector = "Base CT",
+        Side = "CT",
+        X = -1299.0f,
+        Y = -1160.9f,
+        Z = -168.0f,
+        RecommendedStance = EngagementStance.PASSIVE_HOLD,
+        AssociatedBombsite = "None",
+        Usage = SpotUsage.Fallback,
+        Confidence = "HIGH"
+    };
+
+    private static readonly TacticalSpot BuiltInTrSpawnSafeSpot = new()
+    {
+        Id = "tr_spawn_safe",
+        Name = "Base TR Segura",
+        Sector = "Base TR",
+        Side = "TR",
+        X = 1350.0f,
+        Y = -950.0f,
+        Z = -168.0f,
+        RecommendedStance = EngagementStance.PASSIVE_HOLD,
+        AssociatedBombsite = "None",
+        Usage = SpotUsage.Fallback,
+        Confidence = "HIGH"
+    };
+
+    public static TacticalSpot GetBuiltInSafeSpot(string? side) =>
+        string.Equals(side, "TR", StringComparison.OrdinalIgnoreCase)
+            ? BuiltInTrSpawnSafeSpot
+            : BuiltInCtSpawnSafeSpot;
 
     public TacticalSpot? GetSpotById(string? id)
     {
@@ -157,43 +338,153 @@ public class MapProfileManager
 
             if (LegacySpotAliases.TryGetValue(id, out var aliasId) && _spotsById.TryGetValue(aliasId, out var aliasSpot))
                 return aliasSpot;
-
-            return null;
         }
+
+        if (id.Equals("ct_spawn_safe", StringComparison.OrdinalIgnoreCase))
+            return BuiltInCtSpawnSafeSpot;
+
+        if (id.Equals("tr_spawn_safe", StringComparison.OrdinalIgnoreCase))
+            return BuiltInTrSpawnSafeSpot;
+
+        return null;
+    }
+
+    /// <summary>
+    /// Item 1: Seleciona o spot mais seguro para fuga/save tático evitando rotas que cruzem dentro do raio de perigo da C4 (&lt;= 750u).
+    /// </summary>
+    public TacticalSpot SelectSafeEscapeSpot(
+        float curX,
+        float curY,
+        float curZ,
+        string side,
+        float? bombX,
+        float? bombY,
+        float? bombZ,
+        float minBombClearance = 750.0f)
+    {
+        string normalizedSide = string.Equals(side, "TR", StringComparison.OrdinalIgnoreCase) ? "TR" : "CT";
+        var builtInDefault = normalizedSide == "CT" ? BuiltInCtSpawnSafeSpot : BuiltInTrSpawnSafeSpot;
+
+        ProfileIndexSnapshot snap;
+        lock (_profileLock)
+        {
+            snap = _snapshot;
+        }
+        var candidates = normalizedSide == "CT" ? snap.CtEscapeCandidates : snap.TrEscapeCandidates;
+        var resolvedDefault = normalizedSide == "CT" ? snap.CtDefaultSafeSpot : snap.TrDefaultSafeSpot;
+        if (candidates.Count == 0)
+        {
+            string defaultSafeId = normalizedSide == "CT" ? "ct_spawn_safe" : "tr_spawn_safe";
+            resolvedDefault = GetSpotById(defaultSafeId);
+            candidates = resolvedDefault != null && !resolvedDefault.Id.Equals(builtInDefault.Id, StringComparison.OrdinalIgnoreCase)
+                ? new[] { resolvedDefault, builtInDefault }
+                : new[] { builtInDefault };
+        }
+
+        if (!bombX.HasValue || !bombY.HasValue)
+        {
+            return resolvedDefault ?? builtInDefault;
+        }
+
+        float bx = bombX.Value;
+        float by = bombY.Value;
+
+        TacticalSpot? bestSafe = null;
+        float bestSafeScore = float.NegativeInfinity;
+        TacticalSpot? bestFallback = null;
+        float bestFallbackScore = float.NegativeInfinity;
+
+        foreach (var spot in candidates)
+        {
+            float endDist = MathF.Sqrt((spot.X - bx) * (spot.X - bx) + (spot.Y - by) * (spot.Y - by));
+            float pathClearance = CsBotManager.Perception.PerceptionAndIntelService.DistancePointToSegment2D(
+                bx, by, curX, curY, spot.X, spot.Y);
+
+            bool isShelterSector =
+                spot.Sector.Contains("Base", StringComparison.OrdinalIgnoreCase) ||
+                spot.Sector.Contains("Spawn", StringComparison.OrdinalIgnoreCase) ||
+                spot.Sector.Contains("Ticket", StringComparison.OrdinalIgnoreCase) ||
+                spot.Id.Contains("spawn", StringComparison.OrdinalIgnoreCase) ||
+                spot.Id.Contains("ticket", StringComparison.OrdinalIgnoreCase) ||
+                spot.Id.Contains("ctspawn", StringComparison.OrdinalIgnoreCase);
+
+            float shelterBonus = isShelterSector ? 400.0f : 0.0f;
+            if (spot.Side.Equals(normalizedSide, StringComparison.OrdinalIgnoreCase))
+            {
+                shelterBonus += 120.0f;
+            }
+
+            float travelDist = MathF.Sqrt((spot.X - curX) * (spot.X - curX) + (spot.Y - curY) * (spot.Y - curY));
+            bool passesClearance = endDist > minBombClearance && pathClearance > minBombClearance;
+
+            if (passesClearance)
+            {
+                float score = MathF.Min(endDist, 2200.0f) + (pathClearance * 0.6f) + shelterBonus - (travelDist * 0.25f);
+                if (score > bestSafeScore)
+                {
+                    bestSafeScore = score;
+                    bestSafe = spot;
+                }
+            }
+            else
+            {
+                float fallbackScore = (endDist * 1.2f) + (pathClearance * 1.5f) + (shelterBonus * 0.5f);
+                if (fallbackScore > bestFallbackScore)
+                {
+                    bestFallbackScore = fallbackScore;
+                    bestFallback = spot;
+                }
+            }
+        }
+
+        return bestSafe ?? bestFallback ?? resolvedDefault ?? builtInDefault;
     }
 
     public MapPlantZone? GetPlantZone(string? site)
     {
         if (string.IsNullOrWhiteSpace(site)) return null;
+        string normalized = site.Trim();
+        ProfileIndexSnapshot snap;
         lock (_profileLock)
         {
-            if (CurrentProfile.PlantZones != null && CurrentProfile.PlantZones.TryGetValue(site.Trim(), out var zone))
-            {
-                return zone;
-            }
-            // Fallback determinístico se não estiver explícito no profile carregado
-            if (site.Equals("A", StringComparison.OrdinalIgnoreCase))
-            {
-                return new MapPlantZone
-                {
-                    Center = new MapVector3 { X = -400.0f, Y = -2100.0f, Z = -170.0f },
-                    BoundsMin = new MapVector3 { X = -650.0f, Y = -2400.0f, Z = -220.0f },
-                    BoundsMax = new MapVector3 { X = -150.0f, Y = -1800.0f, Z = -120.0f },
-                    Radius2D = 380.0f
-                };
-            }
-            if (site.Equals("B", StringComparison.OrdinalIgnoreCase))
-            {
-                return new MapPlantZone
-                {
-                    Center = new MapVector3 { X = -1800.0f, Y = 50.0f, Z = -160.0f },
-                    BoundsMin = new MapVector3 { X = -2200.0f, Y = -200.0f, Z = -220.0f },
-                    BoundsMax = new MapVector3 { X = -1400.0f, Y = 300.0f, Z = -120.0f },
-                    Radius2D = 420.0f
-                };
-            }
-            return null;
+            snap = _snapshot;
         }
+        if (snap.PlantZonesBySite.TryGetValue(normalized, out var zone))
+        {
+            return zone;
+        }
+        return null;
+    }
+
+    public IReadOnlyList<MapPlantSpot> GetPlantSpotsForSite(string? site)
+    {
+        if (string.IsNullOrWhiteSpace(site)) return Array.Empty<MapPlantSpot>();
+        string normalized = site.Trim();
+        ProfileIndexSnapshot snap;
+        lock (_profileLock)
+        {
+            snap = _snapshot;
+        }
+        if (snap.PlantSpotsBySite.TryGetValue(normalized, out var spots))
+        {
+            return spots;
+        }
+        if (snap.PlantZonesBySite.TryGetValue(normalized, out var zone))
+        {
+            return new[]
+            {
+                new MapPlantSpot
+                {
+                    Id = $"{normalized.ToLowerInvariant()}_zone_center",
+                    Site = normalized.ToUpperInvariant(),
+                    IsOpen = false,
+                    X = zone.Center.X,
+                    Y = zone.Center.Y,
+                    Z = zone.Center.Z
+                }
+            };
+        }
+        return Array.Empty<MapPlantSpot>();
     }
 
     public MapPlantZone? GetPlantZone(BombsiteTarget site)
@@ -260,6 +551,146 @@ public class MapProfileManager
         }
 
         return null;
+    }
+
+    public readonly record struct ResolvedAudioSector(
+        string SectorId,
+        string SectorName,
+        string AssociatedBomb,
+        float AnchorX,
+        float AnchorY,
+        float AnchorZ,
+        MapChokepoint? MatchedChokepoint,
+        string ResolutionSource);
+
+    public bool TryResolveAudioSectorAt(float x, float y, float z, out ResolvedAudioSector resolved)
+    {
+        var cp = FindChokepointAt(x, y, z);
+        if (cp != null)
+        {
+            resolved = new ResolvedAudioSector(
+                cp.Id,
+                cp.Name,
+                cp.AssociatedBomb,
+                cp.X,
+                cp.Y,
+                cp.Z,
+                cp,
+                "CHOKEPOINT");
+            return true;
+        }
+
+        // Fallback universal multi-mapa: spot tático estático mais próximo dentro de 420u 3D
+        // (jamais expõe a coordenada oculta real do inimigo como âncora).
+        TacticalSpot? nearestSpot = null;
+        float minSpotDistSq = 420.0f * 420.0f;
+        MapProfile profile;
+        lock (_profileLock)
+        {
+            profile = CurrentProfile;
+        }
+        if (profile.Spots != null)
+        {
+            for (int i = 0; i < profile.Spots.Count; i++)
+            {
+                var sp = profile.Spots[i];
+                float dx = x - sp.X;
+                float dy = y - sp.Y;
+                float dz = z - sp.Z;
+                float dSq = dx * dx + dy * dy + dz * dz;
+                if (dSq <= minSpotDistSq)
+                {
+                    minSpotDistSq = dSq;
+                    nearestSpot = sp;
+                }
+            }
+        }
+        if (nearestSpot != null)
+        {
+            string sectorLabel = string.IsNullOrWhiteSpace(nearestSpot.Sector) ? nearestSpot.Id : nearestSpot.Sector;
+            var synCp = FindChokepointByNameOrSynonym(sectorLabel);
+            string sectorId = synCp?.Id ?? NormalizeSectorSlug(sectorLabel);
+            var siteRes = synCp != null
+                ? MapSiteResolver.ResolveSiteCodeOnly(synCp.AssociatedBomb)
+                : MapSiteResolver.Resolve(sectorLabel, this).Site;
+            string assocBomb = siteRes == ResolvedSite.B ? "B"
+                : siteRes == ResolvedSite.A ? "A"
+                : (!string.IsNullOrWhiteSpace(synCp?.AssociatedBomb) ? synCp!.AssociatedBomb : "Mid");
+            resolved = new ResolvedAudioSector(
+                sectorId,
+                synCp?.Name ?? sectorLabel,
+                assocBomb,
+                nearestSpot.X,
+                nearestSpot.Y,
+                nearestSpot.Z,
+                synCp,
+                "MAP_SPOT");
+            return true;
+        }
+
+        // Fallback específico de volume 3D para de_mirage (ancora sempre no centro estático do volume).
+        if (string.Equals(profile.MapName, "de_mirage", StringComparison.OrdinalIgnoreCase))
+        {
+            MirageSectorVolume? matchedVol = null;
+            for (int i = 0; i < MirageSectorClassifier.Volumes.Count; i++)
+            {
+                var vol = MirageSectorClassifier.Volumes[i];
+                if (vol.Contains3D(x, y, z) && (matchedVol == null || vol.Priority < matchedVol.Priority))
+                {
+                    matchedVol = vol;
+                }
+            }
+            if (matchedVol != null)
+            {
+                var synCp = FindChokepointByNameOrSynonym(matchedVol.SectorName);
+                string sectorId = synCp?.Id ?? NormalizeSectorSlug(matchedVol.SectorName);
+                string assocBomb = string.IsNullOrWhiteSpace(matchedVol.AssociatedBomb) ? "Mid" : matchedVol.AssociatedBomb;
+                resolved = new ResolvedAudioSector(
+                    sectorId,
+                    matchedVol.SectorName,
+                    assocBomb,
+                    matchedVol.CenterX,
+                    matchedVol.CenterY,
+                    matchedVol.CenterZ,
+                    synCp,
+                    "MIRAGE_3D_VOLUME");
+                return true;
+            }
+        }
+
+        resolved = default;
+        return false;
+    }
+
+    private static string NormalizeSectorSlug(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "unknown";
+        var sb = new System.Text.StringBuilder(raw.Length);
+        bool lastUnderscore = false;
+        foreach (char c in raw.Trim().ToLowerInvariant())
+        {
+            char nc = c switch
+            {
+                'á' or 'à' or 'â' or 'ã' => 'a',
+                'é' or 'ê' => 'e',
+                'í' => 'i',
+                'ó' or 'ô' or 'õ' => 'o',
+                'ú' => 'u',
+                'ç' => 'c',
+                _ => c
+            };
+            if (char.IsLetterOrDigit(nc))
+            {
+                sb.Append(nc);
+                lastUnderscore = false;
+            }
+            else if (!lastUnderscore && sb.Length > 0)
+            {
+                sb.Append('_');
+                lastUnderscore = true;
+            }
+        }
+        return sb.Length == 0 ? "unknown" : sb.ToString().TrimEnd('_');
     }
 
     public MapChokepoint? FindChokepointAt(float x, float y, float z)

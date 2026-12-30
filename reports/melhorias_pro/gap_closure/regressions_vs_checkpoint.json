@@ -1,0 +1,208 @@
+{
+  "schema": "csbot.regressions_vs_checkpoint.v1",
+  "generated_at_utc": "2026-12-18T02:33:24.484065+00:00",
+  "data_nature": "REAL",
+  "checkpoint_sha": "b629cdc5f2eceb617a481a8fe2e6f1971cacab14",
+  "total_audited": 8,
+  "counts": {
+    "PRE_EXISTING_IN_CHECKPOINT": 6,
+    "CONTENTION_ONLY_PASSES_ISOLATED": 0,
+    "INTRODUCED_REGRESSION": 0
+  },
+  "results": [
+    {
+      "test": "CsBotManager.Tests.PositioningV3AdmissionToCanary2B1017_6Tests.HistoricalArtifactsRemainUnchanged",
+      "classification": "PRE_EXISTING_IN_CHECKPOINT",
+      "checkpoint_b629cdc5": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.PositioningV3AdmissionToCanary2B1017_6Tests.HistoricalArtifactsRemainUnchanged [147 ms]",
+          "  Mensagem de erro:",
+          "   Ausente: models/positioning/de_mirage_positioning_hybrid_v2.onnx",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 147 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      },
+      "current_working_tree": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.PositioningV3AdmissionToCanary2B1017_6Tests.HistoricalArtifactsRemainUnchanged [16 ms]",
+          "  Mensagem de erro:",
+          "   Assert.Equal() Failure: Strings differ",
+          "Expected: \"7f36eff885dead88d1c868dc65340dbf47f9f38e1\"Â·Â·Â·",
+          "Actual:   \"6a14ddadb15850b568e556c0d96b7d1f4d0f32b3c\"Â·Â·Â·",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 16 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      }
+    },
+    {
+      "test": "CsBotManager.Tests.PositioningV3AuthorityRouteBinding2B1017_5Tests.HistoricalArtifactsRemainUnchanged",
+      "classification": "PRE_EXISTING_IN_CHECKPOINT",
+      "checkpoint_b629cdc5": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.PositioningV3AuthorityRouteBinding2B1017_5Tests.HistoricalArtifactsRemainUnchanged [6 ms]",
+          "  Mensagem de erro:",
+          "   Ausente: models/positioning/de_mirage_positioning_hybrid_v2.onnx",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 6 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      },
+      "current_working_tree": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.PositioningV3AuthorityRouteBinding2B1017_5Tests.HistoricalArtifactsRemainUnchanged [17 ms]",
+          "  Mensagem de erro:",
+          "   Assert.Equal() Failure: Strings differ",
+          "Expected: \"7f36eff885dead88d1c868dc65340dbf47f9f38e1\"Â·Â·Â·",
+          "Actual:   \"6a14ddadb15850b568e556c0d96b7d1f4d0f32b3c\"Â·Â·Â·",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 17 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      }
+    },
+    {
+      "test": "CsBotManager.Tests.PositioningV3TrSameAreaFix2B1018_1Tests.HistoricalArtifactsRemainUnchanged",
+      "classification": "PRE_EXISTING_IN_CHECKPOINT",
+      "checkpoint_b629cdc5": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.PositioningV3TrSameAreaFix2B1018_1Tests.HistoricalArtifactsRemainUnchanged [6 ms]",
+          "  Mensagem de erro:",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 6 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      },
+      "current_working_tree": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.PositioningV3TrSameAreaFix2B1018_1Tests.HistoricalArtifactsRemainUnchanged [13 ms]",
+          "  Mensagem de erro:",
+          "   Assert.Equal() Failure: Strings differ",
+          "Expected: \"7f36eff885dead88d1c868dc65340dbf47f9f38e1\"Â·Â·Â·",
+          "Actual:   \"6a14ddadb15850b568e556c0d96b7d1f4d0f32b3c\"Â·Â·Â·",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 13 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      }
+    },
+    {
+      "test": "CsBotManager.Tests.ConfidenceClock2B102Tests.NoOnnxHashChanges",
+      "classification": "PRE_EXISTING_IN_CHECKPOINT",
+      "checkpoint_b629cdc5": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.ConfidenceClock2B102Tests.NoOnnxHashChanges [7 ms]",
+          "  Mensagem de erro:",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 7 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      },
+      "current_working_tree": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.ConfidenceClock2B102Tests.NoOnnxHashChanges [12 ms]",
+          "  Mensagem de erro:",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 12 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      }
+    },
+    {
+      "test": "CsBotManager.Tests.ARampStepDown2B1024GTests.CtSingleAndApprovedTrRoutesDoNotRegress",
+      "classification": "PRE_EXISTING_IN_CHECKPOINT",
+      "checkpoint_b629cdc5": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.ARampStepDown2B1024GTests.CtSingleAndApprovedTrRoutesDoNotRegress [157 ms]",
+          "  Mensagem de erro:",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 157 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      },
+      "current_working_tree": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.ARampStepDown2B1024GTests.CtSingleAndApprovedTrRoutesDoNotRegress [1 s]",
+          "  Mensagem de erro:",
+          "   System.Collections.Generic.KeyNotFoundException : The given key 'CT:ct_b_site_market_crossfire_1868' was not present in the dictionary.",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 1 s - CsBotManager.Tests.dll (net10.0)"
+        ]
+      }
+    },
+    {
+      "test": "CsBotManager.Tests.PositioningTransformerV3Adapter2B1015Tests.Existing284TestsRemainGreen",
+      "classification": "PRE_EXISTING_IN_CHECKPOINT",
+      "checkpoint_b629cdc5": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.PositioningTransformerV3Adapter2B1015Tests.Existing284TestsRemainGreen [140 ms]",
+          "  Mensagem de erro:",
+          "   Assert.Equal() Failure: Values differ",
+          "Expected: 0",
+          "Actual:   1",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 140 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      },
+      "current_working_tree": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.PositioningTransformerV3Adapter2B1015Tests.Existing284TestsRemainGreen [143 ms]",
+          "  Mensagem de erro:",
+          "   Assert.Equal() Failure: Values differ",
+          "Expected: 0",
+          "Actual:   1",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 143 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      }
+    },
+    {
+      "test": "CsBotManager.Tests.PositioningShadowIntegrationTests.CpuLatencyBenchmarkBatch1And5MeetsBudget",
+      "classification": "FIXED_SINCE_CHECKPOINT",
+      "checkpoint_b629cdc5": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.PositioningShadowIntegrationTests.CpuLatencyBenchmarkBatch1And5MeetsBudget [7 ms]",
+          "  Mensagem de erro:",
+          "   System.IO.DirectoryNotFoundException : Could not find a part of the path 'C:\\Users\\ricar\\AppData\\Local\\Temp\\csbot_chk_b629cdc5_12bcqxvn\\training_runs\\positioning_v2_real_temporal\\csharp_shadow_integration\\model_deployment_manifest.json'.",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 7 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      },
+      "current_working_tree": {
+        "returncode": 0,
+        "passed": true,
+        "error_excerpt": [
+          "Aprovado!  â€“ Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 2 s - CsBotManager.Tests.dll (net10.0)"
+        ]
+      }
+    },
+    {
+      "test": "CsBotManager.Tests.PositioningContractV2Tests.FirstRealBatchAfterWarmupWithinBudget",
+      "classification": "FIXED_SINCE_CHECKPOINT",
+      "checkpoint_b629cdc5": {
+        "returncode": 1,
+        "passed": false,
+        "error_excerpt": [
+          "  Com falha CsBotManager.Tests.PositioningContractV2Tests.FirstRealBatchAfterWarmupWithinBudget [32 ms]",
+          "  Mensagem de erro:",
+          "   Assert.True() Failure",
+          "Expected: True",
+          "Actual:   False",
+          "Com falha! â€“ Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 32 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      },
+      "current_working_tree": {
+        "returncode": 0,
+        "passed": true,
+        "error_excerpt": [
+          "Aprovado!  â€“ Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1, DuraÃ§Ã£o: 568 ms - CsBotManager.Tests.dll (net10.0)"
+        ]
+      }
+    }
+  ]
+}

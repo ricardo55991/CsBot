@@ -1,0 +1,45 @@
+{
+  "schema": "csbot.mlmove_latency_audit.v1",
+  "generated_at_utc": "2026-12-27T11:47:59.4690232Z",
+  "data_nature": "REAL",
+  "bench_mode": "standard",
+  "build_dll_sha256": "25b3f1f97665eec26a7df9ada3040599e05ee54a8ac7d4af1aa08a95ea9a865a",
+  "enabled_effectively": true,
+  "is_neural_model_loaded": true,
+  "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+  "execution_mode": "SYNCHRONOUS_MAIN_THREAD",
+  "execution_provider": "CPUExecutionProvider",
+  "intra_op_num_threads": 1,
+  "inter_op_num_threads": 1,
+  "allow_spinning": false,
+  "warmup_latency_ms": 2.977,
+  "total_onnx_inferences": 27829,
+  "valid_outputs_count": 27829,
+  "input_nan_or_inf_count": 0,
+  "output_nan_or_inf_count": 0,
+  "observed_inference_hz": 16,
+  "inferences_per_tick_max": 1,
+  "latency_ms": {
+    "samples": 8192,
+    "mean": 2.755,
+    "p50": 2.747,
+    "p95": 2.891,
+    "p99": 2.989,
+    "max": 3.823
+  },
+  "histogram": {
+    "le_2ms": 0,
+    "ms_2_to_5": 27829,
+    "ms_5_to_10": 0,
+    "ms_10_to_20": 0,
+    "ms_20_to_40": 0,
+    "gt_40ms": 0
+  },
+  "gc_during_inference": {
+    "gen0": 2,
+    "gen1": 1,
+    "gen2": 1
+  },
+  "spikes_over_10ms_total": 0,
+  "recent_spikes_over_10ms": []
+}

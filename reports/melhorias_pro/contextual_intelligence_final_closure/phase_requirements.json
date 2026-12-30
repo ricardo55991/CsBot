@@ -1,0 +1,172 @@
+{
+  "requirements": [
+    {
+      "requirement_id": "MATCH",
+      "rule_ref": "ESCOPO",
+      "description": "Mínimo de rounds competitivos completos",
+      "status": "PASS",
+      "notes": "9 rounds oficiais; placar parcial TR 5–4 CT; interrupção pelo wrapper em 842 s.",
+      "evidence_ids": [
+        "ROUND",
+        "RUN"
+      ]
+    },
+    {
+      "requirement_id": "REGRESSION",
+      "rule_ref": "ESCOPO",
+      "description": "Build e regressão direcionada",
+      "status": "PASS",
+      "notes": "0 erros, 19 avisos; 43/43 testes filtrados. Não é a suíte completa.",
+      "evidence_ids": [
+        "BUILD"
+      ]
+    },
+    {
+      "requirement_id": "PARITY",
+      "rule_ref": "ESCOPO",
+      "description": "Paridade do plugin e artefatos protegidos",
+      "status": "PASS",
+      "notes": "6/6 hashes protegidos coincidem com as referências; DLL local, implantada e registrada no match conferem.",
+      "evidence_ids": [
+        "HASH",
+        "ROUND"
+      ]
+    },
+    {
+      "requirement_id": "SMOKES",
+      "rule_ref": "ESCOPO",
+      "description": "Uso orgânico e efeito das smokes",
+      "status": "PASS",
+      "notes": "17/51 tarefas planejadas confirmadas; 17/17 com efeito verificado pelo coordenador. 13 CT e 4 TR.",
+      "evidence_ids": [
+        "TASK",
+        "THROW",
+        "EVENT",
+        "LIFECYCLE"
+      ]
+    },
+    {
+      "requirement_id": "REPLAY",
+      "rule_ref": "ESCOPO",
+      "description": "Replay e integridade física durante a execução",
+      "status": "PASS",
+      "notes": "0 presos; 0 inconsistências; drift máximo 0 u em 18 tentativas iniciadas.",
+      "evidence_ids": [
+        "THROW"
+      ]
+    },
+    {
+      "requirement_id": "MLMOVE",
+      "rule_ref": "ESCOPO",
+      "description": "MLMOVE operacional",
+      "status": "PASS",
+      "notes": "11032/11032 saídas válidas; zero NaN/Inf nos contadores de entradas e saídas.",
+      "evidence_ids": [
+        "ML"
+      ]
+    },
+    {
+      "requirement_id": "V4",
+      "rule_ref": "ESCOPO",
+      "description": "PositioningV4 operacional na partida",
+      "status": "FAIL",
+      "notes": "0 planos CT e 0 TR nos resumos específicos da sessão. Navegar por spots não comprova autoridade V4.",
+      "evidence_ids": [
+        "V4CT",
+        "V4TR"
+      ]
+    },
+    {
+      "requirement_id": "SUITE",
+      "rule_ref": "ESCOPO",
+      "description": "Asserções válidas nos 24 cenários",
+      "status": "FAIL",
+      "notes": "Runner reportou 24/24; X2 compara voo de 3.86 s, mas a janela desde o commit soma 6.45 s para limite de 5.50 s. Cobertura e ação do avaliador após detonação foram observadas; entrada dentro do prazo não.",
+      "evidence_ids": [
+        "SCENARIO",
+        "X2SOURCE",
+        "SYNCSOURCE"
+      ]
+    },
+    {
+      "requirement_id": "ECO",
+      "rule_ref": "ESCOPO",
+      "description": "Estados econômicos e downgrade",
+      "status": "PASS",
+      "notes": "TR: FULL_ECO 1/9, FORCE_BUY 2/9, FULL_BUY 5/9; downgrade FULL_BUY → FORCE_BUY no round 8. Não atribui downgrade a shortage de smokes sem log causal.",
+      "evidence_ids": [
+        "ROUND",
+        "EVENT"
+      ]
+    },
+    {
+      "requirement_id": "LOCKS",
+      "rule_ref": "ESCOPO",
+      "description": "Ausência de loops de objetivos críticos",
+      "status": "CONDITIONAL",
+      "notes": "5 rejeições pré-condição e 2 cancelamentos de tarefa (não somar); todos os locks individuais encontrados são Critical_SaveOrPivot. Menor intervalo repetido por slot/lineup/motivo: 88.12 s. Defuse orgânico não observado; sem série individual para os filtros agregados.",
+      "evidence_ids": [
+        "TASK",
+        "THROW",
+        "EVENT"
+      ]
+    },
+    {
+      "requirement_id": "REASSIGN",
+      "rule_ref": "ESCOPO",
+      "description": "Reatribuição em partida",
+      "status": "CONDITIONAL",
+      "notes": "0/3 bem-sucedidas; snapshot não identifica a causa para cada uma. Cenário X5 é controlado.",
+      "evidence_ids": [
+        "TASK",
+        "SCENARIO"
+      ]
+    },
+    {
+      "requirement_id": "MOVE",
+      "rule_ref": "ESCOPO",
+      "description": "Continuidade após utilitárias",
+      "status": "CONDITIONAL",
+      "notes": "Controle 17/17; movimento observado 0/17. Ausência de amostra não significa pawn parado: o caminho sem continuação explícita encerra com 0 u sem medir.",
+      "evidence_ids": [
+        "TASK",
+        "MOVESOURCE"
+      ]
+    },
+    {
+      "requirement_id": "FLASH",
+      "rule_ref": "ESCOPO",
+      "description": "Segurança de flash e margem física",
+      "status": "CONDITIONAL",
+      "notes": "Flash orgânica: NÃO OBSERVADO; sem exposição, não há taxa de cegueira. O slot do X3 coincide com o único cegado (0.73 s); não há melhora física demonstrada. RayTrace sem binding no gate; fail-safe preservado.",
+      "evidence_ids": [
+        "TASK",
+        "SCENARIO"
+      ]
+    },
+    {
+      "requirement_id": "POSTPLANT",
+      "rule_ref": "ESCOPO",
+      "description": "Preservação contextual do molotov TR em produção",
+      "status": "CONDITIONAL",
+      "notes": "E7 cobre decisões do avaliador (0.28/0.95); caller de produção encontrado é da reação CT. Não comprova uso TR com os novos sinais.",
+      "evidence_ids": [
+        "SCENARIO",
+        "MOLCALL"
+      ]
+    },
+    {
+      "requirement_id": "PERCEPTION",
+      "rule_ref": "ESCOPO",
+      "description": "Não vazamento e defesa contextual CT",
+      "status": "CONDITIONAL",
+      "notes": "SEM TELEMETRIA causal de coordenadas ocultas, anti-fake, pressão, retake e morte com granada equipada. Contadores de percepção não provam rastreabilidade dos consumidores; loadout/IGL confirma setup, não a execução contextual.",
+      "evidence_ids": [
+        "PER",
+        "ROUND",
+        "EVENT",
+        "V4CT"
+      ]
+    }
+  ]
+}

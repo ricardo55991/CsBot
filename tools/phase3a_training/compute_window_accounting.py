@@ -32,7 +32,7 @@ def main():
     all_demos = train_demos | val_demos | test_demos
 
     print(f"Carregando limites de round para {len(all_demos)} demos NPZ...")
-    npz_dir = Path("F:/CS2_MLMove_Pipeline/extracted_tensors/de_mirage")
+    npz_dir = Path("H:/CS2_MLMove_Pipeline/extracted_tensors/de_mirage")
     cached_bounds = {}
     missing_npz_set = set()
 

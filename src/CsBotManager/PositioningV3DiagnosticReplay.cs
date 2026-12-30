@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using CsBotManager.Serialization;
 
 namespace CsBotManager;
 
@@ -615,15 +616,17 @@ public sealed class PositioningV3DiagnosticReplay
     {
         LastTrace = $"{evt}|{detail}";
         TraceLines.Add(LastTrace);
-        if (string.IsNullOrWhiteSpace(TracePath)) return;
+        var writer = _traceWriter;
+        if (writer == null) return;
         try
         {
-            File.AppendAllText(TracePath!, JsonSerializer.Serialize(new Dictionary<string, object?>
+            string line = JsonSerializer.Serialize(new Dictionary<string, object?>
             {
                 ["utc"] = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture),
                 ["event"] = evt,
                 ["detail"] = detail,
-            }) + "\n", new UTF8Encoding(false));
+            });
+            writer.EnqueueLine(line);
         }
         catch (Exception ex)
         {
@@ -631,6 +634,7 @@ public sealed class PositioningV3DiagnosticReplay
         }
     }
 
+    private SessionJsonlAsyncWriter? _traceWriter;
     public string LastTrace { get; private set; } = string.Empty;
     public List<string> TraceLines { get; } = new();
     public string? TracePath { get; private set; }
@@ -640,14 +644,24 @@ public sealed class PositioningV3DiagnosticReplay
         TracePath = path;
         try
         {
-            string? dir = Path.GetDirectoryName(path);
-            if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
-            if (File.Exists(path)) File.Delete(path);
+            _traceWriter?.Dispose();
+            _traceWriter = new SessionJsonlAsyncWriter(path, append: false);
         }
         catch (Exception ex)
         {
             LastError = ex.Message;
         }
+    }
+
+    public void FlushTraceWriter(TimeSpan timeout)
+    {
+        try { _traceWriter?.Flush(timeout); } catch { }
+    }
+
+    public void DisposeTraceWriter()
+    {
+        try { _traceWriter?.Dispose(); } catch { }
+        _traceWriter = null;
     }
 
     /// <summary>
@@ -874,7 +888,7 @@ public sealed class PositioningV3DiagnosticReplay
                 ["no_enter_area"] = NoEnterArea,
             }
         };
-        return JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true });
+        return JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented);
     }
 }
 

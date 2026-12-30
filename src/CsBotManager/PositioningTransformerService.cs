@@ -190,11 +190,13 @@ public sealed class PositioningTransformerService : IDisposable
             long t0 = Stopwatch.GetTimestamp();
             var opts = new SessionOptions
             {
-                IntraOpNumThreads = 4,
+                IntraOpNumThreads = 1,
                 InterOpNumThreads = 1,
                 ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
                 GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL
             };
+            opts.AddSessionConfigEntry("session.intra_op.allow_spinning", "0");
+            opts.AddSessionConfigEntry("session.inter_op.allow_spinning", "0");
             var newSession = new InferenceSession(modelPath, opts);
 
             // Validar nomes de inputs e outputs do contrato

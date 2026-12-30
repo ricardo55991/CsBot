@@ -1,0 +1,265 @@
+{
+  "schema": "csbot.phase_evidence_matrix.v1",
+  "phase_id": "FINAL_PREHOMOLOGATION_MR12",
+  "generated_at_utc": "2026-12-30T13:25:52.052817+00:00",
+  "data_nature": "REAL",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NONE",
+  "baseline_dll_path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+  "baseline_dll_sha256": "e95426d0eb8c057933a0128c003b3f5bca37b3cbdbe783369f2463d3dfcb3b2b",
+  "evidences": {
+    "MATCH_TERM": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/runner_termination_report.json",
+      "exists": true,
+      "size_bytes": 1445,
+      "sha256": "278d15897075f3d465b2fa1f2942b563a06301c8a3a365e8a8610926759b6c4c",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "official_rounds=18, CT=5, TR=13, second_match=false, running_after=0",
+      "data_nature": "REAL"
+    },
+    "PREFLIGHT": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/pre_match_preflight.json",
+      "exists": true,
+      "size_bytes": 738,
+      "sha256": "02962598e64d2b695a00b10ebcf76d7016bc022b639f7eb41b40aa7bc073519d",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "deploy_parity=true, protected=20/20, CLIENT_CAPTURE_UNAVAILABLE",
+      "data_nature": "REAL"
+    },
+    "FLAG": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/match_completed.flag",
+      "exists": true,
+      "size_bytes": 250,
+      "sha256": "6cb52784ea2e1ed9395c5df060e8377c3a42d8a1ca19a1518fe18a8b5624230e",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "WIN_PANEL_MATCH",
+      "data_nature": "REAL"
+    },
+    "DEBUG_MD": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/debug_match_20261230_095804.md",
+      "exists": true,
+      "size_bytes": 1099928,
+      "sha256": "09ae32c593230aae3a54126e925595075ea12ab185a578a70d842c47d60d1d9a",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "match_20261230_125757, official_rounds=18",
+      "data_nature": "REAL"
+    },
+    "FORENSIC_AUDIT": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/forensic_audit_report.json",
+      "exists": true,
+      "size_bytes": 118254,
+      "sha256": "a3293de9b1c9915373641dfe0a5d6c236651cdc90cdaaea0d33f2b7750114739",
+      "command": "python scratch/audit_final_prehomol_mr12.py",
+      "formula": "agregacao deterministica sobre artefatos brutos",
+      "data_nature": "REAL"
+    },
+    "PERF10_CORR": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/perf10_correlation_report.json",
+      "exists": true,
+      "size_bytes": 16624,
+      "sha256": "ab18e3bf72bb2fc907b0f2a2d2b8061b3a354779c4934cd502a635cb2eedc51f",
+      "command": "python tools/correlate_perf10_latency.py --server-jsonl reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/perf10_latency_windows_match_20261230_125757.jsonl --out reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/perf10_correlation_report.json",
+      "formula": "windows=18/18, client_samples=0, SERVER=16/18, PLUGIN=2/18",
+      "data_nature": "REAL"
+    },
+    "PERF10_WINDOWS": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/perf10_latency_windows_match_20261230_125757.jsonl",
+      "exists": true,
+      "size_bytes": 2562156,
+      "sha256": "d5aa81a5c19eb7510cb7f9fcdb7a5da268fbd0251645dd60d2ed80cc2d91099c",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "18 auto windows, max_per_round=1",
+      "data_nature": "REAL"
+    },
+    "SERVER_TICK": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/server_tick_latency_audit.json",
+      "exists": true,
+      "size_bytes": 30487,
+      "sha256": "8bacb9c0a048785729ecfef26aed58b6e7abc1c4ad5f163bccfdb2047e80a56e",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "ticks=93959, p95=24.1096ms, p99=30.9351ms",
+      "data_nature": "REAL"
+    },
+    "COMP_LATENCY": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/csbot_component_latency_audit.json",
+      "exists": true,
+      "size_bytes": 6040,
+      "sha256": "5ee1d4f37eb9feab51dd0fc338b95c271c2da1509d18bce85c1f4cc6b240bd65",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "17 componentes medidos",
+      "data_nature": "REAL"
+    },
+    "MLMOVE_LATENCY": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/mlmove_latency_audit.json",
+      "exists": true,
+      "size_bytes": 1261,
+      "sha256": "3dd0cd0e109209221e840e7b6e8be8bc49a16f66693f602b4494977e64880ac4",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "inferences=22323, p95=3.055ms, p99=3.18ms",
+      "data_nature": "REAL"
+    },
+    "MLMOVE_ON": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/mlmove_audit_on_20261230_132238.json",
+      "exists": true,
+      "size_bytes": 5033,
+      "sha256": "04fe8f4cfe98b17ea6a7460ae2ea1f053c47692762e1eb37e94c9a1246d92918",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "inferences=22323, nan=0",
+      "data_nature": "REAL"
+    },
+    "TR_V4_SUMMARY": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/positioning_v4_full_route_summary.json",
+      "exists": true,
+      "size_bytes": 2780,
+      "sha256": "2820d1af32269dbb3391cc13daf59b92652997d9882007b744ca89bc6d1ffcea",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "completed=7/18, cancelled=11/18, handoffs=7/18, OFF_ROUTE=0, EXHAUSTED=3",
+      "data_nature": "REAL"
+    },
+    "TR_V4_EVENTS": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/positioning_v4_full_route_events_match_20261230_125757.jsonl",
+      "exists": true,
+      "size_bytes": 49158,
+      "sha256": "3d2f8e210c8a1e9ef48a4ac949a8a9da99871ac076a23343d36c3ce3586e76f3",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "11 cancel events",
+      "data_nature": "REAL"
+    },
+    "CT_V4_SUMMARY": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/positioning_v4_ct_full_team_summary.json",
+      "exists": true,
+      "size_bytes": 2666,
+      "sha256": "ea2eddcf697f48eebfb76f1352c5c1cf25ede6e71d11436bc84b4325606a0897",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "completed=16/16 (9 full + 7 degraded)",
+      "data_nature": "REAL"
+    },
+    "CT_AUTH": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/positioning_v4_authority_audit_20261230_132238.json",
+      "exists": true,
+      "size_bytes": 791097,
+      "sha256": "4801aa4508b44053f29ff8464d61f26492cd579cf1ba938421cd12386e236894",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "tracks=116/116",
+      "data_nature": "REAL"
+    },
+    "CT_AUDIO": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/ct_audio_defense_audit_20261230_132238.json",
+      "exists": true,
+      "size_bytes": 116138,
+      "sha256": "5f3a018bbcc10e483b97d60b143d3b3501246d6b3e8941a8882605d0033284cf",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "evals=121, hidden_exposed=false",
+      "data_nature": "REAL"
+    },
+    "UTILITY_TASK": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/utility_task_audit_20261230_132238.json",
+      "exists": true,
+      "size_bytes": 574976,
+      "sha256": "4a50c939596d969bab893090f198365c8fd535717cebe77c67c76bf2f6258901",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "X7=53/53 live confirmed, 5 dead, 2 RoundEndReset, 0 NOT_DEPLOYED, 0 NO_FIREARM",
+      "data_nature": "REAL"
+    },
+    "UTILITY_THROW": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/utility_throw_audit_20261230_132238.json",
+      "exists": true,
+      "size_bytes": 110160,
+      "sha256": "82d923538f44930e9690a48eef18c990edf778ebbb9430abe79864334a553b61",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "28 thrown, 28 det, 0 unattributed, 0 stuck",
+      "data_nature": "REAL"
+    },
+    "FLASH_SAFETY": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/flash_safety_contextual_audit.json",
+      "exists": true,
+      "size_bytes": 8742,
+      "sha256": "0e8643997d4333c270e1d0ab3cbd49f2611fdcdb743bec045c5ef77506c8dc01",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "1/13 approved (wall-blocked before throw), 0 allies blinded",
+      "data_nature": "REAL"
+    },
+    "TR04_SUMMARY": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/freeze_time_c4_summary_match_20261230_125757.json",
+      "exists": true,
+      "size_bytes": 106395,
+      "sha256": "72a7957f2fe8a986ecdf167d91521be7732ae8b3afc029c07ce6a616eba9dc37",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "18/18 official NORMAL_FREEZE_RELEASE, disp>0.5=0/191",
+      "data_nature": "REAL"
+    },
+    "TR04_JSONL": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/freeze_time_c4_audit_match_20261230_125757.jsonl",
+      "exists": true,
+      "size_bytes": 5692767,
+      "sha256": "1b7655b87281382a3abd3cfd4915f38e14020b2fc995a04681119021abcaee42",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "tp_freeze_true=0/6272",
+      "data_nature": "REAL"
+    },
+    "OBS01": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/decision_trace_audit_match_20261230_125757.jsonl",
+      "exists": true,
+      "size_bytes": 62053682,
+      "sha256": "048e69aa81620f78873e975e01eb9b6988d4111fe87e5501256a1b31ffae442f",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "intent_nonempty=137556/137556",
+      "data_nature": "REAL"
+    },
+    "PERCEPTION": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/perception_audit_20261230_132238.json",
+      "exists": true,
+      "size_bytes": 515,
+      "sha256": "afe1472816910da2926dd3c87b16c0585b65f14ee1b7ae1fe6f531a0d62c8215",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "mismatches=0/1719309",
+      "data_nature": "REAL"
+    },
+    "WEAPON_AUTH": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/weapon_authority_audit_20261230_132238.json",
+      "exists": true,
+      "size_bytes": 637,
+      "sha256": "5f02572a5d50d3af3c50e787414c13ab157a6d8302e0aba08a0ca5db300ee4f4",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "auth=2336, sup=0",
+      "data_nature": "REAL"
+    },
+    "ECONOMY": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/economy_audit_20261230_132238.json",
+      "exists": true,
+      "size_bytes": 65394,
+      "sha256": "7d756ef85aba59b7116a7eb42c3cf86213a071798bdd1241f92a1ab88b53abd3",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "rounds=36, downgrades=1",
+      "data_nature": "REAL"
+    },
+    "DUEL": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/duel_telemetry_20261230_132238.json",
+      "exists": true,
+      "size_bytes": 401885,
+      "sha256": "bcd96c1c7e30a5e928a5f752d87baea4249b3c892a7f5543656e5ab5a22ab733",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "encounters=366, finished=133",
+      "data_nature": "REAL"
+    },
+    "RUNTIME_EVENTS": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12/runtime_events_audit_20261230_125805.json",
+      "exists": true,
+      "size_bytes": 4278,
+      "sha256": "154547b3e329cdef4a99be02e28a85f64b6d80dc57f5d8d437a1ccb322a63fb2",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_prehomologation_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "formula": "plant=11/13, defuse=5/5, thrown=28",
+      "data_nature": "REAL"
+    },
+    "DLL_RELEASE": {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+      "exists": true,
+      "size_bytes": 5954560,
+      "sha256": "e95426d0eb8c057933a0128c003b3f5bca37b3cbdbe783369f2463d3dfcb3b2b",
+      "command": "baseline deploy",
+      "formula": "bytes=5954560, parity=true",
+      "data_nature": "REAL"
+    }
+  }
+}

@@ -1,0 +1,1158 @@
+{
+  "schema": "csbot.final_causal_closure_matrix.v1",
+  "generated_at_utc": "2026-12-29T23:55:58.719833+00:00",
+  "data_nature": "CONTROLLED_SERVER_SCENARIO",
+  "dll_sha256_before": "0f7ef41c62e9253d77d5740b836ab5d871dca2895d7289d1c921c96855c189e2",
+  "dll_bytes_before": 5932032,
+  "dll_sha256_after": "0f7ef41c62e9253d77d5740b836ab5d871dca2895d7289d1c921c96855c189e2",
+  "deploy_parity_after": true,
+  "protected_intact_after": "20/20",
+  "running_dedicated_after": 0,
+  "total_runs": 38,
+  "total_exceptions": 0,
+  "total_elapsed_s": 1994.8,
+  "repetitions": {
+    "x7": {
+      "passed": 9,
+      "total": 10,
+      "stdout_exceptions": 0,
+      "runs": [
+        {
+          "label": "x7_rep_01",
+          "flag": "FUNCTIONAL_GAPS:ONLY=X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 44.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/x7_rep_01_report.json",
+          "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+          "detailed_record": {
+            "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+            "description": "CT avança durante preparação: cancela utilitária e recupera arma",
+            "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+            "passed": true,
+            "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+            "server_time": 25.422,
+            "tick": 1627,
+            "transitions": [
+              {
+                "transition": "TrPrepTaskStarted",
+                "server_time": 24.359,
+                "tick": 1559,
+                "detail": "actor=3 ok=True"
+              },
+              {
+                "transition": "CtRevealedInFrontOfTr",
+                "server_time": 24.812,
+                "tick": 1588,
+                "detail": "ct=2 pos=(-346,-1856,-180)"
+              },
+              {
+                "transition": "TaskCancelled_AwaitingWeaponSettle",
+                "server_time": 25.422,
+                "tick": 1627,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 replaying=False"
+              },
+              {
+                "transition": "TaskCancelled_WeaponRestored",
+                "server_time": 25.422,
+                "tick": 1627,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 wepSettled=weapon_ak47 settleMs=0 replaying=False"
+              }
+            ],
+            "details": {
+              "cancel_category": "COMBAT_INTERRUPTION",
+              "cancel_detail": "PlayerHurtDuringThrow",
+              "weapon_at_cancel": "weapon_ak47",
+              "active_weapon": "weapon_ak47",
+              "weapon_settle_ms": 0,
+              "is_valid_firearm": true,
+              "replaying": false
+            }
+          }
+        },
+        {
+          "label": "x7_rep_02",
+          "flag": "FUNCTIONAL_GAPS:ONLY=X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 42.5,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/x7_rep_02_report.json",
+          "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+          "detailed_record": {
+            "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+            "description": "CT avança durante preparação: cancela utilitária e recupera arma",
+            "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+            "passed": true,
+            "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+            "server_time": 25.141,
+            "tick": 1609,
+            "transitions": [
+              {
+                "transition": "TrPrepTaskStarted",
+                "server_time": 24.359,
+                "tick": 1559,
+                "detail": "actor=1 ok=True"
+              },
+              {
+                "transition": "CtRevealedInFrontOfTr",
+                "server_time": 24.812,
+                "tick": 1588,
+                "detail": "ct=2 pos=(-244,-1811,-170)"
+              },
+              {
+                "transition": "TaskCancelled_AwaitingWeaponSettle",
+                "server_time": 25.141,
+                "tick": 1609,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 replaying=False"
+              },
+              {
+                "transition": "TaskCancelled_WeaponRestored",
+                "server_time": 25.141,
+                "tick": 1609,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 wepSettled=weapon_ak47 settleMs=0 replaying=False"
+              }
+            ],
+            "details": {
+              "cancel_category": "COMBAT_INTERRUPTION",
+              "cancel_detail": "PlayerHurtDuringThrow",
+              "weapon_at_cancel": "weapon_ak47",
+              "active_weapon": "weapon_ak47",
+              "weapon_settle_ms": 0,
+              "is_valid_firearm": true,
+              "replaying": false
+            }
+          }
+        },
+        {
+          "label": "x7_rep_03",
+          "flag": "FUNCTIONAL_GAPS:ONLY=X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "passed": 0,
+          "total": 1,
+          "elapsed_s": 44.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/x7_rep_03_report.json",
+          "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep= wepAtCancel= settleMs=500 replaying=False",
+          "detailed_record": {
+            "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+            "description": "CT avança durante preparação: cancela utilitária e recupera arma",
+            "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+            "passed": false,
+            "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep= wepAtCancel= settleMs=500 replaying=False",
+            "server_time": 26.672,
+            "tick": 1707,
+            "transitions": [
+              {
+                "transition": "TrPrepTaskStarted",
+                "server_time": 24.359,
+                "tick": 1559,
+                "detail": "actor=2 ok=True"
+              },
+              {
+                "transition": "CtRevealedInFrontOfTr",
+                "server_time": 24.812,
+                "tick": 1588,
+                "detail": "ct=1 pos=(-352,-1890,-180)"
+              },
+              {
+                "transition": "TaskCancelled_AwaitingWeaponSettle",
+                "server_time": 26.172,
+                "tick": 1675,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel= replaying=False"
+              },
+              {
+                "transition": "TaskCancelled_WeaponRestored",
+                "server_time": 26.672,
+                "tick": 1707,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel= wepSettled= settleMs=500 replaying=False"
+              }
+            ],
+            "details": {
+              "cancel_category": "COMBAT_INTERRUPTION",
+              "cancel_detail": "PlayerHurtDuringThrow",
+              "weapon_at_cancel": "",
+              "active_weapon": "",
+              "weapon_settle_ms": 500,
+              "is_valid_firearm": false,
+              "replaying": false
+            }
+          }
+        },
+        {
+          "label": "x7_rep_04",
+          "flag": "FUNCTIONAL_GAPS:ONLY=X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 41.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/x7_rep_04_report.json",
+          "summary": "cancel=COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+          "detailed_record": {
+            "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+            "description": "CT avança durante preparação: cancela utilitária e recupera arma",
+            "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+            "passed": true,
+            "summary": "cancel=COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+            "server_time": 25.344,
+            "tick": 1622,
+            "transitions": [
+              {
+                "transition": "TrPrepTaskStarted",
+                "server_time": 24.359,
+                "tick": 1559,
+                "detail": "actor=1 ok=True"
+              },
+              {
+                "transition": "CtRevealedInFrontOfTr",
+                "server_time": 24.812,
+                "tick": 1588,
+                "detail": "ct=2 pos=(-353,-1888,-180)"
+              },
+              {
+                "transition": "TaskCancelled_AwaitingWeaponSettle",
+                "server_time": 25.344,
+                "tick": 1622,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 replaying=False"
+              },
+              {
+                "transition": "TaskCancelled_WeaponRestored",
+                "server_time": 25.344,
+                "tick": 1622,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 wepSettled=weapon_ak47 settleMs=0 replaying=False"
+              }
+            ],
+            "details": {
+              "cancel_category": "COMBAT_INTERRUPTION",
+              "cancel_detail": "EnemyVisibleBeforeThrow",
+              "weapon_at_cancel": "weapon_ak47",
+              "active_weapon": "weapon_ak47",
+              "weapon_settle_ms": 0,
+              "is_valid_firearm": true,
+              "replaying": false
+            }
+          }
+        },
+        {
+          "label": "x7_rep_05",
+          "flag": "FUNCTIONAL_GAPS:ONLY=X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 42.5,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/x7_rep_05_report.json",
+          "summary": "cancel=COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+          "detailed_record": {
+            "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+            "description": "CT avança durante preparação: cancela utilitária e recupera arma",
+            "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+            "passed": true,
+            "summary": "cancel=COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+            "server_time": 26.688,
+            "tick": 1708,
+            "transitions": [
+              {
+                "transition": "TrPrepTaskStarted",
+                "server_time": 24.359,
+                "tick": 1559,
+                "detail": "actor=4 ok=True"
+              },
+              {
+                "transition": "CtRevealedInFrontOfTr",
+                "server_time": 24.812,
+                "tick": 1588,
+                "detail": "ct=1 pos=(-345,-1858,-180)"
+              },
+              {
+                "transition": "TaskCancelled_AwaitingWeaponSettle",
+                "server_time": 26.688,
+                "tick": 1708,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 replaying=False"
+              },
+              {
+                "transition": "TaskCancelled_WeaponRestored",
+                "server_time": 26.688,
+                "tick": 1708,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 wepSettled=weapon_ak47 settleMs=0 replaying=False"
+              }
+            ],
+            "details": {
+              "cancel_category": "COMBAT_INTERRUPTION",
+              "cancel_detail": "EnemyVisibleBeforeThrow",
+              "weapon_at_cancel": "weapon_ak47",
+              "active_weapon": "weapon_ak47",
+              "weapon_settle_ms": 0,
+              "is_valid_firearm": true,
+              "replaying": false
+            }
+          }
+        },
+        {
+          "label": "x7_rep_06",
+          "flag": "FUNCTIONAL_GAPS:ONLY=X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 42.5,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/x7_rep_06_report.json",
+          "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+          "detailed_record": {
+            "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+            "description": "CT avança durante preparação: cancela utilitária e recupera arma",
+            "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+            "passed": true,
+            "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+            "server_time": 25.172,
+            "tick": 1611,
+            "transitions": [
+              {
+                "transition": "TrPrepTaskStarted",
+                "server_time": 24.359,
+                "tick": 1559,
+                "detail": "actor=2 ok=True"
+              },
+              {
+                "transition": "CtRevealedInFrontOfTr",
+                "server_time": 24.812,
+                "tick": 1588,
+                "detail": "ct=1 pos=(-341,-1835,-180)"
+              },
+              {
+                "transition": "TaskCancelled_AwaitingWeaponSettle",
+                "server_time": 25.172,
+                "tick": 1611,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 replaying=False"
+              },
+              {
+                "transition": "TaskCancelled_WeaponRestored",
+                "server_time": 25.172,
+                "tick": 1611,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 wepSettled=weapon_ak47 settleMs=0 replaying=False"
+              }
+            ],
+            "details": {
+              "cancel_category": "COMBAT_INTERRUPTION",
+              "cancel_detail": "PlayerHurtDuringThrow",
+              "weapon_at_cancel": "weapon_ak47",
+              "active_weapon": "weapon_ak47",
+              "weapon_settle_ms": 0,
+              "is_valid_firearm": true,
+              "replaying": false
+            }
+          }
+        },
+        {
+          "label": "x7_rep_07",
+          "flag": "FUNCTIONAL_GAPS:ONLY=X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 44.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/x7_rep_07_report.json",
+          "summary": "cancel=COMBAT_INTERRUPTION:CancelledByEnemyVisible activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+          "detailed_record": {
+            "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+            "description": "CT avança durante preparação: cancela utilitária e recupera arma",
+            "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+            "passed": true,
+            "summary": "cancel=COMBAT_INTERRUPTION:CancelledByEnemyVisible activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+            "server_time": 27.797,
+            "tick": 1779,
+            "transitions": [
+              {
+                "transition": "TrPrepTaskStarted",
+                "server_time": 24.359,
+                "tick": 1559,
+                "detail": "actor=2 ok=True"
+              },
+              {
+                "transition": "CtRevealedInFrontOfTr",
+                "server_time": 24.812,
+                "tick": 1588,
+                "detail": "ct=1 pos=(-341,-1835,-180)"
+              },
+              {
+                "transition": "TaskCancelled_AwaitingWeaponSettle",
+                "server_time": 27.797,
+                "tick": 1779,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 replaying=False"
+              },
+              {
+                "transition": "TaskCancelled_WeaponRestored",
+                "server_time": 27.797,
+                "tick": 1779,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 wepSettled=weapon_ak47 settleMs=0 replaying=False"
+              }
+            ],
+            "details": {
+              "cancel_category": "COMBAT_INTERRUPTION",
+              "cancel_detail": "CancelledByEnemyVisible",
+              "weapon_at_cancel": "weapon_ak47",
+              "active_weapon": "weapon_ak47",
+              "weapon_settle_ms": 0,
+              "is_valid_firearm": true,
+              "replaying": false
+            }
+          }
+        },
+        {
+          "label": "x7_rep_08",
+          "flag": "FUNCTIONAL_GAPS:ONLY=X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 42.5,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/x7_rep_08_report.json",
+          "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+          "detailed_record": {
+            "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+            "description": "CT avança durante preparação: cancela utilitária e recupera arma",
+            "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+            "passed": true,
+            "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+            "server_time": 25.516,
+            "tick": 1633,
+            "transitions": [
+              {
+                "transition": "TrPrepTaskStarted",
+                "server_time": 24.359,
+                "tick": 1559,
+                "detail": "actor=2 ok=True"
+              },
+              {
+                "transition": "CtRevealedInFrontOfTr",
+                "server_time": 24.812,
+                "tick": 1588,
+                "detail": "ct=1 pos=(-352,-1887,-180)"
+              },
+              {
+                "transition": "TaskCancelled_AwaitingWeaponSettle",
+                "server_time": 25.516,
+                "tick": 1633,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 replaying=False"
+              },
+              {
+                "transition": "TaskCancelled_WeaponRestored",
+                "server_time": 25.516,
+                "tick": 1633,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 wepSettled=weapon_ak47 settleMs=0 replaying=False"
+              }
+            ],
+            "details": {
+              "cancel_category": "COMBAT_INTERRUPTION",
+              "cancel_detail": "PlayerHurtDuringThrow",
+              "weapon_at_cancel": "weapon_ak47",
+              "active_weapon": "weapon_ak47",
+              "weapon_settle_ms": 0,
+              "is_valid_firearm": true,
+              "replaying": false
+            }
+          }
+        },
+        {
+          "label": "x7_rep_09",
+          "flag": "FUNCTIONAL_GAPS:ONLY=X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 42.5,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/x7_rep_09_report.json",
+          "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+          "detailed_record": {
+            "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+            "description": "CT avança durante preparação: cancela utilitária e recupera arma",
+            "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+            "passed": true,
+            "summary": "cancel=COMBAT_INTERRUPTION:PlayerHurtDuringThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+            "server_time": 25.203,
+            "tick": 1613,
+            "transitions": [
+              {
+                "transition": "TrPrepTaskStarted",
+                "server_time": 24.359,
+                "tick": 1559,
+                "detail": "actor=1 ok=True"
+              },
+              {
+                "transition": "CtRevealedInFrontOfTr",
+                "server_time": 24.812,
+                "tick": 1588,
+                "detail": "ct=2 pos=(-243,-1810,-170)"
+              },
+              {
+                "transition": "TaskCancelled_AwaitingWeaponSettle",
+                "server_time": 25.203,
+                "tick": 1613,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 replaying=False"
+              },
+              {
+                "transition": "TaskCancelled_WeaponRestored",
+                "server_time": 25.203,
+                "tick": 1613,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 wepSettled=weapon_ak47 settleMs=0 replaying=False"
+              }
+            ],
+            "details": {
+              "cancel_category": "COMBAT_INTERRUPTION",
+              "cancel_detail": "PlayerHurtDuringThrow",
+              "weapon_at_cancel": "weapon_ak47",
+              "active_weapon": "weapon_ak47",
+              "weapon_settle_ms": 0,
+              "is_valid_firearm": true,
+              "replaying": false
+            }
+          }
+        },
+        {
+          "label": "x7_rep_10",
+          "flag": "FUNCTIONAL_GAPS:ONLY=X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 42.5,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/x7_rep_10_report.json",
+          "summary": "cancel=COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+          "detailed_record": {
+            "scenario_id": "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon",
+            "description": "CT avança durante preparação: cancela utilitária e recupera arma",
+            "data_nature": "REAL_SERVER_SCRIPTED_SETUP",
+            "passed": true,
+            "summary": "cancel=COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow activeWep=weapon_ak47 wepAtCancel=weapon_ak47 settleMs=0 replaying=False",
+            "server_time": 25.875,
+            "tick": 1656,
+            "transitions": [
+              {
+                "transition": "TrPrepTaskStarted",
+                "server_time": 24.359,
+                "tick": 1559,
+                "detail": "actor=1 ok=True"
+              },
+              {
+                "transition": "CtRevealedInFrontOfTr",
+                "server_time": 24.812,
+                "tick": 1588,
+                "detail": "ct=2 pos=(-351,-1892,-180)"
+              },
+              {
+                "transition": "TaskCancelled_AwaitingWeaponSettle",
+                "server_time": 25.875,
+                "tick": 1656,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 replaying=False"
+              },
+              {
+                "transition": "TaskCancelled_WeaponRestored",
+                "server_time": 25.875,
+                "tick": 1656,
+                "detail": "cat=COMBAT_INTERRUPTION wepAtCancel=weapon_ak47 wepSettled=weapon_ak47 settleMs=0 replaying=False"
+              }
+            ],
+            "details": {
+              "cancel_category": "COMBAT_INTERRUPTION",
+              "cancel_detail": "EnemyVisibleBeforeThrow",
+              "weapon_at_cancel": "weapon_ak47",
+              "active_weapon": "weapon_ak47",
+              "weapon_settle_ms": 0,
+              "is_valid_firearm": true,
+              "replaying": false
+            }
+          }
+        }
+      ]
+    },
+    "b405": {
+      "passed": 10,
+      "total": 10,
+      "stdout_exceptions": 0,
+      "runs": [
+        {
+          "label": "b405_rep_01",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b405_rep_01_report.json",
+          "summary": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+          "detailed_record": {
+            "scenario_id": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+            "passed": true,
+            "detail": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+            "server_time": 30.578,
+            "extra": {
+              "smoke_sector": "bombsite_a",
+              "smoke_filter": true,
+              "mol_ok": true,
+              "he_ok": true,
+              "mol": "MOL(stage=Completed,threw=True,det=True,cat=:)",
+              "he": "HE(stage=Completed,threw=True,det=True,cat=:)"
+            }
+          }
+        },
+        {
+          "label": "b405_rep_02",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b405_rep_02_report.json",
+          "summary": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+          "detailed_record": {
+            "scenario_id": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+            "passed": true,
+            "detail": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+            "server_time": 30.609,
+            "extra": {
+              "smoke_sector": "bombsite_a",
+              "smoke_filter": true,
+              "mol_ok": true,
+              "he_ok": true,
+              "mol": "MOL(stage=Completed,threw=True,det=True,cat=:)",
+              "he": "HE(stage=Completed,threw=True,det=True,cat=:)"
+            }
+          }
+        },
+        {
+          "label": "b405_rep_03",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b405_rep_03_report.json",
+          "summary": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+          "detailed_record": {
+            "scenario_id": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+            "passed": true,
+            "detail": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+            "server_time": 30.578,
+            "extra": {
+              "smoke_sector": "bombsite_a",
+              "smoke_filter": true,
+              "mol_ok": true,
+              "he_ok": true,
+              "mol": "MOL(stage=Completed,threw=True,det=True,cat=:)",
+              "he": "HE(stage=Completed,threw=True,det=True,cat=:)"
+            }
+          }
+        },
+        {
+          "label": "b405_rep_04",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b405_rep_04_report.json",
+          "summary": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+          "detailed_record": {
+            "scenario_id": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+            "passed": true,
+            "detail": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+            "server_time": 30.578,
+            "extra": {
+              "smoke_sector": "bombsite_a",
+              "smoke_filter": true,
+              "mol_ok": true,
+              "he_ok": true,
+              "mol": "MOL(stage=Completed,threw=True,det=True,cat=:)",
+              "he": "HE(stage=Completed,threw=True,det=True,cat=:)"
+            }
+          }
+        },
+        {
+          "label": "b405_rep_05",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b405_rep_05_report.json",
+          "summary": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+          "detailed_record": {
+            "scenario_id": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+            "passed": true,
+            "detail": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+            "server_time": 30.594,
+            "extra": {
+              "smoke_sector": "bombsite_a",
+              "smoke_filter": true,
+              "mol_ok": true,
+              "he_ok": true,
+              "mol": "MOL(stage=Completed,threw=True,det=True,cat=:)",
+              "he": "HE(stage=Completed,threw=True,det=True,cat=:)"
+            }
+          }
+        },
+        {
+          "label": "b405_rep_06",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b405_rep_06_report.json",
+          "summary": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+          "detailed_record": {
+            "scenario_id": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+            "passed": true,
+            "detail": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+            "server_time": 30.781,
+            "extra": {
+              "smoke_sector": "bombsite_a",
+              "smoke_filter": true,
+              "mol_ok": true,
+              "he_ok": true,
+              "mol": "MOL(stage=Completed,threw=True,det=True,cat=:)",
+              "he": "HE(stage=Completed,threw=True,det=True,cat=:)"
+            }
+          }
+        },
+        {
+          "label": "b405_rep_07",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b405_rep_07_report.json",
+          "summary": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+          "detailed_record": {
+            "scenario_id": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+            "passed": true,
+            "detail": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+            "server_time": 30.594,
+            "extra": {
+              "smoke_sector": "bombsite_a",
+              "smoke_filter": true,
+              "mol_ok": true,
+              "he_ok": true,
+              "mol": "MOL(stage=Completed,threw=True,det=True,cat=:)",
+              "he": "HE(stage=Completed,threw=True,det=True,cat=:)"
+            }
+          }
+        },
+        {
+          "label": "b405_rep_08",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b405_rep_08_report.json",
+          "summary": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+          "detailed_record": {
+            "scenario_id": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+            "passed": true,
+            "detail": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+            "server_time": 30.781,
+            "extra": {
+              "smoke_sector": "bombsite_a",
+              "smoke_filter": true,
+              "mol_ok": true,
+              "he_ok": true,
+              "mol": "MOL(stage=Completed,threw=True,det=True,cat=:)",
+              "he": "HE(stage=Completed,threw=True,det=True,cat=:)"
+            }
+          }
+        },
+        {
+          "label": "b405_rep_09",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b405_rep_09_report.json",
+          "summary": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+          "detailed_record": {
+            "scenario_id": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+            "passed": true,
+            "detail": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+            "server_time": 30.578,
+            "extra": {
+              "smoke_sector": "bombsite_a",
+              "smoke_filter": true,
+              "mol_ok": true,
+              "he_ok": true,
+              "mol": "MOL(stage=Completed,threw=True,det=True,cat=:)",
+              "he": "HE(stage=Completed,threw=True,det=True,cat=:)"
+            }
+          }
+        },
+        {
+          "label": "b405_rep_10",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b405_rep_10_report.json",
+          "summary": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+          "detailed_record": {
+            "scenario_id": "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke",
+            "passed": true,
+            "detail": "smokeSec=bombsite_a smokeFilter=True MOL(stage=Completed,threw=True,det=True,cat=:) | HE(stage=Completed,threw=True,det=True,cat=:)",
+            "server_time": 30.594,
+            "extra": {
+              "smoke_sector": "bombsite_a",
+              "smoke_filter": true,
+              "mol_ok": true,
+              "he_ok": true,
+              "mol": "MOL(stage=Completed,threw=True,det=True,cat=:)",
+              "he": "HE(stage=Completed,threw=True,det=True,cat=:)"
+            }
+          }
+        }
+      ]
+    },
+    "b408": {
+      "passed": 6,
+      "total": 10,
+      "stdout_exceptions": 0,
+      "runs": [
+        {
+          "label": "b408_rep_01",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "passed": 0,
+          "total": 1,
+          "elapsed_s": 44.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b408_rep_01_report.json",
+          "summary": "c4Slot=5 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=1 HE(threw=True,det=True,stage=Completed) MOL(threw=False,det=False)",
+          "detailed_record": {
+            "scenario_id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+            "passed": false,
+            "detail": "c4Slot=5 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=1 HE(threw=True,det=True,stage=Completed) MOL(threw=False,det=False)",
+            "server_time": 27.953,
+            "extra": {
+              "c4_blocked": true,
+              "c4_slot": 5,
+              "eligible_slot": 1,
+              "he_ok": true,
+              "mol_ok": false
+            }
+          }
+        },
+        {
+          "label": "b408_rep_02",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 48.5,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b408_rep_02_report.json",
+          "summary": "c4Slot=5 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=1 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+          "detailed_record": {
+            "scenario_id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+            "passed": true,
+            "detail": "c4Slot=5 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=1 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+            "server_time": 31.328,
+            "extra": {
+              "c4_blocked": true,
+              "c4_slot": 5,
+              "eligible_slot": 1,
+              "he_ok": true,
+              "mol_ok": true
+            }
+          }
+        },
+        {
+          "label": "b408_rep_03",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 48.5,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b408_rep_03_report.json",
+          "summary": "c4Slot=5 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=1 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+          "detailed_record": {
+            "scenario_id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+            "passed": true,
+            "detail": "c4Slot=5 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=1 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+            "server_time": 31.328,
+            "extra": {
+              "c4_blocked": true,
+              "c4_slot": 5,
+              "eligible_slot": 1,
+              "he_ok": true,
+              "mol_ok": true
+            }
+          }
+        },
+        {
+          "label": "b408_rep_04",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 48.5,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b408_rep_04_report.json",
+          "summary": "c4Slot=1 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=3 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+          "detailed_record": {
+            "scenario_id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+            "passed": true,
+            "detail": "c4Slot=1 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=3 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+            "server_time": 31.328,
+            "extra": {
+              "c4_blocked": true,
+              "c4_slot": 1,
+              "eligible_slot": 3,
+              "he_ok": true,
+              "mol_ok": true
+            }
+          }
+        },
+        {
+          "label": "b408_rep_05",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "passed": 0,
+          "total": 1,
+          "elapsed_s": 44.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b408_rep_05_report.json",
+          "summary": "c4Slot=10 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=2 HE(threw=True,det=True,stage=Completed) MOL(threw=False,det=False)",
+          "detailed_record": {
+            "scenario_id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+            "passed": false,
+            "detail": "c4Slot=10 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=2 HE(threw=True,det=True,stage=Completed) MOL(threw=False,det=False)",
+            "server_time": 27.953,
+            "extra": {
+              "c4_blocked": true,
+              "c4_slot": 10,
+              "eligible_slot": 2,
+              "he_ok": true,
+              "mol_ok": false
+            }
+          }
+        },
+        {
+          "label": "b408_rep_06",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "passed": 0,
+          "total": 1,
+          "elapsed_s": 41.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b408_rep_06_report.json",
+          "summary": "HE_REJ:HE_ALLY_SPLASH_RISK eligPos=(-530.4,-1910.4,-180.0)",
+          "detailed_record": {
+            "scenario_id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+            "passed": false,
+            "detail": "c4Slot=6 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=2 eligPos=(-530.4,-1910.4,-180.0) HE_REJ(OTHER:HE_ALLY_SPLASH_RISK)",
+            "server_time": 24.25,
+            "extra": null
+          }
+        },
+        {
+          "label": "b408_rep_07",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b408_rep_07_report.json",
+          "summary": "c4Slot=6 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=2 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+          "detailed_record": {
+            "scenario_id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+            "passed": true,
+            "detail": "c4Slot=6 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=2 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+            "server_time": 31.219,
+            "extra": {
+              "c4_blocked": true,
+              "c4_slot": 6,
+              "eligible_slot": 2,
+              "he_ok": true,
+              "mol_ok": true
+            }
+          }
+        },
+        {
+          "label": "b408_rep_08",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 48.5,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b408_rep_08_report.json",
+          "summary": "c4Slot=6 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=2 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+          "detailed_record": {
+            "scenario_id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+            "passed": true,
+            "detail": "c4Slot=6 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=2 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+            "server_time": 31.359,
+            "extra": {
+              "c4_blocked": true,
+              "c4_slot": 6,
+              "eligible_slot": 2,
+              "he_ok": true,
+              "mol_ok": true
+            }
+          }
+        },
+        {
+          "label": "b408_rep_09",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "passed": 1,
+          "total": 1,
+          "elapsed_s": 47.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b408_rep_09_report.json",
+          "summary": "c4Slot=9 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=1 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+          "detailed_record": {
+            "scenario_id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+            "passed": true,
+            "detail": "c4Slot=9 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=1 HE(threw=True,det=True,stage=Completed) MOL(threw=True,det=True)",
+            "server_time": 31.219,
+            "extra": {
+              "c4_blocked": true,
+              "c4_slot": 9,
+              "eligible_slot": 1,
+              "he_ok": true,
+              "mol_ok": true
+            }
+          }
+        },
+        {
+          "label": "b408_rep_10",
+          "flag": "BLOCK4_UTILITY_SUITE:ONLY=B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+          "passed": 0,
+          "total": 1,
+          "elapsed_s": 44.0,
+          "stdout_exceptions": 0,
+          "timeout": false,
+          "report": "reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/b408_rep_10_report.json",
+          "summary": "c4Slot=5 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=2 HE(threw=True,det=True,stage=Completed) MOL(threw=False,det=False)",
+          "detailed_record": {
+            "scenario_id": "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes",
+            "passed": false,
+            "detail": "c4Slot=5 ok=False(OBJECTIVE_LOCK:BombObjective:C4Carrier) | eligSlot=2 HE(threw=True,det=True,stage=Completed) MOL(threw=False,det=False)",
+            "server_time": 27.953,
+            "extra": {
+              "c4_blocked": true,
+              "c4_slot": 5,
+              "eligible_slot": 2,
+              "he_ok": true,
+              "mol_ok": false
+            }
+          }
+        }
+      ]
+    }
+  },
+  "regression_suites": {
+    "passed": 63,
+    "total": 63,
+    "stdout_exceptions_total": 0,
+    "runs": [
+      {
+        "mode": "BLOCK4_UTILITY_SUITE",
+        "passed": 8,
+        "total": 8,
+        "elapsed_s": 72.9,
+        "stdout_exceptions": 0,
+        "timeout": false,
+        "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/block4_utility_suite_report.json",
+        "failed_scenarios": []
+      },
+      {
+        "mode": "BLOCK1_MOV01_SUITE",
+        "passed": 5,
+        "total": 5,
+        "elapsed_s": 46.9,
+        "stdout_exceptions": 0,
+        "timeout": false,
+        "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/block1_mov01_suite_report.json",
+        "failed_scenarios": []
+      },
+      {
+        "mode": "P1_TR04_MOV01_SUITE",
+        "passed": 6,
+        "total": 6,
+        "elapsed_s": 52.9,
+        "stdout_exceptions": 0,
+        "timeout": false,
+        "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/p1_tr04_mov01_suite_report.json",
+        "failed_scenarios": []
+      },
+      {
+        "mode": "FUNCTIONAL_GAPS",
+        "passed": 24,
+        "total": 24,
+        "elapsed_s": 52.9,
+        "stdout_exceptions": 0,
+        "timeout": false,
+        "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/functional_gaps_report.json",
+        "failed_scenarios": []
+      },
+      {
+        "mode": "PREHOMOLOGATION_RESIDUAL_SUITE",
+        "passed": 6,
+        "total": 6,
+        "elapsed_s": 52.9,
+        "stdout_exceptions": 0,
+        "timeout": false,
+        "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/prehomologation_residual_suite_report.json",
+        "failed_scenarios": []
+      },
+      {
+        "mode": "BLOCK2_TR02_SUITE",
+        "passed": 5,
+        "total": 5,
+        "elapsed_s": 50.9,
+        "stdout_exceptions": 0,
+        "timeout": false,
+        "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/block2_tr02_suite_report.json",
+        "failed_scenarios": []
+      },
+      {
+        "mode": "BLOCK3_CT01_SUITE",
+        "passed": 5,
+        "total": 5,
+        "elapsed_s": 76.9,
+        "stdout_exceptions": 0,
+        "timeout": false,
+        "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/block3_ct01_suite_report.json",
+        "failed_scenarios": []
+      },
+      {
+        "mode": "WAVE4_FLASH_SUITE",
+        "passed": 4,
+        "total": 4,
+        "elapsed_s": 46.9,
+        "stdout_exceptions": 0,
+        "timeout": false,
+        "report": "c:/Users/ricar/OneDrive/Documentos/Dev/CsBot/reports/melhorias_pro/melhoria_pro_v3/final_causal_closure/wave4_flash_suite_report.json",
+        "failed_scenarios": []
+      }
+    ]
+  }
+}

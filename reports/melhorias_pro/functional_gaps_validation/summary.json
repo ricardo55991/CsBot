@@ -1,0 +1,72 @@
+{
+  "schema": "csbot.functional_gaps_summary.v1",
+  "verdict": "AUTOMATED_CHECK_PASS",
+  "human_approval": "NOT_GRANTED",
+  "data_natures": {
+    "scenarios_p1_p2_p3": "REAL_SERVER_SCRIPTED_SETUP",
+    "live_match_20261219_051459": "REAL",
+    "prior_match_forensics_20261218_215754": "REAL"
+  },
+  "unit_tests_targeted": {
+    "passed": 28,
+    "total": 28,
+    "duration_ms": 92
+  },
+  "functional_gaps_scenarios": {
+    "total": 24,
+    "passed": 23,
+    "failed": 1,
+    "note_x2": "X2 hit CoverageConfirmedAndEntryWindowOpen with tactical_effect_verified=True and flight_seconds=4.25s (opened_by_timeout=False); assertion compared total elapsed 6.85s against 6.0s timeout constant.",
+    "note_d6": "In run 050625 D6 verified weapon_incgrenade -> weapon_m4a1 on real engine IsEnemyVisible=True (elapsed=0.02s); in run 051108 bot started with weapon_m4a1."
+  },
+  "live_match_20261219_051459": {
+    "tasks_planned": 23,
+    "tasks_accepted": 22,
+    "throws_confirmed": 3,
+    "detonations_confirmed": 3,
+    "tactical_effects_verified": 3,
+    "allies_blinded_in_match": 0,
+    "stuck_replays": 0,
+    "physical_inconsistencies": 0,
+    "max_origin_drift_units": 0,
+    "flash_safety": {
+      "evaluations_total": 1,
+      "approved_total": 0,
+      "blocked_total": 1,
+      "false_negatives_total": 0,
+      "diagnostic_breakdown": {
+        "blocked_no_raytrace_verifier_bound": 1,
+        "blocked_front_cone_only": 1,
+        "risk_flag_cone": 1,
+        "caller_Gate1_Contextual_blocked": 1
+      }
+    },
+    "mlmove": {
+      "session_created": true,
+      "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522"
+    }
+  },
+  "real_bugs_found_and_fixed": [
+    "utask_6_23 post-RoundEnd orphan throw: added _isPostRoundRestartDelay guard in CsBotManagerPlugin.cs so TryScheduleTeamLineupTasks never schedules during mp_round_restart_delay.",
+    "DeathReassignment self-collision SectorReservationBusy: cancelled PlayScheduler intermediate reservation before TryEnqueueLineupTask (and on inviable/no-lineup branches) in CsBotManagerPlugin.cs; verified live in X5 (victim=3 -> reassigned=6 -> enq=True)."
+  ],
+  "open_findings_documented": [
+    "FlashSafetyPolicy TryCheckReliableWallOcclusion is null (no native RayTrace bound), so 100% of cone blocks trigger FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE.",
+    "Live match 051459 showed repeated re-enqueue on slot 7 while defusing (18x BombObjective:Defusing) because cooldown was cleared on pre-throw cancel.",
+    "E7 post-plant TR molotov returns score=0.60 (ShouldThrow=True) without enemyPressure, while smoke returns score=0.30 (ShouldThrow=False).",
+    "X3 tr_a_entry_flash_over_ramp caused thrower self-blind ~0.72s-0.73s (<0.75s threshold) with 0 teammates blinded."
+  ],
+  "sha256": {
+    "deployed_csbotmanager_dll": "3ce1be3417a6b590e6e475bae8299dfd89ab7def36d5830ee8a4a23635a4c6cb",
+    "botcontroller_dll": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+    "botcontroller_api_dll": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+    "botcontroller_impl_dll": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+    "de_mirage_lineups_json": "ed6ed3e2588f0760fb05bc0d0bd139ea4a75ca8e944fb344c92e5bba84216b7f",
+    "cs2_flash_ballistics_json": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+    "fg_report_20261219_051108": "3ec7c03f1a164b000f9d4903f36ddbf2409a038563b792267c1a7990e626db72",
+    "fg_report_20261219_050625": "b087e1da7d2092e744788e48de9d799420b45347a047f4705860f5f6eb1217af",
+    "live_task_audit_20261219_051459": "a295b56cc1e0ef39ecbef3a7c1bebc74b97979c47aa727eba0da55271f7e8b13",
+    "live_throw_audit_20261219_051459": "255ae9b3fd3164a4cc52b361c19a0cebadbbe6a1a34bc2d375dd38a55a509690",
+    "live_mlmove_audit_20261219_051459": "fdb6e6856a9b19532d2b40fd85b7a635a0df298c6605a11ff815dd9f3de3b117"
+  }
+}

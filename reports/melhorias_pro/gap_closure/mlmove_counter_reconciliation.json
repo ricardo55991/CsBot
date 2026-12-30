@@ -1,0 +1,24 @@
+{
+  "schema": "csbot.mlmove_counter_reconciliation.v1",
+  "generated_at_utc": "2026-12-18T02:33:57.911764+00:00",
+  "data_nature": "REAL",
+  "source_artifact": "reports/melhorias_pro/phase2/mlmove_comparison.json",
+  "observed_counters": {
+    "arbitrator_published_micromove": 14146,
+    "arbitrator_applied_micromove": 10863,
+    "apparent_gap_published_minus_applied": 3283,
+    "mlmove_engine_intents_published_usercmd_vector": 10318,
+    "mlmove_engine_uncounted_holdstop_standstill": 3828,
+    "suppressed_by_emergency_fallback": 2519,
+    "suppressed_by_bomb_objective": 891,
+    "suppressed_by_trade_spacing": 232,
+    "suppressed_total_micromove": 3642
+  },
+  "mathematical_reconciliation": {
+    "published_composition": "10318 (UsercmdVector) + 3828 (HoldStop StandStill published at MicroMoveEngine.cs:1105 without incrementing _intentsPublished) = 14146 (residual = 0)",
+    "direct_wins_in_candidate_ticks": "14146 (Published) - 3642 (Suppressed across EmergencyFallback=2519, BombObjective=891, TradeSpacing=232) = 10504",
+    "hysteresis_reapplied_population": "10863 (Applied) - 10504 (DirectWins) = +359 ticks where MovementArbitrator.cs:571-584 re-applied previous MicroMove winner under hysteresis when candidates.Count == 0 (increments AppliedBySource without incrementing PublishedBySource)",
+    "closed_identity": "Applied(10863) = Published(14146) - Suppressed(3642) + HysteresisReapplied(359) => residual = 0",
+    "why_3642_exceeded_3283": "Published and Applied belong to overlapping but distinct populations because hysteresis re-applications add +359 to Applied without adding to Published. Same phenomenon appears in RoundLifecycle (3 pub / 30 app), Unstuck (5 pub / 130 app), TradeSpacing (416 pub / 635 app), and EmergencyFallback (11521 pub / 11835 app)."
+  }
+}

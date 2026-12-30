@@ -1,0 +1,45 @@
+{
+  "schema": "csbot.melhorias_pro.phase_evidence.v1",
+  "phase": "phase2",
+  "generated_at_utc": "2026-12-17T22:37:38.189363+00:00",
+  "data_nature": "REAL",
+  "verdict": "PASS",
+  "implemented_items": [
+    "08 (UnifiedJumpPolicy + SuppressUsercmd + FL_ONGROUND/MOVETYPE_LADDER)",
+    "09 (ApplyTacticalNavMeshMoveTo sem OffsetPathLength=0 nem Teleport contínuo; forwardMove/leftMove independentes de EyeAngles)",
+    "MLMOVE Audit (ON vs OFF, tensores, 16.02Hz, p50=1.355ms, intents aplicados 10863/14146)"
+  ],
+  "unit_tests": {
+    "schema": "csbot.melhorias_pro.test_result.v1",
+    "phase": "phase2",
+    "generated_at_utc": "2026-12-17T22:27:15.852030+00:00",
+    "data_nature": "REAL",
+    "filter": "FullyQualifiedName~UnifiedJumpAndMotorTests|FullyQualifiedName~Phase17SemanticAndJumpTests|FullyQualifiedName~MovementArbitrationAndStuckTests|FullyQualifiedName~MovementAuthorityIsolationTests|FullyQualifiedName~GameplayBehaviorFixesTests",
+    "passed": true,
+    "deployed_hashes": {
+      "CsBotManager.dll": "d05c86978ac222fc2a6e732e6913b5bbfeb26685955c8b7f8c47a71200fc7f3a",
+      "CsBotManager.pdb": "00940c85953a87b6f2fdf3058bd9b52ac26150ab6a3a0468b31679518691b8cd"
+    },
+    "summary_tail": [
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RunIsolation2B912Tests.cs(48,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RuntimeRoundIdentity2B103Tests.cs(552,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\PositioningV3OccupancyEvidence2B1017_9Tests.cs(642,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "  CsBotManager.Tests -> C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll",
+      "Execução de teste para C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll (.NETCoreApp,Version=v10.0)",
+      "1 arquivos de teste no total corresponderam ao padrão especificado.",
+      "",
+      "Aprovado!  – Com falha:     0, Aprovado:    55, Ignorado:     0, Total:    55, Duração: 577 ms - CsBotManager.Tests.dll (net10.0)"
+    ]
+  },
+  "comparison_file": "reports/melhorias_pro/phase2/mlmove_comparison.json",
+  "comparison_sha256": "1183c07950b9a5e42db6a272b4a8e7607314c71d6d574e78057a9ecfed6593b4",
+  "key_improvements_vs_baseline": {
+    "auto_anomalies_baseline_to_mlmove_on": "25 -> 2 (-92%)",
+    "auto_anomalies_baseline_to_mlmove_off": "25 -> 1 (-96%)",
+    "standstill_ratio_baseline": "262/354",
+    "standstill_ratio_mlmove_on": "41/121",
+    "standstill_ratio_mlmove_off": "9/64",
+    "kills_baseline_vs_on_vs_off": "3 vs 7 vs 6",
+    "bomb_plants_mlmove_on": 1
+  }
+}

@@ -1,0 +1,824 @@
+{
+  "schema": "csbot.master_evolution_cycle_6d.v1",
+  "generated_at_utc": "2026-12-26T05:53:52.844858+00:00",
+  "data_nature": "REAL",
+  "cycle": 6,
+  "dll_sha256": "53bc6c27e647a5fd3e5565fc183b9281f14f67c38c45c79187ee6ae78a58a685",
+  "gaps_gate": {
+    "file": "utility_scenarios_report_20261226_051338.json",
+    "sha256": "ee1ad1a2a97bac6a8acca4b374d9c71a6a8a7d1306736762b1999f7006d52567",
+    "passed": 24,
+    "total": 24
+  },
+  "artifacts": {
+    "md": {
+      "file": "debug_match_20261226_021414.md",
+      "sha256": "6635926af959f07c2185475831855e5b6496aadc8f91d2716552802f3e676985",
+      "bytes": 1796564
+    },
+    "duel": {
+      "file": "duel_telemetry_20261226_055309.json",
+      "sha256": "f7c6c5fe31ea50cb136f9fe258c1a7b7071a612f55aa63ef9e25bc0f47fb52c7",
+      "bytes": 632373
+    },
+    "v4_auth": {
+      "file": "positioning_v4_authority_audit_20261226_055309.json",
+      "sha256": "8b2790dff031c2b5cf48728fe4798dd0a827adce89277e6a543b8f2b3fe58201",
+      "bytes": 1154282
+    },
+    "v4_ct": {
+      "file": "positioning_v4_ct_full_team_summary.json",
+      "sha256": "80bd1f63ccb027caa4354e7dc39aa664c60ff54b7e78ad7590d3f8947868cf1e",
+      "bytes": 2556
+    },
+    "v4_tr": {
+      "file": "positioning_v4_full_route_summary.json",
+      "sha256": "a8fcdfcfd269c9bc4e7d06d2b3f035ed3ea7300d7ac19442a035a10ad7a7fbb0",
+      "bytes": 841
+    },
+    "ut_task": {
+      "file": "utility_task_audit_20261226_055309.json",
+      "sha256": "9ba8cb85d619253bb6a5c02ef2841b547b048bf144ca977afde0e83f0099027c",
+      "bytes": 699349
+    },
+    "ut_throw": {
+      "file": "utility_throw_audit_20261226_055309.json",
+      "sha256": "ae61d701639d33046c1d78fad6cc8e207d5d26603567b0a67cfbfa1fceaae7fe",
+      "bytes": 105245
+    },
+    "ut_life": {
+      "file": "utility_lifecycle_audit_20261226_055309.json",
+      "sha256": "1db7bf77397bb5ca846c8aa302143ca37ad6d335863bf4ca5adfc58d662e8e4a",
+      "bytes": 289
+    },
+    "econ": {
+      "file": "economy_audit_20261226_055309.json",
+      "sha256": "9b704647186fda3e9e12d054d19b4ad5b19f09a9f8e60b6881c32fbf255d2225",
+      "bytes": 101564
+    },
+    "ct_audio": {
+      "file": "ct_audio_defense_audit_20261226_055309.json",
+      "sha256": "f8666deb1ec7b702a593dfbe251b513762233171d4212e8c046d2ed795a90dd4",
+      "bytes": 230471
+    },
+    "perception": {
+      "file": "perception_audit_20261226_055309.json",
+      "sha256": "5771c74afc407715decd965d75403bb076157ed0b4724d5d4449d65252367daf",
+      "bytes": 519
+    },
+    "runtime_events": {
+      "file": "runtime_events_audit_20261226_051415.json",
+      "sha256": "33a11e8b2fab426de55fb2102e126717759e39edc165041ad72eccb44fddfde4",
+      "bytes": 4040
+    },
+    "mlmove": {
+      "file": "mlmove_audit_on_20261226_055309.json",
+      "sha256": "6812662a296a87f8127a635d192e67d7184d3b36e4d65c9604423e44e3a5ef3b",
+      "bytes": 5004
+    }
+  },
+  "dimensions": {
+    "A_integrity": {
+      "official_rounds": 28,
+      "final_score": "CT 16 - 12 TR",
+      "round_end_reasons": {
+        "TargetSaved": 2,
+        "BombDefused": 4,
+        "TargetBombed": 9,
+        "TerroristsWin": 6,
+        "CTsWin": 7
+      },
+      "match_ended_naturally": true,
+      "fim_partida_marker": true,
+      "null_ref": 0,
+      "exceptions": 0,
+      "error_tokens": 0,
+      "nan_tokens": 0,
+      "mlmove_input_nan_inf": 0,
+      "mlmove_output_nan_inf": 0,
+      "replays_stuck": 0,
+      "physical_inconsistencies": 1,
+      "max_origin_drift_units": 0.0,
+      "ct_v4_concurrent_ticks": 0,
+      "tr_v4_concurrent_ticks": 0,
+      "active_leases_remaining": 0,
+      "knife_at_risk_violations": 0,
+      "spotted_mask_mismatches": 0,
+      "hidden_enemy_coordinates_exposed": false
+    },
+    "B_aim_and_combat": {
+      "finished_duels": 252,
+      "wins": 134,
+      "losses": 118,
+      "firearm_shots": 2459,
+      "unique_shot_damage_ratio": 0.305,
+      "headshot_kills": 3,
+      "headshot_kill_ratio": 0.0175,
+      "aim_error_before_contact_deg_mean": 14.07,
+      "aim_horizontal_error_before_contact_deg_mean": 13.2,
+      "aim_height_error_before_contact_deg_mean": 3.12,
+      "pre_contact_coverage_ratio": 0.1716,
+      "mean_initial_angular_error_deg": 3.61,
+      "p50_acquisition_ms": 187.5,
+      "mean_first_shot_speed_u_s": 14.7,
+      "counter_strafe": {
+        "needed_brake_and_fired": 53,
+        "braked_before_shot": 33,
+        "braked_before_shot_ratio": 0.6226,
+        "reaccelerated_before_shot": 9,
+        "reaccelerated_ratio": 0.1698,
+        "shot_while_moving": 11,
+        "counter_strafe_suppressed_by_cs": 0
+      },
+      "sniper_retreat": {
+        "sniper_shots_total": 33,
+        "eligible_shots_with_cover": 28,
+        "retreats_triggered": 28,
+        "los_broken_observed": 6,
+        "los_broken_ratio": 0.2143
+      },
+      "pre_aim": {
+        "selections_total": 19396,
+        "kept_by_hysteresis": 1936,
+        "aim_reversals": 53,
+        "reversal_ratio": 0.0027
+      },
+      "target_switches": {
+        "total": 142,
+        "hysteresis_prevented": 375
+      },
+      "sample_breakdown": {
+        "by_weapon_class": {
+          "Pistol": {
+            "duels": 40,
+            "shots": 204,
+            "dmg_ratio": 0.5392,
+            "needed_brake": 4,
+            "braked_ratio": 1.0,
+            "reacc": 0,
+            "moving": 0,
+            "mean_first_shot_speed": 21.3,
+            "mean_init_err_deg": 7.03
+          },
+          "Rifle": {
+            "duels": 158,
+            "shots": 614,
+            "dmg_ratio": 0.4267,
+            "needed_brake": 24,
+            "braked_ratio": 0.6667,
+            "reacc": 4,
+            "moving": 4,
+            "mean_first_shot_speed": 11.7,
+            "mean_init_err_deg": 5.35
+          },
+          "SMG": {
+            "duels": 44,
+            "shots": 259,
+            "dmg_ratio": 0.471,
+            "needed_brake": 5,
+            "braked_ratio": 0.6,
+            "reacc": 0,
+            "moving": 2,
+            "mean_first_shot_speed": 17.8,
+            "mean_init_err_deg": 4.84
+          },
+          "Sniper": {
+            "duels": 10,
+            "shots": 19,
+            "dmg_ratio": 0.4211,
+            "needed_brake": 3,
+            "braked_ratio": 1.0,
+            "reacc": 0,
+            "moving": 0,
+            "mean_first_shot_speed": 0.0,
+            "mean_init_err_deg": 4.56
+          }
+        },
+        "by_distance_bucket": {
+          "400-900u": {
+            "duels": 104,
+            "shots": 448,
+            "dmg_ratio": 0.4821,
+            "needed_brake": 18,
+            "braked_ratio": 0.8333,
+            "reacc": 2,
+            "moving": 1,
+            "mean_first_shot_speed": 12.3,
+            "mean_init_err_deg": 7.33
+          },
+          "<400u": {
+            "duels": 30,
+            "shots": 190,
+            "dmg_ratio": 0.3737,
+            "needed_brake": 5,
+            "braked_ratio": 0.6,
+            "reacc": 1,
+            "moving": 1,
+            "mean_first_shot_speed": 19.0,
+            "mean_init_err_deg": 11.99
+          },
+          ">900u": {
+            "duels": 118,
+            "shots": 458,
+            "dmg_ratio": 0.4694,
+            "needed_brake": 13,
+            "braked_ratio": 0.6154,
+            "reacc": 1,
+            "moving": 4,
+            "mean_first_shot_speed": 13.9,
+            "mean_init_err_deg": 2.23
+          }
+        }
+      }
+    },
+    "C_movement": {
+      "mlmove_inferences": 36368,
+      "mlmove_latency_ms": {
+        "p50": 1.57,
+        "p95": 1.707,
+        "max": 43.545
+      },
+      "standstill_limit_exceeded_count": 17,
+      "standstills": [
+        {
+          "round_hint": 1,
+          "clock": "00:15",
+          "bot": "Eldrin",
+          "slot": 3,
+          "sector": "Mercado / Kitchen",
+          "coords": "-1623,-703,-168",
+          "winning_intent": "TacticalNavigation:NavigateNavMesh(TransitTo(a_tetris_corner_ramp_palace))"
+        },
+        {
+          "round_hint": 1,
+          "clock": "00:00",
+          "bot": "Eldrin",
+          "slot": 3,
+          "sector": "Mercado / Kitchen",
+          "coords": "-1623,-703,-122",
+          "winning_intent": "TacticalNavigation:NavigateNavMesh(TransitTo(a_tetris_top_control))"
+        },
+        {
+          "round_hint": 4,
+          "clock": "00:51",
+          "bot": "Braum",
+          "slot": 1,
+          "sector": "Jungle",
+          "coords": "-959,-1428,-168",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 4,
+          "clock": "00:39",
+          "bot": "Kaelen",
+          "slot": 8,
+          "sector": "Jungle",
+          "coords": "-964,-1393,-167",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 4,
+          "clock": "00:36",
+          "bot": "Braum",
+          "slot": 1,
+          "sector": "Jungle",
+          "coords": "-950,-1425,-122",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 7,
+          "clock": "00:33",
+          "bot": "Braum",
+          "slot": 1,
+          "sector": "Jungle",
+          "coords": "-923,-1368,-112",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 18,
+          "clock": "00:21",
+          "bot": "Kragor",
+          "slot": 1,
+          "sector": "Catwalk / Short",
+          "coords": "-625,-467,-167",
+          "winning_intent": "MicroMove:UsercmdVector(ONNX_Audio_HeardCue_Act44)"
+        },
+        {
+          "round_hint": 21,
+          "clock": "00:57",
+          "bot": "Kaelen",
+          "slot": 7,
+          "sector": "CT Spawn",
+          "coords": "-1322,-963,-168",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 21,
+          "clock": "00:45",
+          "bot": "Braum",
+          "slot": 2,
+          "sector": "Jungle",
+          "coords": "-959,-1434,-128",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 21,
+          "clock": "00:42",
+          "bot": "Kaelen",
+          "slot": 7,
+          "sector": "CT Spawn",
+          "coords": "-1322,-963,-168",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 25,
+          "clock": "00:51",
+          "bot": "Gunter",
+          "slot": 5,
+          "sector": "CT Spawn",
+          "coords": "-1312,-1018,-168",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 25,
+          "clock": "00:39",
+          "bot": "Braum",
+          "slot": 2,
+          "sector": "CT Spawn",
+          "coords": "-1315,-978,-168",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 25,
+          "clock": "00:36",
+          "bot": "Gunter",
+          "slot": 5,
+          "sector": "CT Spawn",
+          "coords": "-1312,-1018,-168",
+          "winning_intent": "Unstuck:UsercmdVector(BuddyBlock:YieldAtWideNode)"
+        },
+        {
+          "round_hint": 27,
+          "clock": "00:48",
+          "bot": "Kaelen",
+          "slot": 7,
+          "sector": "CT Spawn",
+          "coords": "-1352,-965,-168",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 27,
+          "clock": "00:36",
+          "bot": "Eldrin",
+          "slot": 4,
+          "sector": "CT Spawn",
+          "coords": "-1314,-972,-168",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 27,
+          "clock": "00:33",
+          "bot": "Kaelen",
+          "slot": 7,
+          "sector": "CT Spawn",
+          "coords": "-1352,-965,-168",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        },
+        {
+          "round_hint": 27,
+          "clock": "00:27",
+          "bot": "Braum",
+          "slot": 2,
+          "sector": "CT Spawn",
+          "coords": "-1282,-973,-163",
+          "winning_intent": "EmergencyFallback:NavigateNavMesh(TransitTo(Target))"
+        }
+      ],
+      "unstuck_lines": 0,
+      "nav_progress_classification_counts": {
+        "INSUFFICIENT_EVIDENCE": 197,
+        "PROGRESSING": 25840,
+        "LATERAL_MOVEMENT": 30969,
+        "WORLD_BLOCK": 701,
+        "BUDDY_BLOCK": 1450,
+        "LEGITIMATE_HOLD": 3700
+      },
+      "jumps": {
+        "requested": 364,
+        "allowed": 4,
+        "suppressed": 360
+      },
+      "usercmd": {
+        "updated_in_place": 67903,
+        "recreated": 2949,
+        "cancelled": 2844,
+        "diff_recreated_minus_cancelled": 105
+      },
+      "continuity_classifications": {
+        "MOVEMENT_OBSERVED": 17,
+        "GEOMETRY_BLOCK": 1,
+        "LEGITIMATE_HOLD": 37
+      },
+      "tr_v4_unrecovered_stuck": 1,
+      "ct_v4_edge_failures": 0
+    },
+    "D_positioning": {
+      "ct_v4": {
+        "plans_committed": 28,
+        "plans_completed": 10,
+        "full_team_completions": 8,
+        "degraded_completions": 2,
+        "plans_cancelled": 18,
+        "cancellations_by_reason": {
+          "DEGRADED_COVERAGE_UNSAFE_COMBAT_PREEMPTION": 14,
+          "CT_GLOBAL_DEADLINE_EXCEEDED": 4
+        }
+      },
+      "tr_v4": {
+        "plans_committed": 28,
+        "plans_completed": 11,
+        "plans_cancelled": 17,
+        "cancellations_by_reason": {
+          "ENEMY_VISIBLE_INTERRUPTION": 16,
+          "V4_RECOVERY_BUDGET_EXHAUSTED": 1
+        }
+      },
+      "v4_auth": {
+        "tracks": 196,
+        "arrivals": 146,
+        "facing": 138,
+        "held": 129,
+        "arrivals_over_orders": 0.7449,
+        "facing_over_arrivals": 0.9452,
+        "held_over_arrivals": 0.8836,
+        "readiness_state_counts": {
+          "ARRIVED": 109398,
+          "WEAPON_READY": 11697,
+          "UNKNOWN": 37235,
+          "MOVING": 59,
+          "INTERRUPTED": 799,
+          "FACING_SECTOR": 549
+        }
+      },
+      "ct_complementary_coverage_lines": 56,
+      "redundant_ct_coverage_snapshots": 1,
+      "redundant_ct_samples": [
+        {
+          "round": 11,
+          "clock": "01:00",
+          "sector": "Bomb A",
+          "bots": [
+            "Braum",
+            "Max"
+          ],
+          "dist2d": 37.2,
+          "yaw_diff": 10.0
+        }
+      ],
+      "target_saved_count": 2,
+      "target_saved_ratio": 0.0714,
+      "target_saved_details": [
+        {
+          "round": 1,
+          "tr_alive_end": 2,
+          "ct_alive_end": 2,
+          "tr_sectors": [
+            "Mordecai@Janela(-1152,-521)",
+            "Saurak@Bomb B(-1812,348)"
+          ],
+          "last_c4_carrier_seen": {
+            "name": "Kragor",
+            "sector": "Bomb A",
+            "coords": "-752,-1586,-168",
+            "clock": "01:18"
+          },
+          "bomb_planted": false
+        },
+        {
+          "round": 18,
+          "tr_alive_end": 2,
+          "ct_alive_end": 5,
+          "tr_sectors": [
+            "Saurak@Beco(-679,561)",
+            "Vex@Beco(-722,570)"
+          ],
+          "last_c4_carrier_seen": {
+            "name": "Saurak",
+            "sector": "Beco",
+            "coords": "-679,561,-82",
+            "clock": "00:00"
+          },
+          "bomb_planted": false
+        }
+      ]
+    },
+    "E_cooperation": {
+      "trade_spacing_lines": 151,
+      "trade_timeline": {
+        "eligible_non_tk_deaths": 168,
+        "conversions_within_5s": 47,
+        "conversion_ratio": 0.2798,
+        "samples": [
+          {
+            "round": 1,
+            "victim": "Gunter",
+            "killer_traded": "Vex",
+            "trader": "Kaelen",
+            "dt_s": 2,
+            "sector": "Bomb A"
+          },
+          {
+            "round": 1,
+            "victim": "Vex",
+            "killer_traded": "Kaelen",
+            "trader": "Twitch",
+            "dt_s": 1,
+            "sector": "Conector"
+          },
+          {
+            "round": 1,
+            "victim": "Kaelen",
+            "killer_traded": "Twitch",
+            "trader": "Max",
+            "dt_s": 4,
+            "sector": "Bomb A"
+          },
+          {
+            "round": 2,
+            "victim": "Saurak",
+            "killer_traded": "Eldrin",
+            "trader": "Twitch",
+            "dt_s": 2,
+            "sector": "Bomb A"
+          },
+          {
+            "round": 4,
+            "victim": "Vex",
+            "killer_traded": "Gunter",
+            "trader": "Kragor",
+            "dt_s": 1,
+            "sector": "Bomb B"
+          },
+          {
+            "round": 6,
+            "victim": "Eldrin",
+            "killer_traded": "Saurak",
+            "trader": "Braum",
+            "dt_s": 5,
+            "sector": "Bomb A"
+          },
+          {
+            "round": 6,
+            "victim": "Saurak",
+            "killer_traded": "Braum",
+            "trader": "Vex",
+            "dt_s": 3,
+            "sector": "Palácio A"
+          },
+          {
+            "round": 6,
+            "victim": "Mordecai",
+            "killer_traded": "Braum",
+            "trader": "Vex",
+            "dt_s": 1,
+            "sector": "Palácio A"
+          },
+          {
+            "round": 7,
+            "victim": "Kaelen",
+            "killer_traded": "Mordecai",
+            "trader": "Braum",
+            "dt_s": 1,
+            "sector": "Bomb A"
+          },
+          {
+            "round": 7,
+            "victim": "Saurak",
+            "killer_traded": "Eldrin",
+            "trader": "Vex",
+            "dt_s": 5,
+            "sector": "Bomb B"
+          },
+          {
+            "round": 7,
+            "victim": "Twitch",
+            "killer_traded": "Eldrin",
+            "trader": "Vex",
+            "dt_s": 3,
+            "sector": "Bomb B"
+          },
+          {
+            "round": 8,
+            "victim": "Kaelen",
+            "killer_traded": "Twitch",
+            "trader": "Gunter",
+            "dt_s": 4,
+            "sector": "Bomb A"
+          }
+        ]
+      },
+      "reassignments_triggered": 42,
+      "reassignments_succeeded": 3,
+      "bomb_events": {
+        "beginplant": 15,
+        "abortplant": 1,
+        "planted": 14,
+        "dropped": 20,
+        "pickup": 52,
+        "begindefuse": 4,
+        "abortdefuse": 0,
+        "defused": 4,
+        "exploded": 9
+      },
+      "defuse_cover_checks_count": 12,
+      "defuse_cover_samples": [
+        {
+          "round": 2,
+          "clock": "00:45",
+          "defuser": "Kaelen",
+          "alive_ct_allies": 1,
+          "nearest_ally_dist_u": 1721.1
+        },
+        {
+          "round": 2,
+          "clock": "00:42",
+          "defuser": "Kaelen",
+          "alive_ct_allies": 1,
+          "nearest_ally_dist_u": 1662.4
+        },
+        {
+          "round": 2,
+          "clock": "00:39",
+          "defuser": "Kaelen",
+          "alive_ct_allies": 1,
+          "nearest_ally_dist_u": 1662.5
+        },
+        {
+          "round": 2,
+          "clock": "00:36",
+          "defuser": "Kaelen",
+          "alive_ct_allies": 1,
+          "nearest_ally_dist_u": 1631.1
+        },
+        {
+          "round": 11,
+          "clock": "00:48",
+          "defuser": "Eldrin",
+          "alive_ct_allies": 4,
+          "nearest_ally_dist_u": 168.3
+        },
+        {
+          "round": 11,
+          "clock": "00:45",
+          "defuser": "Eldrin",
+          "alive_ct_allies": 4,
+          "nearest_ally_dist_u": 168.3
+        },
+        {
+          "round": 22,
+          "clock": "01:09",
+          "defuser": "Eldrin",
+          "alive_ct_allies": 2,
+          "nearest_ally_dist_u": 285.8
+        },
+        {
+          "round": 22,
+          "clock": "01:06",
+          "defuser": "Eldrin",
+          "alive_ct_allies": 2,
+          "nearest_ally_dist_u": 174.5
+        },
+        {
+          "round": 22,
+          "clock": "01:03",
+          "defuser": "Eldrin",
+          "alive_ct_allies": 2,
+          "nearest_ally_dist_u": 174.5
+        },
+        {
+          "round": 24,
+          "clock": "00:54",
+          "defuser": "Kaelen",
+          "alive_ct_allies": 0,
+          "nearest_ally_dist_u": null
+        }
+      ],
+      "c4_recovery_snapshots": 111,
+      "plant_cover_checks_count": 224,
+      "plant_cover_with_ally_le_400u": 121,
+      "utility_chain": {
+        "ORDER_PUBLISHED": 147,
+        "ORDER_CONSUMED": 138,
+        "ACTION_APPLIED": 55,
+        "PHYSICAL_EFFECT_OBSERVED": 49,
+        "TACTICAL_OUTCOME_VERIFIED": 39
+      }
+    },
+    "F_tactical_intelligence": {
+      "economy": {
+        "rounds_recorded": 56,
+        "total_utility_value_post_buy": 158800,
+        "downgrades": 3,
+        "bought_vs_thrown": {
+          "smoke": {
+            "bought": 215,
+            "thrown": 46,
+            "util_ratio": 0.214
+          },
+          "flash": {
+            "bought": 198,
+            "thrown": 0,
+            "util_ratio": 0.0
+          },
+          "molotov": {
+            "bought": 73,
+            "thrown": 9,
+            "util_ratio": 0.1233
+          },
+          "he": {
+            "bought": 59,
+            "thrown": 0,
+            "util_ratio": 0.0
+          }
+        },
+        "enemy_econ_r2_plus": {
+          "n": 54,
+          "exact_matches": 0,
+          "mae": 0.0
+        }
+      },
+      "utility_tasks": {
+        "planned": 147,
+        "accepted": 138,
+        "thrown": 55,
+        "det": 49,
+        "eff": 39,
+        "thrown_by_kind": {
+          "CT:smoke": 26,
+          "TR:smoke": 20,
+          "TR:molotov": 8,
+          "CT:molotov": 1
+        },
+        "rejections_by_reason": {
+          "MOVING_TOO_FAST": 0,
+          "OUTSIDE_LINEUP_ORIGIN": 3,
+          "WEAPON_NOT_READY": 0,
+          "INVENTORY_MISSING": 0,
+          "PHYSICAL_STATE_INVALID": 0,
+          "COMBAT_INTERRUPTION": 64,
+          "OBJECTIVE_LOCK": 17,
+          "REPLAY_PRECONDITION": 0,
+          "OTHER": 5
+        },
+        "outside_origin": 3,
+        "post_plant_molotov_decisions": {
+          "PRESERVED": 215,
+          "ENQUEUED_POST_PLANT_MOLOTOV": 7,
+          "COOLDOWN_ACTIVE": 34
+        }
+      },
+      "flash_contextual_evaluation": {
+        "allies_blinded_in_match": 0,
+        "max_ally_blind_duration": 0,
+        "flash_safety_evaluations": 0,
+        "flash_safety_approved": 0,
+        "flash_safety_blocked": 0,
+        "flash_safety_blocks_by_reason": {},
+        "thrown_flash_classifications": {}
+      },
+      "ct_audio": {
+        "total": 255,
+        "pressure": {
+          "VisualConfirmedContact": 201,
+          "SustainedActivity": 29,
+          "IsolatedStep": 25
+        },
+        "actions": {
+          "ForceFirearmSurvival": 132,
+          "HoldAngleAlert": 58,
+          "PreserveKeepWeapon": 21,
+          "ContainSingleUtility": 43,
+          "PreserveForRetake": 1
+        },
+        "hidden_exposed": false
+      },
+      "tr_pivots": {
+        "OTHER": 9,
+        "RESET_TO_DEFAULT": 1,
+        "ABORT_UNSAFE_EXECUTE": 1
+      },
+      "site_clear_accepted": 11,
+      "site_clear_rejected": 39
+    }
+  },
+  "critical_blockers": [
+    "REPLAY_OR_PHYSICS_INCONSISTENCY"
+  ],
+  "critical_gate_pass": false,
+  "quality_blockers": [
+    "STANDSTILL_EXCEEDED(17)",
+    "TR_V4_UNRECOVERED_STUCK(1)",
+    "OUTSIDE_ORIGIN_HIGH(3)"
+  ],
+  "quality_gate_pass": false
+}

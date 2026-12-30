@@ -91,6 +91,7 @@ public sealed class PositioningV4GlobalRouteCertifier
                         || spotId.Contains("tapete", StringComparison.OrdinalIgnoreCase);
 
         var banned = new HashSet<(int From, int To)>(PositioningV3CandidateRouteCatalog.PreRegisteredInvalidEdges);
+        var bannedUntraversableOrSpecial = new HashSet<(int From, int To)>(PositioningV3CandidateRouteCatalog.PreRegisteredInvalidEdges);
         int[] areas = Array.Empty<int>();
         var frontiersCrossed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -106,9 +107,10 @@ public sealed class PositioningV4GlobalRouteCertifier
             for (int i = 1; i < r.Areas.Length; i++)
             {
                 int a = r.Areas[i - 1], b = r.Areas[i];
-                if (!nav.IsTraversableDirectedEdge(a, b, allowExplicitSpecialTransition: false))
+                var edge = nav.EvaluateDirectedEdgeTraversability(a, b, allowExplicitSpecialTransition: false);
+                if (!edge.Traversable || edge.Status == DirectedEdgeTraversabilityStatus.ExplicitSpecialTransition)
                 {
-                    banned.Add((a, b)); allOk = false; break;
+                    banned.Add((a, b)); bannedUntraversableOrSpecial.Add((a, b)); allOk = false; break;
                 }
                 double pw = nav.GetPortalWidth(a, b);
                 if (pw >= 0.0 && pw < PositioningV3SegmentCertifier.MinPortalWidthUnits)
@@ -144,8 +146,9 @@ public sealed class PositioningV4GlobalRouteCertifier
 
         var cum = ComputePortalCumDist(nav, areas, startX, startY, startZ, targetX, targetY, targetZ);
         double totalDist = cum[^1];
+        // Compara DetourRatio contra a menor rota fisicamente caminhavel (sem atalhos ExplicitSpecialTransition/invalidos)
         var rawRes = PositioningV3CandidateRouteCatalog.FindAreaPathAvoidingInvalidEdges(
-            nav, pStart.AreaId, pEnd.AreaId, PositioningV3CandidateRouteCatalog.PreRegisteredNoEnterAreas, null, preferWidePortals: false);
+            nav, pStart.AreaId, pEnd.AreaId, PositioningV3CandidateRouteCatalog.PreRegisteredNoEnterAreas, bannedUntraversableOrSpecial, preferWidePortals: false);
         double rawDist = rawRes.Connected && rawRes.Areas.Length > 0
             ? ComputePortalCumDist(nav, rawRes.Areas, startX, startY, startZ, targetX, targetY, targetZ)[^1]
             : totalDist;

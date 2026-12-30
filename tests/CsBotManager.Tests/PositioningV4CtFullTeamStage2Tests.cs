@@ -385,8 +385,10 @@ public class PositioningV4CtFullTeamStage2Tests
         string tmpDir = Path.Combine(Path.GetTempPath(), $"csbot_r1_trace_{Guid.NewGuid():N}");
         try
         {
+            string tracePath;
             using (var telemetry = new PositioningV4CtTelemetryLogger(tmpDir))
             {
+                tracePath = telemetry.TraceFilePath;
                 telemetry.RunId = "test_r1_trace";
                 bool enq = telemetry.TryEnqueueTickTrace(new
                 {
@@ -401,7 +403,8 @@ public class PositioningV4CtFullTeamStage2Tests
                 Assert.Equal(0, telemetry.TraceOverflowCount);
                 Assert.Equal(0, telemetry.TraceWriteErrors);
             }
-            Assert.True(File.Exists(Path.Combine(tmpDir, "positioning_v4_ct_tick_trace.jsonl")));
+            Assert.True(File.Exists(tracePath));
+            Assert.Contains("positioning_v4_ct_tick_trace_", Path.GetFileName(tracePath));
             Assert.True(File.Exists(Path.Combine(tmpDir, "positioning_v4_ct_full_team_summary.json")));
         }
         finally

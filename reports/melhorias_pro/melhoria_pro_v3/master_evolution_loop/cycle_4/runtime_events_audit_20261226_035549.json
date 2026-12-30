@@ -1,0 +1,170 @@
+{
+  "schema": "csbot.runtime_events_audit.v1",
+  "generated_at_utc": "2026-12-26T04:22:41.2151681Z",
+  "data_nature": "REAL",
+  "events": {
+    "EventBombAbortdefuse": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Userid": 2
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Braum"
+    },
+    "EventBombAbortplant": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Site": 1,
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Twitch, Site=88"
+    },
+    "EventBombBegindefuse": {
+      "trigger_count": 8,
+      "non_null_fields": {
+        "Haskit": 8,
+        "Userid": 8
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Braum, Haskit=True"
+    },
+    "EventBombBeginplant": {
+      "trigger_count": 14,
+      "non_null_fields": {
+        "Site": 14,
+        "Userid": 14
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Vex, Site=89"
+    },
+    "EventBombDefused": {
+      "trigger_count": 6,
+      "non_null_fields": {
+        "C4": 6,
+        "Site": 6,
+        "Userid": 6
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Braum, Site=89, C4=1388872319"
+    },
+    "EventBombDropped": {
+      "trigger_count": 15,
+      "non_null_fields": {
+        "Entindex": 15,
+        "Userid": 15
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Entindex=584"
+    },
+    "EventBombExploded": {
+      "trigger_count": 6,
+      "non_null_fields": {
+        "C4": 6,
+        "Site": 6,
+        "Userid": 6
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Site=88, C4=2050883921"
+    },
+    "EventBombPickup": {
+      "trigger_count": 37,
+      "non_null_fields": {
+        "Userid": 37
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Vex"
+    },
+    "EventBombPlanted": {
+      "trigger_count": 13,
+      "non_null_fields": {
+        "C4": 13,
+        "Site": 13,
+        "Userid": 13
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Vex, Site=89, C4=1388872319"
+    },
+    "EventBuytimeEnded": {
+      "trigger_count": 17,
+      "non_null_fields": {
+        "Triggered": 17
+      },
+      "null_fields": {},
+      "last_sample": "Triggered=1491.4"
+    },
+    "EventGrenadeThrown": {
+      "trigger_count": 28,
+      "non_null_fields": {
+        "Userid": 28,
+        "Weapon": 28
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Max, Weapon=smokegrenade"
+    },
+    "EventInfernoExpire": {
+      "trigger_count": 4,
+      "non_null_fields": {
+        "Entityid": 4,
+        "X": 4
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=483, X=-1641"
+    },
+    "EventInfernoStartburn": {
+      "trigger_count": 5,
+      "non_null_fields": {
+        "Entityid": 5,
+        "X": 5,
+        "Y": 5,
+        "Z": 5
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=483, X=-1641, Y=-775, Z=-166"
+    },
+    "EventItemPickup": {
+      "trigger_count": 766,
+      "non_null_fields": {
+        "Defindex": 766,
+        "Item": 766,
+        "Silent": 766,
+        "Userid": 766
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Vex, Item=c4, Defindex=49, Silent=True"
+    },
+    "EventItemPurchase": {
+      "trigger_count": 31,
+      "non_null_fields": {
+        "Loadout": 31,
+        "Team": 31,
+        "Userid": 31,
+        "Weapon": 31
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kaelen, Weapon=weapon_hegrenade, Team=3, Loadout=28"
+    },
+    "EventSmokegrenadeDetonate": {
+      "trigger_count": 23,
+      "non_null_fields": {
+        "Entityid": 23,
+        "Userid": 23,
+        "X": 23,
+        "Y": 23,
+        "Z": 23
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Max, Entityid=637, X=149, Y=-1596, Z=-174"
+    },
+    "EventSmokegrenadeExpired": {
+      "trigger_count": 17,
+      "non_null_fields": {
+        "Entityid": 17,
+        "Userid": 17,
+        "X": 17
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kaelen, Entityid=629, X=121"
+    }
+  }
+}

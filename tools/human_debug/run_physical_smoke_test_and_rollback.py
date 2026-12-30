@@ -12,15 +12,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
 
-def run_bat(bat_name: str, extra_args: list[str], cwd: Path | None = None) -> dict:
-    bat_path = common.REPO_ROOT / bat_name
+def run_human_debug_script(script_name: str, extra_args: list[str], cwd: Path | None = None) -> dict:
+    script_path = common.REPO_ROOT / "tools" / "human_debug" / script_name
     env = os.environ.copy()
     env["CSBOT_BAT_NO_PAUSE"] = "1"
-    cmd = ["cmd", "/c", str(bat_path), *extra_args]
+    cmd = [sys.executable, str(script_path), *extra_args]
     t0 = time.time()
     proc = subprocess.run(cmd, cwd=str(cwd or common.REPO_ROOT), env=env, capture_output=True, text=True, check=False)
     return {
-        "bat": bat_name,
+        "script": script_name,
         "args": extra_args,
         "cwd": str(cwd or common.REPO_ROOT),
         "exit_code": proc.returncode,
@@ -59,13 +59,13 @@ def main() -> int:
     cand_sha = common.sha256_file(common.CANDIDATE_DLL)
 
     # 1. Preflight negative test (invalid SHA) + external cwd preflight
-    bad_hash_res = run_bat(
-        "Start_CsBot_HumanDebug.bat",
+    bad_hash_res = run_human_debug_script(
+        "start_human_debug.py",
         ["--mode", "SPECTATOR_5V5_FULL_MATCH_DEBUG", "--preflight-only", "--expected-candidate-sha", "0" * 64],
         cwd=Path("C:/Windows/Temp"),
     )
-    ext_cwd_preflight = run_bat(
-        "Start_CsBot_HumanDebug.bat",
+    ext_cwd_preflight = run_human_debug_script(
+        "start_human_debug.py",
         ["--mode", "SPECTATOR_5V5_FULL_MATCH_DEBUG", "--preflight-only", "--expected-candidate-sha", cand_sha],
         cwd=Path("C:/Windows/Temp"),
     )
@@ -73,8 +73,8 @@ def main() -> int:
         raise RuntimeError(f"Preflight checks failed: bad={bad_hash_res['exit_code']} ext={ext_cwd_preflight['exit_code']}")
 
     # 2. Real physical start in SPECTATOR_5V5_FULL_MATCH_DEBUG with real 120s CS2 warmup
-    start_res = run_bat(
-        "Start_CsBot_HumanDebug.bat",
+    start_res = run_human_debug_script(
+        "start_human_debug.py",
         [
             "--mode", "SPECTATOR_5V5_FULL_MATCH_DEBUG",
             "--map", "de_mirage",
@@ -85,7 +85,7 @@ def main() -> int:
         cwd=Path("C:/Windows/Temp"),
     )
     if start_res["exit_code"] != 0:
-        raise RuntimeError(f"Start_CsBot_HumanDebug.bat failed: {start_res}")
+        raise RuntimeError(f"start_human_debug.py failed: {start_res}")
 
     active_meta = json.loads(common.ACTIVE_SESSION_FILE.read_text(encoding="utf-8-sig"))
     session_dir = Path(active_meta["session_dir"])
@@ -114,21 +114,21 @@ def main() -> int:
         time.sleep(12.0)
 
     # 5. Collect snapshot while server is running (must NOT kill server or touch DLL)
-    collect_res = run_bat("Collect_CsBot_HumanDebug.bat", [], cwd=Path("C:/Windows/Temp"))
+    collect_res = run_human_debug_script("collect_human_debug.py", [], cwd=Path("C:/Windows/Temp"))
     cs2_after_collect = common.count_cs2_processes()
 
     # 6. Stop (1st call: graceful flush + human_session_report.md + R8 rollback)
-    stop1_res = run_bat("Stop_CsBot_HumanDebug.bat", [], cwd=Path("C:/Windows/Temp"))
+    stop1_res = run_human_debug_script("stop_human_debug.py", [], cwd=Path("C:/Windows/Temp"))
     cs2_after_stop1 = common.count_cs2_processes()
     server_sha_after_stop1 = common.sha256_file(common.SERVER_DLL)
     temp_exists_after_stop1 = common.TEMP_DEBUG_PLUGIN_DIR.exists()
 
     # 7. Stop (2nd call: idempotency) + Restore (idempotency)
-    stop2_res = run_bat("Stop_CsBot_HumanDebug.bat", [], cwd=Path("C:/Windows/Temp"))
+    stop2_res = run_human_debug_script("stop_human_debug.py", [], cwd=Path("C:/Windows/Temp"))
     cs2_after_stop2 = common.count_cs2_processes()
     server_sha_after_stop2 = common.sha256_file(common.SERVER_DLL)
 
-    restore_res = run_bat("Restore_CsBot_Baseline.bat", [], cwd=Path("C:/Windows/Temp"))
+    restore_res = run_human_debug_script("restore_baseline.py", [], cwd=Path("C:/Windows/Temp"))
     cs2_after_restore = common.count_cs2_processes()
     server_sha_after_restore = common.sha256_file(common.SERVER_DLL)
     temp_exists_after_restore = common.TEMP_DEBUG_PLUGIN_DIR.exists()
@@ -250,8 +250,8 @@ def main() -> int:
         "preflight_bad_hash_rejected": {"exit_code": bad_hash_res["exit_code"], "pass": bad_hash_res["exit_code"] == 11},
         "external_cwd_preflight": {"exit_code": ext_cwd_preflight["exit_code"], "cwd": "C:/Windows/Temp", "pass": ext_cwd_preflight["exit_code"] == 0},
         "udp_a2s_info_probe_during_warmup": a2s_probe,
-        "start_bat": start_res,
-        "collect_bat": collect_res,
+        "start_script": start_res,
+        "collect_script": collect_res,
         "ready_flag": ready_flag_data,
         "cs2_processes_while_running": cs2_while_running,
         "cs2_processes_after_collect": cs2_after_collect,

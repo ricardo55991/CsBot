@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-dem_dir = Path(r"F:\CS2_MLMove_Pipeline\raw_demos")
+dem_dir = Path(r"H:\CS2_MLMove_Pipeline\raw_demos")
 dems = list(dem_dir.rglob("*.dem"))
 print(f"Found {len(dems)} DEM files:")
 for d in sorted(dems):

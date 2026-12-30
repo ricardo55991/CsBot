@@ -8,7 +8,7 @@ Valida deterministicamente 500 sequências amostradas sob seed 42026:
 - 125 amostras do split Test
 
 Compara item a item cada amostra produzida pelo DataLoader contra os tensores brutos NPZ
-em F:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\{demo_id}_16hz.npz.
+em H:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\{demo_id}_16hz.npz.
 
 Métricas Canônicas Auditadas:
 1. ToleranceMatchRate (meta: 100.0%)

@@ -1,0 +1,162 @@
+{
+  "schema": "csbot.runtime_events_audit.v1",
+  "generated_at_utc": "2026-12-28T02:59:11.8818257Z",
+  "data_nature": "REAL",
+  "events": {
+    "EventBombAbortplant": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "Site": 3,
+        "Userid": 3
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Mordecai, Site=88"
+    },
+    "EventBombBegindefuse": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "Haskit": 3,
+        "Userid": 3
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunter, Haskit=False"
+    },
+    "EventBombBeginplant": {
+      "trigger_count": 16,
+      "non_null_fields": {
+        "Site": 16,
+        "Userid": 16
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Site=89"
+    },
+    "EventBombDefused": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "C4": 3,
+        "Site": 3,
+        "Userid": 3
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunter, Site=89, C4=-73170734"
+    },
+    "EventBombDropped": {
+      "trigger_count": 21,
+      "non_null_fields": {
+        "Entindex": 21,
+        "Userid": 21
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Entindex=191"
+    },
+    "EventBombPickup": {
+      "trigger_count": 43,
+      "non_null_fields": {
+        "Userid": 43
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor"
+    },
+    "EventBombPlanted": {
+      "trigger_count": 11,
+      "non_null_fields": {
+        "C4": 11,
+        "Site": 11,
+        "Userid": 11
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Site=89, C4=-73170734"
+    },
+    "EventBuytimeEnded": {
+      "trigger_count": 17,
+      "non_null_fields": {
+        "Triggered": 17
+      },
+      "null_fields": {},
+      "last_sample": "Triggered=1203.8"
+    },
+    "EventGrenadeThrown": {
+      "trigger_count": 34,
+      "non_null_fields": {
+        "Userid": 34,
+        "Weapon": 34
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunter, Weapon=smokegrenade"
+    },
+    "EventHegrenadeDetonate": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Entityid": 2,
+        "Userid": 2,
+        "X": 2
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak, Entityid=247, X=-1942"
+    },
+    "EventInfernoExpire": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "Entityid": 3,
+        "X": 3
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=500, X=-1032"
+    },
+    "EventInfernoStartburn": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "Entityid": 3,
+        "X": 3,
+        "Y": 3,
+        "Z": 3
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=500, X=-1032, Y=641, Z=-63"
+    },
+    "EventItemPickup": {
+      "trigger_count": 789,
+      "non_null_fields": {
+        "Defindex": 789,
+        "Item": 789,
+        "Silent": 789,
+        "Userid": 789
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Max, Item=ak47, Defindex=7, Silent=False"
+    },
+    "EventItemPurchase": {
+      "trigger_count": 31,
+      "non_null_fields": {
+        "Loadout": 31,
+        "Team": 31,
+        "Userid": 31,
+        "Weapon": 31
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Braum, Weapon=weapon_hegrenade, Team=3, Loadout=28"
+    },
+    "EventSmokegrenadeDetonate": {
+      "trigger_count": 29,
+      "non_null_fields": {
+        "Entityid": 29,
+        "Userid": 29,
+        "X": 29,
+        "Y": 29,
+        "Z": 29
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunter, Entityid=271, X=95, Y=-1566, Z=-174"
+    },
+    "EventSmokegrenadeExpired": {
+      "trigger_count": 25,
+      "non_null_fields": {
+        "Entityid": 25,
+        "Userid": 25,
+        "X": 25
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunter, Entityid=271, X=95"
+    }
+  }
+}

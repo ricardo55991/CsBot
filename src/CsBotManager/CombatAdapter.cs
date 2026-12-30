@@ -2,6 +2,7 @@ using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Timers;
 using CounterStrikeSharp.API.Modules.Utils;
+using CsBotManager.Perception;
 
 namespace CsBotManager;
 
@@ -56,7 +57,7 @@ public class CombatAdapter
     // =========================================================================
     // CICLO DE MONITORAMENTO DE COMBATE A ~10Hz (MÓDULO 4)
     // =========================================================================
-    public void UpdateTick(float currentTime, List<CCSPlayerController> aliveBots)
+    public void UpdateTick(float currentTime, List<CCSPlayerController> aliveBots, IReadOnlyList<CCSPlayerController>? preFetchedPlayers = null)
     {
         if (currentTime - _lastTickCheck < 0.10f) return;
         _lastTickCheck = currentTime;
@@ -70,12 +71,12 @@ public class CombatAdapter
 
             if (isEnemyVisible || (currentTime - lastCombat <= 2.5f))
             {
-                CheckBotCombatState(bot, currentTime);
+                CheckBotCombatState(bot, currentTime, preFetchedPlayers);
             }
         }
     }
 
-    private void CheckBotCombatState(CCSPlayerController bot, float currentTime)
+    private void CheckBotCombatState(CCSPlayerController bot, float currentTime, IReadOnlyList<CCSPlayerController>? preFetchedPlayers = null)
     {
         if (bot == null || !bot.IsValid || !bot.PawnIsAlive) return;
 
@@ -100,8 +101,8 @@ public class CombatAdapter
 
         var botPos = pawn.AbsOrigin;
 
-        // Localiza o inimigo vivo mais próximo para calcular a distância de engajamento
-        var allPlayers = Utilities.GetPlayers();
+        // Localiza o inimigo vivo mais próximo para calcular a distância de engajamento (reusa snapshot do tick quando vindo do UpdateTick; fresh em OnPlayerHurt)
+        var allPlayers = preFetchedPlayers ?? Utilities.GetPlayers();
         CCSPlayerController? closestEnemy = null;
         float minEnemyDist = float.MaxValue;
 
@@ -125,20 +126,58 @@ public class CombatAdapter
         if (closestEnemy == null || minEnemyDist > 2000.0f) return;
 
         // ---------------------------------------------------------------------
-        // CASO 1: Curta Distância (< 500u) -> Pistol Swap Imediato
+        // CASO 1: Curta Distância (< 500u) -> Pistol Swap Seguro (Item 05)
+        // Só dispara se confirmar pistola equipada com bala no pente, alvo visível e nenhum aliado na linha de tiro!
         // ---------------------------------------------------------------------
         if (minEnemyDist < 500.0f)
         {
             _actionCooldowns[bot.Slot] = currentTime + 2.0f;
 
-            // Saca a pistola imediatamente e cancela a recarga lenta
+            // Saca a pistola imediatamente e cancela a recarga lenta (emergência de combate sempre permitida pelo gate AUTH-03)
+            _locomotionDriver.WeaponAuthorityGate.TryAuthorizeWrite(bot.Slot, "COMBAT_ADAPTER_EMERGENCY_PISTOL_SWAP", isCombatEmergency: true);
             bot.ExecuteClientCommand("slot2");
 
+            var capturedEnemy = closestEnemy;
             var api = _locomotionDriver.BotApi;
-            if (api != null)
+            _plugin.AddRoundTimer(0.18f, () =>
             {
-                api.InjectUsercmd(bot.Slot, BotLocomotionDriver.IN_ATTACK, 300);
-            }
+                if (api == null || !bot.IsValid || !bot.PawnIsAlive || capturedEnemy == null || !capturedEnemy.IsValid || !capturedEnemy.PawnIsAlive)
+                    return;
+
+                var bp = bot.PlayerPawn.Value;
+                var ep = capturedEnemy.PlayerPawn.Value;
+                if (bp?.AbsOrigin == null || ep?.AbsOrigin == null) return;
+
+                var curWep = bp.WeaponServices?.ActiveWeapon.Value;
+                if (curWep == null || !curWep.IsValid || !IsSecondaryWeapon(curWep.DesignerName) || curWep.Clip1 <= 0)
+                    return;
+
+                // Garante visão legítima real e nenhuma oclusão de smoke ou aliado na linha de fogo
+                float nowVis = Server.CurrentTime;
+                var lastVis = _locomotionDriver.PerceptionService.GetLastVisualContact(bot.Slot, capturedEnemy.Slot, 1.0f, nowVis);
+                bool smokeBlocked = _locomotionDriver.PerceptionService.IsSegmentOccludedByAnySmoke(
+                    bp.AbsOrigin.X, bp.AbsOrigin.Y, bp.AbsOrigin.Z + 64f,
+                    ep.AbsOrigin.X, ep.AbsOrigin.Y, ep.AbsOrigin.Z + 52f,
+                    nowVis);
+                if (smokeBlocked || (lastVis == null && !(bp.Bot?.IsEnemyVisible ?? false))) return;
+
+                var friendlyPositions = Utilities.GetPlayers()
+                    .Where(f => f != null && f.IsValid && f.PawnIsAlive && f.Team == bot.Team && f.Slot != bot.Slot && f.PlayerPawn.Value?.AbsOrigin != null)
+                    .Select(f =>
+                    {
+                        var o = f.PlayerPawn.Value!.AbsOrigin!;
+                        return (o.X, o.Y, o.Z);
+                    })
+                    .ToList();
+
+                if (HasFriendlyInFireLane(bp.AbsOrigin.X, bp.AbsOrigin.Y, bp.AbsOrigin.Z,
+                        ep.AbsOrigin.X, ep.AbsOrigin.Y, ep.AbsOrigin.Z, friendlyPositions))
+                {
+                    return;
+                }
+
+                api.InjectUsercmd(bot.Slot, BotLocomotionDriver.IN_ATTACK, 240);
+            });
 
             UtilityAndClockCoordinator.PrintTeamChatAndRadio(
                 bot,
@@ -146,8 +185,6 @@ public class CombatAdapter
                 bot.PlayerName,
                 $"Pente seco no tiroteio a queima-roupa! Puxei a pistola!",
                 "takingfire");
-
-            Server.PrintToChatAll($" {ChatColors.Yellow}[Combate Micro]{ChatColors.Default} {bot.PlayerName} zerou o pente ({minEnemyDist:F0}u < 500u) -> {ChatColors.Red}PISTOL SWAP RÁPIDO!{ChatColors.Default}");
         }
         // ---------------------------------------------------------------------
         // CASO 2: Média / Longa Distância (>= 500u) -> Recuo Seguro & Recarga
@@ -176,7 +213,7 @@ public class CombatAdapter
                 $"Pente zerado! Recuando para cobertura para recarregar!",
                 "coverme");
 
-            Server.PrintToChatAll($" {ChatColors.Yellow}[Combate Micro]{ChatColors.Default} {bot.PlayerName} zerou o pente ({minEnemyDist:F0}u >= 500u) -> {ChatColors.Green}RECUOU PARA COBERTURA PARA RECARREGAR!{ChatColors.Default}");
+            // Já notificado apenas ao próprio time via PrintTeamChatAndRadio acima.
 
             // Após tempo seguro de recarga (~2.4s), retoma o combate com Jiggle Peek (F-006: AddRoundTimer)
             _plugin.AddRoundTimer(2.4f, () =>
@@ -187,6 +224,32 @@ public class CombatAdapter
                 }
             });
         }
+    }
+
+    public static bool HasFriendlyInFireLane(
+        float shooterX, float shooterY, float shooterZ,
+        float targetX, float targetY, float targetZ,
+        IReadOnlyList<(float X, float Y, float Z)> friendlyPositions,
+        float halfConeDeg = 9.0f)
+    {
+        float tx = targetX - shooterX;
+        float ty = targetY - shooterY;
+        float tz = targetZ - shooterZ;
+        float tDist = MathF.Sqrt(tx * tx + ty * ty + tz * tz);
+        if (tDist < 10f) return false;
+
+        float cosThresh = MathF.Cos(halfConeDeg * MathF.PI / 180f);
+        foreach (var (fx, fy, fz) in friendlyPositions)
+        {
+            float dx = fx - shooterX;
+            float dy = fy - shooterY;
+            float dz = fz - shooterZ;
+            float fDist = MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+            if (fDist < 5f || fDist >= tDist) continue;
+            float dot = (tx * dx + ty * dy + tz * dz) / (tDist * fDist);
+            if (dot >= cosThresh) return true;
+        }
+        return false;
     }
 
     public static bool IsPrimaryWeapon(string? weaponDesignerName)
@@ -268,6 +331,68 @@ public static class CombatThreatDetector
 
     public static bool FindImmediateThreat(
         CCSPlayerController bot,
+        PerceptionAndIntelService? intel,
+        MapProfileManager? mapProfile,
+        float currentTime,
+        int currentTick,
+        out CCSPlayerController? threatController,
+        out WorldAimPoint? threatAimPoint,
+        out bool yieldToNativeCombat,
+        IReadOnlyList<CCSPlayerController>? preFetchedPlayers = null)
+    {
+        threatController = null;
+        threatAimPoint = null;
+        yieldToNativeCombat = false;
+
+        if (bot == null || !bot.IsValid || !bot.PawnIsAlive) return false;
+        var pawn = bot.PlayerPawn.Value;
+        if (pawn == null || pawn.AbsOrigin == null) return false;
+
+        if (intel != null)
+        {
+            var allPlayers = preFetchedPlayers ?? Utilities.GetPlayers();
+            var outcome = intel.EvaluateObserverDecision(
+                bot,
+                allPlayers,
+                mapProfile,
+                currentTime,
+                currentTick,
+                out var visualSample,
+                out var audioCue);
+
+            if (outcome == PerceptionOutcomeKind.VisualConfirmed && visualSample != null)
+            {
+                threatController = allPlayers.FirstOrDefault(p => p != null && p.IsValid && p.Slot == visualSample.Value.CandidateSlot);
+                threatAimPoint = visualSample.Value.ResolvedAimPoint;
+                return true;
+            }
+            if (outcome == PerceptionOutcomeKind.YieldToNativeCombat)
+            {
+                // Motor diz que há inimigo visível, mas SpottedByMask individual não identificou:
+                // não inventa coordenada do mais próximo atrás da parede!
+                yieldToNativeCombat = true;
+                return true;
+            }
+            if (outcome == PerceptionOutcomeKind.AudioInvestigation && audioCue != null)
+            {
+                threatAimPoint = audioCue.Value.EstimatedOrigin.ToEnemyAimPoint(isDucked: false, preferHead: false)
+                    with { Source = AimPointSource.SectorEntrance };
+                return true;
+            }
+            return false;
+        }
+
+        // Fallback legado se PerceptionService não estiver anexado (ex: testes sem serviço)
+        if (FindImmediateThreat(bot, out threatController, out var legacyVec) && legacyVec != null)
+        {
+            threatAimPoint = new WorldAimPoint(legacyVec.X, legacyVec.Y, legacyVec.Z, AimPointSource.ObservedEnemyPose);
+            return true;
+        }
+        return false;
+    }
+
+    public static bool FindImmediateThreat(
+        CCSPlayerController bot,
         out CCSPlayerController? threatController,
         out Vector? threatPosition)
     {
@@ -303,7 +428,10 @@ public static class CombatThreatDetector
                 {
                     bestDist = d3d;
                     threatController = p;
-                    threatPosition = new Vector(epos.X, epos.Y, epos.Z + 52.0f);
+                    bool enemyDucked = false;
+                    try { enemyDucked = (ep.Flags & 2u) != 0u; } catch { }
+                    var aimPt = new GroundOrigin(epos.X, epos.Y, epos.Z).ToEnemyAimPoint(enemyDucked, preferHead: true);
+                    threatPosition = new Vector(aimPt.X, aimPt.Y, aimPt.Z);
                 }
             }
         }

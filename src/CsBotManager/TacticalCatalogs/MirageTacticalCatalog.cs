@@ -305,6 +305,10 @@ public sealed class MirageTacticalCatalog : IMapTacticalCatalog
                 TargetSite = "A",
                 RealSite = "A",
                 IsSlowLongRange = true,
+                MinTeamSmokes = 1,
+                MinTeamFlashes = 1,
+                MinRiflesOrSmgs = 2,
+                FallbackTacticId = "TR_EXEC_B_APARTMENTS_RUSH",
                 Orders = new List<TrBotBlueprintOrder>
                 {
                     new() { RoleKey = "AWPer", TargetArea = "Middle", RoleAction = "Hold Top Mid for Window/Connector pick", StagingSpotId = "tr_staging_top_mid_boxes", ExecuteSpotId = "tr_exec_mid_connector_push", Stance = EngagementStance.PASSIVE_HOLD, RequiredUtilities = new() { "smoke", "flashbang" } },
@@ -326,6 +330,10 @@ public sealed class MirageTacticalCatalog : IMapTacticalCatalog
                 TacticType = TrTacticType.Default,
                 TargetSite = "A",
                 RealSite = "A",
+                MinTeamSmokes = 2,
+                MinTeamFlashes = 1,
+                MinRiflesOrSmgs = 3,
+                FallbackTacticId = "TR_SLOW_DEFAULT_MAP_CONTROL",
                 Orders = new List<TrBotBlueprintOrder>
                 {
                     new() { RoleKey = "EntryFragger", TargetArea = "Bombsite A", RoleAction = "Entry A Ramp clearing Triple and Firebox", StagingSpotId = "tr_staging_a_ramp", ExecuteSpotId = "tr_exec_a_triple_clear", Stance = EngagementStance.AGGRESSIVE_POKE, RequiredUtilities = new() { "flashbang", "molotov" } },
@@ -348,6 +356,10 @@ public sealed class MirageTacticalCatalog : IMapTacticalCatalog
                 TargetSite = "B",
                 RealSite = "B",
                 IsFastCloseRange = true,
+                MinTeamSmokes = 0,
+                MinTeamFlashes = 0,
+                MinRiflesOrSmgs = 0,
+                FallbackTacticId = "TR_EXEC_B_APARTMENTS_RUSH",
                 Orders = new List<TrBotBlueprintOrder>
                 {
                     new() { RoleKey = "EntryFragger", TargetArea = "Bombsite B", RoleAction = "Jump out B Balcony and clear Van/Bench", StagingSpotId = "tr_staging_b_apartments_kitchen", ExecuteSpotId = "tr_exec_b_van_clear", Stance = EngagementStance.AGGRESSIVE_POKE, RequiredUtilities = new() { "flashbang", "molotov" } },
@@ -370,6 +382,10 @@ public sealed class MirageTacticalCatalog : IMapTacticalCatalog
                 TargetSite = "A",
                 RealSite = "A",
                 IsSplitPlay = true,
+                MinTeamSmokes = 2,
+                MinTeamFlashes = 1,
+                MinRiflesOrSmgs = 3,
+                FallbackTacticId = "TR_EXEC_B_APARTMENTS_RUSH",
                 Orders = new List<TrBotBlueprintOrder>
                 {
                     new() { RoleKey = "AWPer", TargetArea = "Middle", RoleAction = "Smoke Window and suppress Mid from Top Boxes", StagingSpotId = "tr_staging_top_mid_boxes", ExecuteSpotId = "tr_exec_mid_connector_push", Stance = EngagementStance.AGGRESSIVE_POKE, RequiredUtilities = new() { "smoke", "flashbang" } },
@@ -392,6 +408,10 @@ public sealed class MirageTacticalCatalog : IMapTacticalCatalog
                 TargetSite = "B",
                 RealSite = "B",
                 IsSplitPlay = true,
+                MinTeamSmokes = 2,
+                MinTeamFlashes = 1,
+                MinRiflesOrSmgs = 3,
+                FallbackTacticId = "TR_EXEC_B_APARTMENTS_RUSH",
                 Orders = new List<TrBotBlueprintOrder>
                 {
                     new() { RoleKey = "EntryFragger", TargetArea = "Bombsite B", RoleAction = "Break B site from Apartments Kitchen clearing Van", StagingSpotId = "tr_staging_b_apartments_kitchen", ExecuteSpotId = "tr_exec_b_van_clear", Stance = EngagementStance.AGGRESSIVE_POKE, RequiredUtilities = new() { "flashbang", "molotov" } },
@@ -414,6 +434,10 @@ public sealed class MirageTacticalCatalog : IMapTacticalCatalog
                 TargetSite = "B",
                 FakeSite = "A",
                 RealSite = "B",
+                MinTeamSmokes = 2,
+                MinTeamFlashes = 1,
+                MinRiflesOrSmgs = 3,
+                FallbackTacticId = "TR_EXEC_B_APARTMENTS_RUSH",
                 Orders = new List<TrBotBlueprintOrder>
                 {
                     new() { RoleKey = "EntryFragger", TargetArea = "Bombsite B", RoleAction = "Silent staging in B Kitchen then burst Van on Fake A trigger", StagingSpotId = "tr_staging_b_apartments_kitchen", ExecuteSpotId = "tr_exec_b_van_clear", Stance = EngagementStance.AGGRESSIVE_POKE, IsNoiseGroup = false, RequiredUtilities = new() { "flashbang", "molotov" } },
@@ -436,6 +460,10 @@ public sealed class MirageTacticalCatalog : IMapTacticalCatalog
                 TargetSite = "A",
                 FakeSite = "B",
                 RealSite = "A",
+                MinTeamSmokes = 2,
+                MinTeamFlashes = 1,
+                MinRiflesOrSmgs = 3,
+                FallbackTacticId = "TR_EXEC_B_APARTMENTS_RUSH",
                 Orders = new List<TrBotBlueprintOrder>
                 {
                     new() { RoleKey = "EntryFragger", TargetArea = "Bombsite A", RoleAction = "Wait for B fake noise then entry A Ramp to Triple", StagingSpotId = "tr_staging_a_ramp", ExecuteSpotId = "tr_exec_a_triple_clear", Stance = EngagementStance.AGGRESSIVE_POKE, IsNoiseGroup = false, RequiredUtilities = new() { "flashbang", "molotov" } },

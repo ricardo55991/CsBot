@@ -1,0 +1,141 @@
+{
+  "schema": "csbot.melhorias_pro_2.comparison_vs_baseline.v1",
+  "data_nature": "REAL",
+  "baseline_dll_sha256": "1c9b955d1511e026fb86a4038207983e36e38664607ad50ce784095bc880fe13",
+  "candidate_dll_sha256": "1aea19a3921bca5de9503c6ada253965ec253d774b529d620f02203eb244277e",
+  "baseline_rounds": 8,
+  "candidate_rounds": 11,
+  "note": "Comparação entre sessões não-scriptadas em de_mirage com denominadores explícitos; nunca misturar denominadores distintos como equivalentes.",
+  "domains": {
+    "tests_global": {
+      "baseline_passed_total": "2127/2137",
+      "candidate_passed_total": "2158/2168",
+      "new_regressions": 0,
+      "verdict": "IMPROVED"
+    },
+    "functional_gaps": {
+      "baseline": "24/24",
+      "candidate": "24/24",
+      "verdict": "MAINTAINED_PASS"
+    },
+    "positioning_v4": {
+      "baseline_ct_plans_committed": 8,
+      "baseline_ct_plans_completed": 2,
+      "candidate_ct_plans_committed": 12,
+      "candidate_ct_plans_completed": 1,
+      "baseline_tr_plans_committed": 8,
+      "baseline_tr_plans_completed": 4,
+      "candidate_tr_plans_committed": 12,
+      "candidate_tr_plans_completed": 5,
+      "candidate_arrivals_count": 57,
+      "candidate_facing_sector_count": 56,
+      "candidate_held_count": 52,
+      "candidate_concurrent_authority_ticks_ct": 0,
+      "candidate_concurrent_authority_ticks_tr": 0,
+      "verdict": "TELEMETRY_ENRICHED_ACTIVE"
+    },
+    "aim_and_duels": {
+      "baseline_finished_duels": 77,
+      "candidate_finished_duels": 110,
+      "baseline_mean_initial_err_deg": 4.61,
+      "candidate_mean_initial_err_deg": 3.82,
+      "candidate_causal_firearm_metrics": {
+        "firearm_shots_fired": 1143,
+        "unique_shots_with_damage": 411,
+        "unique_shot_damage_ratio": 0.3596,
+        "damage_events_total": 444,
+        "damage_events_firearm": 444,
+        "damage_events_non_firearm": 0,
+        "damage_events_unattributed": 27,
+        "damage_events_ambiguous": 0,
+        "multiple_victims_same_shot": 6,
+        "kills_total": 76,
+        "kills_firearm": 76,
+        "kills_non_firearm": 0,
+        "headshot_kills_firearm": 5,
+        "headshot_kill_ratio": 0.0658,
+        "aim_error_before_contact_deg_mean": 19.77,
+        "aim_horizontal_error_before_contact_deg_mean": 18.19,
+        "aim_height_error_before_contact_deg_mean": 6.14,
+        "pre_contact_samples": 31,
+        "angular_velocity_p50_deg_s": 10.6,
+        "angular_velocity_p95_deg_s": 179.5,
+        "angular_accel_p95_deg_s2": 1203.8
+      },
+      "candidate_counter_strafe_causal": {
+        "counts_by_outcome": {
+          "NoShot": 84,
+          "AlreadyStable": 171,
+          "BrakedBeforeShot": 18,
+          "ShotWhileMoving": 2,
+          "InterruptedByObjective": 0
+        },
+        "needed_brake_and_fired": 20,
+        "braked_before_shot": 18,
+        "braked_before_shot_ratio": 0.9,
+        "brake_requests": 20,
+        "return_to_cover_triggered": 0
+      },
+      "candidate_hysteresis_switches_prevented": 3,
+      "verdict": "INCONCLUSIVE_DENOMINATOR_DIFF_CAUSAL_FIXED"
+    },
+    "mlmove_onnx": {
+      "baseline_inferences": 11256,
+      "baseline_valid_outputs": 11256,
+      "candidate_inferences": 13955,
+      "candidate_valid_outputs": 13955,
+      "candidate_nan_inf": 0,
+      "verdict": "MAINTAINED_OPERATIONAL"
+    },
+    "economy": {
+      "baseline_rounds_recorded": 16,
+      "baseline_utility_value": 42900,
+      "candidate_rounds_recorded": 22,
+      "candidate_utility_value": 50600,
+      "candidate_downgrades": 1,
+      "verdict": "RECONCILED_ACTIVE"
+    },
+    "utilities_and_continuity": {
+      "baseline_throws_confirmed": "19/19",
+      "candidate_throws_confirmed": "18/21",
+      "candidate_throws_by_kind_side": {
+        "CT:smoke": 5,
+        "TR:flashbang": 3,
+        "TR:smoke": 8,
+        "TR:molotov": 2
+      },
+      "candidate_unattributed_detonations": 2,
+      "baseline_continuity_classifications": {
+        "CONTROL_RESTORED": 1,
+        "NO_MOVEMENT_UNEXPECTED": 3,
+        "MOVEMENT_OBSERVED": 9,
+        "LEGITIMATE_HOLD": 6
+      },
+      "candidate_continuity_classifications": {
+        "MOVEMENT_OBSERVED": 13,
+        "AUTHORITY_CONFLICT": 1,
+        "GEOMETRY_BLOCK": 1,
+        "LEGITIMATE_HOLD": 3
+      },
+      "baseline_allies_blinded": 0,
+      "candidate_allies_blinded": 5,
+      "verdict": "CHECK_DETAIL"
+    },
+    "ct_audio_defense": {
+      "baseline_evaluations": 94,
+      "candidate_evaluations": 122,
+      "candidate_classifications": {
+        "DECISION_OBSERVED": 77,
+        "ACTION_APPLIED": 40,
+        "BLOCKED": 5
+      },
+      "candidate_action_stages": {
+        "Applied": 24,
+        "Requested": 23,
+        "Rejected": 5
+      },
+      "candidate_hidden_exposed": false,
+      "verdict": "CAUSAL_STAGES_ACTIVE"
+    }
+  }
+}

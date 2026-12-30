@@ -1,0 +1,217 @@
+{
+  "schema": "csbot.flash_safety_contextual_audit.v1",
+  "generated_at_utc": "2026-12-27T17:12:26.1901101Z",
+  "data_nature": "REAL",
+  "build_dll_sha256": "c17f16a2d093d07dc97ff73d43c19b2127e768b06a670de982608af58bb5aeeb",
+  "records_count": 1,
+  "records": [
+    {
+      "TaskId": "utask_2_3",
+      "RoundId": 2,
+      "Side": "CT",
+      "CallerSource": "CtRetakeFlash",
+      "ThrowerSlot": 8,
+      "EntrySlot": null,
+      "TraderSlot": null,
+      "IntendedSectorId": "",
+      "WarningSentAt": 192.016,
+      "ThrownAt": 193.375,
+      "DetonatedAt": 195,
+      "PredictedPop": [
+        -2006.8,
+        627.9,
+        -26.3
+      ],
+      "ObservedPop": [
+        -2019.6,
+        658.5,
+        24.5
+      ],
+      "AntiFlashYawDeltaDeg": 0.1,
+      "AntiFlashTurnObserved": false,
+      "EnemiesBlindedCount": 3,
+      "MaxEnemyBlindDuration": 0.93,
+      "AlliesBlindedCount": 1,
+      "MaxAllyBlindDuration": 0.61,
+      "EntryBlindDuration": 0,
+      "EntryRecoverySeconds": null,
+      "EntryWindowOpenedAt": null,
+      "BlindDurationsBySlot": {
+        "8": 0.61,
+        "7": 0.15,
+        "4": 0.64,
+        "1": 0.93
+      },
+      "AllyBlindDurationsBySlot": {
+        "8": 0.61
+      },
+      "EnemyBlindDurationsBySlot": {
+        "7": 0.15,
+        "4": 0.64,
+        "1": 0.93
+      },
+      "SafetyGateApproved": true,
+      "SafetyGateReason": "APPROVED_SAFE",
+      "CancelOrRejectReason": "",
+      "TacticalClassification": "TACTICALLY_USEFUL_WITH_MINOR_ALLY_BLIND"
+    }
+  ],
+  "flash_safety_policy": {
+    "model_data_nature": "REAL_CALIBRATED",
+    "model_calibrated_from_server": true,
+    "model_sample_count": 6,
+    "evaluations_total": 5,
+    "approved_total": 2,
+    "blocked_total": 3,
+    "false_negatives_total": 0,
+    "blocks_by_reason": {
+      "FLASH_SELF_BLIND_RISK": 3
+    },
+    "diagnostic_breakdown": {
+      "blocked_front_cone_only": 3,
+      "risk_flag_cone": 3,
+      "caller_Gate1_Contextual_blocked": 2,
+      "approved_ally_facing_away": 2,
+      "caller_Gate1_Contextual_approved": 1,
+      "caller_Gate2_PreReplay_approved": 1,
+      "caller_Unspecified_blocked": 1
+    },
+    "decision_samples_count": 5,
+    "decision_samples": [
+      {
+        "CallerContext": "Gate1_Contextual",
+        "LineupId": null,
+        "ThrowerSlot": 8,
+        "Side": "CT",
+        "Approved": false,
+        "ReasonCode": "FLASH_SELF_BLIND_RISK",
+        "ClosestAllyDist3D": 1030.8,
+        "MaxAllyFacingDot": 0.984,
+        "ExposedAllyCount": 2,
+        "CloseRisk": false,
+        "ConeRisk": true,
+        "AdvancingRisk": false,
+        "OcclusionProofBound": true,
+        "HasAllyWithinMaxDist": true
+      },
+      {
+        "CallerContext": "Gate1_Contextual",
+        "LineupId": null,
+        "ThrowerSlot": 8,
+        "Side": "CT",
+        "Approved": true,
+        "ReasonCode": "APPROVED_SAFE",
+        "ClosestAllyDist3D": 750.9,
+        "MaxAllyFacingDot": 0.916,
+        "ExposedAllyCount": 0,
+        "CloseRisk": false,
+        "ConeRisk": true,
+        "AdvancingRisk": false,
+        "OcclusionProofBound": true,
+        "HasAllyWithinMaxDist": true
+      },
+      {
+        "CallerContext": "Gate2_PreReplay",
+        "LineupId": null,
+        "ThrowerSlot": 8,
+        "Side": "CT",
+        "Approved": true,
+        "ReasonCode": "APPROVED_SAFE",
+        "ClosestAllyDist3D": 725.1,
+        "MaxAllyFacingDot": 0.917,
+        "ExposedAllyCount": 0,
+        "CloseRisk": false,
+        "ConeRisk": true,
+        "AdvancingRisk": false,
+        "OcclusionProofBound": true,
+        "HasAllyWithinMaxDist": true
+      },
+      {
+        "CallerContext": "Unspecified",
+        "LineupId": null,
+        "ThrowerSlot": 5,
+        "Side": "CT",
+        "Approved": false,
+        "ReasonCode": "FLASH_SELF_BLIND_RISK",
+        "ClosestAllyDist3D": 804.4,
+        "MaxAllyFacingDot": 0.997,
+        "ExposedAllyCount": 5,
+        "CloseRisk": false,
+        "ConeRisk": true,
+        "AdvancingRisk": false,
+        "OcclusionProofBound": true,
+        "HasAllyWithinMaxDist": true
+      },
+      {
+        "CallerContext": "Gate1_Contextual",
+        "LineupId": null,
+        "ThrowerSlot": 4,
+        "Side": "CT",
+        "Approved": false,
+        "ReasonCode": "FLASH_SELF_BLIND_RISK",
+        "ClosestAllyDist3D": 1016.7,
+        "MaxAllyFacingDot": 0.923,
+        "ExposedAllyCount": 2,
+        "CloseRisk": false,
+        "ConeRisk": true,
+        "AdvancingRisk": false,
+        "OcclusionProofBound": true,
+        "HasAllyWithinMaxDist": true
+      }
+    ],
+    "observed_detonation_samples": 1,
+    "mean_prediction_error_3d": 60.7,
+    "max_prediction_error_3d": 60.7,
+    "records": [
+      {
+        "TaskId": "utask_2_3",
+        "LineupId": null,
+        "CallerSource": "CtRetakeFlash",
+        "ThrowerSlot": 8,
+        "Side": "CT",
+        "ThrowOriginX": -1918.3,
+        "ThrowOriginY": -303.7,
+        "ThrowOriginZ": -168,
+        "ThrowYaw": 96,
+        "ThrowPitch": -22.1,
+        "ThrowType": "STAND",
+        "ThrownAt": 193.375,
+        "ModelDataNature": "REAL_CALIBRATED",
+        "Approved": true,
+        "DecisionReason": "APPROVED_SAFE",
+        "PredictedPop": [
+          -2006.8,
+          627.9,
+          -26.3
+        ],
+        "PredictedFuseSeconds": 1.625,
+        "ObservedPop": [
+          -2019.6,
+          658.5,
+          24.5
+        ],
+        "ObservedFuseSeconds": 1.625,
+        "PredictionError3D": 60.7,
+        "PredictionError2D": 33.1,
+        "PredictionDz": 50.8,
+        "FuseErrorSeconds": 0,
+        "PotentiallyExposedAllies": [],
+        "ActuallyBlindedAllies": [
+          8
+        ],
+        "AllyBlindDurationsBySlot": {
+          "8": 0.61
+        },
+        "EnemyBlindDurationsBySlot": {
+          "7": 0.15,
+          "4": 0.64,
+          "1": 0.93
+        },
+        "EnemiesBlindedCount": 3,
+        "MaxEnemyBlindDuration": 0.93,
+        "MaxAllyBlindDuration": 0.61,
+        "PolicyFalseNegative": false
+      }
+    ]
+  }
+}

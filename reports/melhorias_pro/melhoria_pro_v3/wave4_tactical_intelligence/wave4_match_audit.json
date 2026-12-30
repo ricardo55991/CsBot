@@ -1,0 +1,1090 @@
+{
+  "schema": "csbot.wave4_tactical_intelligence.match_audit.v1",
+  "v4_authority_audit_schema": "csbot.positioning_v4_authority_audit.v3",
+  "generated_at_utc": "2026-12-27T04:25:23.592020+00:00",
+  "data_nature": "REAL",
+  "build_dll_sha256": "43207c489963e9ec4d9af11a28899aed988c3c641126169d40177a34a10a4b19",
+  "match_overview": {
+    "official_rounds": 20,
+    "final_score": {
+      "ct": 13,
+      "tr": 7
+    },
+    "has_match_end_marker": true,
+    "debug_match_file": "debug_match_20261227_005608.md",
+    "by_winner": {
+      "Terrorist": 9,
+      "CounterTerrorist": 11
+    },
+    "by_reason": {
+      "TargetBombed": 5,
+      "TargetSaved": 2,
+      "TerroristsWin": 4,
+      "BombDefused": 4,
+      "CTsWin": 5
+    },
+    "exceptions_in_debug_md": 0,
+    "exceptions_in_stdout": 0
+  },
+  "tac06_igl_v4_integration": {
+    "v4_ct_committed_count": 15,
+    "v4_ct_deferred_count": 5,
+    "v4_ct_rotation_executed_count": 2,
+    "ct_rotation_events_summary": 2,
+    "ct_intents_committed": {
+      "STANDARD_2A_1MID_2B": 14,
+      "PASSIVE_DEFAULT": 1
+    },
+    "v4_ct_committed_samples": [
+      "[V4_CT_PLAN_COMMITTED] round=2 intent=STANDARD_2A_1MID_2B igl=Defesa 2-1-2 Padr�o Equilibrada compat=COMPATIBLE_2_1_2_STANDARD dist=2A-1M-2B spots=a_triple_box_hold,ct_retake_a_ticket_hold_ramp,mid_connector_top_hold_underpass,ct_b_site_market_crossfire_1868,ct_retake_b_kitchen_entry",
+      "[V4_CT_PLAN_COMMITTED] round=3 intent=PASSIVE_DEFAULT igl=Setup Passivo de Retake e Preserva��o de Utilit�rias compat=COMPATIBLE_2_1_2_PASSIVE_RETAKE dist=2A-1M-2B spots=a_triple_box_hold,ct_retake_a_ticket_hold_ramp,mid_connector_top_hold_underpass,ct_b_site_market_crossfire_1868,ct_retake_b_kitchen_entry",
+      "[V4_CT_PLAN_COMMITTED] round=4 intent=STANDARD_2A_1MID_2B igl=Defesa 2-1-2 Crossfire Pesado Bomb A compat=COMPATIBLE_2_1_2_HEAVY_OVERLAY dist=2A-1M-2B spots=a_triple_box_hold,ct_retake_a_ticket_hold_ramp,mid_connector_top_hold_underpass,ct_b_site_market_crossfire_1868,ct_retake_b_kitchen_entry",
+      "[V4_CT_PLAN_COMMITTED] round=5 intent=STANDARD_2A_1MID_2B igl=Defesa 2-1-2 Padr�o Equilibrada compat=COMPATIBLE_2_1_2_STANDARD dist=2A-1M-2B spots=a_triple_box_hold,ct_retake_a_ticket_hold_ramp,mid_connector_top_hold_underpass,ct_b_site_market_crossfire_1868,ct_retake_b_kitchen_entry",
+      "[V4_CT_PLAN_COMMITTED] round=6 intent=STANDARD_2A_1MID_2B igl=Defesa 2-1-2 Anti-Rush B (Tapete + Short) compat=COMPATIBLE_2_1_2_HEAVY_OVERLAY dist=2A-1M-2B spots=a_triple_box_hold,ct_retake_a_ticket_hold_ramp,mid_connector_top_hold_underpass,ct_b_site_market_crossfire_1868,ct_retake_b_kitchen_entry",
+      "[V4_CT_PLAN_COMMITTED] round=7 intent=STANDARD_2A_1MID_2B igl=Defesa 2-1-2 Crossfire Pesado Bomb A compat=COMPATIBLE_2_1_2_HEAVY_OVERLAY dist=2A-1M-2B spots=a_triple_box_hold,ct_retake_a_ticket_hold_ramp,mid_connector_top_hold_underpass,ct_b_site_market_crossfire_1868,ct_retake_b_kitchen_entry",
+      "[V4_CT_PLAN_COMMITTED] round=8 intent=STANDARD_2A_1MID_2B igl=Defesa 2-1-2 Padr�o Equilibrada compat=COMPATIBLE_2_1_2_STANDARD dist=2A-1M-2B spots=a_triple_box_hold,ct_retake_a_ticket_hold_ramp,mid_connector_top_hold_underpass,ct_b_site_market_crossfire_1868,ct_retake_b_kitchen_entry",
+      "[V4_CT_PLAN_COMMITTED] round=10 intent=STANDARD_2A_1MID_2B igl=Defesa 2-1-2 Anti-Rush B (Tapete + Short) compat=COMPATIBLE_2_1_2_HEAVY_OVERLAY dist=2A-1M-2B spots=a_triple_box_hold,ct_retake_a_ticket_hold_ramp,mid_connector_top_hold_underpass,ct_b_site_market_crossfire_1868,ct_retake_b_kitchen_entry",
+      "[V4_CT_PLAN_COMMITTED] round=11 intent=STANDARD_2A_1MID_2B igl=Defesa 2-1-2 Crossfire Pesado Bomb A compat=COMPATIBLE_2_1_2_HEAVY_OVERLAY dist=2A-1M-2B spots=a_triple_box_hold,ct_retake_a_ticket_hold_ramp,mid_connector_top_hold_underpass,ct_b_site_market_crossfire_1868,ct_retake_b_kitchen_entry",
+      "[V4_CT_PLAN_COMMITTED] round=12 intent=STANDARD_2A_1MID_2B igl=Defesa 2-1-2 Padr�o Equilibrada compat=COMPATIBLE_2_1_2_STANDARD dist=2A-1M-2B spots=a_triple_box_hold,ct_retake_a_ticket_hold_ramp,mid_connector_top_hold_underpass,ct_b_site_market_crossfire_1868,ct_retake_b_kitchen_entry"
+    ],
+    "v4_ct_deferred_samples": [
+      "[V4_CT_DEFERRED_TO_IGL] round=1 reason=DEFERRED_TO_IGL_NON_2_1_2_FORMATION:CT_STANDARD_212",
+      "[V4_CT_DEFERRED_TO_IGL] round=9 reason=DEFERRED_TO_IGL_NON_2_1_2_FORMATION:CHEESE_SMOKE_PUSH_SURPRISE",
+      "[V4_CT_DEFERRED_TO_IGL] round=13 reason=DEFERRED_TO_IGL_NON_2_1_2_FORMATION:CT_STANDARD_212",
+      "[V4_CT_DEFERRED_TO_IGL] round=14 reason=DEFERRED_TO_IGL_NON_2_1_2_FORMATION:CT_STANDARD_212",
+      "[V4_CT_DEFERRED_TO_IGL] round=15 reason=DEFERRED_TO_IGL_NON_2_1_2_FORMATION:CHEESE_4_STACK_B"
+    ],
+    "v4_ct_rotation_samples": [
+      "[V4_CT_ROTATION_EXECUTED] round=7 site=A slots=4,2 reason=CONFIRMED_PRESSURE_A",
+      "[V4_CT_ROTATION_EXECUTED] round=19 site=A slots=5,1 reason=CONFIRMED_PRESSURE_A"
+    ],
+    "rounds_igl_summary": [
+      {
+        "round": 1,
+        "ct_decision_id": "R3_CT_CT_ECO_STACK_GAMBLE_B_643542",
+        "ct_tactic": "Gamble Eco Stack B (Emboscada Tapete)",
+        "tr_decision_id": "R3_TR_TR_EXEC_B_APARTMENTS_RUSH_125062",
+        "tr_tactic": "Execução Rápida Tapete B (Rush Apartamentos)",
+        "winner": "Terrorist",
+        "reason": "TargetBombed"
+      },
+      {
+        "round": 2,
+        "ct_decision_id": "R4_CT_CT_STANDARD_2_1_2_BALANCED_222832",
+        "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+        "tr_decision_id": "R4_TR_TR_EXEC_A_PALACE_RAMP_SPLIT_002c5a",
+        "tr_tactic": "Execução Coordenada Bomb A (Rampa + Palácio)",
+        "winner": "Terrorist",
+        "reason": "TargetBombed"
+      },
+      {
+        "round": 3,
+        "ct_decision_id": "R5_CT_CT_RETAKE_PASSIVE_SETUP_0fc7ea",
+        "ct_tactic": "Setup Passivo de Retake e Preservação de Utilitárias",
+        "tr_decision_id": "R5_TR_TR_SLOW_DEFAULT_MAP_CONTROL_4e1663",
+        "tr_tactic": "Default Lento de Controle de Mapa (1-2-2)",
+        "winner": "Terrorist",
+        "reason": "TargetBombed"
+      },
+      {
+        "round": 4,
+        "ct_decision_id": "R6_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_0cf087",
+        "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+        "tr_decision_id": "R6_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_760a63",
+        "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+        "winner": "CounterTerrorist",
+        "reason": "TargetSaved"
+      },
+      {
+        "round": 5,
+        "ct_decision_id": "R7_CT_CT_STANDARD_2_1_2_BALANCED_5aed0a",
+        "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+        "tr_decision_id": "R7_TR_TR_SLOW_DEFAULT_MAP_CONTROL_037aee",
+        "tr_tactic": "Default Lento de Controle de Mapa (1-2-2)",
+        "winner": "Terrorist",
+        "reason": "TerroristsWin"
+      },
+      {
+        "round": 6,
+        "ct_decision_id": "R8_CT_CT_2_1_2_HEAVY_ANCHOR_B_fec7ba",
+        "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+        "tr_decision_id": "R8_TR_TR_EXEC_A_PALACE_RAMP_SPLIT_c7340f",
+        "tr_tactic": "Execução Coordenada Bomb A (Rampa + Palácio)",
+        "winner": "Terrorist",
+        "reason": "TerroristsWin"
+      },
+      {
+        "round": 7,
+        "ct_decision_id": "R9_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_a81db3",
+        "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+        "tr_decision_id": "R9_TR_TR_FAKE_A_EXEC_B_01ffd7",
+        "tr_tactic": "Fake A & Execução Real Bomb B",
+        "winner": "CounterTerrorist",
+        "reason": "BombDefused"
+      },
+      {
+        "round": 8,
+        "ct_decision_id": "R10_CT_CT_STANDARD_2_1_2_BALANCED_27c3dc",
+        "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+        "tr_decision_id": "R10_TR_TR_SPLIT_A_MID_TO_CONNECTOR_23a7eb",
+        "tr_tactic": "Split A pelo Meio e Conector",
+        "winner": "CounterTerrorist",
+        "reason": "CTsWin"
+      },
+      {
+        "round": 9,
+        "ct_decision_id": "R11_CT_CHEESE_CHEESE_SMOKE_PUSH_SURPRISE_e34585",
+        "ct_tactic": "[CHEESE] Avanço Relâmpago através da Smoke",
+        "tr_decision_id": "R11_TR_TR_FAKE_B_EXEC_A_c8d19a",
+        "tr_tactic": "Fake B & Execução Real Bomb A",
+        "winner": "CounterTerrorist",
+        "reason": "CTsWin"
+      },
+      {
+        "round": 10,
+        "ct_decision_id": "R12_CT_CT_2_1_2_HEAVY_ANCHOR_B_ee6d6a",
+        "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+        "tr_decision_id": "R12_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_0ee260",
+        "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+        "winner": "CounterTerrorist",
+        "reason": "BombDefused"
+      },
+      {
+        "round": 11,
+        "ct_decision_id": "R13_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_e7de14",
+        "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+        "tr_decision_id": "R13_TR_TR_SLOW_DEFAULT_MAP_CONTROL_382b71",
+        "tr_tactic": "Default Lento de Controle de Mapa (1-2-2)",
+        "winner": "Terrorist",
+        "reason": "TerroristsWin"
+      },
+      {
+        "round": 12,
+        "ct_decision_id": "R14_CT_CT_STANDARD_2_1_2_BALANCED_dccbe7",
+        "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+        "tr_decision_id": "R14_TR_TR_SLOW_DEFAULT_MAP_CONTROL_b82cc4",
+        "tr_tactic": "Default Lento de Controle de Mapa (1-2-2)",
+        "winner": "Terrorist",
+        "reason": "TerroristsWin"
+      },
+      {
+        "round": 13,
+        "ct_decision_id": "R15_CT_CT_ECO_STACK_GAMBLE_A_e38547",
+        "ct_tactic": "Gamble Eco Stack A (Curta Distância)",
+        "tr_decision_id": "R15_TR_TR_EXEC_B_APARTMENTS_RUSH_44109e",
+        "tr_tactic": "Execução Rápida Tapete B (Rush Apartamentos)",
+        "winner": "Terrorist",
+        "reason": "TargetBombed"
+      },
+      {
+        "round": 14,
+        "ct_decision_id": "R16_CT_CT_MID_AGGRESSIVE_DOMINANCE_3dc87f",
+        "ct_tactic": "Domínio Agressivo de Meio (1-3-1)",
+        "tr_decision_id": "R16_TR_TR_EXEC_A_PALACE_RAMP_SPLIT_547341",
+        "tr_tactic": "Execução Coordenada Bomb A (Rampa + Palácio)",
+        "winner": "CounterTerrorist",
+        "reason": "BombDefused"
+      },
+      {
+        "round": 15,
+        "ct_decision_id": "R17_CT_CHEESE_CHEESE_4_STACK_B_7a5050",
+        "ct_tactic": "[CHEESE] Stack Tático 4 no Bomb B",
+        "tr_decision_id": "R17_TR_TR_EXEC_B_APARTMENTS_RUSH_0362b4",
+        "tr_tactic": "Execução Rápida Tapete B (Rush Apartamentos)",
+        "winner": "CounterTerrorist",
+        "reason": "BombDefused"
+      },
+      {
+        "round": 16,
+        "ct_decision_id": "R18_CT_CT_STANDARD_2_1_2_BALANCED_6bfcfe",
+        "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+        "tr_decision_id": "R18_TR_TR_SPLIT_A_MID_TO_CONNECTOR_c30586",
+        "tr_tactic": "Split A pelo Meio e Conector",
+        "winner": "CounterTerrorist",
+        "reason": "CTsWin"
+      },
+      {
+        "round": 17,
+        "ct_decision_id": "R19_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_4fa6a4",
+        "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+        "tr_decision_id": "R19_TR_TR_SPLIT_A_MID_TO_CONNECTOR_9b9896",
+        "tr_tactic": "Split A pelo Meio e Conector",
+        "winner": "CounterTerrorist",
+        "reason": "CTsWin"
+      },
+      {
+        "round": 18,
+        "ct_decision_id": "R20_CT_CT_2_1_2_HEAVY_ANCHOR_B_9f8df2",
+        "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+        "tr_decision_id": "R20_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_59fc55",
+        "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+        "winner": "CounterTerrorist",
+        "reason": "TargetSaved"
+      },
+      {
+        "round": 19,
+        "ct_decision_id": "R21_CT_CT_STANDARD_2_1_2_BALANCED_f70857",
+        "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+        "tr_decision_id": "R21_TR_TR_FAKE_A_EXEC_B_9c8f62",
+        "tr_tactic": "Fake A & Execução Real Bomb B",
+        "winner": "Terrorist",
+        "reason": "TargetBombed"
+      },
+      {
+        "round": 20,
+        "ct_decision_id": "R22_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_028038",
+        "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+        "tr_decision_id": "R22_TR_TR_SLOW_DEFAULT_MAP_CONTROL_d230ad",
+        "tr_tactic": "Default Lento de Controle de Mapa (1-2-2)",
+        "winner": "CounterTerrorist",
+        "reason": "CTsWin"
+      }
+    ],
+    "cheese_rounds": [
+      {
+        "round": 9,
+        "ct_id": "R11_CT_CHEESE_CHEESE_SMOKE_PUSH_SURPRISE_e34585",
+        "ct_tactic": "[CHEESE] Avanço Relâmpago através da Smoke",
+        "tr_id": "R11_TR_TR_FAKE_B_EXEC_A_c8d19a"
+      },
+      {
+        "round": 15,
+        "ct_id": "R17_CT_CHEESE_CHEESE_4_STACK_B_7a5050",
+        "ct_tactic": "[CHEESE] Stack Tático 4 no Bomb B",
+        "tr_id": "R17_TR_TR_EXEC_B_APARTMENTS_RUSH_0362b4"
+      }
+    ]
+  },
+  "tac01_tac02_section13_positioning": {
+    "arrival_status_counts": {
+      "ARRIVED": 86,
+      "NOT_REACHED": 24,
+      "COMBAT_INTERRUPTION": 1,
+      "AUTHORIZED_REPOSITION": 4
+    },
+    "ct_by_role": {
+      "A_ANCHOR": {
+        "count": 15,
+        "arrived": 15,
+        "arrival_ratio": 1.0,
+        "held": 1,
+        "p50_min_dist_2d": 36.3,
+        "max_min_dist_2d": 38.1,
+        "p50_elapsed_arrival_s": 7.859,
+        "p95_elapsed_arrival_s": 7.875,
+        "p50_spawn_exit_time_s": 1.219,
+        "zero_dt_arrivals": 0,
+        "cancels": {
+          "ENEMY_VISIBLE_INTERRUPTION": 3,
+          "PLAN_COMPLETED_ANCHORED": 12
+        },
+        "arrival_statuses": {
+          "ARRIVED": 15
+        }
+      },
+      "B_ANCHOR": {
+        "count": 15,
+        "arrived": 15,
+        "arrival_ratio": 1.0,
+        "held": 1,
+        "p50_min_dist_2d": 69.6,
+        "max_min_dist_2d": 69.7,
+        "p50_elapsed_arrival_s": 8.484,
+        "p95_elapsed_arrival_s": 8.5,
+        "p50_spawn_exit_time_s": 0.609,
+        "zero_dt_arrivals": 0,
+        "cancels": {
+          "ENEMY_VISIBLE_INTERRUPTION": 1,
+          "PLAN_COMPLETED_ANCHORED": 14
+        },
+        "arrival_statuses": {
+          "ARRIVED": 15
+        }
+      },
+      "CONNECTOR_ROTATOR": {
+        "count": 14,
+        "arrived": 14,
+        "arrival_ratio": 1.0,
+        "held": 3,
+        "p50_min_dist_2d": 25.8,
+        "max_min_dist_2d": 26.1,
+        "p50_elapsed_arrival_s": 7.062,
+        "p95_elapsed_arrival_s": 7.156,
+        "p50_spawn_exit_time_s": 2.266,
+        "zero_dt_arrivals": 0,
+        "cancels": {
+          "ENEMY_VISIBLE_INTERRUPTION": 3,
+          "PLAN_COMPLETED_ANCHORED": 11
+        },
+        "arrival_statuses": {
+          "ARRIVED": 14
+        }
+      },
+      "FLEX_ROTATOR": {
+        "count": 15,
+        "arrived": 13,
+        "arrival_ratio": 0.8667,
+        "held": 2,
+        "p50_min_dist_2d": 23.7,
+        "max_min_dist_2d": 218.4,
+        "p50_elapsed_arrival_s": 7.0,
+        "p95_elapsed_arrival_s": 7.016,
+        "p50_spawn_exit_time_s": 1.781,
+        "zero_dt_arrivals": 0,
+        "cancels": {
+          "ENEMY_VISIBLE_INTERRUPTION": 1,
+          "PLAN_COMPLETED_ANCHORED": 12,
+          "AUTHORIZED_ROTATION_A": 2
+        },
+        "arrival_statuses": {
+          "ARRIVED": 13,
+          "AUTHORIZED_REPOSITION": 2
+        }
+      },
+      "MID_CONTROL": {
+        "count": 1,
+        "arrived": 1,
+        "arrival_ratio": 1.0,
+        "held": 0,
+        "p50_min_dist_2d": 69.9,
+        "max_min_dist_2d": 69.9,
+        "p50_elapsed_arrival_s": 12.875,
+        "p95_elapsed_arrival_s": 12.875,
+        "p50_spawn_exit_time_s": 0.109,
+        "zero_dt_arrivals": 0,
+        "cancels": {
+          "PLAN_COMPLETED_ANCHORED": 1
+        },
+        "arrival_statuses": {
+          "ARRIVED": 1
+        }
+      },
+      "SUPPORT": {
+        "count": 1,
+        "arrived": 1,
+        "arrival_ratio": 1.0,
+        "held": 0,
+        "p50_min_dist_2d": 25.4,
+        "max_min_dist_2d": 25.4,
+        "p50_elapsed_arrival_s": 7.172,
+        "p95_elapsed_arrival_s": 7.172,
+        "p50_spawn_exit_time_s": 2.281,
+        "zero_dt_arrivals": 0,
+        "cancels": {
+          "PLAN_COMPLETED_ANCHORED": 1
+        },
+        "arrival_statuses": {
+          "ARRIVED": 1
+        }
+      },
+      "WINDOW_CONTROL": {
+        "count": 14,
+        "arrived": 11,
+        "arrival_ratio": 0.7857,
+        "held": 0,
+        "p50_min_dist_2d": 70.2,
+        "max_min_dist_2d": 1305.4,
+        "p50_elapsed_arrival_s": 12.516,
+        "p95_elapsed_arrival_s": 12.531,
+        "p50_spawn_exit_time_s": 0.109,
+        "zero_dt_arrivals": 0,
+        "cancels": {
+          "ENEMY_VISIBLE_INTERRUPTION": 1,
+          "PLAN_COMPLETED_ANCHORED": 11,
+          "AUTHORIZED_ROTATION_A": 2
+        },
+        "arrival_statuses": {
+          "COMBAT_INTERRUPTION": 1,
+          "ARRIVED": 11,
+          "AUTHORIZED_REPOSITION": 2
+        }
+      }
+    },
+    "ct_arrivals_count": 86,
+    "ct_held_count": 15,
+    "ct_total_zero_dt_arrivals": 0,
+    "ct_egress_hold_ticks": 5194,
+    "ct_plans_committed": 15,
+    "ct_plans_completed": 14,
+    "ct_degraded_completions": 6,
+    "ct_full_team_completions": 8,
+    "ct_member_losses": 6
+  },
+  "tac03_utilities_and_flash": {
+    "tr_tasks": 32,
+    "tr_by_kind": {
+      "smoke": 28,
+      "molotov": 3,
+      "hegrenade": 1
+    },
+    "tr_by_lineup": {
+      "tr_a_ct_smoke_from_ramp_staging": 28,
+      "CONTEXTUAL": 4
+    },
+    "tr_by_caller": {
+      "TacticalLineupScheduler": 25,
+      "TrPostPlantMolotovDeny": 3,
+      "DeathReassignment": 3,
+      "TrExecuteHE": 1
+    },
+    "tr_thrown": 18,
+    "tr_det": 16,
+    "tr_eff": 15,
+    "tr_allies_blinded": 0,
+    "ct_tasks": 85,
+    "ct_by_kind": {
+      "smoke": 84,
+      "hegrenade": 1
+    },
+    "ct_by_lineup": {
+      "ct_a_caverna_smoke_from_site": 64,
+      "ct_b_apps_smoke_from_van": 20,
+      "CONTEXTUAL": 1
+    },
+    "ct_by_caller": {
+      "TacticalLineupScheduler": 70,
+      "DeathReassignment": 13,
+      "CtRetakeAndDefuseBrain.TryDeploySmokeOnC4": 1,
+      "CtRetakeHE": 1
+    },
+    "ct_thrown": 30,
+    "ct_det": 26,
+    "ct_eff": 25,
+    "ct_allies_blinded": 0,
+    "max_ally_blind_duration_s": 0.0,
+    "flash_contextual_count": 0,
+    "flash_contextual_warning_null_count": 0,
+    "flash_contextual_ally_blind_ge_075": 0,
+    "flash_contextual_records": [],
+    "flash_safety_policy": {
+      "model_data_nature": "REAL_CALIBRATED",
+      "model_calibrated_from_server": true,
+      "model_sample_count": 6,
+      "evaluations_total": 7,
+      "approved_total": 0,
+      "blocked_total": 7,
+      "false_negatives_total": 0,
+      "blocks_by_reason": {
+        "FLASH_SELF_BLIND_RISK": 6,
+        "FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE": 1
+      },
+      "diagnostic_breakdown": {
+        "blocked_multi_risk_geometry": 2,
+        "risk_flag_cone": 7,
+        "risk_flag_advancing": 2,
+        "caller_Gate1_Contextual_blocked": 6,
+        "blocked_front_cone_only": 5,
+        "blocked_occlusion_returned_null_or_unproven": 1,
+        "caller_Unspecified_blocked": 1
+      },
+      "decision_samples_count": 7,
+      "decision_samples": [
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 2,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 730.2,
+          "MaxAllyFacingDot": 0.962,
+          "ExposedAllyCount": 2,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": true,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        },
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 4,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 1029.1,
+          "MaxAllyFacingDot": 0.98,
+          "ExposedAllyCount": 2,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": false,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        },
+        {
+          "CallerContext": "Unspecified",
+          "LineupId": null,
+          "ThrowerSlot": 9,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE",
+          "ClosestAllyDist3D": 711.4,
+          "MaxAllyFacingDot": 0.991,
+          "ExposedAllyCount": 3,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": true,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        },
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 9,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 1014.4,
+          "MaxAllyFacingDot": 0.911,
+          "ExposedAllyCount": 3,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": false,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        },
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 3,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 967.7,
+          "MaxAllyFacingDot": 0.932,
+          "ExposedAllyCount": 3,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": false,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        },
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 3,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 824.3,
+          "MaxAllyFacingDot": 0.997,
+          "ExposedAllyCount": 4,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": false,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        },
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 9,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 830.4,
+          "MaxAllyFacingDot": 0.996,
+          "ExposedAllyCount": 4,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": false,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        }
+      ],
+      "observed_detonation_samples": 0,
+      "mean_prediction_error_3d": null,
+      "max_prediction_error_3d": null,
+      "records": []
+    },
+    "he_contextual_audit": {
+      "evaluations_total": 12,
+      "approved_total": 2,
+      "blocked_total": 10,
+      "blocks_by_reason": {
+        "HE_ALLY_SPLASH_RISK": 7,
+        "HE_EARLY_WALL_BOUNCE_RISK": 3
+      },
+      "buffer_cap": 512,
+      "recent_evaluations": [
+        {
+          "ExpectedTacticalValue": 0.3,
+          "InformationConfidence": 0.7,
+          "TargetArea": "(-2074,265)",
+          "ExpectedDetonationTime": 1.1313798,
+          "AllySplashRisk": 1,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.55,
+          "PreservationValue": 0.85,
+          "Approved": false,
+          "ReasonCode": "HE_EARLY_WALL_BOUNCE_RISK",
+          "Detail": "Parede/teto no primeiro terço do voo da HE (risco de ricochete).",
+          "RoundId": 7,
+          "Timestamp": 677.297,
+          "EffectiveThrowPitchDeg": null
+        },
+        {
+          "ExpectedTacticalValue": 0.3,
+          "InformationConfidence": 0.7,
+          "TargetArea": "(-2055,225)",
+          "ExpectedDetonationTime": 1.1291057,
+          "AllySplashRisk": 1,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.55,
+          "PreservationValue": 0.85,
+          "Approved": false,
+          "ReasonCode": "HE_EARLY_WALL_BOUNCE_RISK",
+          "Detail": "Parede/teto no primeiro terço do voo da HE (risco de ricochete).",
+          "RoundId": 10,
+          "Timestamp": 829.875,
+          "EffectiveThrowPitchDeg": null
+        },
+        {
+          "ExpectedTacticalValue": 0.3,
+          "InformationConfidence": 0.7,
+          "TargetArea": "(-2055,225)",
+          "ExpectedDetonationTime": 1.1298981,
+          "AllySplashRisk": 1,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.55,
+          "PreservationValue": 0.85,
+          "Approved": false,
+          "ReasonCode": "HE_EARLY_WALL_BOUNCE_RISK",
+          "Detail": "Parede/teto no primeiro terço do voo da HE (risco de ricochete).",
+          "RoundId": 10,
+          "Timestamp": 843.828,
+          "EffectiveThrowPitchDeg": null
+        },
+        {
+          "ExpectedTacticalValue": 0.35,
+          "InformationConfidence": 0.7,
+          "TargetArea": "(-2055,225)",
+          "ExpectedDetonationTime": 0.88379943,
+          "AllySplashRisk": 0.95,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.55,
+          "PreservationValue": 0.85,
+          "Approved": false,
+          "ReasonCode": "HE_ALLY_SPLASH_RISK",
+          "Detail": "Aliado slot 4 muito próximo ao lançador (<=140u).",
+          "RoundId": 10,
+          "Timestamp": 846.516,
+          "EffectiveThrowPitchDeg": null
+        },
+        {
+          "ExpectedTacticalValue": 0.504,
+          "InformationConfidence": 0.7,
+          "TargetArea": "(-420,-2337)",
+          "ExpectedDetonationTime": 1.1320161,
+          "AllySplashRisk": 0,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.55,
+          "PreservationValue": 0.5025,
+          "Approved": true,
+          "ReasonCode": "APPROVED_HE_CONTEXTUAL",
+          "Detail": "HE segura e justificada (CtRetakeHE, conf=0.70).",
+          "RoundId": 11,
+          "Timestamp": 898.969,
+          "EffectiveThrowPitchDeg": -16.999798
+        },
+        {
+          "ExpectedTacticalValue": 0.46240002,
+          "InformationConfidence": 0.68,
+          "TargetArea": "(-541,-1444)",
+          "ExpectedDetonationTime": 0.9031058,
+          "AllySplashRisk": 0,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.25,
+          "PreservationValue": 0.3975,
+          "Approved": true,
+          "ReasonCode": "APPROVED_HE_CONTEXTUAL",
+          "Detail": "HE segura e justificada (TrExecuteHE, conf=0.68).",
+          "RoundId": 12,
+          "Timestamp": 929.781,
+          "EffectiveThrowPitchDeg": -24.488855
+        },
+        {
+          "ExpectedTacticalValue": 0.35,
+          "InformationConfidence": 0.7,
+          "TargetArea": "(-1979,324)",
+          "ExpectedDetonationTime": 1.1311929,
+          "AllySplashRisk": 0.95,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.55,
+          "PreservationValue": 0.85,
+          "Approved": false,
+          "ReasonCode": "HE_ALLY_SPLASH_RISK",
+          "Detail": "Aliado slot 3 muito próximo ao lançador (<=140u).",
+          "RoundId": 15,
+          "Timestamp": 1249.328,
+          "EffectiveThrowPitchDeg": null
+        },
+        {
+          "ExpectedTacticalValue": 0.35,
+          "InformationConfidence": 0.7,
+          "TargetArea": "(-1979,324)",
+          "ExpectedDetonationTime": 0.9538784,
+          "AllySplashRisk": 0.95,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.55,
+          "PreservationValue": 0.85,
+          "Approved": false,
+          "ReasonCode": "HE_ALLY_SPLASH_RISK",
+          "Detail": "Aliado slot 3 muito próximo ao lançador (<=140u).",
+          "RoundId": 15,
+          "Timestamp": 1252.203,
+          "EffectiveThrowPitchDeg": null
+        },
+        {
+          "ExpectedTacticalValue": 0.35,
+          "InformationConfidence": 0.7,
+          "TargetArea": "(-1979,324)",
+          "ExpectedDetonationTime": 0.75,
+          "AllySplashRisk": 0.45,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.55,
+          "PreservationValue": 0.85,
+          "Approved": false,
+          "ReasonCode": "HE_ALLY_SPLASH_RISK",
+          "Detail": "Aliado slot 1 exposto à explosão (minD=290u, rad=420u).",
+          "RoundId": 15,
+          "Timestamp": 1254.703,
+          "EffectiveThrowPitchDeg": null
+        },
+        {
+          "ExpectedTacticalValue": 0.35,
+          "InformationConfidence": 0.7,
+          "TargetArea": "(-1979,324)",
+          "ExpectedDetonationTime": 0.75,
+          "AllySplashRisk": 0.51179004,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.55,
+          "PreservationValue": 0.85,
+          "Approved": false,
+          "ReasonCode": "HE_ALLY_SPLASH_RISK",
+          "Detail": "Aliado slot 1 exposto à explosão (minD=220u, rad=360u).",
+          "RoundId": 15,
+          "Timestamp": 1257.203,
+          "EffectiveThrowPitchDeg": null
+        },
+        {
+          "ExpectedTacticalValue": 0.35,
+          "InformationConfidence": 0.7,
+          "TargetArea": "(-1979,324)",
+          "ExpectedDetonationTime": 0.75,
+          "AllySplashRisk": 0.5110315,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.55,
+          "PreservationValue": 0.85,
+          "Approved": false,
+          "ReasonCode": "HE_ALLY_SPLASH_RISK",
+          "Detail": "Aliado slot 1 exposto à explosão (minD=220u, rad=360u).",
+          "RoundId": 15,
+          "Timestamp": 1259.703,
+          "EffectiveThrowPitchDeg": null
+        },
+        {
+          "ExpectedTacticalValue": 0.35,
+          "InformationConfidence": 0.68,
+          "TargetArea": "(-541,-1444)",
+          "ExpectedDetonationTime": 1.2221682,
+          "AllySplashRisk": 0.95,
+          "CombatExposureRisk": 0.15,
+          "ObjectiveUrgency": 0.25,
+          "PreservationValue": 0.85,
+          "Approved": false,
+          "ReasonCode": "HE_ALLY_SPLASH_RISK",
+          "Detail": "Aliado slot 10 muito próximo ao lançador (<=140u).",
+          "RoundId": 20,
+          "Timestamp": 1682.562,
+          "EffectiveThrowPitchDeg": null
+        }
+      ]
+    },
+    "filtered_inviable_before_plan": {
+      "OPPOSITE_SITE_SUBSTITUTE_EXISTS": 528,
+      "OPPOSITE_SITE_DEFENDER_PROTECTED": 191,
+      "OPPOSITE_SITE_ANCHOR_PROTECTED": 203,
+      "ETA_EXCEEDS_PLAY_DEADLINE": 2946,
+      "HE_ALLY_SPLASH_RISK": 7,
+      "FLASH_SELF_BLIND_RISK": 6,
+      "CONTEXTUAL_THROW_WALL_OBSTRUCTION": 8,
+      "REPLAY_PRECONDITION": 379,
+      "OBJECTIVE_LOCK": 10238,
+      "FLASH_THROWER_EXPOSED_OPEN_LOS": 2,
+      "OBJECTIVE_LOCK_BACKOFF": 166,
+      "HE_EARLY_WALL_BOUNCE_RISK": 3,
+      "COMBAT_INTERRUPTION": 847,
+      "INVENTORY_MISSING": 5634
+    },
+    "economy_post_buy_totals": {
+      "total_smokes": 148,
+      "total_flashes": 143,
+      "total_molotovs": 41,
+      "total_he": 48
+    },
+    "ct_audio_defense_records": 60
+  },
+  "tac04_tr_execution_funnel": {
+    "target_saved_count": 2,
+    "target_bombed_count": 5,
+    "bomb_defused_count": 4,
+    "funnel_counts": {
+      "TACTIC_SELECTED": 20,
+      "SITE_CONTESTED_OR_CLEAR": 16,
+      "C4_CARRIER_ARRIVED_IN_ZONE": 14,
+      "PLANT_ATTEMPT": 14,
+      "PLANT_CONFIRMED": 9,
+      "POST_PLANT_BOMBED": 5
+    },
+    "target_saved_details": [
+      {
+        "round": 4,
+        "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+        "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+        "has_in_zone": false,
+        "has_active_plant_hold": false,
+        "c4_events_count": 31,
+        "last_c4_event": "| 9 | Vex (Rotator) | TR | 100 | galilar | Top Mid | `66,-530,-178` | `2°,-163°` | 0.0 | AGGRESSIVE_POKE | Nenhuma | BombObjective:NavigateNavMesh(C4Carrier_AdvanceToSite_B) | Pend",
+        "unstuck_events": 0
+      },
+      {
+        "round": 18,
+        "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+        "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+        "has_in_zone": true,
+        "has_active_plant_hold": true,
+        "c4_events_count": 34,
+        "last_c4_event": "| 7 | Twitch (Anchor) | TR | 19 | c4 | Bomb B | `-1997,248,-160` | `-1°,-114°` | 0.0 | AGGRESSIVE_POKE | Nenhuma | BombObjective:HoldStop(C4Carrier_ActivePlantHold) | Pending | Non",
+        "unstuck_events": 0
+      }
+    ]
+  },
+  "mov01_and_recovery": {
+    "tr_plans_committed": 20,
+    "tr_plans_completed": 8,
+    "tr_plans_cancelled": 12,
+    "tr_cancellations_by_reason": {
+      "DAMAGE_INTERRUPTION": 1,
+      "ENEMY_VISIBLE_INTERRUPTION": 11
+    },
+    "tr_unrecovered_stuck": 0,
+    "recovery_exhausted_trace_events": [
+      {
+        "round_id": 5,
+        "plan_id": "v4_r5_A_EXECUTE_s1_8",
+        "bot_slot": 8,
+        "tick": 21363,
+        "pos": [
+          1180.4,
+          -699.8,
+          -117.5
+        ],
+        "nav": 1047,
+        "portal": "982->945",
+        "stuck": "RECOVERY_EXHAUSTED",
+        "recovery_node": "CANCEL_FAIL_CLOSED"
+      },
+      {
+        "round_id": 25,
+        "plan_id": "v4_r25_A_EXECUTE_s6_7",
+        "bot_slot": 6,
+        "tick": 131035,
+        "pos": [
+          1179.4,
+          -700.8,
+          -117.2
+        ],
+        "nav": 1047,
+        "portal": "982->945",
+        "stuck": "RECOVERY_EXHAUSTED",
+        "recovery_node": "CANCEL_FAIL_CLOSED"
+      },
+      {
+        "round_id": 1,
+        "plan_id": "v4_r1_B_EXECUTE_s2_8",
+        "bot_slot": 2,
+        "tick": 1837,
+        "pos": [
+          395.8,
+          -1562.2,
+          -194.9
+        ],
+        "nav": 1216,
+        "portal": "747->709",
+        "stuck": "RECOVERY_EXHAUSTED",
+        "recovery_node": "CANCEL_FAIL_CLOSED"
+      }
+    ],
+    "tr_trace_integrity": {
+      "exists": true,
+      "size_bytes": 16378157,
+      "lines": 15571,
+      "invalid_json_lines": 1
+    },
+    "stuck_replay_detected_count": 0,
+    "physical_inconsistency_count": 0,
+    "max_origin_drift_units": 0
+  },
+  "waves_1_to_3_regression_guard": {
+    "last_auth_summary": {
+      "round": 20,
+      "weap_ro_queries": 86198,
+      "weap_auth": 3973,
+      "weap_sup": 0,
+      "weap_emerg": 0,
+      "own_eval": 115,
+      "own_double": 0,
+      "own_rel": 44,
+      "own_death_rel": 0,
+      "own_plant_tr_rel": 0,
+      "own_binter_rel": 0
+    },
+    "auth_summary_count": 21,
+    "ct_dual_owner_ticks": 0,
+    "ct_concurrent_authority_ticks": 0,
+    "ct_active_leases_remaining": 0,
+    "tr_active_leases_remaining": 0,
+    "tr_suppressed_weapon_writes": 0,
+    "ct_suppressed_weapon_writes": null,
+    "tac05_unique_ct_ids": 20,
+    "tac05_unique_tr_ids": 20,
+    "tac05_dup_ct": [],
+    "tac05_dup_tr": [],
+    "effective_tickrate_hz": 63.85,
+    "total_ticks_measured": 108582,
+    "gc_gen0_per_1k_ticks": 50.97,
+    "plugin_spikes_gt20ms": 0,
+    "total_spikes_logged": 128,
+    "components": {
+      "OnTick_Total": {
+        "mean_ms": 3.6729,
+        "p50_ms": 3.4407,
+        "p95_ms": 7.3283,
+        "p99_ms": 8.0091,
+        "max_ms": 354.5478
+      },
+      "MovementArbitrator_ResolveAndApply": {
+        "mean_ms": 0.8035,
+        "p50_ms": 0.8536,
+        "p95_ms": 1.4637,
+        "p99_ms": 1.7397,
+        "max_ms": 128.451
+      },
+      "BotLocomotionDriver_Total": {
+        "mean_ms": 2.5034,
+        "p50_ms": 2.2005,
+        "p95_ms": 6.2251,
+        "p99_ms": 6.8496,
+        "max_ms": 246.2958
+      },
+      "BotLocomotionDriver_NavAndObjectives": {
+        "mean_ms": 0.7233,
+        "p50_ms": 0.7283,
+        "p95_ms": 1.3607,
+        "p99_ms": 1.6766,
+        "max_ms": 117.3083
+      },
+      "PositioningV4_TR": {
+        "mean_ms": 0.0858,
+        "p50_ms": 0.0004,
+        "p95_ms": 0.3889,
+        "p99_ms": 0.4526,
+        "max_ms": 100.3761
+      },
+      "PositioningV4_CT": {
+        "mean_ms": 0.0932,
+        "p50_ms": 0.0003,
+        "p95_ms": 0.7643,
+        "p99_ms": 0.9187,
+        "max_ms": 42.2503
+      },
+      "MicroMoveEngine_OnTick": {
+        "mean_ms": 0.8705,
+        "p50_ms": 0.0403,
+        "p95_ms": 3.6056,
+        "p99_ms": 3.8858,
+        "max_ms": 76.5737
+      },
+      "RadarTelemetryService": {
+        "mean_ms": 0.2985,
+        "p50_ms": 0.2752,
+        "p95_ms": 0.4632,
+        "p99_ms": 0.983,
+        "max_ms": 21.7552
+      },
+      "CombatAdapter": {
+        "mean_ms": 0.0014,
+        "p50_ms": 0.0002,
+        "p95_ms": 0.0091,
+        "p99_ms": 0.0134,
+        "max_ms": 4.2538
+      },
+      "UtilityTaskCoordinator_OnTick": {
+        "mean_ms": 0.0131,
+        "p50_ms": 0.0022,
+        "p95_ms": 0.0429,
+        "p99_ms": 0.0588,
+        "max_ms": 31.3702
+      }
+    },
+    "mlmove_inferences": null,
+    "mlmove_nan_or_inf": 0
+  },
+  "wave3_baseline_comparison": {
+    "wave3_score": {
+      "ct": 12,
+      "tr": 12
+    },
+    "wave3_rounds": 24,
+    "wave3_ct_by_role": {
+      "A_ANCHOR": {
+        "count": 24,
+        "followed_or_held": 24,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 36.4
+      },
+      "B_ANCHOR": {
+        "count": 24,
+        "followed_or_held": 24,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 149.7
+      },
+      "CONNECTOR_ROTATOR": {
+        "count": 12,
+        "followed_or_held": 12,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 25.6
+      },
+      "FLEX_ROTATOR": {
+        "count": 24,
+        "followed_or_held": 24,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 24.3
+      },
+      "MID_CONTROL": {
+        "count": 12,
+        "followed_or_held": 7,
+        "ratio": 0.5833,
+        "p50_min_dist_2d": 75.8
+      },
+      "SUPPORT": {
+        "count": 12,
+        "followed_or_held": 12,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 24.9
+      },
+      "WINDOW_CONTROL": {
+        "count": 12,
+        "followed_or_held": 9,
+        "ratio": 0.75,
+        "p50_min_dist_2d": 75.8
+      }
+    },
+    "wave3_target_saved": 7,
+    "wave3_tr_unrecovered_stuck": 2,
+    "wave3_ontick_p99": 7.7588,
+    "wave3_arb_p99": 1.8594,
+    "wave3_gc0_per_1k": 52.22
+  }
+}

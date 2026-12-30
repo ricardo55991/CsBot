@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
+using CsBotManager.Serialization;
 
 namespace CsBotManager;
 
@@ -248,7 +249,7 @@ public sealed class SpotRecordingController
                         targetSpot["confidence"] = "HIGH";
                         targetSpot["validation_status"] = "HUMAN_LIVE_CALIBRATED";
 
-                        var options = new JsonSerializerOptions { WriteIndented = true };
+                        var options = CsBotJsonOptions.Indented;
                         File.WriteAllText(path, rootNode.ToJsonString(options));
                     }
                 }
@@ -289,7 +290,7 @@ public sealed class SpotRecordingController
             }
 
             records.Add(record);
-            var options = new JsonSerializerOptions { WriteIndented = true };
+            var options = CsBotJsonOptions.Indented;
             File.WriteAllText(_recordedLogPath, JsonSerializer.Serialize(records, options));
         }
         catch (Exception ex)

@@ -1,0 +1,170 @@
+{
+  "schema": "csbot.runtime_events_audit.v1",
+  "generated_at_utc": "2026-12-27T20:40:52.5711771Z",
+  "data_nature": "REAL",
+  "events": {
+    "EventBombAbortdefuse": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Max"
+    },
+    "EventBombAbortplant": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "Site": 3,
+        "Userid": 3
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Site=88"
+    },
+    "EventBombBegindefuse": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Haskit": 1,
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Max, Haskit=False"
+    },
+    "EventBombBeginplant": {
+      "trigger_count": 13,
+      "non_null_fields": {
+        "Site": 13,
+        "Userid": 13
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Mordecai, Site=88"
+    },
+    "EventBombDropped": {
+      "trigger_count": 17,
+      "non_null_fields": {
+        "Entindex": 17,
+        "Userid": 17
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak, Entindex=423"
+    },
+    "EventBombExploded": {
+      "trigger_count": 4,
+      "non_null_fields": {
+        "C4": 4,
+        "Site": 4,
+        "Userid": 4
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Site=88, C4=929267937"
+    },
+    "EventBombPickup": {
+      "trigger_count": 36,
+      "non_null_fields": {
+        "Userid": 36
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Mordecai"
+    },
+    "EventBombPlanted": {
+      "trigger_count": 10,
+      "non_null_fields": {
+        "C4": 10,
+        "Site": 10,
+        "Userid": 10
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Mordecai, Site=88, C4=-384532117"
+    },
+    "EventBuytimeEnded": {
+      "trigger_count": 19,
+      "non_null_fields": {
+        "Triggered": 19
+      },
+      "null_fields": {},
+      "last_sample": "Triggered=1408.2"
+    },
+    "EventGrenadeThrown": {
+      "trigger_count": 48,
+      "non_null_fields": {
+        "Userid": 48,
+        "Weapon": 48
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Weapon=molotov"
+    },
+    "EventHegrenadeDetonate": {
+      "trigger_count": 6,
+      "non_null_fields": {
+        "Entityid": 6,
+        "Userid": 6,
+        "X": 6
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak, Entityid=502, X=-643"
+    },
+    "EventInfernoExpire": {
+      "trigger_count": 6,
+      "non_null_fields": {
+        "Entityid": 6,
+        "X": 6
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=497, X=-480"
+    },
+    "EventInfernoStartburn": {
+      "trigger_count": 6,
+      "non_null_fields": {
+        "Entityid": 6,
+        "X": 6,
+        "Y": 6,
+        "Z": 6
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=497, X=-480, Y=-591, Z=-277"
+    },
+    "EventItemPickup": {
+      "trigger_count": 795,
+      "non_null_fields": {
+        "Defindex": 795,
+        "Item": 795,
+        "Silent": 795,
+        "Userid": 795
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Twitch, Item=smokegrenade, Defindex=45, Silent=False"
+    },
+    "EventItemPurchase": {
+      "trigger_count": 27,
+      "non_null_fields": {
+        "Loadout": 27,
+        "Team": 27,
+        "Userid": 27,
+        "Weapon": 27
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Braum, Weapon=weapon_fiveseven, Team=3, Loadout=5"
+    },
+    "EventSmokegrenadeDetonate": {
+      "trigger_count": 33,
+      "non_null_fields": {
+        "Entityid": 33,
+        "Userid": 33,
+        "X": 33,
+        "Y": 33,
+        "Z": 33
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Entityid=262, X=-1097, Y=-2364, Z=-166"
+    },
+    "EventSmokegrenadeExpired": {
+      "trigger_count": 24,
+      "non_null_fields": {
+        "Entityid": 24,
+        "Userid": 24,
+        "X": 24
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Twitch, Entityid=455, X=-1024"
+    }
+  }
+}

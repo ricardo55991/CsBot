@@ -9,6 +9,7 @@ using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 using BotControllerApi;
+using CsBotManager.Serialization;
 
 namespace CsBotManager;
 
@@ -126,56 +127,313 @@ public sealed class AuthorityAccountingSummary
 /// de NavMesh (CCSBot::ComputePath FASTEST_ROUTE + CCSBot::UpdatePathMovement) enquanto protege
 /// MoveToState::m_goalPosition (+0x2e8), m_taskEntity (+0x5d4) e o isolamento do plugin BotState.
 /// </summary>
-public static unsafe class NativeCcsBotLocomotionBridge
+public static class NativeCcsBotLocomotionBridge
 {
-    public const int OffsetIdleState = 0x218;
-    public const int OffsetHuntState = 0x220;
-    public const int OffsetAttackState = 0x230;
-    public const int OffsetInvestigateNoiseState = 0x290;
-    public const int OffsetBuyState = 0x2c0;
-    public const int OffsetMoveToState = 0x2e0;
-    public const int OffsetMoveToGoalX = 0x2e8;
-    public const int OffsetMoveToGoalY = 0x2ec;
-    public const int OffsetMoveToGoalZ = 0x2f0;
-    public const int OffsetMoveToRouteType = 0x2f4;
-    public const int OffsetHideState = 0x420;
-    public const int OffsetCurrentStatePtr = 0x5c0;
-    public const int OffsetTask = 0x5d0;
-    public const int OffsetTaskEntity = 0x5d4;
-    public const int OffsetGoalPositionX = 0x5e4;
-    public const int OffsetGoalPositionY = 0x5e8;
-    public const int OffsetGoalPositionZ = 0x5ec;
-    public const int OffsetGoalEntity = 0x5f0;
-    public const int OffsetMoveToPathFlags = 0x2f8;
-    public const int OffsetPathLength = 0x4e88;
-    public const int OffsetPathIndex = 0x4f00;
+    public static CsBotManager.Native.INativeBotMemoryBridge MemoryBridge { get; set; } = CsBotManager.Native.UnsafeCcsBotMemoryBridge.Instance;
+    public static void ResetMemoryBridgeToDefault() => MemoryBridge = CsBotManager.Native.UnsafeCcsBotMemoryBridge.Instance;
+
+    private static bool IsSafeNativeHandle(nint h) => MemoryBridge.IsSafeHandle(h);
+    public const int OffsetIdleState = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetIdleState;
+    public const int OffsetHuntState = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetHuntState;
+    public const int OffsetAttackState = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetAttackState;
+    public const int OffsetInvestigateNoiseState = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetInvestigateNoiseState;
+    public const int OffsetBuyState = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetBuyState;
+    public const int OffsetMoveToState = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetMoveToState;
+    public const int OffsetMoveToGoalX = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetMoveToGoalX;
+    public const int OffsetMoveToGoalY = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetMoveToGoalY;
+    public const int OffsetMoveToGoalZ = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetMoveToGoalZ;
+    public const int OffsetMoveToRouteType = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetMoveToRouteType;
+    public const int OffsetHideState = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetHideState;
+    public const int OffsetCurrentStatePtr = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetCurrentStatePtr;
+    public const int OffsetTask = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetTask;
+    public const int OffsetTaskEntity = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetTaskEntity;
+    public const int OffsetGoalPositionX = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetGoalPositionX;
+    public const int OffsetGoalPositionY = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetGoalPositionY;
+    public const int OffsetGoalPositionZ = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetGoalPositionZ;
+    public const int OffsetGoalEntity = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetGoalEntity;
+    public const int OffsetMoveToPathFlags = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetMoveToPathFlags;
+    public const int OffsetPathLength = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetPathLength;
+    public const int OffsetPathIndex = CsBotManager.Native.UnsafeCcsBotMemoryBridge.OffsetPathIndex;
 
     public const int RouteTypeFastest = 1;
     public const int TaskMoveToPosition = 1;
     public const int TaskHoldPosition = 10;
 
-    private static readonly Dictionary<int, int> _lastComputePathTickBySlot = new();
+    internal static readonly CsBotManager.Native.NativeLocomotionSlotStateStore SlotStore = new();
+    private static Dictionary<int, int> _lastComputePathTickBySlot => SlotStore.LastComputePathTickBySlot;
+    private static Dictionary<int, (float X, float Y, float Z)> _lastWrittenGoalBySlot => SlotStore.LastWrittenGoalBySlot;
+    private static Dictionary<int, (float X, float Y, int Tick)> _progressAnchorBySlot => SlotStore.ProgressAnchorBySlot;
+    private static Dictionary<int, (float SinceTime, float NudgeUntilTime, int Side, int EscalationStage, float LastStepUpTime)> _utilityCornerStuckBySlot => SlotStore.UtilityCornerStuckBySlot;
+    private static Dictionary<int, (float AnchorX, float AnchorY, float AnchorTime, float NativeFallbackUntilTime)> _utilityProgressAnchorBySlot => SlotStore.UtilityProgressAnchorBySlot;
+    private static Dictionary<int, (float SinceTime, float NudgeUntilTime, int Side, int EscalationStage, float LastStepUpTime)> _tacticalCornerStuckBySlot => SlotStore.TacticalCornerStuckBySlot;
+    private static Dictionary<int, (float AnchorX, float AnchorY, float AnchorTime, float NativeFallbackUntilTime, float GoalX, float GoalY, int FallbackCount, float BestGoalDist2D)> _tacticalProgressAnchorBySlot => SlotStore.TacticalProgressAnchorBySlot;
+    private static Dictionary<int, (int Tick, float BotX, float BotY, float GoalX, float GoalY, float SteerX, float SteerY, float SteerZ, bool HasSteer, bool RequiresNativeSpecial)> _lastNavSteerBySlot => SlotStore.LastNavSteerBySlot;
+    private static Dictionary<int, float> _nativeFallbackStallSinceBySlot => SlotStore.NativeFallbackStallSinceBySlot;
+    private static Dictionary<int, (float X, float Y, float Time, float RealSpeed2D)> _lastDispSampleBySlot => SlotStore.LastDispSampleBySlot;
 
-    public static void ResetSlotTracking() => _lastComputePathTickBySlot.Clear();
+    public static float ComputeEffectiveMovementSpeed2D(
+        float absVelocitySpeed2D,
+        float realDisplacementSpeed2D,
+        bool hasDisplacementSample)
+    {
+        return hasDisplacementSample
+            ? MathF.Min(absVelocitySpeed2D, realDisplacementSpeed2D)
+            : absVelocitySpeed2D;
+    }
+
+    private static float SampleEffectiveSpeed2D(int slot, float posX, float posY, float now, float absVelocitySpeed2D)
+    {
+        if (!_lastDispSampleBySlot.TryGetValue(slot, out var sample))
+        {
+            _lastDispSampleBySlot[slot] = (posX, posY, now, absVelocitySpeed2D);
+            return absVelocitySpeed2D;
+        }
+        float dt = now - sample.Time;
+        if (dt >= 0.25f)
+        {
+            float dist = MathF.Sqrt((posX - sample.X) * (posX - sample.X) + (posY - sample.Y) * (posY - sample.Y));
+            float realSpd = dist / dt;
+            _lastDispSampleBySlot[slot] = (posX, posY, now, realSpd);
+            return ComputeEffectiveMovementSpeed2D(absVelocitySpeed2D, realSpd, hasDisplacementSample: true);
+        }
+        return ComputeEffectiveMovementSpeed2D(absVelocitySpeed2D, sample.RealSpeed2D, hasDisplacementSample: true);
+    }
+
+    public static bool ShouldInjectNativeFallbackUsercmdAssist(
+        float rawDist2D,
+        float curSpeed2D,
+        float nativeStallSeconds)
+    {
+        return rawDist2D > 55.0f && curSpeed2D < 12.0f && nativeStallSeconds >= 1.8f;
+    }
+
+    public static bool ComputeNativeFallbackLateralAssistMoves(
+        float posX, float posY,
+        float steerX, float steerY,
+        float eyeYawDeg,
+        float rawDist2D,
+        float curSpeed2D,
+        float nativeStallSeconds,
+        bool hurry,
+        out float forwardMove,
+        out float leftMove)
+    {
+        forwardMove = 0f;
+        leftMove = 0f;
+        if (!ShouldInjectNativeFallbackUsercmdAssist(rawDist2D, curSpeed2D, nativeStallSeconds))
+        {
+            return false;
+        }
+        float sdx = steerX - posX;
+        float sdy = steerY - posY;
+        float sDist = MathF.Sqrt(sdx * sdx + sdy * sdy);
+        if (sDist <= 1.0f)
+        {
+            return false;
+        }
+        // Alterna desvio lateral (+65° / -65°) a cada 1.2s para contornar batentes/quinos sem empurrar reto contra a parede.
+        int phase = (int)MathF.Floor((nativeStallSeconds - 1.8f) / 1.2f);
+        float sign = (phase % 2 == 0) ? 1.0f : -1.0f;
+        float angleRad = (sign * 65.0f) * (MathF.PI / 180.0f);
+        float cosA = MathF.Cos(angleRad);
+        float sinA = MathF.Sin(angleRad);
+        float nx = sdx / sDist;
+        float ny = sdy / sDist;
+        float rnx = nx * cosA - ny * sinA;
+        float rny = nx * sinA + ny * cosA;
+        ComputeBodyRelativeMoves(
+            posX + rnx * 120.0f,
+            posY + rny * 120.0f,
+            posX,
+            posY,
+            eyeYawDeg,
+            hurry ? 220.0f : 185.0f,
+            out forwardMove,
+            out leftMove);
+        return true;
+    }
+
+    public static float ComputeEscalatingNativeFallbackDuration(int fallbackCount)
+    {
+        return fallbackCount <= 1 ? 4.5f : (fallbackCount == 2 ? 10.0f : 20.0f);
+    }
+
+    public static void ResetSlotTracking()
+    {
+        _lastComputePathTickBySlot.Clear();
+        _lastWrittenGoalBySlot.Clear();
+        _progressAnchorBySlot.Clear();
+        _utilityCornerStuckBySlot.Clear();
+        _utilityProgressAnchorBySlot.Clear();
+        _tacticalCornerStuckBySlot.Clear();
+        _tacticalProgressAnchorBySlot.Clear();
+        _lastNavSteerBySlot.Clear();
+        _nativeFallbackStallSinceBySlot.Clear();
+        _lastDispSampleBySlot.Clear();
+    }
+
+    /// <summary>
+    /// Decide se a locomoção horizontal limitada deve ceder temporariamente ao pathfinder nativo
+    /// do CCSBot (ex.: escadas/batentes estreitos como B Apps ou looping circular em rampas).
+    /// </summary>
+    public static bool ShouldYieldToNativeNavFallback(
+        float stuckDurationSeconds,
+        float anchorStallSeconds,
+        float progressFromAnchor2D,
+        bool isCurrentlyInFallback)
+    {
+        if (isCurrentlyInFallback) return true;
+        // Travamento direto prolongado (>= 1.2s sem avançar 48u)
+        if (stuckDurationSeconds >= 1.20f && progressFromAnchor2D < 48.0f) return true;
+        // Looping circular (alta velocidade mas preso no mesmo raio < 70u por >= 4.0s)
+        if (anchorStallSeconds >= 4.0f && progressFromAnchor2D < 70.0f) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// Escala o desvio lateral e o impulso vertical controlado de degrau quando um bot
+    /// fica travado em quina ou degrau durante navegação horizontal limitada.
+    /// Só dispara impulso vertical para degraus reais (>= 14u), evitando bater a cabeça
+    /// em batentes baixos de escadas/portas como B Apps.
+    /// </summary>
+    public static (float NudgeDegrees, bool ApplyStepUpImpulse, float StepUpVz) ComputeCornerAndStepRecovery(
+        float stuckDurationSeconds,
+        int escalationStage,
+        int sideSign,
+        float curZ,
+        float steerZ,
+        float curVz,
+        float secondsSinceLastStepUp,
+        bool isDucked = false)
+    {
+        if (stuckDurationSeconds <= 0.45f)
+        {
+            return (0f, false, curVz);
+        }
+
+        int side = sideSign >= 0 ? 1 : -1;
+        float nudgeMag = escalationStage <= 1 ? 45.0f : (escalationStage == 2 ? 70.0f : 95.0f);
+        float dz = steerZ - curZ;
+        bool wantsStepUp = !isDucked && dz >= 14.0f && dz <= 38.0f;
+        bool applyStepUp = MathF.Abs(curVz) < 40.0f && secondsSinceLastStepUp >= 0.85f && wantsStepUp;
+        float stepUpVz = applyStepUp ? 275.0f : curVz;
+        return (side * nudgeMag, applyStepUp, stepUpVz);
+    }
+
+    /// <summary>
+    /// Calcula um passo de velocidade horizontal fisicamente limitado (maxDeltaV = 28 u/tick)
+    /// ao longo do sub-alvo caminhável do NavMesh, sem jamais alterar posição ou ângulo.
+    /// </summary>
+    public static bool ComputeBoundedWalkVelocityStep(
+        float posX, float posY,
+        float steerX, float steerY,
+        float curVx, float curVy,
+        float rawDist2D,
+        bool hurry,
+        bool sneak,
+        float cornerNudgeDegrees,
+        out float nextVx,
+        out float nextVy)
+    {
+        nextVx = curVx;
+        nextVy = curVy;
+
+        if (rawDist2D <= 55.0f)
+        {
+            return false;
+        }
+
+        float sdx = steerX - posX;
+        float sdy = steerY - posY;
+        float sDist = MathF.Sqrt(sdx * sdx + sdy * sdy);
+        if (sDist <= 1.0f)
+        {
+            return false;
+        }
+
+        float nx = sdx / sDist;
+        float ny = sdy / sDist;
+        if (MathF.Abs(cornerNudgeDegrees) > 0.1f)
+        {
+            float angleRad = cornerNudgeDegrees * (MathF.PI / 180.0f);
+            float cosA = MathF.Cos(angleRad);
+            float sinA = MathF.Sin(angleRad);
+            float rnx = nx * cosA - ny * sinA;
+            float rny = nx * sinA + ny * cosA;
+            nx = rnx;
+            ny = rny;
+        }
+
+        float maxRun = sneak ? 125.0f : (hurry ? 235.0f : 215.0f);
+        float speedCap = rawDist2D < 90.0f
+            ? Math.Clamp(rawDist2D * 2.0f, 36.0f, Math.Min(120.0f, maxRun))
+            : maxRun;
+
+        float desVx = nx * speedCap;
+        float desVy = ny * speedCap;
+        float dvx = desVx - curVx;
+        float dvy = desVy - curVy;
+        float dvMag = MathF.Sqrt(dvx * dvx + dvy * dvy);
+        const float maxDeltaV = 28.0f;
+        if (dvMag > maxDeltaV && dvMag > 0.001f)
+        {
+            float scale = maxDeltaV / dvMag;
+            dvx *= scale;
+            dvy *= scale;
+        }
+
+        nextVx = curVx + dvx;
+        nextVy = curVy + dvy;
+        return true;
+    }
+
+    public static void ComputeBodyRelativeMoves(
+        float desiredWorldX,
+        float desiredWorldY,
+        float curX,
+        float curY,
+        float eyeYawDeg,
+        float speedTarget,
+        out float forwardMove,
+        out float leftMove)
+    {
+        float dx = desiredWorldX - curX;
+        float dy = desiredWorldY - curY;
+        float dist = MathF.Sqrt(dx * dx + dy * dy);
+        if (dist < 1.0f)
+        {
+            forwardMove = 0f;
+            leftMove = 0f;
+            return;
+        }
+        float inv = 1.0f / dist;
+        float wx = dx * inv;
+        float wy = dy * inv;
+
+        float yawRad = eyeYawDeg * (MathF.PI / 180.0f);
+        float fwdX = MathF.Cos(yawRad);
+        float fwdY = MathF.Sin(yawRad);
+        float leftX = -fwdY;
+        float leftY = fwdX;
+
+        forwardMove = (wx * fwdX + wy * fwdY) * speedTarget;
+        leftMove = (wx * leftX + wy * leftY) * speedTarget;
+    }
+
+    public static bool EvaluatePhysicalSafetyGuards(uint pawnFlags, MoveType_t actualMoveType, bool isEnemyVisible, bool isObjectiveLocked)
+    {
+        bool onGround = (pawnFlags & 1u) != 0u;
+        bool onLadder = actualMoveType == MoveType_t.MOVETYPE_LADDER;
+        return onGround && !onLadder && !isEnemyVisible && !isObjectiveLocked;
+    }
 
     public static string GetNativeStateName(nint botHandle)
     {
-        if (botHandle == 0) return "UNAVAILABLE";
+        if (!IsSafeNativeHandle(botHandle)) return "UNAVAILABLE";
         try
         {
-            nint statePtr = *(nint*)(botHandle + OffsetCurrentStatePtr);
-            long rel = statePtr - botHandle;
-            return rel switch
-            {
-                OffsetIdleState => "Idle",
-                OffsetHuntState => "Hunt",
-                OffsetAttackState => "Attack",
-                OffsetInvestigateNoiseState => "InvestigateNoise",
-                OffsetBuyState => "Buy",
-                OffsetMoveToState => "MoveTo",
-                OffsetHideState => "Hide",
-                _ => $"State_0x{rel:X}"
-            };
+            nint statePtr = MemoryBridge.ReadCurrentStatePtr(botHandle);
+            return MemoryBridge.ResolveStateName(botHandle, statePtr);
         }
         catch
         {
@@ -185,13 +443,11 @@ public static unsafe class NativeCcsBotLocomotionBridge
 
     public static float[] GetMoveToGoal(nint botHandle, CCSBot? fallbackBot = null)
     {
-        if (botHandle != 0)
+        if (IsSafeNativeHandle(botHandle))
         {
             try
             {
-                float gx = *(float*)(botHandle + OffsetMoveToGoalX);
-                float gy = *(float*)(botHandle + OffsetMoveToGoalY);
-                float gz = *(float*)(botHandle + OffsetMoveToGoalZ);
+                var (gx, gy, gz) = MemoryBridge.ReadMoveToGoal(botHandle);
                 return new[] { MathF.Round(gx, 1), MathF.Round(gy, 1), MathF.Round(gz, 1) };
             }
             catch { }
@@ -232,15 +488,15 @@ public static unsafe class NativeCcsBotLocomotionBridge
 
     public static int GetNativePathLength(nint botHandle)
     {
-        if (botHandle == 0) return 0;
-        try { return *(int*)(botHandle + OffsetPathLength); }
+        if (!IsSafeNativeHandle(botHandle)) return 0;
+        try { return MemoryBridge.ReadPathLength(botHandle); }
         catch { return 0; }
     }
 
     public static int GetNativeTask(nint botHandle)
     {
-        if (botHandle == 0) return 0;
-        try { return *(int*)(botHandle + OffsetTask); }
+        if (!IsSafeNativeHandle(botHandle)) return 0;
+        try { return MemoryBridge.ReadTask(botHandle); }
         catch { return 0; }
     }
 
@@ -301,6 +557,11 @@ public static unsafe class NativeCcsBotLocomotionBridge
         catch { }
     }
 
+    /// <summary>
+    /// TR-04: Bloqueia qualquer aplicacao de movimento/velocidade fisica no bridge nativo durante freeze time.
+    /// </summary>
+    public static volatile bool IsFreezeTimeActive;
+
     public static bool ApplyIsolatedMoveTo(
         CCSPlayerController? controller,
         CCSBot? bot,
@@ -312,11 +573,13 @@ public static unsafe class NativeCcsBotLocomotionBridge
         bool forceRepath,
         bool isolateExternalBotState = true,
         bool applyStepUpJumpImpulse = false,
-        bool useInternalNavSteerFallback = true)
+        bool useInternalNavSteerFallback = true,
+        bool isFinalApproachTarget = true)
     {
+        if (IsFreezeTimeActive) return false;
         if (bot == null) return false;
         nint botHandle = bot.Handle;
-        if (botHandle == 0) return false;
+        if (!IsSafeNativeHandle(botHandle)) return false;
 
         try
         {
@@ -339,29 +602,21 @@ public static unsafe class NativeCcsBotLocomotionBridge
             bot.GoalEntity.Raw = uint.MaxValue;
 
             nint moveToStatePtr = botHandle + OffsetMoveToState;
-            nint currentStatePtr = *(nint*)(botHandle + OffsetCurrentStatePtr);
+            nint currentStatePtr = MemoryBridge.ReadCurrentStatePtr(botHandle);
 
-            float curGoalX = *(float*)(botHandle + OffsetMoveToGoalX);
-            float curGoalY = *(float*)(botHandle + OffsetMoveToGoalY);
-            float curGoalZ = *(float*)(botHandle + OffsetMoveToGoalZ);
+            var (curGoalX, curGoalY, curGoalZ) = MemoryBridge.ReadMoveToGoal(botHandle);
 
             float dx = curGoalX - goalX;
             float dy = curGoalY - goalY;
             float dz = curGoalZ - goalZ;
             bool goalChanged = (dx * dx + dy * dy + dz * dz) > 25.0f; // > 5.0u
             bool stateDrifted = currentStatePtr != moveToStatePtr;
-            int pathLen = *(int*)(botHandle + OffsetPathLength);
+            int pathLen = MemoryBridge.ReadPathLength(botHandle);
             bool pathEmpty = pathLen <= 0;
 
-            // Garante que MoveToState::m_goalPosition (+0x2e8..0x2f0) e bot.GoalPosition (+0x5e4)
-            // contenham a sub-meta de NavMesh ativa do Canary e zera m_pathLength (+0x4e88) para
-            // impedir que CCSBot::UpdatePathMovement sobrescreva bot.GoalPosition com nós do HuntState
-            *(int*)(botHandle + OffsetPathLength) = 0;
-            *(int*)(botHandle + OffsetPathIndex) = 0;
-            *(float*)(botHandle + OffsetMoveToGoalX) = goalX;
-            *(float*)(botHandle + OffsetMoveToGoalY) = goalY;
-            *(float*)(botHandle + OffsetMoveToGoalZ) = goalZ;
-            *(int*)(botHandle + OffsetMoveToRouteType) = RouteTypeFastest;
+            // Atualiza MoveToState::m_goalPosition (+0x2e8..0x2f0) e bot.GoalPosition (+0x5e4)
+            // preservando m_pathLength/m_pathIndex nativos (zerá-los causava 0xC0000005 em server.dll+0x3363a7).
+            MemoryBridge.WriteMoveToGoalAndRouteType(botHandle, goalX, goalY, goalZ, RouteTypeFastest);
             bot.GoalPosition[0] = goalX;
             bot.GoalPosition[1] = goalY;
             bot.GoalPosition[2] = goalZ;
@@ -397,15 +652,25 @@ public static unsafe class NativeCcsBotLocomotionBridge
                     float desiredYaw = MathF.Atan2(ny, nx) * (180.0f / MathF.PI);
                     float curVz = pawn.AbsVelocity?.Z ?? 0f;
                     float targetVz = applyStepUpJumpImpulse && MathF.Abs(curVz) < 40.0f ? 315.0f : curVz;
-                    float speedTarget = Math.Min(228.0f, Math.Max(applyStepUpJumpImpulse ? 165.0f : 140.0f, rawDist2D * 3.0f));
-                    pawn.Teleport(null, new QAngle(0f, desiredYaw, 0f), new Vector(nx * speedTarget, ny * speedTarget, targetVz));
+                    float speedTarget = !isFinalApproachTarget
+                        ? 220.0f
+                        : Math.Min(228.0f, Math.Max(applyStepUpJumpImpulse ? 165.0f : 140.0f, rawDist2D * 3.0f));
+                    if (pawn.IsValid)
+                    {
+                        var tpAng = new QAngle(0f, desiredYaw, 0f);
+                        var tpVel = new Vector(nx * speedTarget, ny * speedTarget, targetVz);
+                        CsBotManager.Telemetry.FreezeTimeC4AuditLogger.NotifyPawnTeleport(slot, null, tpAng, tpVel, "MovementAuthorityIsolation.ApplyIsolatedMoveTo.Kinematics", currentTick);
+                        pawn.Teleport(null, tpAng, tpVel);
+                    }
                 }
                 else if (applyStepUpJumpImpulse)
                 {
                     float curVz = pawn.AbsVelocity?.Z ?? 0f;
-                    if (MathF.Abs(curVz) < 40.0f)
+                    if (MathF.Abs(curVz) < 40.0f && pawn.IsValid)
                     {
-                        pawn.Teleport(null, null, new Vector(pawn.AbsVelocity?.X ?? 0f, pawn.AbsVelocity?.Y ?? 0f, 315.0f));
+                        var tpVelJump = new Vector(pawn.AbsVelocity?.X ?? 0f, pawn.AbsVelocity?.Y ?? 0f, 315.0f);
+                        CsBotManager.Telemetry.FreezeTimeC4AuditLogger.NotifyPawnTeleport(slot, null, null, tpVelJump, "MovementAuthorityIsolation.ApplyIsolatedMoveTo.StepUpJump", currentTick);
+                        pawn.Teleport(null, null, tpVelJump);
                     }
                 }
             }
@@ -422,9 +687,10 @@ public static unsafe class NativeCcsBotLocomotionBridge
     }
 
     /// <summary>
-    /// Ponte tática para todos os bots em trânsito (não-Canary) após isolamento do BotState externo.
-    /// Escreve diretamente MoveToState::m_goalPosition e aplica condução horizontal suave via NavMesh,
-    /// cedendo imediatamente ao combate nativo se houver inimigo visível.
+    /// Ponte tática limpa para bots em trânsito (Item 09 + Ajuste MOVIMENTO):
+    /// Preserva o pathfinder nativo do CCSBot sem zerar OffsetPathLength nem adiar RepathTimer todo tick;
+    /// nunca aplica Teleport horizontal/angular em trânsito; só fornece steer usercmd relativo ao EyeAngles
+    /// quando houver falta de progresso real mensurada em chão firme.
     /// </summary>
     public static bool ApplyTacticalNavMeshMoveTo(
         CCSPlayerController? controller,
@@ -438,17 +704,82 @@ public static unsafe class NativeCcsBotLocomotionBridge
         bool sneak,
         bool allowYawAlign)
     {
-        if (bot == null || controller == null || !controller.IsValid || !controller.PawnIsAlive)
+        return ApplyTacticalNavMeshMoveTo(
+            controller,
+            bot,
+            slot,
+            currentTick,
+            goalX,
+            goalY,
+            goalZ,
+            hurry,
+            sneak,
+            allowYawAlign,
+            isObjectiveLocked: false,
+            out _,
+            out _,
+            out _);
+    }
+
+    public static bool ApplyTacticalNavMeshMoveTo(
+        CCSPlayerController? controller,
+        CCSBot? bot,
+        int slot,
+        int currentTick,
+        float goalX,
+        float goalY,
+        float goalZ,
+        bool hurry,
+        bool sneak,
+        bool allowYawAlign,
+        bool isObjectiveLocked,
+        out bool hasBoundedSteerCmd,
+        out float forwardMove,
+        out float leftMove,
+        float currentTime = -1.0f)
+    {
+        hasBoundedSteerCmd = false;
+        forwardMove = 0f;
+        leftMove = 0f;
+
+        if (IsFreezeTimeActive)
         {
-            return false;
-        }
-        if (bot.IsEnemyVisible)
-        {
+            _tacticalCornerStuckBySlot.Remove(slot);
             return false;
         }
 
+        if (bot == null || controller == null || !controller.IsValid || !controller.PawnIsAlive)
+        {
+            _tacticalCornerStuckBySlot.Remove(slot);
+            return false;
+        }
+        var pawn = controller.PlayerPawn.Value;
+        var pos = pawn?.AbsOrigin;
+        if (pawn == null || pos == null)
+        {
+            _tacticalCornerStuckBySlot.Remove(slot);
+            return false;
+        }
+        if (bot.IsEnemyVisible || isObjectiveLocked)
+        {
+            _tacticalCornerStuckBySlot.Remove(slot);
+            return false;
+        }
+
+        uint flags = 1u;
+        MoveType_t moveType = MoveType_t.MOVETYPE_WALK;
+        try
+        {
+            flags = pawn.Flags;
+            moveType = pawn.ActualMoveType;
+        }
+        catch { }
+
+        bool onGround = (flags & 1u) != 0u;
+        bool onLadder = moveType == MoveType_t.MOVETYPE_LADDER;
+
         nint botHandle = bot.Handle;
-        if (botHandle == 0) return false;
+        if (!IsSafeNativeHandle(botHandle)) return false;
 
         try
         {
@@ -460,56 +791,601 @@ public static unsafe class NativeCcsBotLocomotionBridge
             bot.TaskEntity.Raw = uint.MaxValue;
             bot.GoalEntity.Raw = uint.MaxValue;
 
-            *(int*)(botHandle + OffsetPathLength) = 0;
-            *(int*)(botHandle + OffsetPathIndex) = 0;
-            *(float*)(botHandle + OffsetMoveToGoalX) = goalX;
-            *(float*)(botHandle + OffsetMoveToGoalY) = goalY;
-            *(float*)(botHandle + OffsetMoveToGoalZ) = goalZ;
-            *(int*)(botHandle + OffsetMoveToRouteType) = RouteTypeFastest;
-            bot.GoalPosition[0] = goalX;
-            bot.GoalPosition[1] = goalY;
-            bot.GoalPosition[2] = goalZ;
-            bot.RepathTimer.Duration = 1.5f;
-            bot.RepathTimer.Timestamp = Server.CurrentTime + 1.5f;
-
-            var pawn = controller.PlayerPawn.Value;
-            var pos = pawn?.AbsOrigin;
-            float curVz = pawn?.AbsVelocity?.Z ?? 0f;
-
-            if (pawn != null && pos != null && MathF.Abs(curVz) < 35.0f && NavMeshGraph.Default != null)
+            // Se fora do chão ou em escada, cede o controle motor físico totalmente ao motor CS2
+            if (!onGround || onLadder)
             {
-                float rawDx = goalX - pos.X;
-                float rawDy = goalY - pos.Y;
-                float rawDist2D = MathF.Sqrt(rawDx * rawDx + rawDy * rawDy);
+                _tacticalCornerStuckBySlot.Remove(slot);
+                return true;
+            }
 
-                if (rawDist2D > 90.0f &&
-                    NavMeshGraph.Default.TryGetNextSteerTargetAlongPath(pos.X, pos.Y, pos.Z, goalX, goalY, goalZ, out float navX, out float navY))
+            float effectiveTime = currentTime > 0f ? currentTime : Server.CurrentTime;
+            float rawDist2D = MathF.Sqrt((goalX - pos.X) * (goalX - pos.X) + (goalY - pos.Y) * (goalY - pos.Y));
+
+            float steerX = goalX;
+            float steerY = goalY;
+            float steerZ = goalZ;
+            bool hasNavSteer = false;
+            bool requiresNativeSpecial = false;
+
+            if (rawDist2D > 55.0f)
+            {
+                if (_lastNavSteerBySlot.TryGetValue(slot, out var cachedSteer) &&
+                    (currentTick - cachedSteer.Tick) >= 0 &&
+                    (currentTick - cachedSteer.Tick) < 8 &&
+                    MathF.Abs(cachedSteer.GoalX - goalX) <= 48.0f &&
+                    MathF.Abs(cachedSteer.GoalY - goalY) <= 48.0f &&
+                    ((cachedSteer.BotX - pos.X) * (cachedSteer.BotX - pos.X) + (cachedSteer.BotY - pos.Y) * (cachedSteer.BotY - pos.Y)) <= (96.0f * 96.0f))
                 {
-                    float dirX = navX - pos.X;
-                    float dirY = navY - pos.Y;
-                    float dist2D = MathF.Sqrt(dirX * dirX + dirY * dirY);
-                    if (dist2D > 12.0f)
-                    {
-                        float inv = 1.0f / dist2D;
-                        float nx = dirX * inv;
-                        float ny = dirY * inv;
-                        float speedCap = sneak ? 125.0f : (hurry ? 215.0f : 195.0f);
-                        float speedTarget = Math.Min(speedCap, Math.Max(110.0f, rawDist2D * 2.5f));
-                        QAngle? angleArg = allowYawAlign
-                            ? new QAngle(0f, MathF.Atan2(ny, nx) * (180.0f / MathF.PI), 0f)
-                            : null;
-                        pawn.Teleport(null, angleArg, new Vector(nx * speedTarget, ny * speedTarget, curVz));
-                    }
+                    steerX = cachedSteer.SteerX;
+                    steerY = cachedSteer.SteerY;
+                    steerZ = cachedSteer.SteerZ;
+                    hasNavSteer = cachedSteer.HasSteer;
+                    requiresNativeSpecial = cachedSteer.RequiresNativeSpecial;
+                }
+                else if (NavMeshGraph.Default != null)
+                {
+                    hasNavSteer = NavMeshGraph.Default.TryGetWalkableSteerTargetAlongPath(
+                        pos.X, pos.Y, pos.Z, goalX, goalY, goalZ, out steerX, out steerY, out steerZ, out requiresNativeSpecial);
+                    _lastNavSteerBySlot[slot] = (currentTick, pos.X, pos.Y, goalX, goalY, steerX, steerY, steerZ, hasNavSteer, requiresNativeSpecial);
                 }
             }
 
-            _lastComputePathTickBySlot[slot] = currentTick;
+            float curVx = pawn.AbsVelocity?.X ?? 0f;
+            float curVy = pawn.AbsVelocity?.Y ?? 0f;
+            float curVz = pawn.AbsVelocity?.Z ?? 0f;
+            float curSpeed2D = MathF.Sqrt(curVx * curVx + curVy * curVy);
+            float effectiveSpeed2D = SampleEffectiveSpeed2D(slot, pos.X, pos.Y, effectiveTime, curSpeed2D);
+
+            bool useNativeFallbackWindow = false;
+            float progressFromAnchor2D = 999f;
+            float anchorStallSeconds = 0f;
+            if (rawDist2D > 55.0f)
+            {
+                if (!_tacticalProgressAnchorBySlot.TryGetValue(slot, out var anc))
+                {
+                    anc = (pos.X, pos.Y, effectiveTime, -1f, goalX, goalY, 0, rawDist2D);
+                    _tacticalProgressAnchorBySlot[slot] = anc;
+                }
+                else
+                {
+                    float gdx = goalX - anc.GoalX;
+                    float gdy = goalY - anc.GoalY;
+                    bool goalChangedSignificantly = MathF.Sqrt(gdx * gdx + gdy * gdy) > 160.0f;
+                    if (goalChangedSignificantly)
+                    {
+                        anc = (pos.X, pos.Y, effectiveTime, -1f, goalX, goalY, 0, rawDist2D);
+                        _tacticalProgressAnchorBySlot[slot] = anc;
+                        anchorStallSeconds = 0f;
+                    }
+                    else
+                    {
+                        float newBestGoalDist = MathF.Min(anc.BestGoalDist2D, rawDist2D);
+                        if (anc.BestGoalDist2D - rawDist2D >= 260.0f)
+                        {
+                            anc = (pos.X, pos.Y, effectiveTime, anc.NativeFallbackUntilTime, anc.GoalX, anc.GoalY, 0, rawDist2D);
+                            _tacticalProgressAnchorBySlot[slot] = anc;
+                            anchorStallSeconds = 0f;
+                        }
+                        else
+                        {
+                            float adx = pos.X - anc.AnchorX;
+                            float ady = pos.Y - anc.AnchorY;
+                            progressFromAnchor2D = MathF.Sqrt(adx * adx + ady * ady);
+                            anchorStallSeconds = MathF.Max(0f, effectiveTime - anc.AnchorTime);
+                            if (progressFromAnchor2D >= 64.0f)
+                            {
+                                // Preserva FallbackCount e BestGoalDist2D durante desvios laterais do fallback nativo
+                                anc = (pos.X, pos.Y, effectiveTime, anc.NativeFallbackUntilTime, anc.GoalX, anc.GoalY, anc.FallbackCount, newBestGoalDist);
+                                _tacticalProgressAnchorBySlot[slot] = anc;
+                                anchorStallSeconds = 0f;
+                            }
+                            else if (newBestGoalDist < anc.BestGoalDist2D)
+                            {
+                                anc = (anc.AnchorX, anc.AnchorY, anc.AnchorTime, anc.NativeFallbackUntilTime, anc.GoalX, anc.GoalY, anc.FallbackCount, newBestGoalDist);
+                                _tacticalProgressAnchorBySlot[slot] = anc;
+                            }
+                        }
+                    }
+                }
+
+                // Todos os corredores (incluindo batentes/flags=65536 no CT Spawn) usam primeiro a condução
+                // limitada com ComputeCornerAndStepRecovery (45°/70°/95°); só cedem ao fallback nativo escalonado
+                // (4.5s -> 10.0s -> 20.0s) diante de travamento real mensurado.
+                bool currentlyInFallback = effectiveTime < anc.NativeFallbackUntilTime;
+                float curStuckDur = _tacticalCornerStuckBySlot.TryGetValue(slot, out var cstCheck)
+                    ? MathF.Max(0f, effectiveTime - cstCheck.SinceTime)
+                    : 0f;
+
+                if (ShouldYieldToNativeNavFallback(curStuckDur, anchorStallSeconds, progressFromAnchor2D, currentlyInFallback))
+                {
+                    if (!currentlyInFallback)
+                    {
+                        int nextFallbackCount = anc.FallbackCount + 1;
+                        float dur = ComputeEscalatingNativeFallbackDuration(nextFallbackCount);
+                        _tacticalProgressAnchorBySlot[slot] = (pos.X, pos.Y, effectiveTime, effectiveTime + dur, anc.GoalX, anc.GoalY, nextFallbackCount, anc.BestGoalDist2D);
+                        _tacticalCornerStuckBySlot.Remove(slot);
+                    }
+                    useNativeFallbackWindow = true;
+                }
+            }
+            else
+            {
+                _tacticalProgressAnchorBySlot.Remove(slot);
+            }
+
+            if (!useNativeFallbackWindow && rawDist2D > 55.0f && (hasNavSteer || rawDist2D <= 320.0f))
+            {
+                _nativeFallbackStallSinceBySlot.Remove(slot);
+                // Conduz por velocidade limitada preservando m_pathLength/m_pathIndex nativos
+                // (zerá-los violava invariante do CCSBot e causava crash 0xC0000005 em server.dll+0x3363a7).
+                MemoryBridge.WriteMoveToGoalAndRouteType(botHandle, goalX, goalY, goalZ, RouteTypeFastest);
+                bot.GoalPosition[0] = goalX;
+                bot.GoalPosition[1] = goalY;
+                bot.GoalPosition[2] = goalZ;
+                bot.RepathTimer.Duration = 2.0f;
+                bot.RepathTimer.Timestamp = effectiveTime + 2.0f;
+                _lastWrittenGoalBySlot[slot] = (goalX, goalY, goalZ);
+                _lastComputePathTickBySlot[slot] = currentTick;
+
+                bool inCrouchNavArea = NavMeshGraph.Default?.IsPointInCrouchNavArea(pos.X, pos.Y, pos.Z) == true;
+                if (inCrouchNavArea &&
+                    rawDist2D > 45.0f &&
+                    effectiveSpeed2D < 18.0f &&
+                    NavMeshGraph.Default!.TryGetWidestWalkableEscapePoint(pos.X, pos.Y, pos.Z, goalX, goalY, out float cEscX, out float cEscY, out float cEscZ))
+                {
+                    steerX = cEscX;
+                    steerY = cEscY;
+                    steerZ = cEscZ;
+                    hasNavSteer = true;
+                }
+
+                float cornerNudgeDegrees = 0f;
+                bool applyStepUpImpulse = false;
+                float targetVz = curVz;
+                bool observerDuckedNow = (flags & 2u) != 0u;
+                if (rawDist2D > 45.0f && effectiveSpeed2D < 22.0f)
+                {
+                    if (!_tacticalCornerStuckBySlot.TryGetValue(slot, out var cst))
+                    {
+                        _tacticalCornerStuckBySlot[slot] = (effectiveTime, -1f, 1, 0, -100f);
+                    }
+                    else
+                    {
+                        float stuckDuration = MathF.Max(0f, effectiveTime - cst.SinceTime);
+                        float sinceLastStepUp = effectiveTime - cst.LastStepUpTime;
+                        if (inCrouchNavArea && stuckDuration >= 0.35f)
+                        {
+                            // Em duto de agachar (ex.: Vents CT flags=0x10000), cede ao pathfinder nativo rapidamente
+                            // em vez de tentar forçar velocidade em pé sob teto baixo.
+                            int prevFb = _tacticalProgressAnchorBySlot.TryGetValue(slot, out var cAnc) ? cAnc.FallbackCount : 0;
+                            float prevBest = _tacticalProgressAnchorBySlot.TryGetValue(slot, out var cAnc2) ? cAnc2.BestGoalDist2D : rawDist2D;
+                            _tacticalProgressAnchorBySlot[slot] = (pos.X, pos.Y, effectiveTime, effectiveTime + 3.5f, goalX, goalY, prevFb + 1, prevBest);
+                            _tacticalCornerStuckBySlot.Remove(slot);
+                            useNativeFallbackWindow = true;
+                        }
+                        else if (effectiveTime < cst.NudgeUntilTime)
+                        {
+                            var rec = ComputeCornerAndStepRecovery(
+                                stuckDuration, Math.Max(1, cst.EscalationStage), cst.Side,
+                                pos.Z, steerZ, curVz, sinceLastStepUp, isDucked: observerDuckedNow);
+                            cornerNudgeDegrees = rec.NudgeDegrees;
+                            applyStepUpImpulse = rec.ApplyStepUpImpulse;
+                            targetVz = rec.StepUpVz;
+                            if (applyStepUpImpulse)
+                            {
+                                _tacticalCornerStuckBySlot[slot] = (cst.SinceTime, cst.NudgeUntilTime, cst.Side, cst.EscalationStage, effectiveTime);
+                            }
+                        }
+                        else if (stuckDuration > 0.45f)
+                        {
+                            int nextStage = cst.EscalationStage + 1;
+                            int nextSide = -cst.Side;
+                            var rec = ComputeCornerAndStepRecovery(
+                                stuckDuration, nextStage, nextSide,
+                                pos.Z, steerZ, curVz, sinceLastStepUp, isDucked: observerDuckedNow);
+                            cornerNudgeDegrees = rec.NudgeDegrees;
+                            applyStepUpImpulse = rec.ApplyStepUpImpulse;
+                            targetVz = rec.StepUpVz;
+                            float newLastStep = applyStepUpImpulse ? effectiveTime : cst.LastStepUpTime;
+                            _tacticalCornerStuckBySlot[slot] = (cst.SinceTime, effectiveTime + 0.45f, nextSide, nextStage, newLastStep);
+                        }
+                    }
+                }
+                else if (effectiveSpeed2D >= 25.0f || rawDist2D <= 45.0f)
+                {
+                    _tacticalCornerStuckBySlot.Remove(slot);
+                }
+
+                bool stepComputed = ComputeBoundedWalkVelocityStep(
+                    pos.X, pos.Y,
+                    steerX, steerY,
+                    curVx, curVy,
+                    rawDist2D,
+                    hurry,
+                    sneak,
+                    cornerNudgeDegrees,
+                    out float nextVx,
+                    out float nextVy);
+                if ((stepComputed || applyStepUpImpulse) && pawn.IsValid)
+                {
+                    var tpVelSteer = new Vector(nextVx, nextVy, targetVz);
+                    CsBotManager.Telemetry.FreezeTimeC4AuditLogger.NotifyPawnTeleport(slot, null, null, tpVelSteer, "MovementAuthorityIsolation.ApplyCorridorSteer");
+                    pawn.Teleport(null, null, tpVelSteer);
+                }
+
+                if (allowYawAlign)
+                {
+                    bool observerDucked = (flags & 2u) != 0u;
+                    var headAim = CsBotManager.Combat.ContextualPreAimPlanner.ComputeWalkHeadHeightLookPoint(
+                        pos.X, pos.Y, pos.Z, steerX, steerY, steerZ, observerDucked);
+                    if (headAim.HasValue)
+                    {
+                        bot.LookAtSpot[0] = headAim.Value.LookX;
+                        bot.LookAtSpot[1] = headAim.Value.LookY;
+                        bot.LookAtSpot[2] = headAim.Value.LookZ;
+                        bot.LookAtSpotDuration = 0.25f;
+                        bot.LookAtSpotTimestamp = effectiveTime;
+                        bot.LookAtSpotAngleTolerance = 4.0f;
+                        bot.LookAtSpotClearIfClose = false;
+                    }
+                }
+            }
+            else
+            {
+                _tacticalCornerStuckBySlot.Remove(slot);
+                if (rawDist2D > 55.0f && effectiveSpeed2D < 12.0f)
+                {
+                    if (!_nativeFallbackStallSinceBySlot.TryGetValue(slot, out float stallSince))
+                    {
+                        _nativeFallbackStallSinceBySlot[slot] = effectiveTime;
+                    }
+                    else
+                    {
+                        float nativeStall = MathF.Max(0f, effectiveTime - stallSince);
+                        int assistPhase = nativeStall >= 1.8f ? (int)MathF.Floor((nativeStall - 1.8f) / 1.2f) : 0;
+                        if (nativeStall >= 2.2f &&
+                            assistPhase % 2 == 1 &&
+                            NavMeshGraph.Default?.TryGetWidestWalkableEscapePoint(pos.X, pos.Y, pos.Z, goalX, goalY, out float escX, out float escY, out _) == true)
+                        {
+                            ComputeBodyRelativeMoves(
+                                escX, escY,
+                                pos.X, pos.Y,
+                                pawn.EyeAngles?.Y ?? 0f,
+                                hurry ? 220.0f : 185.0f,
+                                out forwardMove,
+                                out leftMove);
+                            hasBoundedSteerCmd = true;
+                            bot.RepathTimer.Duration = 0f;
+                            bot.RepathTimer.Timestamp = 0f;
+                        }
+                        else if (ComputeNativeFallbackLateralAssistMoves(
+                                pos.X, pos.Y,
+                                steerX, steerY,
+                                pawn.EyeAngles?.Y ?? 0f,
+                                rawDist2D,
+                                effectiveSpeed2D,
+                                nativeStall,
+                                hurry,
+                                out forwardMove,
+                                out leftMove))
+                        {
+                            hasBoundedSteerCmd = true;
+                            bot.RepathTimer.Duration = 0f;
+                            bot.RepathTimer.Timestamp = 0f;
+                        }
+                    }
+                }
+                else if (effectiveSpeed2D >= 25.0f || rawDist2D <= 55.0f)
+                {
+                    _nativeFallbackStallSinceBySlot.Remove(slot);
+                }
+                // Fallback nativo (sem caminho no grafo e destino distante > 320u ou já próximo <= 55u)
+                var (curCppGoalX, curCppGoalY, _) = MemoryBridge.ReadMoveToGoal(botHandle);
+                bool cppGoalDrifted = MathF.Abs(curCppGoalX - goalX) > 32.0f || MathF.Abs(curCppGoalY - goalY) > 32.0f;
+                bool goalChanged = cppGoalDrifted;
+                if (!goalChanged && _lastWrittenGoalBySlot.TryGetValue(slot, out var prevGoal))
+                {
+                    float gdx = goalX - prevGoal.X;
+                    float gdy = goalY - prevGoal.Y;
+                    float gdz = goalZ - prevGoal.Z;
+                    goalChanged = (gdx * gdx + gdy * gdy + gdz * gdz) > (48.0f * 48.0f);
+                }
+                int pathLen = MemoryBridge.ReadPathLength(botHandle);
+                int lastPathTick = _lastComputePathTickBySlot.TryGetValue(slot, out int lt) ? lt : -9999;
+                if (goalChanged || pathLen <= 0 || (currentTick - lastPathTick) >= 24)
+                {
+                    MemoryBridge.WriteMoveToGoalAndRouteType(botHandle, goalX, goalY, goalZ, RouteTypeFastest);
+                    bot.GoalPosition[0] = goalX;
+                    bot.GoalPosition[1] = goalY;
+                    bot.GoalPosition[2] = goalZ;
+                    bot.RepathTimer.Duration = 0f;
+                    bot.RepathTimer.Timestamp = 0f;
+                    _lastWrittenGoalBySlot[slot] = (goalX, goalY, goalZ);
+                    _lastComputePathTickBySlot[slot] = currentTick;
+                }
+            }
+
             return true;
         }
         catch
         {
             return false;
         }
+    }
+
+    public static bool ApplyWalkableUtilityPortalDrive(
+        CCSPlayerController? controller,
+        CCSBot? bot,
+        int slot,
+        int currentTick,
+        float currentTime,
+        float goalX,
+        float goalY,
+        float goalZ,
+        bool isObjectiveLocked)
+    {
+        if (IsFreezeTimeActive)
+        {
+            _utilityCornerStuckBySlot.Remove(slot);
+            return false;
+        }
+        if (bot == null || controller == null || !controller.IsValid || !controller.PawnIsAlive ||
+            bot.IsEnemyVisible || isObjectiveLocked)
+        {
+            _utilityCornerStuckBySlot.Remove(slot);
+            return false;
+        }
+
+        var pawn = controller.PlayerPawn.Value;
+        var pos = pawn?.AbsOrigin;
+        if (pawn == null || pos == null)
+        {
+            return false;
+        }
+
+        nint botHandle = bot.Handle;
+        if (!IsSafeNativeHandle(botHandle))
+        {
+            return false;
+        }
+
+        uint flags = 1u;
+        MoveType_t moveType = MoveType_t.MOVETYPE_WALK;
+        try
+        {
+            flags = pawn.Flags;
+            moveType = pawn.ActualMoveType;
+        }
+        catch { }
+
+        bool onGround = (flags & 1u) != 0u;
+        bool onLadder = moveType == MoveType_t.MOVETYPE_LADDER;
+
+        try
+        {
+            bot.SafeTime = 0.0f;
+            bot.HasVisitedEnemySpawn = false;
+            bot.IsStopping = false;
+            bot.WaitTimer.Duration = 0f;
+            bot.WaitTimer.Timestamp = 0f;
+            bot.TaskEntity.Raw = uint.MaxValue;
+            bot.GoalEntity.Raw = uint.MaxValue;
+
+            float rawDx = goalX - pos.X;
+            float rawDy = goalY - pos.Y;
+            float rawDist2D = MathF.Sqrt(rawDx * rawDx + rawDy * rawDy);
+
+            float curVx = pawn.AbsVelocity?.X ?? 0f;
+            float curVy = pawn.AbsVelocity?.Y ?? 0f;
+            float curVz = pawn.AbsVelocity?.Z ?? 0f;
+            float curSpeed2D = MathF.Sqrt(curVx * curVx + curVy * curVy);
+
+            // Objetivo 2: quando preso em quina/obstáculo longe da tolerância fina (> 42u, ex.: area 1862 na Van B ou quina 58u no Bomb A),
+            // cede temporariamente (2.5s) ao pathfinder nativo do CCSBot em vez de manter OffsetPathLength = 0 para sempre.
+            if (rawDist2D > 42.0f)
+            {
+                if (!_utilityProgressAnchorBySlot.TryGetValue(slot, out var uAnc))
+                {
+                    uAnc = (pos.X, pos.Y, currentTime, -1f);
+                    _utilityProgressAnchorBySlot[slot] = uAnc;
+                }
+                else
+                {
+                    float uadx = pos.X - uAnc.AnchorX;
+                    float uady = pos.Y - uAnc.AnchorY;
+                    float uProg = MathF.Sqrt(uadx * uadx + uady * uady);
+                    float uStall = MathF.Max(0f, currentTime - uAnc.AnchorTime);
+                    if (uProg >= 48.0f)
+                    {
+                        uAnc = (pos.X, pos.Y, currentTime, uAnc.NativeFallbackUntilTime);
+                        _utilityProgressAnchorBySlot[slot] = uAnc;
+                        uStall = 0f;
+                    }
+
+                    bool uInFallback = currentTime < uAnc.NativeFallbackUntilTime;
+                    float uStuckDur = _utilityCornerStuckBySlot.TryGetValue(slot, out var uCstCheck)
+                        ? MathF.Max(0f, currentTime - uCstCheck.SinceTime)
+                        : 0f;
+                    if (ShouldYieldToNativeNavFallback(uStuckDur, uStall, uProg, uInFallback))
+                    {
+                        if (!uInFallback)
+                        {
+                            _utilityProgressAnchorBySlot[slot] = (pos.X, pos.Y, currentTime, currentTime + 2.5f);
+                            _utilityCornerStuckBySlot.Remove(slot);
+                        }
+                        MemoryBridge.WriteMoveToGoalAndRouteType(botHandle, goalX, goalY, goalZ, RouteTypeFastest);
+                        bot.GoalPosition[0] = goalX;
+                        bot.GoalPosition[1] = goalY;
+                        bot.GoalPosition[2] = goalZ;
+                        bot.RepathTimer.Duration = 0f;
+                        bot.RepathTimer.Timestamp = 0f;
+                        _lastWrittenGoalBySlot[slot] = (goalX, goalY, goalZ);
+                        _lastComputePathTickBySlot[slot] = currentTick;
+                        return true;
+                    }
+                }
+            }
+            else
+            {
+                _utilityProgressAnchorBySlot.Remove(slot);
+            }
+
+            // Preserva m_pathLength/m_pathIndex nativos (zerá-los causava 0xC0000005 em server.dll+0x3363a7).
+            MemoryBridge.WriteMoveToGoalAndRouteType(botHandle, goalX, goalY, goalZ, RouteTypeFastest);
+            bot.GoalPosition[0] = goalX;
+            bot.GoalPosition[1] = goalY;
+            bot.GoalPosition[2] = goalZ;
+            bot.RepathTimer.Duration = 2.0f;
+            bot.RepathTimer.Timestamp = currentTime + 2.0f;
+            _lastWrittenGoalBySlot[slot] = (goalX, goalY, goalZ);
+            _lastComputePathTickBySlot[slot] = currentTick;
+
+            if (!onGround || onLadder)
+            {
+                return true;
+            }
+
+            float steerX = goalX;
+            float steerY = goalY;
+            float steerZ = goalZ;
+            if (rawDist2D > 42.0f && NavMeshGraph.Default != null &&
+                NavMeshGraph.Default.TryGetWalkableSteerTargetAlongPath(
+                    pos.X, pos.Y, pos.Z,
+                    goalX, goalY, goalZ,
+                    out float navX, out float navY, out float navZ))
+            {
+                steerX = navX;
+                steerY = navY;
+                steerZ = navZ;
+            }
+
+            float sdx = steerX - pos.X;
+            float sdy = steerY - pos.Y;
+            float sDist = MathF.Sqrt(sdx * sdx + sdy * sdy);
+            if (sDist <= 1.0f && rawDist2D > 42.0f)
+            {
+                // Se o midpoint do portal coincidir com a posição atual, direciona diretamente ao StandSpot
+                sdx = rawDx;
+                sdy = rawDy;
+                sDist = rawDist2D;
+            }
+            if (sDist <= 1.0f)
+            {
+                return true;
+            }
+
+            float nx = sdx / sDist;
+            float ny = sdy / sDist;
+
+            float targetVz = curVz;
+            float effectiveUtilSpeed2D = SampleEffectiveSpeed2D(slot, pos.X, pos.Y, currentTime, curSpeed2D);
+            if (rawDist2D > 42.0f && effectiveUtilSpeed2D < 35.0f)
+            {
+                if (!_utilityCornerStuckBySlot.TryGetValue(slot, out var cst))
+                {
+                    _utilityCornerStuckBySlot[slot] = (currentTime, -1f, 1, 0, -100f);
+                }
+                else
+                {
+                    float stuckDuration = MathF.Max(0f, currentTime - cst.SinceTime);
+                    float sinceLastStep = currentTime - cst.LastStepUpTime;
+                    if (currentTime < cst.NudgeUntilTime)
+                    {
+                        var rec = ComputeCornerAndStepRecovery(stuckDuration, Math.Max(1, cst.EscalationStage), cst.Side, pos.Z, steerZ, curVz, sinceLastStep);
+                        if (MathF.Abs(rec.NudgeDegrees) > 0.1f)
+                        {
+                            float angleRad = rec.NudgeDegrees * (MathF.PI / 180.0f);
+                            float cosA = MathF.Cos(angleRad);
+                            float sinA = MathF.Sin(angleRad);
+                            float rnx = nx * cosA - ny * sinA;
+                            float rny = nx * sinA + ny * cosA;
+                            nx = rnx;
+                            ny = rny;
+                        }
+                        if (rec.ApplyStepUpImpulse)
+                        {
+                            targetVz = rec.StepUpVz;
+                            _utilityCornerStuckBySlot[slot] = (cst.SinceTime, cst.NudgeUntilTime, cst.Side, cst.EscalationStage, currentTime);
+                        }
+                    }
+                    else if (stuckDuration > 0.30f)
+                    {
+                        int nextStage = cst.EscalationStage + 1;
+                        int nextSide = -cst.Side;
+                        var rec = ComputeCornerAndStepRecovery(stuckDuration, nextStage, nextSide, pos.Z, steerZ, curVz, sinceLastStep);
+                        if (MathF.Abs(rec.NudgeDegrees) > 0.1f)
+                        {
+                            float angleRad = rec.NudgeDegrees * (MathF.PI / 180.0f);
+                            float cosA = MathF.Cos(angleRad);
+                            float sinA = MathF.Sin(angleRad);
+                            float rnx = nx * cosA - ny * sinA;
+                            float rny = nx * sinA + ny * cosA;
+                            nx = rnx;
+                            ny = rny;
+                        }
+                        float newLastStep = cst.LastStepUpTime;
+                        if (rec.ApplyStepUpImpulse)
+                        {
+                            targetVz = rec.StepUpVz;
+                            newLastStep = currentTime;
+                        }
+                        _utilityCornerStuckBySlot[slot] = (cst.SinceTime, currentTime + 0.55f, nextSide, nextStage, newLastStep);
+                    }
+                }
+            }
+            else if (effectiveUtilSpeed2D >= 45.0f || rawDist2D <= 42.0f)
+            {
+                _utilityCornerStuckBySlot.Remove(slot);
+            }
+
+            float speedCap = rawDist2D < 90.0f
+                ? Math.Clamp(rawDist2D * 2.0f, 36.0f, 120.0f)
+                : 215.0f;
+            float desVx = nx * speedCap;
+            float desVy = ny * speedCap;
+            float dvx = desVx - curVx;
+            float dvy = desVy - curVy;
+            float dvMag = MathF.Sqrt(dvx * dvx + dvy * dvy);
+            const float maxDeltaV = 28.0f;
+            if (dvMag > maxDeltaV && dvMag > 0.001f)
+            {
+                float scale = maxDeltaV / dvMag;
+                dvx *= scale;
+                dvy *= scale;
+            }
+
+            if (pawn.IsValid)
+            {
+                var tpVelDelta = new Vector(curVx + dvx, curVy + dvy, targetVz);
+                CsBotManager.Telemetry.FreezeTimeC4AuditLogger.NotifyPawnTeleport(slot, null, null, tpVelDelta, "MovementAuthorityIsolation.ApplyVelocityNudge");
+                pawn.Teleport(null, null, tpVelDelta);
+            }
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static void SilenceNativePathingForUtilityBrake(CCSBot? bot, float currentTime, float curX, float curY, float curZ)
+    {
+        if (bot == null) return;
+        nint botHandle = bot.Handle;
+        if (!IsSafeNativeHandle(botHandle)) return;
+
+        try
+        {
+            // Preserva m_pathLength/m_pathIndex nativos; usa IsStopping + goal=curPos para freio estável sem crash.
+            bot.IsStopping = true;
+            MemoryBridge.WriteMoveToGoal(botHandle, curX, curY, curZ);
+            bot.GoalPosition[0] = curX;
+            bot.GoalPosition[1] = curY;
+            bot.GoalPosition[2] = curZ;
+            bot.RepathTimer.Duration = 1.0f;
+            bot.RepathTimer.Timestamp = currentTime + 1.0f;
+        }
+        catch { }
     }
 }
 
@@ -1165,7 +2041,7 @@ public sealed class MovementAuthorityLeaseManager
                 competing_writer_attempts = _suppressedAttempts,
                 goal_write_audit = _goalWriteAudit,
             };
-            File.WriteAllText(acctPath, JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(acctPath, JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented));
         }
         catch { }
     }

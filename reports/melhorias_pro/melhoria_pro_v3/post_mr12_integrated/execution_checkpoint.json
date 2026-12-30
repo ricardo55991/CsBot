@@ -1,0 +1,90 @@
+{
+  "schema": "csbot_checkpoint_v1",
+  "mission": "POST_MR12_INTEGRATED_DIAGNOSIS",
+  "generated_at_utc": "2026-12-30T02:06:57.216149+00:00",
+  "verdict": "POST_MR12_PARTIAL",
+  "data_nature": "CONTROLLED_SERVER_SCENARIO",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NONE",
+  "mr12_executed": false,
+  "auto_advance_blocked_rule08": true,
+  "baseline_dll_sha256": "0f7ef41c62e9253d77d5740b836ab5d871dca2895d7289d1c921c96855c189e2",
+  "final_dll": {
+    "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "bytes": 5951488,
+    "sha256": "f85c803fbfe02385a9cb932f349b10414719a1f509ef6dd92f26f8913d6c2290",
+    "deploy_parity": true
+  },
+  "protected_artifacts_intact": "20/20",
+  "budgets_intact": true,
+  "flash_limit_075_intact": true,
+  "running_dedicated_after": 0,
+  "active_subagents_after": 0,
+  "independent_review_r2": "APPROVED",
+  "unit_tests": {
+    "xunit_passed": 182,
+    "xunit_total": 182,
+    "python_passed": 14,
+    "python_total": 14
+  },
+  "cs2_controlled_matrix": {
+    "attempt_1_passed": 63,
+    "attempt_1_total": 64,
+    "final_passed": 64,
+    "final_total": 64,
+    "flaky_suites": [
+      "PREHOMOLOGATION_RESIDUAL_SUITE"
+    ],
+    "exceptions_total": 0
+  },
+  "controlled_latency_profile": {
+    "source_file": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/perf10_controlled_sample_windows.jsonl",
+    "sample_count": 695,
+    "tick_dt_ms": {
+      "p50": 15.552,
+      "p95": 16.336,
+      "p99": 41.04,
+      "max": 932.279
+    },
+    "ontick_ms": {
+      "p50": 0.602,
+      "p95": 4.947,
+      "p99": 17.181,
+      "max": 628.616
+    },
+    "arbitrator_ms": {
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 1.96
+    },
+    "locomotion_ms": {
+      "p50": 0.011,
+      "p95": 0.058,
+      "p99": 6.787
+    },
+    "mlmove_ms": {
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 3.348
+    }
+  },
+  "deliverables": {
+    "report_md": {
+      "path": "CsBot_Diagnostico_Integrado_PosMR12.md",
+      "sha256": "e06fbfafd5089f4462038bfd18d93aa9379db6cb4ba44ebfdb14c285c17d7708"
+    },
+    "evidence_matrix_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/phase_evidence_matrix.json",
+      "sha256": "7f0da3d46a2733bc34c7c1ddefbdb2bcc6f531f0e61d7ce55e0ac52e85d91dfd"
+    },
+    "fase_a_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/fase_a_forensic_correlation.json",
+      "sha256": "108101fdbe453b8c39173755c6c6ce18ad6ac723a2d63e63fedfb85cdd46df3d"
+    },
+    "matrix_summary_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/post_mr12_matrix_summary.json",
+      "sha256": "8e71a78ec406adc64ec455fd0397a8d74994b022db1b4d558221980e3006310a"
+    }
+  }
+}

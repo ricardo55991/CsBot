@@ -1,0 +1,881 @@
+{
+  "schema": "csbot.wave4_2_functional_closure.match_audit.v1",
+  "generated_at_utc": "2026-12-27T13:53:17.878394+00:00",
+  "data_nature": "REAL",
+  "review_label": "AGENT_REVIEWED",
+  "human_approved": false,
+  "verdict": "WAVE4_2_PARTIAL",
+  "gates": {
+    "gate1_protected_and_deploy_parity": true,
+    "gate2_controlled_w42_12_of_12": true,
+    "gate3_controlled_flash_repeatability_2x_4_of_4": true,
+    "gate4_controlled_functional_gaps_24_of_24": true,
+    "gate5_mr12_v4_flags_and_natural_termination": false,
+    "gate6_mlmove_strict_audit_no_nan": true,
+    "gate7_tr_v4_unrecovered_stuck_zero": false,
+    "gate8_ct_audio_grenade_diagnostics_and_no_leak": true,
+    "gate9_jsonl_rotation_and_legacy_preserved": false
+  },
+  "build_and_deploy": {
+    "local_dll_sha256": "0bbc55e945e738bbd3db31687cce840f99014507fb84e5976fd6efdc1495e7d2",
+    "server_dll_sha256": "0bbc55e945e738bbd3db31687cce840f99014507fb84e5976fd6efdc1495e7d2",
+    "tick_audit_build_dll_sha256": "0bbc55e945e738bbd3db31687cce840f99014507fb84e5976fd6efdc1495e7d2",
+    "deploy_parity": true
+  },
+  "protected_and_prior_integrity": {
+    "intact_count": 16,
+    "total_count": 16,
+    "all_intact": true,
+    "artifacts": {
+      "BotController.dll": {
+        "exists": true,
+        "expected_sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+        "current_sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+        "intact": true
+      },
+      "BotControllerApi.dll": {
+        "exists": true,
+        "expected_sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+        "current_sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+        "intact": true
+      },
+      "BotControllerImpl.dll": {
+        "exists": true,
+        "expected_sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+        "current_sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+        "intact": true
+      },
+      "mlmove_de_mirage.onnx": {
+        "exists": true,
+        "expected_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+        "current_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+        "intact": true
+      },
+      "cs2_flash_ballistics.json": {
+        "exists": true,
+        "expected_sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+        "current_sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+        "intact": true
+      },
+      "de_mirage_lineups.json": {
+        "exists": true,
+        "expected_sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+        "current_sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+        "intact": true
+      },
+      "de_mirage.json": {
+        "exists": true,
+        "expected_sha256": "6a14ddadb15850b568e556c0d96b7d1f4d0f32b3cdedcbf1f4d6b855c247a097",
+        "current_sha256": "6a14ddadb15850b568e556c0d96b7d1f4d0f32b3cdedcbf1f4d6b855c247a097",
+        "intact": true
+      },
+      "BotAimImprover.dll": {
+        "exists": true,
+        "expected_sha256": "2bf55530fb85ff7ad5c6750fb7984309f4e0e6f0e6b09c9963eb0409d5077cd6",
+        "current_sha256": "2bf55530fb85ff7ad5c6750fb7984309f4e0e6f0e6b09c9963eb0409d5077cd6",
+        "intact": true
+      },
+      "server.dll": {
+        "exists": true,
+        "expected_sha256": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026",
+        "current_sha256": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026",
+        "intact": true
+      },
+      "ai_competitive.cfg": {
+        "exists": true,
+        "expected_sha256": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+        "current_sha256": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+        "intact": true
+      },
+      "CsBot_Auditoria_Tatica_Arquitetural.md": {
+        "exists": true,
+        "expected_sha256": "ce2ed92058057722f188e4d9e26217567ebcb413d8ac87af7d3c7b19a12253d6",
+        "current_sha256": "ce2ed92058057722f188e4d9e26217567ebcb413d8ac87af7d3c7b19a12253d6",
+        "intact": true
+      },
+      "CsBot_Onda1_Correcao_Autoridade_Integridade.md": {
+        "exists": true,
+        "expected_sha256": "b794bbc9e52425b2d5f456046877cae556ca1d51d2000fa300c9cf39ae1c9198",
+        "current_sha256": "b794bbc9e52425b2d5f456046877cae556ca1d51d2000fa300c9cf39ae1c9198",
+        "intact": true
+      },
+      "CsBot_Onda2_Performance_Equivalencia.md": {
+        "exists": true,
+        "expected_sha256": "9ed2785a7044f8b9bb68753c9dbd2fdabf52d55fb6e7ae5798dd3cd022ff72e5",
+        "current_sha256": "9ed2785a7044f8b9bb68753c9dbd2fdabf52d55fb6e7ae5798dd3cd022ff72e5",
+        "intact": true
+      },
+      "CsBot_Onda3_Performance_Autoridade.md": {
+        "exists": true,
+        "expected_sha256": "0ec92fead0361f6d57ec7a2691817ed940bbea6a65d94fe7a5da134dc645babb",
+        "current_sha256": "0ec92fead0361f6d57ec7a2691817ed940bbea6a65d94fe7a5da134dc645babb",
+        "intact": true
+      },
+      "CsBot_Onda4_Inteligencia_Tatica.md": {
+        "exists": true,
+        "expected_sha256": "cbfad91ca4b342c3fa998fb3af3475471a656529462da05ae1073f83e0b1de3d",
+        "current_sha256": "cbfad91ca4b342c3fa998fb3af3475471a656529462da05ae1073f83e0b1de3d",
+        "intact": true
+      },
+      "CsBot_Onda4_1_Fechamento_Residual.md": {
+        "exists": true,
+        "expected_sha256": "8aa3c014ae226b7f55f028f46921e0598392d34c7bc3a28889610d148532a233",
+        "current_sha256": "8aa3c014ae226b7f55f028f46921e0598392d34c7bc3a28889610d148532a233",
+        "intact": true
+      }
+    }
+  },
+  "controlled_suites": {
+    "wave4_2_functional_suite": {
+      "passed": 12,
+      "total": 12,
+      "sha256": "a6cf702a78c6195b3ec15fe162cd3a7ff8be6b09c9952eedd1d16a629bcadc65"
+    },
+    "wave4_flash_suite_run1": {
+      "passed": 4,
+      "total": 4,
+      "sha256": "4c6e48af4fee0fe47d56b5ef51c6dc8de052bdfa837d0e26118858fca1ef8f23"
+    },
+    "wave4_flash_suite_run2": {
+      "passed": 4,
+      "total": 4,
+      "sha256": "d230d8fc5b146b295431d9c66fbf0c5b51b27d363457952fece6ddcfdea90f14"
+    },
+    "functional_gaps": {
+      "passed": 24,
+      "total": 24,
+      "sha256": "a8858ec85868a42ce4a7994a35788191675862dda6c55b61ab7e3453ebd94858"
+    }
+  },
+  "match_overview": {
+    "match_id": null,
+    "official_rounds": 21,
+    "runner_official_rounds": null,
+    "final_score": "CT 12 x 9 TR",
+    "has_match_end_marker": false,
+    "match_completed_flag_present": false,
+    "termination_signal": "TIMEOUT",
+    "terminated_naturally": false,
+    "second_match_started": false,
+    "running_dedicated_after_stop": 0,
+    "elapsed_sec": 1803.26,
+    "v4_env_flags": {
+      "CSBOT_POSITIONING_SHADOW_DISABLED": "true",
+      "CSBOT_POSITIONING_V4_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_FULL_ROUTE_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_TR_TWO_BOT_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_CT_FULL_TEAM_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_CT_FIVE_BOT_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_CT_ROTATION_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_CT_SHADOW_ONLY_ENABLED": "false"
+    },
+    "v4_initial_flags": {
+      "CSBOT_POSITIONING_V4_ENABLED": true,
+      "CSBOT_POSITIONING_V4_FULL_ROUTE_ENABLED": true,
+      "CSBOT_POSITIONING_V4_TR_TWO_BOT_ENABLED": true,
+      "TR_IsFullRouteTrTwoBotActive": true,
+      "CSBOT_POSITIONING_V4_CT_FULL_TEAM_ENABLED": true,
+      "CSBOT_POSITIONING_V4_CT_FIVE_BOT_ENABLED": true,
+      "CSBOT_POSITIONING_V4_CT_ROTATION_ENABLED": true,
+      "CSBOT_POSITIONING_V4_CT_SHADOW_ONLY_ENABLED": false,
+      "CT_IsCtFullTeamActive": true,
+      "CT_IsCtPhysicalControlActive": true
+    },
+    "debug_match_file": "debug_match_20261227_101801.md",
+    "match_flag_stdout_lines": [],
+    "by_winner": {
+      "CounterTerrorist": 18,
+      "Terrorist": 3
+    },
+    "by_reason": {
+      "TargetSaved": 5,
+      "CTsWin": 12,
+      "TerroristsWin": 1,
+      "TargetBombed": 2,
+      "BombDefused": 1
+    },
+    "exceptions_in_debug_md": 0,
+    "exceptions_in_stdout": 0
+  },
+  "wave4_2_items": {
+    "item1_w4f2_antiflash": {
+      "run1_detail": "threw=True det=True warnAt=24.328 popAt=27.59375 yawT=30 yawD=-155.4 yawDelta=174.6 afSteps=104 afPre=False afWin=TacticalNavigation:HoldStop(AntiFlashTurnAway) afInt= alliesBlinded=1 nonThrowerBlinded=0 throwerBlind=0.24s maxAllyBlind=0.24s enemiesBlinded=0 maxEnemyBlind=0.00s antiFlashTurn=True wallOccluded=True pfn=False class=NO_TACTICAL_GAIN",
+      "run2_detail": "threw=True det=True warnAt=24.328 popAt=27.59375 yawT=30 yawD=-155.4 yawDelta=174.6 afSteps=104 afPre=False afWin=TacticalNavigation:HoldStop(AntiFlashTurnAway) afInt= alliesBlinded=1 nonThrowerBlinded=0 throwerBlind=0.24s maxAllyBlind=0.24s enemiesBlinded=0 maxEnemyBlind=0.00s antiFlashTurn=True wallOccluded=True pfn=False class=NO_TACTICAL_GAIN",
+      "organic_flash_contextual_count": 0,
+      "organic_max_ally_blind_s": 0.0,
+      "organic_policy_false_negatives": 0
+    },
+    "item2_mov01_tr_v4": {
+      "tr_plans_committed": 21,
+      "tr_plans_completed": 7,
+      "tr_plans_cancelled": 14,
+      "tr_unrecovered_stuck_count": 5,
+      "tr_recovery_exhausted_lines_count": 0,
+      "tr_recovery_exhausted_events": [
+        {
+          "round": 1,
+          "tick": 3326,
+          "plan_id": "v4_r1_B_EXECUTE_s7_9",
+          "cleanup_completed": true,
+          "suppression_leases_remaining": 0,
+          "bot_slot": 9,
+          "phase": "FINAL_APPROACH_V3",
+          "area": 389,
+          "portal": "389->504",
+          "position": [
+            -690.8,
+            568,
+            -23.3
+          ],
+          "stuck_classification": "RECOVERY_EXHAUSTED"
+        },
+        {
+          "round": 5,
+          "tick": 24744,
+          "plan_id": "v4_r5_B_EXECUTE_s6_7",
+          "cleanup_completed": true,
+          "suppression_leases_remaining": 0,
+          "bot_slot": 6,
+          "phase": "STAGING_APPROACH",
+          "area": 611,
+          "portal": "611->693",
+          "position": [
+            -914.8,
+            567.4,
+            -23.1
+          ],
+          "stuck_classification": "RECOVERY_EXHAUSTED"
+        },
+        {
+          "round": 6,
+          "tick": 26905,
+          "plan_id": "v4_r6_B_EXECUTE_s1_9",
+          "cleanup_completed": true,
+          "suppression_leases_remaining": 0,
+          "bot_slot": 1,
+          "phase": "OPENING_TRANSIT",
+          "area": 541,
+          "portal": "541->540",
+          "position": [
+            773.3,
+            599.7,
+            -163.5
+          ],
+          "stuck_classification": "RECOVERY_EXHAUSTED"
+        },
+        {
+          "round": 15,
+          "tick": 82459,
+          "plan_id": "v4_r15_A_EXECUTE_s2_5",
+          "cleanup_completed": true,
+          "suppression_leases_remaining": 0,
+          "bot_slot": 5,
+          "phase": "STAGING_APPROACH",
+          "area": 1140,
+          "portal": "1216->1133",
+          "position": [
+            360.6,
+            -1522.4,
+            -140.4
+          ],
+          "stuck_classification": "RECOVERY_EXHAUSTED"
+        },
+        {
+          "round": 19,
+          "tick": 99219,
+          "plan_id": "v4_r19_A_EXECUTE_s5_8",
+          "cleanup_completed": true,
+          "suppression_leases_remaining": 0,
+          "bot_slot": 5,
+          "phase": "OPENING_TRANSIT",
+          "area": 760,
+          "portal": "757->981",
+          "position": [
+            1330.6,
+            -391.7,
+            -107
+          ],
+          "stuck_classification": "RECOVERY_EXHAUSTED"
+        }
+      ],
+      "tr_active_leases_remaining": 0,
+      "tr_suppressed_weapon_writes_count": 0
+    },
+    "item3_tac01_mid_control": {
+      "ct_plans_committed": 17,
+      "ct_plans_completed": 13,
+      "ct_v4_committed_stdout_count": 17,
+      "ct_v4_deferred_stdout_count": 4,
+      "ct_v4_rotation_stdout_count": 6,
+      "ct_by_role": {
+        "A_ANCHOR": {
+          "count": 17,
+          "arrived": 17,
+          "held": 5,
+          "p50_min_dist_2d": 36.4,
+          "p50_elapsed_arrival_s": 7.859,
+          "arrival_statuses": {
+            "ARRIVED": 17
+          }
+        },
+        "B_ANCHOR": {
+          "count": 17,
+          "arrived": 16,
+          "held": 4,
+          "p50_min_dist_2d": 69.6,
+          "p50_elapsed_arrival_s": 8.484,
+          "arrival_statuses": {
+            "ARRIVED": 16,
+            "COMBAT_INTERRUPTION": 1
+          }
+        },
+        "CONNECTOR_ROTATOR": {
+          "count": 17,
+          "arrived": 15,
+          "held": 4,
+          "p50_min_dist_2d": 26.0,
+          "p50_elapsed_arrival_s": 7.047,
+          "arrival_statuses": {
+            "ARRIVED": 15,
+            "AUTHORIZED_REPOSITION": 2
+          }
+        },
+        "FLEX_ROTATOR": {
+          "count": 17,
+          "arrived": 13,
+          "held": 1,
+          "p50_min_dist_2d": 25.0,
+          "p50_elapsed_arrival_s": 7.0,
+          "arrival_statuses": {
+            "ARRIVED": 13,
+            "AUTHORIZED_REPOSITION": 4
+          }
+        },
+        "WINDOW_CONTROL": {
+          "count": 17,
+          "arrived": 6,
+          "held": 0,
+          "p50_min_dist_2d": 838.7,
+          "p50_elapsed_arrival_s": 12.516,
+          "arrival_statuses": {
+            "ARRIVED": 6,
+            "COMBAT_INTERRUPTION": 5,
+            "AUTHORIZED_REPOSITION": 6
+          }
+        }
+      },
+      "mid_control_summary": null,
+      "mid_or_window_control_summary": {
+        "roles_observed": [
+          "WINDOW_CONTROL"
+        ],
+        "count": 17,
+        "arrived": 6,
+        "held": 0,
+        "by_role": {
+          "WINDOW_CONTROL": {
+            "count": 17,
+            "arrived": 6,
+            "held": 0,
+            "p50_min_dist_2d": 838.7,
+            "p50_elapsed_arrival_s": 12.516,
+            "arrival_statuses": {
+              "ARRIVED": 6,
+              "COMBAT_INTERRUPTION": 5,
+              "AUTHORIZED_REPOSITION": 6
+            }
+          }
+        }
+      },
+      "ct_dual_owner_ticks": 0,
+      "ct_active_leases_remaining": 0,
+      "ct_cleanup_failures": 0
+    },
+    "item4_ct_audio_grenade_detonation": {
+      "ct_audio_records_count": 158,
+      "ct_audio_event_kinds": {
+        "WeaponFire": 148,
+        "Footstep": 3,
+        "GrenadeDetonation": 7
+      },
+      "grenade_audio_diagnostics_by_status": {
+        "NO_GRENADE_IN_RANGE": 5,
+        "OCCLUDED": 3,
+        "VALID_GRENADE_AUDIO": 4,
+        "OVERRIDDEN_BY_OTHER_CUE": 3
+      },
+      "grenade_audio_records_count": 15,
+      "hidden_enemy_coordinates_exposed": false
+    },
+    "item5_auth03_weapon_authority": {
+      "last_auth_summary": {
+        "round": 21,
+        "weap_ro_queries": 91006,
+        "weap_auth": 1199,
+        "weap_sup": 1,
+        "weap_emerg": 0,
+        "own_eval": 127,
+        "own_double": 0,
+        "own_rel": 46,
+        "own_death_rel": 0,
+        "own_plant_tr_rel": 0,
+        "own_binter_rel": 0,
+        "sup_writers": "BOT_LOCOMOTION_THROW_GRENADE:1"
+      },
+      "weapon_authority_audit_present": true,
+      "write_attempts_authorized": 1199,
+      "write_attempts_suppressed": 1,
+      "combat_emergencies_authorized": 0,
+      "recent_suppressions_count": 1,
+      "recent_suppressions_sample": [
+        {
+          "BotSlot": 9,
+          "Tick": 0,
+          "WriterId": "BOT_LOCOMOTION_THROW_GRENADE",
+          "Reason": "UTILITY_THROW_OR_BRAKE_LOCKED",
+          "IsCombatEmergency": false,
+          "Detail": ""
+        }
+      ],
+      "ct_suppressed_weapon_writes_count": 0
+    },
+    "item6_match_termination": {
+      "terminated_naturally": false,
+      "termination_signal": "TIMEOUT",
+      "match_completed_flag_present": false,
+      "match_completed_flag_payload": null,
+      "second_match_started": false,
+      "running_dedicated_after_stop": 0
+    },
+    "item7_mlmove_strict_parser": {
+      "parse_ok": true,
+      "schema": "csbot.mlmove_audit.v2",
+      "source_key_used": "total_onnx_inferences",
+      "total_inferences": 28389,
+      "inferences_status": "OK",
+      "valid_outputs_count": 28389,
+      "nan_or_inf_count": 0,
+      "nan_status": "OK",
+      "nan_source_key_used": "input_nan_or_inf_count+output_nan_or_inf_count",
+      "observed_inference_hz": 16,
+      "latency_ms": {
+        "p50": 2.769,
+        "p95": 3.01,
+        "max": 3.603
+      },
+      "spikes_over_10ms_total": null
+    }
+  },
+  "jsonl_rotation_and_legacy": {
+    "tr_session_id": "match_20261227_131755",
+    "tr_trace_file": "positioning_v4_tick_trace_match_20261227_131755.jsonl",
+    "ct_session_id": "match_20261227_131755",
+    "ct_trace_file": "positioning_v4_ct_tick_trace_match_20261227_131755.jsonl",
+    "tr_trace_overflow": 0,
+    "ct_trace_overflow": 0,
+    "session_jsonls": {
+      "positioning_v4_ct_full_team_events_match_20261227_131755.jsonl": {
+        "exists": true,
+        "file": "positioning_v4_ct_full_team_events_match_20261227_131755.jsonl",
+        "size_bytes": 57424,
+        "has_bom": false,
+        "lines": 79,
+        "invalid_json_lines": 0
+      },
+      "positioning_v4_ct_tick_trace_match_20261227_131755.jsonl": {
+        "exists": true,
+        "file": "positioning_v4_ct_tick_trace_match_20261227_131755.jsonl",
+        "size_bytes": 5456499,
+        "has_bom": false,
+        "lines": 6090,
+        "invalid_json_lines": 0
+      },
+      "positioning_v4_full_route_events_match_20261227_131755.jsonl": {
+        "exists": true,
+        "file": "positioning_v4_full_route_events_match_20261227_131755.jsonl",
+        "size_bytes": 28324,
+        "has_bom": false,
+        "lines": 73,
+        "invalid_json_lines": 0
+      },
+      "positioning_v4_tick_trace_match_20261227_131755.jsonl": {
+        "exists": true,
+        "file": "positioning_v4_tick_trace_match_20261227_131755.jsonl",
+        "size_bytes": 7551646,
+        "has_bom": false,
+        "lines": 7194,
+        "invalid_json_lines": 0
+      }
+    },
+    "legacy_pre_match_count": 106,
+    "legacy_preserved_intact": 101,
+    "rotated_v4_legacy_preserved": 90,
+    "rotated_v4_legacy_total": 90,
+    "rotated_v4_diverged": [],
+    "append_only_non_rotated_streams_grew": [
+      {
+        "name": "diagnostic_replay_events.jsonl",
+        "reason": "mutated",
+        "before": "8048345ed7abfe0429cfcc640b607470d08227e01ad1971cd1392153d97e79d9",
+        "after": "5c6fdd3260ab45a5dcb00a6dfc332995774c393f19f29ade2c069bfd2fd83508"
+      },
+      {
+        "name": "opening_assignment_lifecycle.jsonl",
+        "reason": "mutated",
+        "before": "834d9c2cbede73908c0d59999f720768d3488b852ea9be558136d1f8c7473888",
+        "after": "c3ffd77c1264a4f8245255036cc8ea4c3330fd532474329705cc2ff5bbb2cd7d"
+      },
+      {
+        "name": "positioning_one_bot_canary.jsonl",
+        "reason": "mutated",
+        "before": "22a460b6c5190d85a3b4b10125071cb1c78ddea74eb317c3efa979936580b80b",
+        "after": "33a51bd84ed82a9fd3efafe39bcd7a2ee6dbccc9b0aa1ef4c1589e60793f538a"
+      },
+      {
+        "name": "positioning_v3_ct_single_authority.jsonl",
+        "reason": "mutated",
+        "before": "9904358945d90815c594782ac1b1ac4e7e01767174066fbd4c0bfe7c94c83fed",
+        "after": "94861c9d7cf0a9d885e9d9d9ccc85fbb48b29a820225d717255cc9d8457561d4"
+      },
+      {
+        "name": "shadow_route_suggestions.jsonl",
+        "reason": "mutated",
+        "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after": "3c0a16eae1a776941ad97c0afb507e0adb2e9a474a4415833f7867f4807b8480"
+      }
+    ],
+    "legacy_diverged": [
+      {
+        "name": "diagnostic_replay_events.jsonl",
+        "reason": "mutated",
+        "before": "8048345ed7abfe0429cfcc640b607470d08227e01ad1971cd1392153d97e79d9",
+        "after": "5c6fdd3260ab45a5dcb00a6dfc332995774c393f19f29ade2c069bfd2fd83508"
+      },
+      {
+        "name": "opening_assignment_lifecycle.jsonl",
+        "reason": "mutated",
+        "before": "834d9c2cbede73908c0d59999f720768d3488b852ea9be558136d1f8c7473888",
+        "after": "c3ffd77c1264a4f8245255036cc8ea4c3330fd532474329705cc2ff5bbb2cd7d"
+      },
+      {
+        "name": "positioning_one_bot_canary.jsonl",
+        "reason": "mutated",
+        "before": "22a460b6c5190d85a3b4b10125071cb1c78ddea74eb317c3efa979936580b80b",
+        "after": "33a51bd84ed82a9fd3efafe39bcd7a2ee6dbccc9b0aa1ef4c1589e60793f538a"
+      },
+      {
+        "name": "positioning_v3_ct_single_authority.jsonl",
+        "reason": "mutated",
+        "before": "9904358945d90815c594782ac1b1ac4e7e01767174066fbd4c0bfe7c94c83fed",
+        "after": "94861c9d7cf0a9d885e9d9d9ccc85fbb48b29a820225d717255cc9d8457561d4"
+      },
+      {
+        "name": "shadow_route_suggestions.jsonl",
+        "reason": "mutated",
+        "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "after": "3c0a16eae1a776941ad97c0afb507e0adb2e9a474a4415833f7867f4807b8480"
+      }
+    ]
+  },
+  "utilities_and_economy": {
+    "tr_tasks": 36,
+    "ct_tasks": 82,
+    "tr_by_kind": {
+      "smoke": 22,
+      "hegrenade": 8,
+      "molotov": 6
+    },
+    "ct_by_kind": {
+      "smoke": 80,
+      "hegrenade": 1,
+      "molotov": 1
+    },
+    "stuck_replay_detected_count": 0,
+    "physical_inconsistency_count": 0,
+    "max_origin_drift_units": 0,
+    "total_smokes_post_buy": 155,
+    "total_flashes_post_buy": 142,
+    "total_molotovs_post_buy": 48,
+    "total_he_post_buy": 52
+  },
+  "tac05_and_latency": {
+    "tac05_unique_ct_ids": 21,
+    "tac05_unique_tr_ids": 21,
+    "tac05_dup_ct": [],
+    "tac05_dup_tr": [],
+    "effective_tickrate_hz": 63.85,
+    "total_ticks_measured": 113583,
+    "gc_gen0_per_1k_ticks": 51.09,
+    "plugin_spikes_gt20ms": 0,
+    "total_spikes_logged": 128,
+    "components": {
+      "OnTick_Total": {
+        "mean_ms": 3.6776,
+        "p50_ms": 3.0673,
+        "p95_ms": 6.8293,
+        "p99_ms": 7.7609,
+        "max_ms": 366.6068
+      },
+      "MovementArbitrator_ResolveAndApply": {
+        "mean_ms": 0.7661,
+        "p50_ms": 0.6899,
+        "p95_ms": 1.2209,
+        "p99_ms": 1.5412,
+        "max_ms": 132.8732
+      },
+      "BotLocomotionDriver_Total": {
+        "mean_ms": 2.5174,
+        "p50_ms": 1.7689,
+        "p95_ms": 5.5622,
+        "p99_ms": 6.4288,
+        "max_ms": 255.3361
+      },
+      "BotLocomotionDriver_NavAndObjectives": {
+        "mean_ms": 0.6987,
+        "p50_ms": 0.6249,
+        "p95_ms": 1.122,
+        "p99_ms": 1.4799,
+        "max_ms": 121.8739
+      },
+      "PositioningV4_TR": {
+        "mean_ms": 0.0838,
+        "p50_ms": 0.0004,
+        "p95_ms": 0.3852,
+        "p99_ms": 0.4571,
+        "max_ms": 102.0047
+      },
+      "PositioningV4_CT": {
+        "mean_ms": 0.0838,
+        "p50_ms": 0.0003,
+        "p95_ms": 0.8128,
+        "p99_ms": 0.9455,
+        "max_ms": 41.7262
+      },
+      "MicroMoveEngine_OnTick": {
+        "mean_ms": 0.868,
+        "p50_ms": 0.041,
+        "p95_ms": 3.479,
+        "p99_ms": 3.8031,
+        "max_ms": 76.9639
+      },
+      "RadarTelemetryService": {
+        "mean_ms": 0.2987,
+        "p50_ms": 0.2748,
+        "p95_ms": 0.4335,
+        "p99_ms": 0.9651,
+        "max_ms": 33.6506
+      },
+      "CombatAdapter": {
+        "mean_ms": 0.0014,
+        "p50_ms": 0.0001,
+        "p95_ms": 0.0094,
+        "p99_ms": 0.0145,
+        "max_ms": 4.2608
+      },
+      "UtilityTaskCoordinator_OnTick": {
+        "mean_ms": 0.012,
+        "p50_ms": 0.0025,
+        "p95_ms": 0.0499,
+        "p99_ms": 0.0612,
+        "max_ms": 31.8285
+      }
+    },
+    "vs_wave4_1_baseline": {
+      "ontick_p99_ms": 7.7609,
+      "wave4_1_ontick_p99_ms": 7.9983,
+      "arb_p99_ms": 1.5412,
+      "wave4_1_arb_p99_ms": 1.8186
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "ct_decision_id": "R3_CT_CT_ECO_STACK_GAMBLE_B_a2f831",
+      "ct_tactic": "Gamble Eco Stack B (Emboscada Tapete)",
+      "tr_decision_id": "R3_TR_TR_EXEC_B_APARTMENTS_RUSH_839627",
+      "tr_tactic": "Execução Rápida Tapete B (Rush Apartamentos)",
+      "winner": "CounterTerrorist",
+      "reason": "TargetSaved"
+    },
+    {
+      "round": 2,
+      "ct_decision_id": "R4_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_50d5a8",
+      "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+      "tr_decision_id": "R4_TR_TR_FAKE_B_EXEC_A_e68142",
+      "tr_tactic": "Fake B & Execução Real Bomb A",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 3,
+      "ct_decision_id": "R5_CT_CT_2_1_2_HEAVY_ANCHOR_B_a5cebe",
+      "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+      "tr_decision_id": "R5_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_7d8504",
+      "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+      "winner": "CounterTerrorist",
+      "reason": "TargetSaved"
+    },
+    {
+      "round": 4,
+      "ct_decision_id": "R6_CT_CT_STANDARD_2_1_2_BALANCED_e55da2",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R6_TR_TR_FAKE_B_EXEC_A_3b0e3e",
+      "tr_tactic": "Fake B & Execução Real Bomb A",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 5,
+      "ct_decision_id": "R7_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_eb2833",
+      "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+      "tr_decision_id": "R7_TR_TR_FAKE_A_EXEC_B_511b8f",
+      "tr_tactic": "Fake A & Execução Real Bomb B",
+      "winner": "Terrorist",
+      "reason": "TerroristsWin"
+    },
+    {
+      "round": 6,
+      "ct_decision_id": "R8_CT_CT_STANDARD_2_1_2_BALANCED_7ef8f2",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R8_TR_TR_FAKE_A_EXEC_B_99bbd0",
+      "tr_tactic": "Fake A & Execução Real Bomb B",
+      "winner": "CounterTerrorist",
+      "reason": "TargetSaved"
+    },
+    {
+      "round": 7,
+      "ct_decision_id": "R9_CT_CT_2_1_2_HEAVY_ANCHOR_B_451478",
+      "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+      "tr_decision_id": "R9_TR_TR_SPLIT_A_MID_TO_CONNECTOR_25eef3",
+      "tr_tactic": "Split A pelo Meio e Conector",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 8,
+      "ct_decision_id": "R10_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_197df9",
+      "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+      "tr_decision_id": "R10_TR_TR_SLOW_DEFAULT_MAP_CONTROL_4d98d3",
+      "tr_tactic": "Default Lento de Controle de Mapa (1-2-2)",
+      "winner": "Terrorist",
+      "reason": "TargetBombed"
+    },
+    {
+      "round": 9,
+      "ct_decision_id": "R11_CT_CT_ECO_STACK_GAMBLE_A_031a2c",
+      "ct_tactic": "Gamble Eco Stack A (Curta Distância)",
+      "tr_decision_id": "R11_TR_TR_FAKE_A_EXEC_B_792c4f",
+      "tr_tactic": "Fake A & Execução Real Bomb B",
+      "winner": "Terrorist",
+      "reason": "TargetBombed"
+    },
+    {
+      "round": 10,
+      "ct_decision_id": "R12_CT_CT_MID_AGGRESSIVE_DOMINANCE_3d2e6e",
+      "ct_tactic": "Domínio Agressivo de Meio (1-3-1)",
+      "tr_decision_id": "R12_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_7d42c2",
+      "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 11,
+      "ct_decision_id": "R13_CT_CT_STANDARD_2_1_2_BALANCED_8dfba9",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R13_TR_TR_FAKE_B_EXEC_A_a1139b",
+      "tr_tactic": "Fake B & Execução Real Bomb A",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 12,
+      "ct_decision_id": "R14_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_86bcfe",
+      "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+      "tr_decision_id": "R14_TR_TR_EXEC_A_PALACE_RAMP_SPLIT_8f0f81",
+      "tr_tactic": "Execução Coordenada Bomb A (Rampa + Palácio)",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 13,
+      "ct_decision_id": "R15_CT_CT_ECO_STACK_GAMBLE_A_545680",
+      "ct_tactic": "Gamble Eco Stack A (Curta Distância)",
+      "tr_decision_id": "R15_TR_TR_EXEC_B_APARTMENTS_RUSH_ea1aeb",
+      "tr_tactic": "Execução Rápida Tapete B (Rush Apartamentos)",
+      "winner": "CounterTerrorist",
+      "reason": "TargetSaved"
+    },
+    {
+      "round": 14,
+      "ct_decision_id": "R16_CT_CT_2_1_2_HEAVY_ANCHOR_B_725699",
+      "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+      "tr_decision_id": "R16_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_3c44b4",
+      "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+      "winner": "CounterTerrorist",
+      "reason": "BombDefused"
+    },
+    {
+      "round": 15,
+      "ct_decision_id": "R17_CT_CT_STANDARD_2_1_2_BALANCED_2eafe1",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R17_TR_TR_SPLIT_A_MID_TO_CONNECTOR_e1092b",
+      "tr_tactic": "Split A pelo Meio e Conector",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 16,
+      "ct_decision_id": "R18_CT_CT_STANDARD_2_1_2_BALANCED_c8bae3",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R18_TR_TR_EXEC_A_PALACE_RAMP_SPLIT_d1ed38",
+      "tr_tactic": "Execução Coordenada Bomb A (Rampa + Palácio)",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 17,
+      "ct_decision_id": "R19_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_9cefc5",
+      "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+      "tr_decision_id": "R19_TR_TR_FAKE_A_EXEC_B_542a12",
+      "tr_tactic": "Fake A & Execução Real Bomb B",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 18,
+      "ct_decision_id": "R20_CT_CT_STANDARD_2_1_2_BALANCED_2f6602",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R20_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_1f3f05",
+      "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 19,
+      "ct_decision_id": "R21_CT_CT_2_1_2_HEAVY_ANCHOR_B_9b590c",
+      "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+      "tr_decision_id": "R21_TR_TR_SPLIT_A_MID_TO_CONNECTOR_9dfbe8",
+      "tr_tactic": "Split A pelo Meio e Conector",
+      "winner": "CounterTerrorist",
+      "reason": "TargetSaved"
+    },
+    {
+      "round": 20,
+      "ct_decision_id": "R22_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_ad9f69",
+      "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+      "tr_decision_id": "R22_TR_TR_SPLIT_A_MID_TO_CONNECTOR_615b1a",
+      "tr_tactic": "Split A pelo Meio e Conector",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 21,
+      "ct_decision_id": "R23_CT_CT_STANDARD_2_1_2_BALANCED_d536a5",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R23_TR_TR_FAKE_A_EXEC_B_84377c",
+      "tr_tactic": "Fake A & Execução Real Bomb B",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    }
+  ]
+}

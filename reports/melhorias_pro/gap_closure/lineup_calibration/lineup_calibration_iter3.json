@@ -1,0 +1,879 @@
+{
+  "schema": "csbot.lineup_calibration_report.v1",
+  "generated_at_utc": "2026-12-18T02:51:09.5673483Z",
+  "data_nature": "REAL",
+  "total_lineups": 10,
+  "validated_lineups_2of2": 0,
+  "lineups": [
+    {
+      "lineup_id": "tr_a_stairs_smoke_from_ramp_staging",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "mean_error_2d": -1,
+      "attempts_detail": [
+        {
+          "LineupId": "tr_a_stairs_smoke_from_ramp_staging",
+          "Attempt": 1,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "escada_a",
+          "ConfiguredOrigin": [
+            320,
+            -1590,
+            -168
+          ],
+          "EffectiveOrigin": [
+            320,
+            -1590,
+            -168
+          ],
+          "ThrowYaw": -168,
+          "ThrowPitch": -24,
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 45,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -540.6,
+            -1443.6,
+            -73.9
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        },
+        {
+          "LineupId": "tr_a_stairs_smoke_from_ramp_staging",
+          "Attempt": 2,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "escada_a",
+          "ConfiguredOrigin": [
+            320,
+            -1590,
+            -168
+          ],
+          "EffectiveOrigin": [
+            320,
+            -1590,
+            -168
+          ],
+          "ThrowYaw": -168,
+          "ThrowPitch": -24,
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 45,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -540.6,
+            -1443.6,
+            -73.9
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        }
+      ]
+    },
+    {
+      "lineup_id": "tr_a_ct_smoke_from_ramp_staging",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "mean_error_2d": 1751.1,
+      "attempts_detail": [
+        {
+          "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+          "Attempt": 1,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "ct_a",
+          "ConfiguredOrigin": [
+            300,
+            -1650,
+            -168
+          ],
+          "EffectiveOrigin": [
+            300,
+            -1650,
+            -168
+          ],
+          "ThrowYaw": -148,
+          "ThrowPitch": -27.5,
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 45,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1020.9,
+            -2489.1,
+            -168
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        },
+        {
+          "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+          "Attempt": 2,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "ct_a",
+          "ConfiguredOrigin": [
+            300,
+            -1650,
+            -168
+          ],
+          "EffectiveOrigin": [
+            300,
+            -1650,
+            -168
+          ],
+          "ThrowYaw": -148,
+          "ThrowPitch": -27.5,
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 45,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "smokegrenade",
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            509.6,
+            -1638.2,
+            -262
+          ],
+          "TargetPosition": [
+            -1020.9,
+            -2489.1,
+            -168
+          ],
+          "Error2DUnits": 1751.1,
+          "Error3DUnits": 1753.6,
+          "LandingDeltaZ": -94,
+          "DistanceFromThrower2D": 209.9,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "withinRadius=False(err2D=1751u/260u,dz=-94u), blocksSightline=False(segDist=1265u)",
+          "CancelReason": ""
+        }
+      ]
+    },
+    {
+      "lineup_id": "tr_a_entry_flash_over_ramp",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "mean_error_2d": -1,
+      "attempts_detail": [
+        {
+          "LineupId": "tr_a_entry_flash_over_ramp",
+          "Attempt": 1,
+          "Side": "TR",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            280,
+            -1580,
+            -168
+          ],
+          "EffectiveOrigin": [
+            280,
+            -1580,
+            -168
+          ],
+          "ThrowYaw": -165,
+          "ThrowPitch": -42,
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 43,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        },
+        {
+          "LineupId": "tr_a_entry_flash_over_ramp",
+          "Attempt": 2,
+          "Side": "TR",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            280,
+            -1580,
+            -168
+          ],
+          "EffectiveOrigin": [
+            280,
+            -1580,
+            -168
+          ],
+          "ThrowYaw": -165,
+          "ThrowPitch": -42,
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 43,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_a_caverna_smoke_from_site",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "mean_error_2d": -1,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_a_caverna_smoke_from_site",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -632.7,
+            -2183.1,
+            -180
+          ],
+          "EffectiveOrigin": [
+            -632.7,
+            -2183.1,
+            -180
+          ],
+          "ThrowYaw": 74,
+          "ThrowPitch": -16,
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 45,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        },
+        {
+          "LineupId": "ct_a_caverna_smoke_from_site",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -632.7,
+            -2183.1,
+            -180
+          ],
+          "EffectiveOrigin": [
+            -632.7,
+            -2183.1,
+            -180
+          ],
+          "ThrowYaw": 74,
+          "ThrowPitch": -16,
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 45,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_a_caverna_molotov_from_underpalace",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "mean_error_2d": 411.9,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_a_caverna_molotov_from_underpalace",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "molotov",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -17.6,
+            -2003.5,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -17.6,
+            -2003.5,
+            -168
+          ],
+          "ThrowYaw": 106,
+          "ThrowPitch": -14,
+          "ExpectedDefIndex": 48,
+          "ActiveWeaponDefBeforeThrow": 48,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "incgrenade",
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -353.1,
+            -2019.6,
+            -178
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 411.9,
+          "Error3DUnits": 412.1,
+          "LandingDeltaZ": -10,
+          "DistanceFromThrower2D": 335.9,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "floorFireInChokepoint=False(err2D=412u/320u,dz=-10u)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "ct_a_caverna_molotov_from_underpalace",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "molotov",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -17.6,
+            -2003.5,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -17.6,
+            -2003.5,
+            -168
+          ],
+          "ThrowYaw": 106,
+          "ThrowPitch": -14,
+          "ExpectedDefIndex": 48,
+          "ActiveWeaponDefBeforeThrow": 32,
+          "WeaponEquippedConfirmed": false,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "WeaponNotEquipped(active=32,expected=48)"
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_a_support_flash_from_stairs",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "mean_error_2d": 363.7,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_a_support_flash_from_stairs",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -540.6,
+            -1443.6,
+            -73.9
+          ],
+          "EffectiveOrigin": [
+            -540.6,
+            -1443.6,
+            -73.9
+          ],
+          "ThrowYaw": 12,
+          "ThrowPitch": -24,
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 43,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "flashbang",
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -452.1,
+            -1562.1,
+            30.2
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 352.4,
+          "Error3DUnits": 404.3,
+          "LandingDeltaZ": 198.2,
+          "DistanceFromThrower2D": 147.9,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "airPop=True(z=30 vs floor=-168), inArea=True(err2D=352u), safeFromThrower=False(dist=148u)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "ct_a_support_flash_from_stairs",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "caverna",
+          "ConfiguredOrigin": [
+            -540.6,
+            -1443.6,
+            -73.9
+          ],
+          "EffectiveOrigin": [
+            -540.6,
+            -1443.6,
+            -73.9
+          ],
+          "ThrowYaw": 12,
+          "ThrowPitch": -24,
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 43,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "flashbang",
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -227.3,
+            -2039.3,
+            -149.2
+          ],
+          "TargetPosition": [
+            -120,
+            -1680,
+            -168
+          ],
+          "Error2DUnits": 375,
+          "Error3DUnits": 375.5,
+          "LandingDeltaZ": 18.8,
+          "DistanceFromThrower2D": 673.1,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "airPop=False(z=-149 vs floor=-168), inArea=True(err2D=375u), safeFromThrower=True(dist=673u)",
+          "CancelReason": ""
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_b_apps_molotov_from_short",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "mean_error_2d": 522.2,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_b_apps_molotov_from_short",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "molotov",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -1463.8,
+            179.5,
+            -167
+          ],
+          "EffectiveOrigin": [
+            -1463.8,
+            179.5,
+            -167
+          ],
+          "ThrowYaw": 108,
+          "ThrowPitch": -22,
+          "ExpectedDefIndex": 48,
+          "ActiveWeaponDefBeforeThrow": 48,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": true,
+          "ThrownWeaponName": "incgrenade",
+          "DetonationConfirmed": true,
+          "LandingPosition": [
+            -1532,
+            175.7,
+            -166.3
+          ],
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": 522.2,
+          "Error3DUnits": 535.4,
+          "LandingDeltaZ": -118.3,
+          "DistanceFromThrower2D": 68.3,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "floorFireInChokepoint=False(err2D=522u/320u,dz=-118u)",
+          "CancelReason": ""
+        },
+        {
+          "LineupId": "ct_b_apps_molotov_from_short",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "molotov",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -1463.8,
+            179.5,
+            -167
+          ],
+          "EffectiveOrigin": [
+            -1463.8,
+            179.5,
+            -167
+          ],
+          "ThrowYaw": 108,
+          "ThrowPitch": -22,
+          "ExpectedDefIndex": 48,
+          "ActiveWeaponDefBeforeThrow": 515,
+          "WeaponEquippedConfirmed": false,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "WeaponNotEquipped(active=515,expected=48)"
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_b_apps_smoke_from_van",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "mean_error_2d": -1,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_b_apps_smoke_from_van",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -1981.9,
+            702.6,
+            -48
+          ],
+          "EffectiveOrigin": [
+            -1981.9,
+            702.6,
+            -48
+          ],
+          "ThrowYaw": 18,
+          "ThrowPitch": -14,
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 45,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        },
+        {
+          "LineupId": "ct_b_apps_smoke_from_van",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -1981.9,
+            702.6,
+            -48
+          ],
+          "EffectiveOrigin": [
+            -1981.9,
+            702.6,
+            -48
+          ],
+          "ThrowYaw": 18,
+          "ThrowPitch": -14,
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 45,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        }
+      ]
+    },
+    {
+      "lineup_id": "ct_b_retake_flash_from_market",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "mean_error_2d": -1,
+      "attempts_detail": [
+        {
+          "LineupId": "ct_b_retake_flash_from_market",
+          "Attempt": 1,
+          "Side": "CT",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -1776.2,
+            -622.2,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -1776.2,
+            -622.2,
+            -168
+          ],
+          "ThrowYaw": 102,
+          "ThrowPitch": -26,
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 43,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        },
+        {
+          "LineupId": "ct_b_retake_flash_from_market",
+          "Attempt": 2,
+          "Side": "CT",
+          "UtilityKind": "flashbang",
+          "TargetSectorId": "tapete_b",
+          "ConfiguredOrigin": [
+            -1776.2,
+            -622.2,
+            -168
+          ],
+          "EffectiveOrigin": [
+            -1776.2,
+            -622.2,
+            -168
+          ],
+          "ThrowYaw": 102,
+          "ThrowPitch": -26,
+          "ExpectedDefIndex": 43,
+          "ActiveWeaponDefBeforeThrow": 43,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        }
+      ]
+    },
+    {
+      "lineup_id": "tr_b_market_smoke_from_apps",
+      "attempts": 2,
+      "passed_attempts": 0,
+      "eligible_for_real_validated": false,
+      "mean_error_2d": -1,
+      "attempts_detail": [
+        {
+          "LineupId": "tr_b_market_smoke_from_apps",
+          "Attempt": 1,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "mercado",
+          "ConfiguredOrigin": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "EffectiveOrigin": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "ThrowYaw": -102,
+          "ThrowPitch": -22,
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 45,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1776.2,
+            -622.2,
+            -168
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        },
+        {
+          "LineupId": "tr_b_market_smoke_from_apps",
+          "Attempt": 2,
+          "Side": "TR",
+          "UtilityKind": "smoke",
+          "TargetSectorId": "mercado",
+          "ConfiguredOrigin": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "EffectiveOrigin": [
+            -1551.6,
+            697.6,
+            -48
+          ],
+          "ThrowYaw": -102,
+          "ThrowPitch": -22,
+          "ExpectedDefIndex": 45,
+          "ActiveWeaponDefBeforeThrow": 45,
+          "WeaponEquippedConfirmed": true,
+          "GrenadeThrownConfirmed": false,
+          "ThrownWeaponName": "",
+          "DetonationConfirmed": false,
+          "LandingPosition": null,
+          "TargetPosition": [
+            -1776.2,
+            -622.2,
+            -168
+          ],
+          "Error2DUnits": null,
+          "Error3DUnits": null,
+          "LandingDeltaZ": null,
+          "DistanceFromThrower2D": null,
+          "TacticalEffectVerified": false,
+          "TacticalEffectDetail": "",
+          "CancelReason": "GrenadeThrowNotConfirmed"
+        }
+      ]
+    }
+  ]
+}

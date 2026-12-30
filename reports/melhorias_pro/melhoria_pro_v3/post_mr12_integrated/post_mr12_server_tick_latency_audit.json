@@ -1,0 +1,49 @@
+{
+  "schema": "csbot.server_tick_latency_audit.v1",
+  "generated_at_utc": "2026-12-30T01:58:39.9100412Z",
+  "data_nature": "REAL",
+  "bench_mode": "standard",
+  "build_dll_sha256": "f85c803fbfe02385a9cb932f349b10414719a1f509ef6dd92f26f8913d6c2290",
+  "thread_identity": "server_main_thread",
+  "nominal_tick_interval_s": 0.015625,
+  "nominal_tickrate_hz": 64,
+  "tick_budget_ms": 15.625,
+  "observed_wall_session_s": 0.09,
+  "effective_tickrate_hz": 0,
+  "total_ticks_measured": 0,
+  "active_bots_avg": 0,
+  "tick_wall_delta_ms": {
+    "mean": 0,
+    "p50": 0,
+    "p95": 0,
+    "p99": 0,
+    "max": 0,
+    "samples": 0
+  },
+  "overruns": {
+    "ticks_over_budget": 0,
+    "pct_over_budget": 0,
+    "ticks_over_20ms": 0,
+    "ticks_over_31_25ms": 0,
+    "accumulated_overrun_ms": 0
+  },
+  "process_cpu_vs_wall": {
+    "cpu_time_ms": 0,
+    "wall_time_ms": 0,
+    "cpu_cores_equivalent": 0,
+    "cpu_total_host_pct": 0,
+    "logical_processors": 20
+  },
+  "gc_and_memory": {
+    "gc_gen0_collections": 0,
+    "gc_gen1_collections": 0,
+    "gc_gen2_collections": 0,
+    "managed_heap_avg_mb": 49.21,
+    "managed_heap_peak_mb": 49.21
+  },
+  "profiler_overhead": {
+    "total_self_ms": 0.003,
+    "avg_self_us_per_tick": 0
+  },
+  "recent_spikes_over_24ms_or_gc2": []
+}

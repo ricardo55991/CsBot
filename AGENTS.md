@@ -1,7 +1,31 @@
 # Diretrizes e Regras de Governança do Projeto CsBot (AGENTS.md)
 
-**Versão da Governança:** `1.2.0-lean`  
-**Escopo:** Regras inegociáveis de governança, integridade científica, parcimônia operacional, economia de tokens, auditoria forense e validação de engenharia para o projeto **CsBot** no Google Antigravity. Todas as regras abaixo têm escopo `always_on` em todo o repositório.
+**Versão da Governança:** `1.3.0-architecture-governance`  
+**Escopo:** Regras inegociáveis de governança, integridade científica, arquitetura, autoridade, parcimônia operacional, auditoria forense e validação de engenharia para o projeto **CsBot** no Google Antigravity. Carregado automaticamente (`always_on`).
+
+---
+
+## `00-csbot-engineering-invariants` — Invariantes Permanentes de Arquitetura e Domínio
+
+Regras técnicas obrigatórias em toda investigação, correção ou refatoração do CsBot:
+1. **Preservar núcleo validado:** manter intactos `BotController v0.7.1`, `MLMOVE` (`MicroMoveEngine` a `16 Hz` + `mlmove_de_mirage.onnx`), `PositioningV4` (CT e TR), `MovementArbitrator` e `FlashSafetyPolicy`. Nunca criar controladores paralelos.
+2. **Respeitar autoridades únicas:** toda intenção de movimento/olhar passa pelo `MovementArbitrator` (`AUTH-02`); toda escrita de arma passa por `BotWeaponAuthorityGate` (`AUTH-03`); memória nativa `unsafe` reside exclusivamente em `UnsafeCcsBotMemoryBridge` (`AUTH-04`); ownership por slot respeita `SlotOwnershipLeaseView` (`AUTH-05`).
+3. **Zero conhecimento privilegiado:** proibido ler posições, intenções, economia ou estado oculto de inimigos fora de `PerceptionAndIntelService` / `CombatThreatDetector` (overload de 8 args).
+4. **Integridade de binários nativos protegidos:** nunca modificar `BotController.dll`, `BotControllerApi.dll`, `BotControllerImpl.dll`, `BotAimImprover.dll`, `server.dll` ou `mlmove_de_mirage.onnx` sem autorização explícita e protocolo da Regra `06`.
+5. **Não mascarar defeitos:** proibido relaxar thresholds, aumentar recovery budgets (`MaxRecoveriesPerPhase=1`, `MaxRecoveriesGlobal=2`, `MaxBodyBlockYieldTicks=38`, `StuckContinuousTicksThreshold=64`), usar teleporte ou desabilitar validações de segurança para fazer métricas/testes passarem.
+6. **Multi-mapa limpo:** proibido introduzir hardcodes de `de_mirage` (coordenadas, callouts, IDs de portal ou caminhos absolutos) em regras globais (`MAP-01..07`).
+7. **Causa-raiz, equivalência e regressão:** investigar causa-raiz antes de editar; comprovar equivalência funcional e ausência de regressão nos gates `A..G` (`docs/quality/VALIDATION_GATES.md`), validando por **classe de comportamento** e nunca confundindo teste controlado com validação orgânica.
+8. **Preservação de resíduos e revisão humana:** nunca remover ou marcar pendências residuais como resolvidas apenas porque existe implementação; nunca declarar `APPROVED_BY_USER` automaticamente (`05-human-review-integrity`).
+9. **Integrador Central e Especialistas:** o agente principal atua como **Integrador Central** (`docs/agents/CENTRAL_INTEGRATOR.md`). Investigações paralelas são *read-only* sob os limites da Regra `07`; nunca editar o mesmo arquivo concorrentemente nem aprovar correção local ignorando regressões cruzadas.
+10. **Nomenclatura funcional (`ARC-02`):** nomes de produção devem expressar responsabilidade funcional, não histórico de implementação (evitar `Block`, `Wave`, `Onda`, `Etapa`, `Phase`, `Closure`, `MelhoriasPro` em novos símbolos; preservar contratos legítimos de versão como `PositioningV4` e identificadores históricos de relatórios/evidências).
+
+### Ponteiros de Contexto Sob Demanda *(ler apenas quando relevante — Regra `12`)*
+- Contratos reais vs propostos: `docs/architecture/CONTRACTS.md`
+- Mapa do sistema e 5 fluxos críticos: `docs/architecture/SYSTEM_MAP.md`
+- Gates de validação (`A..G`): `docs/quality/VALIDATION_GATES.md`
+- Protocolo de checkpoints persistentes: `docs/quality/CHECKPOINT_PROTOCOL.md`
+- Especializações de agentes: `docs/agents/CENTRAL_INTEGRATOR.md`, `docs/agents/NAVIGATION.md`, `docs/agents/TACTICS.md`, `docs/agents/COMBAT.md`, `docs/agents/UTILITIES.md`
+- Tracker mestre de pendências: `CsBot_Master_Issues_Tracker.md`
 
 ---
 

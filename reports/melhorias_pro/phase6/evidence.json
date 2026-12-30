@@ -1,0 +1,356 @@
+{
+  "phase": "phase6",
+  "status": "PASS",
+  "items_covered": [
+    23,
+    24
+  ],
+  "deployed_sha256": {
+    "CsBotManager.dll": "2058481ea942859c61a2e5f34ef5f489fe0f37ac93b16cab6b34b69eecb8d713",
+    "CsBotManager.pdb": "263365e1d1e1a55d8b4d8f2ca60bd8fe4146ca7ec5a4d34f15c39ea011762e5c",
+    "MapProfiles/de_mirage.json": "6a14ddadb15850b568e556c0d96b7d1f4d0f32b3cdedcbf1f4d6b855c247a097",
+    "MapProfiles/de_mirage_lineups.json": "49cad6da692e446986f4b5bd333aef952b48beda3b886bc9e68b2acd42e2ab3a"
+  },
+  "full_suite_summary": {
+    "total": 2101,
+    "passed": 2093,
+    "failed": 8,
+    "skipped": 0,
+    "pre_existing_historical_failures": [
+      "PositioningV3AdmissionToCanary2B1017_6Tests.HistoricalArtifactsRemainUnchanged",
+      "PositioningV3AuthorityRouteBinding2B1017_5Tests.HistoricalArtifactsRemainUnchanged",
+      "PositioningV3TrSameAreaFix2B1018_1Tests.HistoricalArtifactsRemainUnchanged",
+      "ConfidenceClock2B102Tests.NoOnnxHashChanges",
+      "ARampStepDown2B1024GTests.CtSingleAndApprovedTrRoutesDoNotRegress",
+      "PositioningTransformerV3Adapter2B1015Tests.Existing284TestsRemainGreen",
+      "PositioningShadowIntegrationTests.CpuLatencyBenchmarkBatch1And5MeetsBudget",
+      "PositioningContractV2Tests.FirstRealBatchAfterWarmupWithinBudget"
+    ]
+  },
+  "melhorias_pro_core_rc": 0,
+  "phase6_final_summary": {
+    "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_201325.md",
+    "log_size_bytes": 62299,
+    "log_sha256": "0b359e336073324f5e53d48055ecf6100f42737d9fc121feb78063493f7e7e43",
+    "header_dll_sha256": "2058481ea942859c61a2e5f34ef5f489fe0f37ac93b16cab6b34b69eecb8d713",
+    "header_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+    "header_motor_mlmove": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.85ms)",
+    "round_headers_count": 2,
+    "fim_rounds_count": 3,
+    "official_fim_rounds_count": 1,
+    "ct_wins": 0,
+    "tr_wins": 1,
+    "kills_total": 7,
+    "headshots": 2,
+    "headshot_ratio_num": 2,
+    "headshot_ratio_den": 7,
+    "mlmove_onnx_events": 43,
+    "mlmove_counter_strafe_events": 0,
+    "mlmove_trade_spacing_events": 21,
+    "jump_events": 0,
+    "invalid_jump_events": 0,
+    "utility_requests": 0,
+    "utility_thrown": 0,
+    "utility_detonated": 0,
+    "trade_alerts": 0,
+    "abandoned_post_events": 0,
+    "abrupt_turns": 0,
+    "bomb_plants": 0,
+    "bomb_defuse_starts": 0,
+    "bomb_defuses": 0,
+    "auto_anomalies": 4,
+    "snapshot_ct_samples": 44,
+    "snapshot_tr_samples": 51,
+    "snapshot_bad_pitch_over_35deg": 0,
+    "snapshot_standstill_zero_samples": 59,
+    "snapshot_standstill_ratio_num": 59,
+    "snapshot_standstill_ratio_den": 95,
+    "snapshot_ct_sectors_top10": [
+      [
+        "Bomb A",
+        36
+      ],
+      [
+        "CT Spawn",
+        8
+      ]
+    ],
+    "snapshot_tr_sectors_top10": [
+      [
+        "Palácio A",
+        29
+      ],
+      [
+        "Rampa A",
+        17
+      ],
+      [
+        "TR Spawn",
+        5
+      ]
+    ],
+    "category_counts": {
+      "COMBATE": 43,
+      "MLMOVE - ONNX 16HZ": 43,
+      "MLMOVE - TRADE SPACING": 21,
+      "MORTE": 7,
+      "PIVOT TÁTICO TR - REJEITADO": 4,
+      "FIM_ROUND": 3,
+      "IMPACTO SEM DANO": 3
+    },
+    "fim_rounds_raw": [
+      "internal_round_id=1 | round_oficial=1 | Vencedor: Spectator | Motivo: `GameCommencing` (16) — Início da partida oficial (Fim do Warmup) | Placar: CT 0 x 0 TR | tick=75",
+      "internal_round_id=2 | round_oficial=0 | Vencedor: None | Motivo: `GameCommencing` (16) — Transição de Warmup para Partida Oficial (Live) | Placar: CT 0 x 0 TR | tick=331",
+      "internal_round_id=3 | round_oficial=1 | Vencedor: Terrorist | Motivo: `TerroristsWin` (9) — Eliminação total dos Contraterroristas pelos Terroristas | Placar: CT 0 x 1 TR | tick=4557"
+    ]
+  },
+  "phase6_vs_valve_elite_summary": {
+    "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_201751.md",
+    "log_size_bytes": 62926,
+    "log_sha256": "bd3947559cbcdd1479d21dd0b70427df0bffa7d46a205a1e318850a8c2c9ef7f",
+    "header_dll_sha256": "2058481ea942859c61a2e5f34ef5f489fe0f37ac93b16cab6b34b69eecb8d713",
+    "header_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+    "header_motor_mlmove": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.79ms)",
+    "round_headers_count": 2,
+    "fim_rounds_count": 3,
+    "official_fim_rounds_count": 1,
+    "ct_wins": 1,
+    "tr_wins": 0,
+    "kills_total": 6,
+    "headshots": 0,
+    "headshot_ratio_num": 0,
+    "headshot_ratio_den": 6,
+    "mlmove_onnx_events": 50,
+    "mlmove_counter_strafe_events": 0,
+    "mlmove_trade_spacing_events": 4,
+    "jump_events": 0,
+    "invalid_jump_events": 0,
+    "utility_requests": 0,
+    "utility_thrown": 0,
+    "utility_detonated": 0,
+    "trade_alerts": 0,
+    "abandoned_post_events": 0,
+    "abrupt_turns": 0,
+    "bomb_plants": 0,
+    "bomb_defuse_starts": 0,
+    "bomb_defuses": 0,
+    "auto_anomalies": 2,
+    "snapshot_ct_samples": 92,
+    "snapshot_tr_samples": 42,
+    "snapshot_bad_pitch_over_35deg": 1,
+    "snapshot_standstill_zero_samples": 35,
+    "snapshot_standstill_ratio_num": 35,
+    "snapshot_standstill_ratio_den": 134,
+    "snapshot_ct_sectors_top10": [
+      [
+        "Bomb A",
+        55
+      ],
+      [
+        "Conector",
+        11
+      ],
+      [
+        "CT Spawn",
+        8
+      ],
+      [
+        "TR Spawn",
+        5
+      ],
+      [
+        "Apartamentos B",
+        3
+      ],
+      [
+        "Jungle",
+        2
+      ],
+      [
+        "Meio",
+        2
+      ],
+      [
+        "Palácio A",
+        2
+      ],
+      [
+        "Beco",
+        2
+      ],
+      [
+        "Top Mid",
+        1
+      ]
+    ],
+    "snapshot_tr_sectors_top10": [
+      [
+        "Palácio A",
+        16
+      ],
+      [
+        "TR Spawn",
+        13
+      ],
+      [
+        "Rampa A",
+        9
+      ],
+      [
+        "Bomb A",
+        4
+      ]
+    ],
+    "category_counts": {
+      "MLMOVE - ONNX 16HZ": 50,
+      "COMBATE": 31,
+      "MORTE": 6,
+      "MLMOVE - TRADE SPACING": 4,
+      "FIM_ROUND": 3
+    },
+    "fim_rounds_raw": [
+      "internal_round_id=1 | round_oficial=1 | Vencedor: Spectator | Motivo: `GameCommencing` (16) — Início da partida oficial (Fim do Warmup) | Placar: CT 0 x 0 TR | tick=76",
+      "internal_round_id=2 | round_oficial=0 | Vencedor: None | Motivo: `GameCommencing` (16) — Transição de Warmup para Partida Oficial (Live) | Placar: CT 0 x 0 TR | tick=332",
+      "internal_round_id=3 | round_oficial=1 | Vencedor: CounterTerrorist | Motivo: `CTsWin` (8) — Eliminação total dos Terroristas pelos Contraterroristas | Placar: CT 1 x 0 TR | tick=6063"
+    ]
+  },
+  "valve_elite_profiles_audit": {
+    "schema": "csbot.bot_profiles_audit.v1",
+    "generated_at_utc": "2026-12-17T23:18:18.9180379Z",
+    "data_nature": "REAL",
+    "control_ct": true,
+    "control_tr": false,
+    "bots": [
+      {
+        "slot": 1,
+        "name": "Delrow",
+        "team": "Terrorist",
+        "controlled_by_csbot": false,
+        "has_native_profile": true,
+        "difficulty": 911387144,
+        "skill": 0.9,
+        "aggression": 0.8,
+        "reaction_time": 0.2,
+        "attack_delay": 0,
+        "teamwork": 0.75
+      },
+      {
+        "slot": 2,
+        "name": "Commando",
+        "team": "CounterTerrorist",
+        "controlled_by_csbot": true,
+        "has_native_profile": true,
+        "difficulty": 911394824,
+        "skill": 0.9,
+        "aggression": 0.8,
+        "reaction_time": 0.2,
+        "attack_delay": 0,
+        "teamwork": 0.75
+      },
+      {
+        "slot": 3,
+        "name": "Operator",
+        "team": "CounterTerrorist",
+        "controlled_by_csbot": true,
+        "has_native_profile": true,
+        "difficulty": 911405320,
+        "skill": 0.9,
+        "aggression": 0.8,
+        "reaction_time": 0.2,
+        "attack_delay": 0,
+        "teamwork": 0.75
+      },
+      {
+        "slot": 4,
+        "name": "Shark",
+        "team": "Terrorist",
+        "controlled_by_csbot": false,
+        "has_native_profile": true,
+        "difficulty": 911414792,
+        "skill": 1,
+        "aggression": 0.95,
+        "reaction_time": 0.05,
+        "attack_delay": 0,
+        "teamwork": 0.75
+      },
+      {
+        "slot": 5,
+        "name": "Ava",
+        "team": "Terrorist",
+        "controlled_by_csbot": false,
+        "has_native_profile": true,
+        "difficulty": 911426312,
+        "skill": 0.9,
+        "aggression": 0.8,
+        "reaction_time": 0.2,
+        "attack_delay": 0,
+        "teamwork": 0.75
+      },
+      {
+        "slot": 6,
+        "name": "Syfers",
+        "team": "CounterTerrorist",
+        "controlled_by_csbot": true,
+        "has_native_profile": true,
+        "difficulty": 911437576,
+        "skill": 0.9,
+        "aggression": 0.8,
+        "reaction_time": 0.2,
+        "attack_delay": 0,
+        "teamwork": 0.75
+      },
+      {
+        "slot": 7,
+        "name": "Gunner",
+        "team": "CounterTerrorist",
+        "controlled_by_csbot": true,
+        "has_native_profile": true,
+        "difficulty": 911449096,
+        "skill": 1,
+        "aggression": 0.95,
+        "reaction_time": 0.05,
+        "attack_delay": 0,
+        "teamwork": 0.75
+      },
+      {
+        "slot": 8,
+        "name": "Soldier",
+        "team": "Terrorist",
+        "controlled_by_csbot": false,
+        "has_native_profile": true,
+        "difficulty": 8,
+        "skill": 0.9,
+        "aggression": 0.8,
+        "reaction_time": 0.2,
+        "attack_delay": 0,
+        "teamwork": 0.75
+      },
+      {
+        "slot": 9,
+        "name": "Wolf",
+        "team": "Terrorist",
+        "controlled_by_csbot": false,
+        "has_native_profile": true,
+        "difficulty": 8,
+        "skill": 1,
+        "aggression": 0.95,
+        "reaction_time": 0.05,
+        "attack_delay": 0,
+        "teamwork": 0.75
+      },
+      {
+        "slot": 10,
+        "name": "Crusher",
+        "team": "CounterTerrorist",
+        "controlled_by_csbot": true,
+        "has_native_profile": true,
+        "difficulty": 8,
+        "skill": 1,
+        "aggression": 0.95,
+        "reaction_time": 0.05,
+        "attack_delay": 0,
+        "teamwork": 0.75
+      }
+    ]
+  }
+}

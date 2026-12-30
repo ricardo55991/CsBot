@@ -1,0 +1,62 @@
+{
+  "schema_version": "2b12_r1_v4_runtime_telemetry_summary_v1",
+  "generated_at_utc": "2026-12-30T08:57:15.1111681Z",
+  "session_id": "match_20261230_081727",
+  "trace_file": "positioning_v4_tick_trace_match_20261230_081727.jsonl",
+  "events_file": "positioning_v4_full_route_events_match_20261230_081727.jsonl",
+  "aim_quality_status": "AIM_QUALITY_NOT_INSTRUMENTED",
+  "plans_committed": 29,
+  "plans_completed": 18,
+  "plans_cancelled": 11,
+  "cancellations_by_reason": {
+    "MULTI_ENEMY_CONFIRMED_REPLAN": 4,
+    "LOCAL_PREEMPTION_TIMEOUT": 1,
+    "BOT_DEATH_OR_INVALID": 4,
+    "V4_RECOVERY_BUDGET_EXHAUSTED": 2
+  },
+  "concurrent_authority_ticks": 0,
+  "handoffs_v4_to_v3_approved": 19,
+  "intents_committed": {
+    "B_EXECUTE": 13,
+    "A_EXECUTE": 16
+  },
+  "knife_at_risk_violations": 0,
+  "simultaneous_choke_violations": 0,
+  "unrecovered_stuck_count": 2,
+  "fallback_restorations": 11,
+  "suppressed_weapon_writes_count": 0,
+  "local_combat_preemptions": 21,
+  "plans_resumed_after_combat": 13,
+  "plans_adapted_or_replanned": 5,
+  "macro_replans_dispatched": 4,
+  "temporary_team_holds": 0,
+  "continuity_decisions_by_kind": {
+    "CONTINUE_PLAN": 146,
+    "ADAPT_OR_REPLAN": 5,
+    "LOCAL_COMBAT_PREEMPTION": 32
+  },
+  "steering_recovery_reject_reasons": {
+    "TANGENTIAL_OBSTACLE_BYPASS|wall=0,hull=0,blocker=2,nav=15,diverse=12": 1,
+    "P1:CORRIDOR_ANGULAR_ESCAPE|wall=0,hull=0,blocker=0,nav=13,diverse=14": 3,
+    "TANGENTIAL_OBSTACLE_BYPASS|wall=0,hull=0,blocker=0,nav=16,diverse=9": 3,
+    "P1:CURRENT_CORRIDOR_SAFE_CENTER|wall=0,hull=0,blocker=0,nav=13,diverse=14": 7,
+    "TANGENTIAL_OBSTACLE_BYPASS|wall=0,hull=0,blocker=0,nav=17,diverse=3": 4,
+    "TANGENTIAL_OBSTACLE_BYPASS|wall=0,hull=0,blocker=0,nav=16,diverse=11": 1,
+    "NEXT_CORRIDOR_LOOKAHEAD|wall=0,hull=0,blocker=0,nav=0,diverse=0": 6,
+    "TANGENTIAL_OBSTACLE_BYPASS|wall=0,hull=0,blocker=0,nav=16,diverse=6": 4,
+    "P1:CORRIDOR_ANGULAR_ESCAPE|wall=0,hull=0,blocker=0,nav=14,diverse=14": 3,
+    "P1:CORRIDOR_ANGULAR_ESCAPE|wall=0,hull=0,blocker=7,nav=7,diverse=14": 1,
+    "CURRENT_CORRIDOR_SAFE_CENTER|wall=0,hull=0,blocker=6,nav=22,diverse=13": 1,
+    "TANGENTIAL_OBSTACLE_BYPASS|wall=0,hull=0,blocker=2,nav=19,diverse=12": 2,
+    "TANGENTIAL_OBSTACLE_BYPASS|wall=0,hull=0,blocker=0,nav=22,diverse=12": 1,
+    "P1:CORRIDOR_ANGULAR_ESCAPE|wall=0,hull=0,blocker=1,nav=12,diverse=14": 1,
+    "TANGENTIAL_OBSTACLE_BYPASS|wall=1,hull=4,blocker=2,nav=4,diverse=7": 1,
+    "TANGENTIAL_OBSTACLE_BYPASS|wall=0,hull=0,blocker=0,nav=20,diverse=9": 1
+  },
+  "tick_trace_records_written": 11602,
+  "trace_overflow_count": 0,
+  "trace_write_errors": 0,
+  "active_leases_remaining": 0,
+  "active_corridor_tokens_remaining": 0,
+  "total_events": 161
+}

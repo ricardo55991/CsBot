@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
+using CsBotManager.Domain.Contracts;
 
 namespace CsBotManager.PositioningV4.CtFullTeam;
 
@@ -53,7 +55,7 @@ public sealed record CtEdgeProfileKey(
         string.Equals(EvidenceDigest, expectedEvidenceDigest, StringComparison.OrdinalIgnoreCase);
 }
 
-public sealed record CtVec3(float X, float Y, float Z);
+public sealed record CtVec3(float X, float Y, float Z) : IWorldPoint3D;
 
 public sealed record PositioningV4CtEdgeTraversalProfile(
     CtEdgeProfileKey Key,
@@ -265,6 +267,47 @@ public sealed class PositioningV4CtEdgeProfileRegistry
         if (_forbiddenAreas.Contains(srcArea) || _forbiddenAreas.Contains(dstArea)) return true;
         if (_profiles.TryGetValue((srcArea, dstArea), out var p) && p.IsForbiddenForCtV4) return true;
         return false;
+    }
+
+    private static readonly ConcurrentDictionary<string, PositioningV4CtEdgeProfileRegistry> CachedRegistries = new(StringComparer.OrdinalIgnoreCase);
+
+    public static PositioningV4CtEdgeProfileRegistry GetCachedForMap(string mapId, string? explicitDir = null)
+    {
+        string cleanMap = CsBotManager.Domain.Maps.NavGraphFileLocator.NormalizeMapName(mapId);
+        string cacheKey = string.IsNullOrWhiteSpace(explicitDir) ? cleanMap : $"{cleanMap}|{Path.GetFullPath(explicitDir)}";
+        return CachedRegistries.GetOrAdd(cacheKey, _ => CreateForMap(cleanMap, explicitDir));
+    }
+
+    public static void ClearCacheForTesting() => CachedRegistries.Clear();
+
+    public static PositioningV4CtEdgeProfileRegistry CreateEmptyForMap(string mapId, string navMeshSha256, string evidenceDigest) =>
+        new(mapId, navMeshSha256, evidenceDigest, Array.Empty<PositioningV4CtEdgeTraversalProfile>());
+
+    /// <summary>
+    /// Carrega o registro de perfis CT V4 para o mapa informado a partir de JSON externo (MAP-07),
+    /// com fallback determinístico embutido exclusivamente para de_mirage.
+    /// </summary>
+    public static PositioningV4CtEdgeProfileRegistry CreateForMap(string mapId, string? explicitDir = null)
+    {
+        string cleanMap = CsBotManager.Domain.Maps.NavGraphFileLocator.NormalizeMapName(mapId);
+        string? path = PositioningV4CtEdgeProfileLoader.ResolveFirstExistingPath(cleanMap, explicitDir);
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            string? expectedNav = string.Equals(cleanMap, MirageMapId, StringComparison.OrdinalIgnoreCase) ? MirageNavMeshSha256 : null;
+            string? expectedEv = string.Equals(cleanMap, MirageMapId, StringComparison.OrdinalIgnoreCase) ? MirageR2EvidenceDigest : null;
+            if (PositioningV4CtEdgeProfileLoader.TryLoadFromFile(path, cleanMap, expectedNav, expectedEv, out var loaded, out _) &&
+                loaded != null)
+            {
+                return loaded;
+            }
+        }
+
+        if (string.Equals(cleanMap, MirageMapId, StringComparison.OrdinalIgnoreCase))
+        {
+            return CreateDefaultMirageR2();
+        }
+
+        return CreateEmptyForMap(cleanMap, string.Empty, string.Empty);
     }
 
     public static PositioningV4CtEdgeProfileRegistry CreateDefaultMirageR2()

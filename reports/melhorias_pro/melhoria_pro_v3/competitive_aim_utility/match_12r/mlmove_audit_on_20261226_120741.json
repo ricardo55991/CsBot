@@ -1,0 +1,126 @@
+{
+  "schema": "csbot.mlmove_audit.v2",
+  "generated_at_utc": "2026-12-26T12:07:41.5581919Z",
+  "data_nature": "REAL",
+  "tag": "on",
+  "enabled_by_config": true,
+  "enabled_effectively": true,
+  "disable_flag_exists": false,
+  "model_path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+  "model_exists": true,
+  "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+  "native_onnxruntime_loaded": false,
+  "session_created": true,
+  "is_neural_model_loaded": true,
+  "backend_name": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.73ms)",
+  "input_tensor_shape": [
+    2,
+    10,
+    18
+  ],
+  "input_total_elements": 809640,
+  "input_nonzero_elements": 278237,
+  "input_nonzero_ratio": 0.3437,
+  "input_nan_or_inf_count": 0,
+  "total_onnx_inferences": 2249,
+  "observed_inference_hz": 16.02,
+  "latency_ms": {
+    "p50": 1.587,
+    "p95": 1.744,
+    "max": 43.303
+  },
+  "output_nan_or_inf_count": 0,
+  "valid_outputs_count": 2249,
+  "triggers_count": {
+    "None_SafeTransitGps": 14164,
+    "Audio_HeardCue": 108,
+    "Hotzone_PreMapped": 783,
+    "Vision_Spotted": 240
+  },
+  "intents_published_by_mlmove": 1492,
+  "intents_published_usercmd_vector": 813,
+  "intents_published_holdstop_standstill": 679,
+  "holdstop_suppressed_in_safe_transit": 0,
+  "standstill_classifications": {
+    "Airborne": 1,
+    "CombatHold": 310,
+    "AuthorizedHold": 256,
+    "GeometryBlock": 112
+  },
+  "jumps_requested_by_mlmove": 26,
+  "physical_avg_speed2d_when_publishing": 81.04,
+  "micromove_reconciliation": {
+    "published": 1355,
+    "direct_wins": 769,
+    "suppressed": 586,
+    "hysteresis_reapplied": 167,
+    "same_tick_skipped": 0,
+    "applied": 936,
+    "residual_published_minus_wins_plus_suppressed": 0,
+    "residual_applied_minus_wins_plus_hyst_minus_skip": 0
+  },
+  "arbitrator_summary": {
+    "PublishedBySource": {
+      "BombObjective": 7113,
+      "Unstuck": 11,
+      "CounterStrafe": 166,
+      "EmergencyFallback": 2586,
+      "TradeSpacing": 2331,
+      "MicroMove": 1355,
+      "TacticalNavigation": 30465
+    },
+    "DirectWinsBySource": {
+      "BombObjective": 7113,
+      "Unstuck": 11,
+      "CounterStrafe": 166,
+      "EmergencyFallback": 2445,
+      "TradeSpacing": 2243,
+      "MicroMove": 769,
+      "TacticalNavigation": 27038
+    },
+    "HysteresisReappliedBySource": {
+      "BombObjective": 63,
+      "Unstuck": 275,
+      "CounterStrafe": 47,
+      "EmergencyFallback": 206,
+      "TradeSpacing": 69,
+      "MicroMove": 167
+    },
+    "SameTickSkippedBySource": {},
+    "AppliedBySource": {
+      "BombObjective": 7176,
+      "Unstuck": 286,
+      "CounterStrafe": 213,
+      "EmergencyFallback": 2651,
+      "TradeSpacing": 2312,
+      "MicroMove": 936,
+      "TacticalNavigation": 27038
+    },
+    "SuppressedPairs": {
+      "TradeSpacing_suppressed_by_BombObjective": 9,
+      "TacticalNavigation_suppressed_by_CounterStrafe": 15,
+      "TacticalNavigation_suppressed_by_TradeSpacing": 2314,
+      "TacticalNavigation_suppressed_by_EmergencyFallback": 210,
+      "TacticalNavigation_suppressed_by_BombObjective": 2,
+      "MicroMove_suppressed_by_CounterStrafe": 187,
+      "TacticalNavigation_suppressed_by_Unstuck": 208,
+      "EmergencyFallback_suppressed_by_Unstuck": 78,
+      "TradeSpacing_suppressed_by_Unstuck": 28,
+      "TacticalNavigation_suppressed_by_TacticalNavigation": 26,
+      "TradeSpacing_suppressed_by_EmergencyFallback": 11,
+      "EmergencyFallback_suppressed_by_BombObjective": 63,
+      "MicroMove_suppressed_by_BombObjective": 85,
+      "MicroMove_suppressed_by_EmergencyFallback": 314,
+      "TradeSpacing_suppressed_by_TradeSpacing": 40,
+      "TacticalNavigation_suppressed_by_MicroMove": 652
+    },
+    "JumpsRequested": 0,
+    "JumpsAllowed": 0,
+    "JumpsSuppressed": 0,
+    "NativeJumpSuppressionsSent": 0,
+    "UsercmdUpdatedInPlaceCount": 2156,
+    "UsercmdRecreatedCount": 62,
+    "UsercmdCancelledCleanlyCount": 59,
+    "EffectiveOnnxDeltaAppliedCount": 333
+  }
+}

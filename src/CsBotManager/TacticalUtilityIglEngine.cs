@@ -71,8 +71,28 @@ public sealed class TrTacticBlueprint
     public bool IsFastCloseRange { get; init; }
     public bool IsSlowLongRange { get; init; }
     public bool IsSplitPlay { get; init; }
+    // Frente B: requisitos mínimos coletivos pós-compra e fallback automático se faltarem recursos
+    public int MinTeamSmokes { get; init; }
+    public int MinTeamFlashes { get; init; }
+    public int MinTeamMolotovs { get; init; }
+    public int MinRiflesOrSmgs { get; init; }
+    public string FallbackTacticId { get; init; } = "TR_EXEC_B_APARTMENTS_RUSH";
     public List<TrBotBlueprintOrder> Orders { get; init; } = new();
 }
+
+public sealed record TrPostBuyValidationResult(
+    bool RequirementsMet,
+    string OriginalTacticId,
+    string ActiveTacticId,
+    string Reason,
+    int ActualSmokes,
+    int ActualFlashes,
+    int ActualMolotovs,
+    int ActualCombatWeapons,
+    int RequiredSmokes,
+    int RequiredFlashes,
+    int RequiredMolotovs,
+    int RequiredCombatWeapons);
 
 public sealed class TacticalUtilityIglEngine
 {
@@ -89,10 +109,12 @@ public sealed class TacticalUtilityIglEngine
         _config = config ?? BotSystemConfig.Default;
         _rng = seed.HasValue ? new Random(seed.Value) : new Random();
 
-        // Registra catálogos modulares por mapa (atualmente de_mirage; pronto para de_dust2, de_inferno, de_nuke, etc.)
-        var mirageCatalog = new MirageTacticalCatalog();
-        _defaultCatalog = mirageCatalog;
-        RegisterMapCatalog(mirageCatalog);
+        // Carrega catálogos modulares registrados (padrão inicial: de_mirage; extensível via MapTacticalCatalogRegistry).
+        _defaultCatalog = MapTacticalCatalogRegistry.DefaultCatalog;
+        foreach (var cat in MapTacticalCatalogRegistry.GetAllRegistered())
+        {
+            RegisterMapCatalog(cat);
+        }
     }
 
     public void RegisterMapCatalog(IMapTacticalCatalog catalog)
@@ -119,9 +141,10 @@ public sealed class TacticalUtilityIglEngine
         {
             _matchHistory.Clear();
         }
+        TacticalMemory.Clear();
     }
 
-    public void RecordRoundOutcome(RoundHistoryItem item)
+    public void RecordRoundOutcome(RoundHistoryItem item, string? mapName = null)
     {
         lock (_historyLock)
         {
@@ -130,6 +153,21 @@ public sealed class TacticalUtilityIglEngine
             {
                 _matchHistory.RemoveAt(0);
             }
+        }
+        string resolvedMap = mapName ?? _defaultCatalog.MapName;
+        if (!string.IsNullOrWhiteSpace(item.CtTacticId))
+        {
+            bool ctWon = item.Winner == CsTeam.CounterTerrorist;
+            bool ctContested = !string.IsNullOrWhiteSpace(item.FirstCtDeathSector) && !string.Equals(item.FirstCtDeathSector, "None", StringComparison.OrdinalIgnoreCase);
+            TacticalMemory.RecordRound(CsTeam.CounterTerrorist, resolvedMap, new TacticalRoundMemoryEntry(
+                item.RoundNumber, item.CtTacticId, item.FirstCtDeathSector, WasContestedEarly: ctContested, UtilityBlocked: false, WonRound: ctWon));
+        }
+        if (!string.IsNullOrWhiteSpace(item.TrTacticId))
+        {
+            bool trWon = item.Winner == CsTeam.Terrorist;
+            bool trContested = !trWon && !string.IsNullOrWhiteSpace(item.AttackedSite) && !string.Equals(item.AttackedSite, "None", StringComparison.OrdinalIgnoreCase);
+            TacticalMemory.RecordRound(CsTeam.Terrorist, resolvedMap, new TacticalRoundMemoryEntry(
+                item.RoundNumber, item.TrTacticId, item.AttackedSite, WasContestedEarly: trContested, UtilityBlocked: false, WonRound: trWon));
         }
     }
 
@@ -143,7 +181,8 @@ public sealed class TacticalUtilityIglEngine
 
     /// <summary>
     /// Decide instantaneamente (< 0.05ms) os planos táticos de CT e TR no início do round.
-    /// Zero chamadas HTTP, zero alocação pesada, 100% determinístico nos spots validados do mapa ativo.
+    /// T5: Nenhum dado privado de economia (Account, CashBeforeBuy, LossBonus privado, inventário oculto)
+    /// de um time é repassado para a decisão do adversário; apenas EstimatedEnemyEconomy (fatos públicos).
     /// </summary>
     public (TacticalPlan CtPlan, TacticalPlan TrPlan) DecideRoundPlans(
         long internalRoundId,
@@ -154,17 +193,37 @@ public sealed class TacticalUtilityIglEngine
         List<CCSPlayerController>? trBots,
         MapProfileManager? mapProfileManager,
         int currentTick,
-        string? mapName = null)
+        string? mapName = null,
+        EstimatedEnemyEconomy? estimatedTrEconomyForCt = null,
+        EstimatedEnemyEconomy? estimatedCtEconomyForTr = null)
     {
         string resolvedMap = mapName ?? mapProfileManager?.CurrentProfile?.MapName ?? "de_mirage";
+        var recentHistory = GetRecentHistory(12);
+
+        // T5: Estima economia adversária estritamente por fatos públicos (nunca lê campos privados de trEcon/ctEcon!)
+        var ctPublicViewOfTr = estimatedTrEconomyForCt ?? PublicEnemyEconomyEstimator.EstimateFromPublicHistory(
+            CsTeam.Terrorist,
+            displayRound,
+            recentHistory,
+            roundsPerHalf: ctEcon.RoundsPerHalf,
+            overtimeRoundsPerHalf: ctEcon.OvertimeRoundsPerHalf,
+            isOvertime: ctEcon.IsOvertime);
+
+        var trPublicViewOfCt = estimatedCtEconomyForTr ?? PublicEnemyEconomyEstimator.EstimateFromPublicHistory(
+            CsTeam.CounterTerrorist,
+            displayRound,
+            recentHistory,
+            roundsPerHalf: trEcon.RoundsPerHalf,
+            overtimeRoundsPerHalf: trEcon.OvertimeRoundsPerHalf,
+            isOvertime: trEcon.IsOvertime);
 
         var swCt = Stopwatch.StartNew();
-        var ctPlan = DecideTeamPlan(
+        var ctPlan = DecideTeamPlanWithPublicEnemyEstimate(
             CsTeam.CounterTerrorist,
             internalRoundId,
             displayRound,
             ctEcon,
-            trEcon,
+            ctPublicViewOfTr,
             ctBots,
             mapProfileManager,
             currentTick,
@@ -174,12 +233,12 @@ public sealed class TacticalUtilityIglEngine
         ctPlan.LatencyMs = Math.Round(swCt.Elapsed.TotalMilliseconds, 4);
 
         var swTr = Stopwatch.StartNew();
-        var trPlan = DecideTeamPlan(
+        var trPlan = DecideTeamPlanWithPublicEnemyEstimate(
             CsTeam.Terrorist,
             internalRoundId,
             displayRound,
             trEcon,
-            ctEcon,
+            trPublicViewOfCt,
             trBots,
             mapProfileManager,
             currentTick,
@@ -191,6 +250,10 @@ public sealed class TacticalUtilityIglEngine
         return (ctPlan, trPlan);
     }
 
+    /// <summary>
+    /// Sobrecarga de compatibilidade: IGNORA completamente quaisquer dados privados de enemyEcon,
+    /// derivando EstimatedEnemyEconomy exclusivamente do histórico público da partida (GATE T5).
+    /// </summary>
     public TacticalPlan DecideTeamPlan(
         CsTeam team,
         long internalRoundId,
@@ -203,15 +266,61 @@ public sealed class TacticalUtilityIglEngine
         string? excludeTacticId = null,
         string? mapName = null)
     {
+        CsTeam enemyTeam = team == CsTeam.CounterTerrorist ? CsTeam.Terrorist : CsTeam.CounterTerrorist;
+        var recentHistory = GetRecentHistory(12);
+        var publicEstimate = PublicEnemyEconomyEstimator.EstimateFromPublicHistory(
+            enemyTeam,
+            displayRound,
+            recentHistory,
+            roundsPerHalf: ownEcon.RoundsPerHalf,
+            overtimeRoundsPerHalf: ownEcon.OvertimeRoundsPerHalf,
+            isOvertime: ownEcon.IsOvertime);
+
+        return DecideTeamPlanWithPublicEnemyEstimate(
+            team,
+            internalRoundId,
+            displayRound,
+            ownEcon,
+            publicEstimate,
+            teamBots,
+            mapProfileManager,
+            currentTick,
+            excludeTacticId,
+            mapName);
+    }
+
+    public TacticalPlan DecideTeamPlanWithPublicEnemyEstimate(
+        CsTeam team,
+        long internalRoundId,
+        int displayRound,
+        TeamEconomySnapshot ownEcon,
+        EstimatedEnemyEconomy estimatedEnemyEcon,
+        List<CCSPlayerController>? teamBots,
+        MapProfileManager? mapProfileManager,
+        int currentTick,
+        string? excludeTacticId = null,
+        string? mapName = null)
+    {
         var sw = Stopwatch.StartNew();
         var recentHistory = GetRecentHistory(4);
         var catalog = GetCatalogForMap(mapName ?? mapProfileManager?.CurrentProfile?.MapName);
 
+        string resolvedMap = mapName ?? mapProfileManager?.CurrentProfile?.MapName ?? _defaultCatalog.MapName;
         if (team == CsTeam.CounterTerrorist)
         {
             var breakdowns = catalog.CtTactics
                 .Where(bp => string.IsNullOrEmpty(excludeTacticId) || !bp.TacticId.Equals(excludeTacticId, StringComparison.OrdinalIgnoreCase))
-                .Select(bp => ScoreCtTactic(bp, ownEcon, enemyEcon, recentHistory))
+                .Select(bp =>
+                {
+                    var b = ScoreCtTactic(bp, ownEcon, estimatedEnemyEcon, recentHistory);
+                    double memPen = TacticalMemory.ComputeRecentContestedPenalty(team, resolvedMap, b.TacticId, bp.FocusSector);
+                    if (memPen > 0)
+                    {
+                        b.RepetitionPenalty += memPen;
+                        b.Factors.Add($"TacticalMemoryContested(-{memPen:F0})");
+                    }
+                    return b;
+                })
                 .OrderByDescending(b => b.FinalScore)
                 .ToList();
 
@@ -235,7 +344,18 @@ public sealed class TacticalUtilityIglEngine
         {
             var breakdowns = catalog.TrTactics
                 .Where(bp => string.IsNullOrEmpty(excludeTacticId) || !bp.TacticId.Equals(excludeTacticId, StringComparison.OrdinalIgnoreCase))
-                .Select(bp => ScoreTrTactic(bp, ownEcon, enemyEcon, recentHistory))
+                .Select(bp =>
+                {
+                    var b = ScoreTrTactic(bp, ownEcon, estimatedEnemyEcon, recentHistory);
+                    string trSite = !string.IsNullOrEmpty(bp.RealSite) ? bp.RealSite : bp.TargetSite;
+                    double memPen = TacticalMemory.ComputeRecentContestedPenalty(team, resolvedMap, b.TacticId, trSite);
+                    if (memPen > 0)
+                    {
+                        b.RepetitionPenalty += memPen;
+                        b.Factors.Add($"TacticalMemoryContested(-{memPen:F0})");
+                    }
+                    return b;
+                })
                 .OrderByDescending(b => b.FinalScore)
                 .ToList();
 
@@ -306,10 +426,33 @@ public sealed class TacticalUtilityIglEngine
     // MOTOR DE PONTUAÇÃO DINÂMICA (UTILITY SCORE 0..100 + MEMÓRIA + ANTI-REPETIÇÃO)
     // =========================================================================
 
+    /// <summary>
+    /// Sobrecarga de compatibilidade: IGNORA todos os dados privados de trEcon (Account, AverageCashBeforeBuy, LossBonus),
+    /// derivando EstimatedEnemyEconomy exclusivamente do histórico público e do formato público do round (GATE T5).
+    /// </summary>
     public UtilityScoreBreakdown ScoreCtTactic(
         CtTacticBlueprint bp,
         TeamEconomySnapshot ctEcon,
         TeamEconomySnapshot trEcon,
+        IReadOnlyList<RoundHistoryItem> recentHistory)
+    {
+        int roundNum = recentHistory.Count > 0
+            ? Math.Max(ctEcon.RoundNumberInHalf, recentHistory[^1].RoundNumber + 1)
+            : (ctEcon.PistolRound ? 1 : Math.Max(2, ctEcon.RoundNumberInHalf));
+        var publicEstimate = PublicEnemyEconomyEstimator.EstimateFromPublicHistory(
+            CsTeam.Terrorist,
+            roundNum,
+            recentHistory,
+            roundsPerHalf: ctEcon.RoundsPerHalf,
+            overtimeRoundsPerHalf: ctEcon.OvertimeRoundsPerHalf,
+            isOvertime: ctEcon.IsOvertime);
+        return ScoreCtTactic(bp, ctEcon, publicEstimate, recentHistory);
+    }
+
+    public UtilityScoreBreakdown ScoreCtTactic(
+        CtTacticBlueprint bp,
+        TeamEconomySnapshot ctEcon,
+        EstimatedEnemyEconomy trEstimatedEcon,
         IReadOnlyList<RoundHistoryItem> recentHistory)
     {
         var score = new UtilityScoreBreakdown
@@ -326,7 +469,8 @@ public sealed class TacticalUtilityIglEngine
         bool isEcoOrPistol = effectiveBuy == BuyState.FULL_ECO || effectiveBuy == BuyState.PISTOL_ROUND || effectiveBuy == BuyState.LIGHT_BUY;
         bool isFullBuy = effectiveBuy == BuyState.FULL_BUY || effectiveBuy == BuyState.SAVE_WITH_WEAPONS;
         bool hasAwp = ctEcon.AwpCount > 0 || (isFullBuy && ctEcon.AverageCashBeforeBuy >= 4750);
-        bool enemyEstimatedEco = !trEcon.PistolRound && trEcon.LossBonus <= 1900 && trEcon.AverageCashBeforeBuy < 2400;
+        // T5: Usa exclusivamente estimativa pública do adversário (nunca Account/LossBonus/AverageCashBeforeBuy privados)
+        bool enemyEstimatedEco = trEstimatedEcon != null && !trEstimatedEcon.IsPistolRound && trEstimatedEcon.IsLikelyEco;
 
         // 1. Fator Econômico e Preferência Forte pela Família 2-1-2 Padrão CT
         bool isStandard212Family = bp.TacticId == "CT_STANDARD_2_1_2_BALANCED" ||
@@ -466,10 +610,141 @@ public sealed class TacticalUtilityIglEngine
         return score;
     }
 
+    /// <summary>
+    /// Reavalia o plano TR após a compra real (Frente B / Ajuste A).
+    /// Se o inventário real pós-compra não atender aos requisitos mínimos do execute escolhido,
+    /// adapta/substitui automaticamente para um fallback compatível antes do fim do FreezeTime.
+    /// </summary>
+    public TrPostBuyValidationResult ValidateOrDowngradeTrPlanPostBuy(
+        TacticalPlan plan,
+        TeamEconomySnapshot trPostEcon,
+        List<CCSPlayerController>? trBots,
+        MapProfileManager? mapProfileManager,
+        int currentTick,
+        string? mapName = null)
+    {
+        var catalog = GetCatalogForMap(mapName ?? mapProfileManager?.CurrentProfile?.MapName);
+        var bp = catalog.TrTactics.FirstOrDefault(t => string.Equals(t.TacticId, plan.PlayId, StringComparison.OrdinalIgnoreCase));
+        if (bp == null)
+        {
+            return new TrPostBuyValidationResult(true, plan.PlayId, plan.PlayId, "BlueprintNotInCatalog",
+                trPostEcon.SmokeCount, trPostEcon.FlashCount, trPostEcon.MolotovCount, trPostEcon.PrimaryWeaponCount, 0, 0, 0, 0);
+        }
+
+        int actualSmokes = trPostEcon.SmokeCount;
+        int actualFlashes = trPostEcon.FlashCount;
+        int actualMolotovs = trPostEcon.MolotovCount;
+        int actualWeapons = trPostEcon.RifleCount + trPostEcon.AwpCount + trPostEcon.SmgCount;
+
+        // T8: Atualiza suficiência tática pós-compra e impede que execute estruturado seja aprovado
+        // apenas porque existem rifles sem suporte mínimo de smokes/utilitárias.
+        if (trPostEcon.TacticalReadiness == PostBuyTacticalReadiness.NOT_APPLICABLE &&
+            trPostEcon.FinalBuyState != BuyState.PISTOL_ROUND &&
+            trPostEcon.FinalBuyState != BuyState.NOT_APPLICABLE &&
+            trPostEcon.FinalBuyState != BuyState.UNKNOWN_INCOMPLETE_BUY)
+        {
+            EconomyManager.EvaluatePostBuyTacticalReadiness(trPostEcon);
+        }
+
+        int requiredSmokes = bp.MinTeamSmokes;
+        if (requiredSmokes == 0 && bp.Tempo == RoundTempo.TIMED_EXECUTE && !bp.IsFastCloseRange)
+        {
+            requiredSmokes = 1;
+        }
+
+        bool met = actualSmokes >= requiredSmokes &&
+                   actualFlashes >= bp.MinTeamFlashes &&
+                   actualMolotovs >= bp.MinTeamMolotovs &&
+                   actualWeapons >= bp.MinRiflesOrSmgs;
+
+        if (met)
+        {
+            plan.PostBuyRequirementsMet = true;
+            return new TrPostBuyValidationResult(true, bp.TacticId, bp.TacticId, "RequirementsMet",
+                actualSmokes, actualFlashes, actualMolotovs, actualWeapons,
+                requiredSmokes, bp.MinTeamFlashes, bp.MinTeamMolotovs, bp.MinRiflesOrSmgs);
+        }
+
+        var missing = new List<string>();
+        if (actualSmokes < requiredSmokes) missing.Add($"smokes={actualSmokes}/{requiredSmokes}");
+        if (actualFlashes < bp.MinTeamFlashes) missing.Add($"flashes={actualFlashes}/{bp.MinTeamFlashes}");
+        if (actualMolotovs < bp.MinTeamMolotovs) missing.Add($"molotovs={actualMolotovs}/{bp.MinTeamMolotovs}");
+        if (actualWeapons < bp.MinRiflesOrSmgs) missing.Add($"weapons={actualWeapons}/{bp.MinRiflesOrSmgs}");
+        if (trPostEcon.HasUtilityShortage) missing.Add($"readiness={trPostEcon.TacticalReadiness}");
+        string reason = $"PostBuyDowngrade({string.Join(",", missing)})";
+
+        var fb = catalog.TrTactics.FirstOrDefault(t => string.Equals(t.TacticId, bp.FallbackTacticId, StringComparison.OrdinalIgnoreCase))
+                 ?? catalog.TrTactics.FirstOrDefault(t => t.IsFastCloseRange)
+                 ?? bp;
+
+        plan.DowngradedFromTacticId = bp.TacticId;
+        plan.DowngradeReason = reason;
+        plan.PostBuyRequirementsMet = false;
+        plan.PlayId = fb.TacticId;
+        plan.SelectedTactic = fb.TacticId;
+        plan.TacticName = fb.TacticName;
+        plan.TacticSummary = $"{fb.TacticSummary} [Adaptado pós-compra: {reason}]";
+        plan.RoundTempo = fb.Tempo;
+        plan.StagingDurationSeconds = fb.StagingDuration;
+        plan.TrTacticType = fb.TacticType;
+        plan.FallbackUsed = true;
+        plan.FallbackReason = reason;
+        plan.RealTargetSite = !string.IsNullOrEmpty(fb.RealSite) ? fb.RealSite : fb.TargetSite;
+        plan.BotOrders.Clear();
+        foreach (var ord in fb.Orders)
+        {
+            plan.BotOrders[ord.RoleKey] = new BotTacticalOrder
+            {
+                TargetArea = ord.TargetArea,
+                RoleAction = ord.RoleAction,
+                StagingSpotId = ord.StagingSpotId,
+                ExecuteSpotId = ord.ExecuteSpotId,
+                FallbackSpotId = ord.FallbackSpotId,
+                Stance = ord.Stance,
+                IsNoiseGroup = ord.IsNoiseGroup,
+                HasBomb = ord.RoleKey == "Rotator" && !ord.IsNoiseGroup,
+                RequiredUtilities = new List<string>(ord.RequiredUtilities)
+            };
+        }
+
+        if (trBots != null && trBots.Count > 0)
+        {
+            int carrierSlot = FindBombCarrierSlot(trBots);
+            TacticalOrderMaterializer.MaterializeTrOrders(plan, trBots, carrierSlot, mapProfileManager, currentTick);
+        }
+
+        return new TrPostBuyValidationResult(false, bp.TacticId, fb.TacticId, reason,
+            actualSmokes, actualFlashes, actualMolotovs, actualWeapons,
+            requiredSmokes, bp.MinTeamFlashes, bp.MinTeamMolotovs, bp.MinRiflesOrSmgs);
+    }
+
+    /// <summary>
+    /// Sobrecarga de compatibilidade: IGNORA todos os dados privados de ctEcon (Account, AverageCashBeforeBuy, LossBonus),
+    /// derivando EstimatedEnemyEconomy exclusivamente do histórico público e do formato público do round (GATE T5).
+    /// </summary>
     public UtilityScoreBreakdown ScoreTrTactic(
         TrTacticBlueprint bp,
         TeamEconomySnapshot trEcon,
         TeamEconomySnapshot ctEcon,
+        IReadOnlyList<RoundHistoryItem> recentHistory)
+    {
+        int roundNum = recentHistory.Count > 0
+            ? Math.Max(trEcon.RoundNumberInHalf, recentHistory[^1].RoundNumber + 1)
+            : (trEcon.PistolRound ? 1 : Math.Max(2, trEcon.RoundNumberInHalf));
+        var publicEstimate = PublicEnemyEconomyEstimator.EstimateFromPublicHistory(
+            CsTeam.CounterTerrorist,
+            roundNum,
+            recentHistory,
+            roundsPerHalf: trEcon.RoundsPerHalf,
+            overtimeRoundsPerHalf: trEcon.OvertimeRoundsPerHalf,
+            isOvertime: trEcon.IsOvertime);
+        return ScoreTrTactic(bp, trEcon, publicEstimate, recentHistory);
+    }
+
+    public UtilityScoreBreakdown ScoreTrTactic(
+        TrTacticBlueprint bp,
+        TeamEconomySnapshot trEcon,
+        EstimatedEnemyEconomy ctEstimatedEcon,
         IReadOnlyList<RoundHistoryItem> recentHistory)
     {
         var score = new UtilityScoreBreakdown
@@ -487,7 +762,8 @@ public sealed class TacticalUtilityIglEngine
         bool isForceOrHalf = effectiveBuy == BuyState.FORCE_BUY || effectiveBuy == BuyState.HALF_BUY;
         bool isFullBuy = effectiveBuy == BuyState.FULL_BUY || effectiveBuy == BuyState.SAVE_WITH_WEAPONS;
         bool hasAwp = trEcon.AwpCount > 0;
-        bool enemyEstimatedEco = !ctEcon.PistolRound && ctEcon.LossBonus <= 1900 && ctEcon.AverageCashBeforeBuy < 2600;
+        // T5: Usa exclusivamente estimativa pública do adversário (nunca Account/LossBonus/AverageCashBeforeBuy privados)
+        bool enemyEstimatedEco = ctEstimatedEcon != null && !ctEstimatedEcon.IsPistolRound && ctEstimatedEcon.IsLikelyEco;
 
         // 1. Fator Econômico
         if (isEcoOrPistol)
@@ -593,6 +869,70 @@ public sealed class TacticalUtilityIglEngine
     // =========================================================================
     // ROLETA PONDERADA (TEMPERATURE SOFTMAX SAMPLING)
     // =========================================================================
+
+    /// <summary>
+    /// T06: Memória curta tática por (time, mapa) baseada exclusivamente em resultados e contestações
+    /// legitimamente percebidas nas últimas 3 rodadas (zero manipulação de mira/visão por placar!).
+    /// </summary>
+    public sealed record TacticalRoundMemoryEntry(
+        int RoundNumber,
+        string PlayId,
+        string TargetSite,
+        bool WasContestedEarly,
+        bool UtilityBlocked,
+        bool WonRound);
+
+    public sealed class MatchTacticalMemory
+    {
+        private readonly Dictionary<(CsTeam Team, string MapName), Queue<TacticalRoundMemoryEntry>> _recent = new();
+        public int MaxEntriesPerKey { get; } = 3;
+
+        public void Clear() => _recent.Clear();
+
+        public void RecordRound(CsTeam team, string mapName, TacticalRoundMemoryEntry entry)
+        {
+            var key = (team, (mapName ?? "de_mirage").ToLowerInvariant());
+            if (!_recent.TryGetValue(key, out var q))
+            {
+                q = new Queue<TacticalRoundMemoryEntry>();
+                _recent[key] = q;
+            }
+            q.Enqueue(entry);
+            while (q.Count > MaxEntriesPerKey) q.Dequeue();
+        }
+
+        public double ComputeRecentContestedPenalty(CsTeam team, string mapName, string playId, string targetSite)
+        {
+            var key = (team, (mapName ?? "de_mirage").ToLowerInvariant());
+            if (!_recent.TryGetValue(key, out var q) || q.Count == 0) return 0.0;
+            double penalty = 0.0;
+            foreach (var r in q)
+            {
+                bool samePlay = string.Equals(r.PlayId, playId, StringComparison.OrdinalIgnoreCase);
+                bool sameSite = !string.IsNullOrWhiteSpace(targetSite) && string.Equals(r.TargetSite, targetSite, StringComparison.OrdinalIgnoreCase);
+                if (samePlay && (r.WasContestedEarly || r.UtilityBlocked || !r.WonRound)) penalty += 12.0;
+                else if (sameSite && r.WasContestedEarly && !r.WonRound) penalty += 6.0;
+            }
+            return penalty;
+        }
+
+        public UtilityScoreBreakdown SelectDeterministicTieBreak(
+            IReadOnlyList<UtilityScoreBreakdown> viableCandidates,
+            int matchSeed,
+            int roundNumber,
+            bool hasHumanOverride)
+        {
+            if (viableCandidates.Count == 0) throw new InvalidOperationException("No viable candidates.");
+            if (hasHumanOverride || viableCandidates.Count == 1) return viableCandidates[0];
+            double bestScore = viableCandidates.Max(c => c.FinalScore);
+            var topTied = viableCandidates.Where(c => Math.Abs(c.FinalScore - bestScore) <= 4.0).ToList();
+            if (topTied.Count <= 1) return topTied[0];
+            var detRng = new Random(unchecked(matchSeed * 397 ^ roundNumber));
+            return topTied[detRng.Next(topTied.Count)];
+        }
+    }
+
+    public MatchTacticalMemory TacticalMemory { get; } = new();
 
     public UtilityScoreBreakdown SelectWithTemperatureSoftmax(
         List<UtilityScoreBreakdown> topCandidates,

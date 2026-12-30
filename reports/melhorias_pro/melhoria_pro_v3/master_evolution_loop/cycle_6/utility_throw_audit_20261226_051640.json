@@ -1,0 +1,72 @@
+{
+  "schema": "csbot.utility_throw_audit.v2",
+  "generated_at_utc": "2026-12-26T05:16:40.4652834Z",
+  "data_nature": "REAL",
+  "total_requested": 1,
+  "total_started": 1,
+  "total_rejected_precondition": 0,
+  "rejections_by_reason": {
+    "MOVING_TOO_FAST": 0,
+    "OUTSIDE_LINEUP_ORIGIN": 0,
+    "WEAPON_NOT_READY": 0,
+    "INVENTORY_MISSING": 0,
+    "PHYSICAL_STATE_INVALID": 0,
+    "COMBAT_INTERRUPTION": 0,
+    "OBJECTIVE_LOCK": 0,
+    "REPLAY_PRECONDITION": 0,
+    "OTHER": 0
+  },
+  "total_confirmed_by_event_grenade_thrown": 1,
+  "total_cancelled_by_enemy_visible": 0,
+  "total_cancelled_by_damage": 0,
+  "total_cancelled_by_death": 0,
+  "total_cancelled_by_round_end": 0,
+  "total_cancelled_by_timeout": 0,
+  "total_cancelled_by_replay_ended_without_throw": 0,
+  "stuck_replay_detected_count": 0,
+  "physical_inconsistency_count": 0,
+  "max_origin_drift_units": 0,
+  "active_slot_count": 0,
+  "recent_rejections": [],
+  "recent_attempts": [
+    {
+      "Slot": 8,
+      "BotName": "Kaelen",
+      "WeaponDefIndex": 45,
+      "LineupId": "ct_a_caverna_smoke_from_site",
+      "ReservationId": "util_1_1",
+      "IsCalibrationMode": false,
+      "StartedAt": 45.296875,
+      "FinishedAt": 46.9375,
+      "ThrowPitch": -68.5,
+      "ThrowYaw": 38.5,
+      "BotActiveWeaponDefBefore": 32,
+      "PreOrigin": [
+        -645.9,
+        -2270,
+        -180
+      ],
+      "PostOrigin": [
+        -645.9,
+        -2270,
+        -180
+      ],
+      "OriginDriftUnits": 0,
+      "PreSpeed2D": 1.39,
+      "PostSpeed2D": 0,
+      "PreMoveType": 2,
+      "PostMoveType": 2,
+      "PreActualMoveType": 2,
+      "PostActualMoveType": 2,
+      "PreFlags": 65681,
+      "PostFlags": 65681,
+      "PreDuckAmount": 0,
+      "PostDuckAmount": 0,
+      "GrenadeThrownConfirmed": true,
+      "ThrowLatencyMs": 1640.6,
+      "IsReplayingAfterStop": false,
+      "Outcome": "ThrowConfirmed",
+      "Detail": "smokegrenade"
+    }
+  ]
+}

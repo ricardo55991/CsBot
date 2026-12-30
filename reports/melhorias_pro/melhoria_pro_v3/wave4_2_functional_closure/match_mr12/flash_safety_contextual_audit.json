@@ -1,0 +1,68 @@
+{
+  "schema": "csbot.flash_safety_contextual_audit.v1",
+  "generated_at_utc": "2026-12-27T13:47:42.1971469Z",
+  "data_nature": "REAL",
+  "build_dll_sha256": "0bbc55e945e738bbd3db31687cce840f99014507fb84e5976fd6efdc1495e7d2",
+  "records_count": 0,
+  "records": [],
+  "flash_safety_policy": {
+    "model_data_nature": "REAL_CALIBRATED",
+    "model_calibrated_from_server": true,
+    "model_sample_count": 6,
+    "evaluations_total": 2,
+    "approved_total": 0,
+    "blocked_total": 2,
+    "false_negatives_total": 0,
+    "blocks_by_reason": {
+      "FLASH_SELF_BLIND_RISK": 1,
+      "FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE": 1
+    },
+    "diagnostic_breakdown": {
+      "blocked_non_geometry_reason": 1,
+      "caller_Gate1_Contextual_blocked": 1,
+      "blocked_occlusion_returned_null_or_unproven": 1,
+      "blocked_front_cone_only": 1,
+      "risk_flag_cone": 1,
+      "caller_Unspecified_blocked": 1
+    },
+    "decision_samples_count": 2,
+    "decision_samples": [
+      {
+        "CallerContext": "Gate1_Contextual",
+        "LineupId": null,
+        "ThrowerSlot": 2,
+        "Side": "CT",
+        "Approved": false,
+        "ReasonCode": "FLASH_SELF_BLIND_RISK",
+        "ClosestAllyDist3D": 1010.7,
+        "MaxAllyFacingDot": -1,
+        "ExposedAllyCount": 1,
+        "CloseRisk": false,
+        "ConeRisk": false,
+        "AdvancingRisk": false,
+        "OcclusionProofBound": true,
+        "HasAllyWithinMaxDist": false
+      },
+      {
+        "CallerContext": "Unspecified",
+        "LineupId": null,
+        "ThrowerSlot": 5,
+        "Side": "CT",
+        "Approved": false,
+        "ReasonCode": "FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE",
+        "ClosestAllyDist3D": 636.8,
+        "MaxAllyFacingDot": 0.803,
+        "ExposedAllyCount": 2,
+        "CloseRisk": false,
+        "ConeRisk": true,
+        "AdvancingRisk": false,
+        "OcclusionProofBound": true,
+        "HasAllyWithinMaxDist": true
+      }
+    ],
+    "observed_detonation_samples": 0,
+    "mean_prediction_error_3d": null,
+    "max_prediction_error_3d": null,
+    "records": []
+  }
+}

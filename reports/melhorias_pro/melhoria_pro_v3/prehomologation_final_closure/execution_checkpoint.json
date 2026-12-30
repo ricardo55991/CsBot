@@ -1,0 +1,190 @@
+{
+  "schema": "csbot_checkpoint_v1",
+  "mission": "FECHAMENTO_TECNICO_FINAL_PREHOMOLOGACAO",
+  "generated_at_utc": "2026-12-29T19:30:00Z",
+  "verdict": "PREHOMOLOGATION_PARTIAL",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NENHUM",
+  "mr12_executed": false,
+  "auto_advance_blocked_rule08": true,
+  "git_head": "b629cdc5f2eceb617a481a8fe2e6f1971cacab14",
+  "baseline_dll": {
+    "path": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/backup_rule06/CsBotManager.dll.p1_baseline.bak",
+    "bytes": 5859328,
+    "sha256": "ebafd86978f6458bf4d4f2f3cd49b6834612c2ed754f6b60baa3c97d5dc753d3"
+  },
+  "final_dll": {
+    "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "bytes": 5922304,
+    "sha256": "60466d45d86b3c9ebe6e88a5211afe62f71a6aa9b27ce95a9d60306d26a07984",
+    "deploy_parity": true
+  },
+  "protected_artifacts_intact": "20/20",
+  "running_dedicated_after": 0,
+  "active_subagents_after": 0,
+  "frozen_invariants": {
+    "MaxRecoveriesPerPhase": 1,
+    "MaxRecoveriesGlobal": 2,
+    "MaxBodyBlockYieldTicks": 38,
+    "StuckContinuousTicksThreshold": 64,
+    "FlashSafetyPolicy_MaxSafeAllyBlindDurationSeconds": 0.75,
+    "positional_teleports_added": 0,
+    "mirage_hardcodes_added": 0,
+    "perf10_optimizations_applied": 0
+  },
+  "independent_reviews": [
+    {
+      "role": "PreHomologation Code Reviewer",
+      "round_1": "CHANGES_REQUESTED (2 P1, 3 P2, 4 P3)",
+      "round_2": "APPROVED",
+      "killed": true
+    },
+    {
+      "role": "UTL-01 Ballistic Delta Reviewer",
+      "round_1": "APPROVED (0 P0/P1/P2, 4 non-blocking P3)",
+      "killed": true
+    }
+  ],
+  "unit_validation": {
+    "release_build_errors": 0,
+    "release_build_warnings": 51,
+    "xunit_classes": 17,
+    "xunit_passed": 164,
+    "xunit_total": 164,
+    "python_perf10_passed": 8,
+    "python_perf10_total": 8
+  },
+  "cs2_controlled_matrix": {
+    "data_nature": "CONTROLLED_SERVER_SCENARIO",
+    "summary_file": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/prehomologation_cs2_matrix_summary.json",
+    "summary_sha256": "f0a9111ed262681d379943b52a0124008c71189518b6eb6068fd2e1ac771659a",
+    "total_runs": 10,
+    "total_passed": 108,
+    "total_scenarios": 111,
+    "stdout_exceptions_total": 0,
+    "suites": {
+      "PREHOMOLOGATION_RESIDUAL_SUITE": {
+        "passed": 6,
+        "total": 6,
+        "report": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/prehomologation_residual_suite_report.json",
+        "sha256": "f9b285e79f1c5d6fad43f061fd5f70f1d05c8b31d874fbf1be44efa72b0e3144"
+      },
+      "BLOCK4_UTILITY_SUITE": {
+        "passed": 7,
+        "total": 8,
+        "failed_scenarios": ["B4_07_EnemyVisibleDuringEquip_And_StandSpotSafety"],
+        "report": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block4_utility_suite_report.json",
+        "sha256": "75a4ab46c0f98467c6fb4a7301e6c5d1e0cca67bc971a887a3acd61fd29c0af6"
+      },
+      "P1_TR04_MOV01_SUITE": {
+        "passed": 6,
+        "total": 6,
+        "report": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/p1_tr04_mov01_suite_report.json",
+        "sha256": "5e2c737a6b6b60d163876ec327a54fa428fd5021e32e9a6a0373dcb6fb9cfe4b"
+      },
+      "WAVE4_FLASH_SUITE": {
+        "passed": 4,
+        "total": 4,
+        "report": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/wave4_flash_suite_report.json",
+        "sha256": "207d74edee0fcea2b9e1049fdb8559e0463fa6addc957af4b4fea9ef7a5e31f9"
+      },
+      "BLOCK1_MOV01_SUITE": {
+        "passed": 5,
+        "total": 5,
+        "report": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block1_mov01_suite_report.json",
+        "sha256": "6af5f922fa3fb1288fd9effa9a215956f6f766ed3eb56b37335f20e33e86fa86"
+      },
+      "BLOCK2_TR02_SUITE": {
+        "passed": 5,
+        "total": 5,
+        "report": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block2_tr02_suite_report.json",
+        "sha256": "d9d24e2f534bd9a8fe114270bd286e36e45bed1b5398e098490f799b19a9fa4a"
+      },
+      "BLOCK3_CT01_SUITE": {
+        "passed": 5,
+        "total": 5,
+        "report": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block3_ct01_suite_report.json",
+        "sha256": "86509f20e20842834647078641b5a957d632d03ac10b11b89a39cd331c1cd03f"
+      },
+      "FUNCTIONAL_GAPS_run1": {
+        "passed": 24,
+        "total": 24,
+        "report": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/functional_gaps_run1_report.json",
+        "sha256": "4b27eb62615eeec027e739d23cf1bf62b185d01637fb5342b6a4e0862339ca3e"
+      },
+      "FUNCTIONAL_GAPS_run2": {
+        "passed": 23,
+        "total": 24,
+        "failed_scenarios": ["X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon"],
+        "report": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/functional_gaps_run2_report.json",
+        "sha256": "3a12405e2f950bd0b260d03f0454cffee324b7c1d8d900885f2ba883c4af5630"
+      },
+      "FUNCTIONAL_GAPS_run3": {
+        "passed": 23,
+        "total": 24,
+        "failed_scenarios": ["X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon"],
+        "report": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/functional_gaps_run3_report.json",
+        "sha256": "6bde46f76644a5b4c3ebcec64f86d22555f1a9efca64c4499be29e9509ea5b02"
+      }
+    },
+    "stability_3_of_3": {
+      "D6_CtWithMolotovSurprisedCloseEnemy": "3/3 PASS (n=3)",
+      "X7_CtAdvanceDuringPrep_CancelsUtilityAndEquipsWeapon": "1/3 PASS (FLAKY_UNRESOLVED: stage=Completed timeout in run2/run3)"
+    }
+  },
+  "telemetry_audit_this_run": {
+    "obs01_decision_trace": {
+      "files": 10,
+      "events": 9243,
+      "intent_events": 8784,
+      "intent_missing_correlation_id": 0,
+      "bad_lines": 0,
+      "has_bom": false
+    },
+    "tr04_freeze_time": {
+      "files": 10,
+      "events": 30988,
+      "pawn_teleport_call_total": 30338,
+      "pawn_teleport_call_in_freeze_time": 0,
+      "pawn_teleport_has_pos_in_freeze": 0,
+      "bad_lines": 0,
+      "has_bom": false
+    },
+    "perf10_latency_windows": {
+      "files": 10,
+      "windows": 31,
+      "pre_count_gt_0": 31,
+      "pre_count_ge_320": 21,
+      "detects_client_hud_color_true": 0,
+      "bad_lines": 0,
+      "has_bom": false
+    },
+    "controlled_boot_latency_snapshots": {
+      "server_tick_audit": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/block5_server_tick_latency_audit.json",
+      "server_tick_audit_sha256": "40965b27f4a49b7585a84dd6826febd32856777539e8aad667e3a8933f4cfd48",
+      "component_audit_sha256": "160b02d65e1106bc74e704531905edefc2ffbfcd1192552411abc896333874b0",
+      "mlmove_audit_sha256": "f97cf83a3914f5694ef75b18c467d979f5173c3403f881c10979de9bf5098785",
+      "total_ticks_measured": 0,
+      "note": "proc.terminate() prevents OnUnload final flush in controlled suite runs; MR12 baseline reference is 63.82 Hz / OnTick P99 8.1052 ms / Arb P99 1.7804 ms."
+    }
+  },
+  "item_statuses": {
+    "TR-04": "FIXED_AND_CONTROLLED_VALIDATED / ORGANIC_VALIDATION_PENDING",
+    "MOV-01": "FIXED_AND_CONTROLLED_VALIDATED / ORGANIC_VALIDATION_PENDING",
+    "UTL-01": "FIXED_AND_CONTROLLED_VALIDATED / ORGANIC_VALIDATION_PENDING",
+    "UTL-02": "FIXED_AND_CONTROLLED_VALIDATED / ORGANIC_VALIDATION_PENDING",
+    "CT-01": "FIXED_AND_CONTROLLED_VALIDATED / ORGANIC_VALIDATION_PENDING",
+    "OBS-01": "FIXED_AND_CONTROLLED_VALIDATED / ORGANIC_VALIDATION_PENDING",
+    "PERF-10": "INSTRUMENTED_AWAITING_CLIENT_CAPTURE",
+    "ARC-02": "IMPLEMENTED_AND_VERIFIED",
+    "QA_X7_B4_07": "OPEN_PARTIAL"
+  },
+  "deliverables": {
+    "report_md": "CsBot_Fechamento_Residual_PreHomologacao.md",
+    "tracker_md": "CsBot_Master_Issues_Tracker.md",
+    "mr12_launch_config": "reports/melhorias_pro/melhoria_pro_v3/prehomologation_final_closure/mr12_final_launch_config.json",
+    "mr12_launch_config_sha256": "a4f941987cbee1b29a37164602431407ce3e8e2ef2e22e9d85e710866e150aa9",
+    "perf10_guide_md": "docs/quality/PERF10_CLIENT_TELEMETRY_GUIDE.md"
+  }
+}

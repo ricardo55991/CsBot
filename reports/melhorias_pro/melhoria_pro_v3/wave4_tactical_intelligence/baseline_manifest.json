@@ -1,0 +1,132 @@
+{
+  "schema": "csbot.wave4_baseline_manifest.v1",
+  "wave3_baseline_dll_local_sha256": "6ebf672303f4dcf3734aac6ca569c903197aeca0bd8c90dbd61c57e3a2d034ea",
+  "wave3_baseline_dll_server_sha256": "6ebf672303f4dcf3734aac6ca569c903197aeca0bd8c90dbd61c57e3a2d034ea",
+  "wave3_baseline_dll_backup_sha256": "6ebf672303f4dcf3734aac6ca569c903197aeca0bd8c90dbd61c57e3a2d034ea",
+  "local_server_parity": true,
+  "backup_parity": true,
+  "backup_path": "reports/melhorias_pro/melhoria_pro_v3/wave4_tactical_intelligence/backups/CsBotManager.wave3_baseline.dll",
+  "protected_and_prior_artifacts": {
+    "BotController.dll": {
+      "exists": true,
+      "size": 2197504,
+      "sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "path": "E:/CS2_AI_Server/game/csgo/addons/BotController/bin/win64/BotController.dll"
+    },
+    "BotControllerApi.dll": {
+      "exists": true,
+      "size": 9216,
+      "sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "path": "E:/CS2_AI_Server/game/csgo/addons/counterstrikesharp/shared/BotControllerApi/BotControllerApi.dll"
+    },
+    "BotControllerImpl.dll": {
+      "exists": true,
+      "size": 27136,
+      "sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "path": "E:/CS2_AI_Server/game/csgo/addons/counterstrikesharp/plugins/BotControllerImpl/BotControllerImpl.dll"
+    },
+    "mlmove_de_mirage.onnx": {
+      "exists": true,
+      "size": 22004817,
+      "sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "path": "E:/CS2_AI_Server/models/mlmove_de_mirage.onnx"
+    },
+    "cs2_flash_ballistics.json": {
+      "exists": true,
+      "size": 427,
+      "sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+      "path": "src/CsBotManager/MapProfiles/cs2_flash_ballistics.json"
+    },
+    "de_mirage_lineups.json": {
+      "exists": true,
+      "size": 7775,
+      "sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+      "path": "src/CsBotManager/MapProfiles/de_mirage_lineups.json"
+    },
+    "BotAimImprover.dll": {
+      "exists": true,
+      "size": 15872,
+      "sha256": "2bf55530fb85ff7ad5c6750fb7984309f4e0e6f0e6b09c9963eb0409d5077cd6",
+      "path": "E:/CS2_AI_Server/game/csgo/addons/counterstrikesharp/plugins/BotAimImprover/BotAimImprover.dll"
+    },
+    "server.dll": {
+      "exists": true,
+      "size": 34572952,
+      "sha256": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026",
+      "path": "E:/CS2_AI_Server/game/csgo/bin/win64/server.dll"
+    },
+    "ai_competitive.cfg": {
+      "exists": true,
+      "size": 1491,
+      "sha256": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+      "path": "E:/CS2_AI_Server/game/csgo/cfg/ai_competitive.cfg"
+    },
+    "CsBot_Auditoria_Tatica_Arquitetural.md": {
+      "exists": true,
+      "size": 68536,
+      "sha256": "ce2ed92058057722f188e4d9e26217567ebcb413d8ac87af7d3c7b19a12253d6",
+      "path": "CsBot_Auditoria_Tatica_Arquitetural.md"
+    },
+    "CsBot_Onda1_Correcao_Autoridade_Integridade.md": {
+      "exists": true,
+      "size": 26229,
+      "sha256": "b794bbc9e52425b2d5f456046877cae556ca1d51d2000fa300c9cf39ae1c9198",
+      "path": "CsBot_Onda1_Correcao_Autoridade_Integridade.md"
+    },
+    "CsBot_Onda2_Performance_Equivalencia.md": {
+      "exists": true,
+      "size": 25248,
+      "sha256": "9ed2785a7044f8b9bb68753c9dbd2fdabf52d55fb6e7ae5798dd3cd022ff72e5",
+      "path": "CsBot_Onda2_Performance_Equivalencia.md"
+    },
+    "CsBot_Onda3_Performance_Autoridade.md": {
+      "exists": true,
+      "size": 23806,
+      "sha256": "0ec92fead0361f6d57ec7a2691817ed940bbea6a65d94fe7a5da134dc645babb",
+      "path": "CsBot_Onda3_Performance_Autoridade.md"
+    }
+  },
+  "git_status_count": 177,
+  "git_status_sample": [
+    " D Collect_CsBot_HumanDebug.bat",
+    " M MelhoriasPro.md",
+    " D Restore_CsBot_Baseline.bat",
+    " D Start_CsBot_HumanDebug.bat",
+    " D Stop_CsBot_HumanDebug.bat",
+    " D abrir_arsenal_skins.bat",
+    " D abrir_radar.bat",
+    " D conectar_cs2.bat",
+    " D gerar_auditoria.bat",
+    " D iniciar_gravador_spots.bat",
+    " D minerar_e_treinar.bat",
+    " M scripts/check_env.ps1",
+    " M src/CsBotManager/BotLocomotionDriver.cs",
+    " M src/CsBotManager/CombatAdapter.cs",
+    " M src/CsBotManager/ContextualSmokeAndAudioBrain.cs",
+    " M src/CsBotManager/CsBotManagerPlugin.cs",
+    " M src/CsBotManager/CtDefenseController.cs",
+    " M src/CsBotManager/CtRetakeAndDefuseBrain.cs",
+    " M src/CsBotManager/EconomyManager.cs",
+    " M src/CsBotManager/GameplaySpotTelemetryTracker.cs",
+    " M src/CsBotManager/LiveRadarTelemetryService.cs",
+    " M src/CsBotManager/MapProfileManager.cs",
+    " M src/CsBotManager/MapProfiles/de_mirage.json",
+    " M src/CsBotManager/MatchTelemetryLogger.cs",
+    " M src/CsBotManager/MicroMoveEngine.cs",
+    " M src/CsBotManager/MidRoundAdapter.cs",
+    " M src/CsBotManager/MirageSectorClassifier.cs",
+    " M src/CsBotManager/MobilityController.cs",
+    " M src/CsBotManager/Models.cs",
+    " M src/CsBotManager/MovementArbitrator.cs",
+    " M src/CsBotManager/MovementAuthorityIsolation.cs",
+    " M src/CsBotManager/NavMeshGraph.cs",
+    " M src/CsBotManager/OllamaIglService.cs",
+    " M src/CsBotManager/PacingAndFallbackController.cs",
+    " M src/CsBotManager/PlayerIntentTracker.cs",
+    " M src/CsBotManager/PositioningTransformerService.cs",
+    " M src/CsBotManager/PositioningTransformerV3Service.cs",
+    " M src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs",
+    " M src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs",
+    " M src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamContracts.cs"
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schema": "csbot.mlmove_audit.v2",
+  "generated_at_utc": "2026-12-26T05:16:40.6197892Z",
+  "data_nature": "REAL",
+  "tag": "on",
+  "enabled_by_config": true,
+  "enabled_effectively": true,
+  "disable_flag_exists": false,
+  "model_path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+  "model_exists": true,
+  "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+  "native_onnxruntime_loaded": false,
+  "session_created": true,
+  "is_neural_model_loaded": true,
+  "backend_name": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.55ms)",
+  "input_tensor_shape": [
+    2,
+    10,
+    18
+  ],
+  "input_total_elements": 809640,
+  "input_nonzero_elements": 293341,
+  "input_nonzero_ratio": 0.3623,
+  "input_nan_or_inf_count": 0,
+  "total_onnx_inferences": 2249,
+  "observed_inference_hz": 16.02,
+  "latency_ms": {
+    "p50": 1.577,
+    "p95": 1.715,
+    "max": 43.545
+  },
+  "output_nan_or_inf_count": 0,
+  "valid_outputs_count": 2249,
+  "triggers_count": {
+    "None_SafeTransitGps": 15125,
+    "Audio_HeardCue": 147,
+    "Hotzone_PreMapped": 654,
+    "Vision_Spotted": 446
+  },
+  "intents_published_by_mlmove": 2111,
+  "intents_published_usercmd_vector": 1336,
+  "intents_published_holdstop_standstill": 775,
+  "holdstop_suppressed_in_safe_transit": 0,
+  "standstill_classifications": {
+    "Airborne": 3,
+    "CombatHold": 621,
+    "AuthorizedHold": 24,
+    "GeometryBlock": 127
+  },
+  "jumps_requested_by_mlmove": 1,
+  "physical_avg_speed2d_when_publishing": 77.03,
+  "micromove_reconciliation": {
+    "published": 1958,
+    "direct_wins": 1215,
+    "suppressed": 743,
+    "hysteresis_reapplied": 143,
+    "same_tick_skipped": 0,
+    "applied": 1358,
+    "residual_published_minus_wins_plus_suppressed": 0,
+    "residual_applied_minus_wins_plus_hyst_minus_skip": 0
+  },
+  "arbitrator_summary": {
+    "PublishedBySource": {
+      "BombObjective": 6980,
+      "Unstuck": 64,
+      "CounterStrafe": 206,
+      "EmergencyFallback": 2356,
+      "TradeSpacing": 2134,
+      "MicroMove": 1958,
+      "TacticalNavigation": 34220
+    },
+    "DirectWinsBySource": {
+      "BombObjective": 6980,
+      "Unstuck": 64,
+      "CounterStrafe": 170,
+      "EmergencyFallback": 2258,
+      "TradeSpacing": 1669,
+      "MicroMove": 1215,
+      "TacticalNavigation": 30377
+    },
+    "HysteresisReappliedBySource": {
+      "BombObjective": 109,
+      "Unstuck": 1599,
+      "CounterStrafe": 55,
+      "EmergencyFallback": 91,
+      "TradeSpacing": 36,
+      "MicroMove": 143
+    },
+    "SameTickSkippedBySource": {},
+    "AppliedBySource": {
+      "BombObjective": 7089,
+      "Unstuck": 1663,
+      "CounterStrafe": 225,
+      "EmergencyFallback": 2349,
+      "TradeSpacing": 1705,
+      "MicroMove": 1358,
+      "TacticalNavigation": 30377
+    },
+    "SuppressedPairs": {
+      "TacticalNavigation_suppressed_by_EmergencyFallback": 85,
+      "TacticalNavigation_suppressed_by_CounterStrafe": 1,
+      "EmergencyFallback_suppressed_by_BombObjective": 72,
+      "TacticalNavigation_suppressed_by_TacticalNavigation": 26,
+      "MicroMove_suppressed_by_BombObjective": 208,
+      "TradeSpacing_suppressed_by_EmergencyFallback": 349,
+      "TacticalNavigation_suppressed_by_MicroMove": 383,
+      "EmergencyFallback_suppressed_by_Unstuck": 26,
+      "TacticalNavigation_suppressed_by_Unstuck": 1638,
+      "MicroMove_suppressed_by_CounterStrafe": 166,
+      "TradeSpacing_suppressed_by_BombObjective": 65,
+      "TacticalNavigation_suppressed_by_TradeSpacing": 1707,
+      "TradeSpacing_suppressed_by_Unstuck": 51,
+      "CounterStrafe_suppressed_by_BombObjective": 36,
+      "MicroMove_suppressed_by_EmergencyFallback": 369,
+      "TacticalNavigation_suppressed_by_BombObjective": 3
+    },
+    "JumpsRequested": 26,
+    "JumpsAllowed": 0,
+    "JumpsSuppressed": 26,
+    "NativeJumpSuppressionsSent": 26,
+    "UsercmdUpdatedInPlaceCount": 4557,
+    "UsercmdRecreatedCount": 150,
+    "UsercmdCancelledCleanlyCount": 147,
+    "EffectiveOnnxDeltaAppliedCount": 614
+  }
+}

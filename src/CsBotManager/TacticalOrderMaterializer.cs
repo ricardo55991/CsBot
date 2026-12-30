@@ -4,8 +4,241 @@ using System.Collections.Generic;
 using System.Linq;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
+using CsBotManager.Domain;
+using CsBotManager.Tactics;
 
 namespace CsBotManager;
+
+/// <summary>
+/// P02: Avaliador puro de cobertura complementar para duplas CT/TR.
+/// Pontua pares de spots por cobertura de setores distintos + possibilidade de trade - exposição conjunta - bloqueio mútuo.
+/// Sem RayTrace vinculado, declara explicitamente VisibilityUnknown quando não há prova geométrica.
+/// </summary>
+public sealed record ComplementaryPairScore(
+    string SpotAId,
+    string SpotBId,
+    int DistinctSectorsCovered,
+    float TradePossibilityScore,
+    float SharedExposurePenalty,
+    float MutualBlockPenalty,
+    float TotalScore,
+    string VisibilityProofStatus);
+
+public sealed record ComplementaryCoverageContext(
+    string SiteCode,
+    IReadOnlyList<string> PrioritySectors,
+    IReadOnlyList<string>? AlreadyCoveredSectors = null,
+    IReadOnlyList<string>? SmokedBlockedAccesses = null,
+    bool BotAHasAwp = false,
+    bool BotBHasAwp = false,
+    bool IsRetake = false,
+    IReadOnlyDictionary<string, string>? SpotAccessOverrides = null);
+
+public sealed record ComplementaryPairSelectionResult(
+    TacticalSpot SpotA,
+    TacticalSpot SpotB,
+    ComplementaryPairScore Score,
+    ComplementaryPairScore? DefaultPairScore,
+    bool SelectionChangedFromDefault,
+    string Rationale);
+
+public static class ComplementaryCoverageScorer
+{
+    public static string InferSpotAccessTag(TacticalSpot spot, string siteCode, IReadOnlyDictionary<string, string>? overrides = null)
+    {
+        if (overrides != null && overrides.TryGetValue(spot.Id, out var ov) && !string.IsNullOrWhiteSpace(ov))
+            return ov;
+
+        string id = (spot.Id ?? string.Empty).ToLowerInvariant();
+        string sec = (spot.Sector ?? string.Empty).ToLowerInvariant();
+        if (string.Equals(siteCode, "B", StringComparison.OrdinalIgnoreCase))
+        {
+            if (id.Contains("short") || id.Contains("cat") || id.Contains("pillar") || id.Contains("arch") || sec.Contains("short") || sec.Contains("curto"))
+                return "Short";
+            if (id.Contains("market") || id.Contains("kitchen") || id.Contains("door") || sec.Contains("market") || sec.Contains("mercado"))
+                return "Market";
+            if (id.Contains("app") || id.Contains("van") || id.Contains("bench") || id.Contains("forest") || id.Contains("balcony") || sec.Contains("app") || sec.Contains("tapete"))
+                return "Apps";
+            return string.IsNullOrWhiteSpace(spot.Sector) ? "Apps" : spot.Sector;
+        }
+
+        if (id.Contains("palace") || id.Contains("under") || id.Contains("balcony") || id.Contains("shadow") || sec.Contains("palace") || sec.Contains("palacio"))
+            return "Palace";
+        if (id.Contains("connector") || id.Contains("jungle") || sec.Contains("connector") || sec.Contains("jungle"))
+            return "Connector";
+        if (id.Contains("ramp") || id.Contains("ticket") || id.Contains("stairs") || id.Contains("triple") || id.Contains("default") || id.Contains("firebox") || sec.Contains("ramp") || sec.Contains("ticket"))
+            return "Ramp";
+        return string.IsNullOrWhiteSpace(spot.Sector) ? "Ramp" : spot.Sector;
+    }
+
+    public static bool IsLongSightlineSpot(TacticalSpot spot)
+    {
+        string id = (spot.Id ?? string.Empty).ToLowerInvariant();
+        return id.Contains("ticket") || id.Contains("awp") || id.Contains("jungle") || id.Contains("window") || id.Contains("stairs") || id.Contains("market") || id.Contains("bench") || id.Contains("forest");
+    }
+
+    public static bool IsCloseAnchorSpot(TacticalSpot spot)
+    {
+        string id = (spot.Id ?? string.Empty).ToLowerInvariant();
+        return id.Contains("palace_close") || id.Contains("firebox") || id.Contains("ninja") || id.Contains("van");
+    }
+
+    public static ComplementaryPairScore ScorePair(
+        TacticalSpot spotA,
+        TacticalSpot spotB,
+        bool hasReliableVisibilityProof = false)
+    {
+        float dx = spotB.X - spotA.X;
+        float dy = spotB.Y - spotA.Y;
+        float dist = MathF.Sqrt(dx * dx + dy * dy);
+
+        float radA = spotA.Yaw * (MathF.PI / 180f);
+        float radB = spotB.Yaw * (MathF.PI / 180f);
+        float dotLook = MathF.Cos(radA) * MathF.Cos(radB) + MathF.Sin(radA) * MathF.Sin(radB);
+
+        int distinctSectors = !string.Equals(spotA.Sector, spotB.Sector, StringComparison.OrdinalIgnoreCase) || dotLook < 0.75f
+            ? 2
+            : 1;
+        float tradeScore = (dist >= 160f && dist <= 720f) ? 1.0f : (dist > 720f ? 0.35f : 0.4f);
+        float sharedExposure = dotLook > 0.85f && dist < 240f ? 0.9f : (dotLook > 0.85f ? 0.45f : 0.0f);
+        float mutualBlock = dist < 110f ? 1.0f : 0.0f;
+
+        float total = distinctSectors * 1.5f + tradeScore - sharedExposure - mutualBlock;
+        string visStatus = hasReliableVisibilityProof ? "VerifiedByGeometry" : "VisibilityUnknown";
+        return new ComplementaryPairScore(spotA.Id, spotB.Id, distinctSectors, tradeScore, sharedExposure, mutualBlock, MathF.Round(total, 3), visStatus);
+    }
+
+    public static ComplementaryPairScore ScorePairContextual(
+        TacticalSpot spotA,
+        TacticalSpot spotB,
+        ComplementaryCoverageContext ctx,
+        bool hasReliableVisibilityProof = false)
+    {
+        var baseScore = ScorePair(spotA, spotB, hasReliableVisibilityProof);
+        string tagA = InferSpotAccessTag(spotA, ctx.SiteCode, ctx.SpotAccessOverrides);
+        string tagB = InferSpotAccessTag(spotB, ctx.SiteCode, ctx.SpotAccessOverrides);
+
+        float dx = spotB.X - spotA.X;
+        float dy = spotB.Y - spotA.Y;
+        float dist = MathF.Sqrt(dx * dx + dy * dy);
+        float radA = spotA.Yaw * (MathF.PI / 180f);
+        float radB = spotB.Yaw * (MathF.PI / 180f);
+        float dotLook = MathF.Cos(radA) * MathF.Cos(radB) + MathF.Sin(radA) * MathF.Sin(radB);
+
+        float bonus = 0f;
+        float penalty = 0f;
+
+        var prioritySet = new HashSet<string>(ctx.PrioritySectors ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+        var coveredSet = new HashSet<string>(ctx.AlreadyCoveredSectors ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+        var smokedSet = new HashSet<string>(ctx.SmokedBlockedAccesses ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+
+        bool distinctAccess = !string.Equals(tagA, tagB, StringComparison.OrdinalIgnoreCase);
+        int distinctCount = distinctAccess || dotLook < 0.75f ? 2 : 1;
+        if (!distinctAccess)
+        {
+            penalty += 1.2f;
+        }
+
+        // Recompensa cobrir acessos prioritários ainda não cobertos por humano/aliado
+        var coveredByPair = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { tagA, tagB };
+        foreach (string sec in coveredByPair)
+        {
+            if (prioritySet.Contains(sec) && !coveredSet.Contains(sec) && !smokedSet.Contains(sec))
+                bonus += 2.0f;
+            if (coveredSet.Contains(sec))
+                penalty += 0.75f;
+        }
+
+        // Smoke bloqueando acesso (ex.: Apps B smokado): evita desperdiçar os 2 no mesmo acesso bloqueado e preserva Curto/Short
+        bool aSmoked = smokedSet.Contains(tagA);
+        bool bSmoked = smokedSet.Contains(tagB);
+        if (smokedSet.Count > 0)
+        {
+            if (aSmoked && bSmoked) penalty += 2.2f;
+            else if (!aSmoked && !bSmoked) bonus += 1.4f;
+            else bonus += 0.7f;
+        }
+
+        // Rota de recuo / bloqueio mútuo
+        float extraMutualBlock = dist < 110f ? 1.3f : 0f;
+        float extraSharedExp = (dotLook > 0.85f && dist < 240f) ? 0.6f : (!distinctAccess && dotLook > 0.65f ? 0.4f : 0f);
+
+        // Afinidade de AWP com linha longa vs posição fechada
+        if (ctx.BotAHasAwp)
+            bonus += IsLongSightlineSpot(spotA) ? 1.25f : (IsCloseAnchorSpot(spotA) ? -0.90f : 0f);
+        if (ctx.BotBHasAwp)
+            bonus += IsLongSightlineSpot(spotB) ? 1.25f : (IsCloseAnchorSpot(spotB) ? -0.90f : 0f);
+
+        // Retake: prefere ângulos convergentes distintos com trade curto-médio [160, 620]
+        if (ctx.IsRetake)
+        {
+            if (distinctAccess && dist >= 160f && dist <= 620f) bonus += 1.1f;
+            if (dist > 720f) penalty += 0.6f;
+        }
+
+        float total = distinctCount * 1.5f + baseScore.TradePossibilityScore + bonus - baseScore.SharedExposurePenalty - extraSharedExp - baseScore.MutualBlockPenalty - extraMutualBlock - penalty;
+        return new ComplementaryPairScore(
+            spotA.Id,
+            spotB.Id,
+            distinctCount,
+            baseScore.TradePossibilityScore,
+            MathF.Round(baseScore.SharedExposurePenalty + extraSharedExp, 3),
+            MathF.Round(baseScore.MutualBlockPenalty + extraMutualBlock, 3),
+            MathF.Round(total, 3),
+            baseScore.VisibilityProofStatus);
+    }
+
+    public static ComplementaryPairSelectionResult? SelectBestComplementaryPair(
+        IReadOnlyList<TacticalSpot> candidateSpots,
+        ComplementaryCoverageContext ctx,
+        bool hasReliableVisibilityProof = false)
+    {
+        if (candidateSpots == null || candidateSpots.Count < 2)
+            return null;
+
+        var unique = candidateSpots
+            .Where(s => s != null && !string.IsNullOrWhiteSpace(s.Id))
+            .GroupBy(s => s.Id, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.First())
+            .ToList();
+        if (unique.Count < 2)
+            return null;
+
+        var defaultScore = ScorePairContextual(unique[0], unique[1], ctx, hasReliableVisibilityProof);
+        TacticalSpot bestA = unique[0];
+        TacticalSpot bestB = unique[1];
+        ComplementaryPairScore bestScore = defaultScore;
+
+        const float TieEps = 1e-4f;
+        for (int i = 0; i < unique.Count; i++)
+        {
+            for (int j = 0; j < unique.Count; j++)
+            {
+                if (i == j) continue;
+                var sc = ScorePairContextual(unique[i], unique[j], ctx, hasReliableVisibilityProof);
+                bool strictlyBetter = sc.TotalScore > bestScore.TotalScore + TieEps;
+                bool deterministicTie = MathF.Abs(sc.TotalScore - bestScore.TotalScore) <= TieEps &&
+                    (string.Compare(sc.SpotAId, bestScore.SpotAId, StringComparison.OrdinalIgnoreCase) < 0 ||
+                     (string.Equals(sc.SpotAId, bestScore.SpotAId, StringComparison.OrdinalIgnoreCase) &&
+                      string.Compare(sc.SpotBId, bestScore.SpotBId, StringComparison.OrdinalIgnoreCase) < 0));
+
+                if (strictlyBetter || deterministicTie)
+                {
+                    bestA = unique[i];
+                    bestB = unique[j];
+                    bestScore = sc;
+                }
+            }
+        }
+
+        bool changed = !string.Equals(bestA.Id, unique[0].Id, StringComparison.OrdinalIgnoreCase) ||
+                       !string.Equals(bestB.Id, unique[1].Id, StringComparison.OrdinalIgnoreCase);
+        string rationale = changed
+            ? $"SwitchedToOptimalPair({defaultScore.TotalScore:F2}->{bestScore.TotalScore:F2})"
+            : $"KeptDefaultPair({bestScore.TotalScore:F2})";
+        return new ComplementaryPairSelectionResult(bestA, bestB, bestScore, defaultScore, changed, rationale);
+    }
+}
 
 public static class TacticalOrderMaterializer
 {
@@ -431,78 +664,394 @@ public static class TacticalOrderMaterializer
 		return dictionary;
 	}
 
-	public static bool MaterializeCtStandard212Formation(TacticalPlan plan, IReadOnlyList<CCSPlayerController>? ctBots, MapProfileManager? mapProfile, MatchTelemetryLogger? logger, string decisionId)
+	public sealed record CtTeamCompositionMember(
+		int Slot,
+		bool IsHuman,
+		bool IsAlive,
+		string Name,
+		float PosX,
+		float PosY,
+		float PosZ,
+		bool HasAwp = false,
+		BotRole? AssignedRole = null,
+		string? ObservedSector = null);
+
+	public sealed record CtHumanAllocationSummary(
+		int HumanSlot,
+		string AssignedSite,
+		string Source,
+		bool IsAlive);
+
+	public sealed record CtTeamCompositionResult(
+		bool IsValid,
+		string TacticId,
+		IReadOnlyList<CtFormationAssignment> BotAssignments,
+		CtHumanAllocationSummary? HumanAllocation,
+		IReadOnlyList<string> UnfilledSeatIds,
+		string ValidationDetail);
+
+	public static IReadOnlyList<FormationSeat> GetCtTemplateSeatsForTactic(string? tacticId, string? tacticName)
+	{
+		string id = (tacticId ?? string.Empty).ToUpperInvariant();
+		if (HumanCtPositionPolicy.IsStackOrGambleTactic(tacticId, tacticName, out string stackSite))
+		{
+			if (stackSite == "B")
+			{
+				return new List<FormationSeat>
+				{
+					new("ct_stack_b1", ResolvedSite.B, CtFormationRole.B1_Anchor, BotRole.Anchor,
+						"b_van_behind_apps_hold", "b_van_behind_bomb_hold", "ct_b_bench_deep", "Bombsite B"),
+					new("ct_stack_b2", ResolvedSite.B, CtFormationRole.B2_Support, BotRole.Rotator,
+						"b_short_pillar_hold_apps", "b_site_default_plant_box", "ct_b_market_window", "Bombsite B"),
+					new("ct_stack_b3", ResolvedSite.B, CtFormationRole.B2_Support, BotRole.EntryFragger,
+						"ct_b_market_window", "ct_b_bench_deep", "ct_b_market_door", "Bombsite B"),
+					new("ct_stack_mid", ResolvedSite.Mid, CtFormationRole.Mid_Controller, BotRole.AWPer,
+						"mid_window_right_deep", "mid_window_left_awp", "ct_jungle_safe", "Mid"),
+					new("ct_stack_a1", ResolvedSite.A, CtFormationRole.A1_Anchor, BotRole.Anchor,
+						"a_default_plant_headshot", "a_firebox_ninja_hold", "ct_a_stairs_cross", "Bombsite A")
+				};
+			}
+			return new List<FormationSeat>
+			{
+				new("ct_stack_a1", ResolvedSite.A, CtFormationRole.A1_Anchor, BotRole.Anchor,
+					"a_default_plant_headshot", "a_firebox_ninja_hold", "ct_a_stairs_cross", "Bombsite A"),
+				new("ct_stack_a2", ResolvedSite.A, CtFormationRole.A2_Support, BotRole.Rotator,
+					"ct_a_stairs_cross", "ct_a_jungle_support", "ct_spawn_safe", "Bombsite A"),
+				new("ct_stack_a3", ResolvedSite.A, CtFormationRole.A2_Support, BotRole.EntryFragger,
+					"ct_a_palace_close_poke", "ct_a_ticket_passive", "ct_jungle_safe", "Bombsite A"),
+				new("ct_stack_mid", ResolvedSite.Mid, CtFormationRole.Mid_Controller, BotRole.AWPer,
+					"mid_window_right_deep", "mid_window_left_awp", "ct_jungle_safe", "Mid"),
+				new("ct_stack_b1", ResolvedSite.B, CtFormationRole.B1_Anchor, BotRole.Anchor,
+					"b_van_behind_apps_hold", "b_van_behind_bomb_hold", "ct_b_bench_deep", "Bombsite B")
+			};
+		}
+
+		if (id.Contains("MID_AGGRESSIVE_DOMINANCE") || id.Contains("1_3_1") || id.Contains("1_2_2"))
+		{
+			return new List<FormationSeat>
+			{
+				new("ct_mid_dom_a1", ResolvedSite.A, CtFormationRole.A1_Anchor, BotRole.Anchor,
+					"a_default_plant_headshot", "a_firebox_ninja_hold", "ct_a_stairs_cross", "Bombsite A"),
+				new("ct_mid_dom_m1", ResolvedSite.Mid, CtFormationRole.Mid_Controller, BotRole.AWPer,
+					"mid_window_right_deep", "mid_window_left_awp", "ct_jungle_safe", "Mid"),
+				new("ct_mid_dom_m2", ResolvedSite.Mid, CtFormationRole.A2_Support, BotRole.Rotator,
+					"ct_a_stairs_cross", "ct_a_jungle_support", "ct_spawn_safe", "Mid"),
+				new("ct_mid_dom_b1", ResolvedSite.B, CtFormationRole.B1_Anchor, BotRole.Anchor,
+					"b_van_behind_apps_hold", "b_van_behind_bomb_hold", "ct_b_bench_deep", "Bombsite B"),
+				new("ct_mid_dom_b2", ResolvedSite.B, CtFormationRole.B2_Support, BotRole.Rotator,
+					"b_short_pillar_hold_apps", "b_site_default_plant_box", "ct_b_market_window", "Bombsite B")
+			};
+		}
+
+		return FormationSeatAllocator.DefaultCt212Seats;
+	}
+
+	private static ResolvedSite ParseSiteHint(string? raw)
+	{
+		if (string.IsNullOrWhiteSpace(raw)) return ResolvedSite.Unknown;
+		string norm = raw.Trim();
+		if (norm.Equals("A", StringComparison.OrdinalIgnoreCase)) return ResolvedSite.A;
+		if (norm.Equals("B", StringComparison.OrdinalIgnoreCase)) return ResolvedSite.B;
+		if (norm.Equals("Mid", StringComparison.OrdinalIgnoreCase) || norm.Equals("Middle", StringComparison.OrdinalIgnoreCase))
+			return ResolvedSite.Mid;
+		if (HumanCtPositionPolicy.TryResolveOption(norm, out var opt) && !string.IsNullOrEmpty(opt.CanonicalSector))
+		{
+			return opt.CanonicalSector switch
+			{
+				"A" => ResolvedSite.A,
+				"B" => ResolvedSite.B,
+				"Mid" => ResolvedSite.Mid,
+				_ => ResolvedSite.Unknown
+			};
+		}
+		return MapSiteResolver.Resolve(norm, null).Site;
+	}
+
+	private static string ToSiteLabel(ResolvedSite site) => site switch
+	{
+		ResolvedSite.A => "A",
+		ResolvedSite.B => "B",
+		_ => "Mid"
+	};
+
+	/// <summary>
+	/// V3-T1: Resolve composição real CT (bots + humano vivo) preservando táticas não-2-1-2 (stack/mid dominance),
+	/// sem modificar o otimizador/poda de T2 em FormationSeatAllocator.
+	/// Matching exato de custo estritamente não-negativo sobre todas as permutações (até 5! = 120).
+	/// </summary>
+	public static CtTeamCompositionResult ResolveCtTeamComposition(
+		string? tacticId,
+		string? tacticName,
+		IReadOnlyList<CtTeamCompositionMember> members,
+		IReadOnlyList<HumanSeatClaim>? humanClaims = null,
+		string activeMapName = "de_mirage")
+	{
+		string resolvedTacticId = string.IsNullOrWhiteSpace(tacticId) ? "CT_STANDARD_2_1_2_BALANCED" : tacticId!;
+		var templateSeats = GetCtTemplateSeatsForTactic(resolvedTacticId, tacticName);
+		bool isStackTactic = HumanCtPositionPolicy.IsStackOrGambleTactic(resolvedTacticId, tacticName, out string stackSiteStr);
+
+		var aliveHumans = (members ?? Array.Empty<CtTeamCompositionMember>())
+			.Where(m => m.Slot >= 0 && m.IsHuman && m.IsAlive)
+			.GroupBy(m => m.Slot)
+			.Select(g => g.First())
+			.OrderBy(m => m.Slot)
+			.ToList();
+
+		var aliveBots = (members ?? Array.Empty<CtTeamCompositionMember>())
+			.Where(m => m.Slot >= 0 && !m.IsHuman && m.IsAlive)
+			.GroupBy(m => m.Slot)
+			.Select(g => g.First())
+			.OrderBy(m => m.Slot)
+			.ToList();
+
+		var takenSeatIds = new HashSet<string>(StringComparer.Ordinal);
+		CtHumanAllocationSummary? humanAlloc = null;
+		ResolvedSite humanSite = ResolvedSite.Unknown;
+
+		if (aliveHumans.Count > 0)
+		{
+			var human = aliveHumans[0];
+			ResolvedSite desiredSite = ResolvedSite.Unknown;
+			string source = "FallbackSeat";
+
+			if (isStackTactic)
+			{
+				desiredSite = stackSiteStr == "B" ? ResolvedSite.B : ResolvedSite.A;
+				source = "StackTacticOverride";
+			}
+			else
+			{
+				var validClaim = (humanClaims ?? Array.Empty<HumanSeatClaim>())
+					.FirstOrDefault(c => c.HumanSlot == human.Slot &&
+					                     (c.Scope != HumanClaimScope.StickyMatch ||
+					                      (c.BoundTeam == CsTeam.CounterTerrorist &&
+					                       (string.IsNullOrEmpty(c.BoundMapName) ||
+					                        string.Equals(c.BoundMapName, activeMapName, StringComparison.OrdinalIgnoreCase)))));
+				if (validClaim != null && validClaim.Site != ResolvedSite.Unknown)
+				{
+					desiredSite = validClaim.Site;
+					source = validClaim.Scope == HumanClaimScope.StickyMatch ? "StickyHumanClaim" : "RoundHumanClaim";
+				}
+				else
+				{
+					var obs = ParseSiteHint(human.ObservedSector);
+					if (obs != ResolvedSite.Unknown)
+					{
+						desiredSite = obs;
+						source = "ObservedHumanSector";
+					}
+				}
+			}
+
+			FormationSeat? humanSeat = desiredSite != ResolvedSite.Unknown
+				? templateSeats.FirstOrDefault(s => !takenSeatIds.Contains(s.SeatId) && s.Site == desiredSite)
+				: null;
+			humanSeat ??= templateSeats.FirstOrDefault(s => s.Site == ResolvedSite.Mid)
+			              ?? templateSeats.FirstOrDefault(s => s.FormationRole is CtFormationRole.A2_Support or CtFormationRole.B2_Support)
+			              ?? templateSeats[0];
+
+			takenSeatIds.Add(humanSeat.SeatId);
+			humanSite = humanSeat.Site;
+			humanAlloc = new CtHumanAllocationSummary(human.Slot, ToSiteLabel(humanSeat.Site), source, IsAlive: true);
+		}
+
+		var freeSeats = templateSeats.Where(s => !takenSeatIds.Contains(s.SeatId)).ToList();
+
+		// Prioriza cobertura crítica de A e B quando há menos bots do que vagas livres
+		int assignCount = Math.Min(aliveBots.Count, freeSeats.Count);
+		var prioritizedFreeSeats = freeSeats
+			.Select((seat, idx) =>
+			{
+				int prio = 50 + idx;
+				if (!isStackTactic)
+				{
+					if (seat.FormationRole == CtFormationRole.A1_Anchor && humanSite != ResolvedSite.A) prio = 0;
+					else if (seat.FormationRole == CtFormationRole.B1_Anchor && humanSite != ResolvedSite.B) prio = 1;
+					else if (seat.Site == ResolvedSite.A && humanSite != ResolvedSite.A) prio = 2;
+					else if (seat.Site == ResolvedSite.B && humanSite != ResolvedSite.B) prio = 3;
+					else if (seat.FormationRole == CtFormationRole.Mid_Controller) prio = 4;
+					else prio = 10 + idx;
+				}
+				return (Seat: seat, Priority: prio);
+			})
+			.OrderBy(x => x.Priority)
+			.Select(x => x.Seat)
+			.ToList();
+
+		var selectedSeats = prioritizedFreeSeats.Take(assignCount).ToList();
+		var unfilledSeatIds = prioritizedFreeSeats.Skip(assignCount).Select(s => s.SeatId).ToList();
+
+		// Matching exato (sem poda para não herdar defeito latente de T2) com custos estritamente não-negativos
+		var bestPerm = new int[assignCount];
+		if (assignCount > 0)
+		{
+			var botsToAssign = aliveBots.Take(assignCount).ToList();
+			var costMatrix = new float[assignCount, assignCount];
+			for (int bi = 0; bi < assignCount; bi++)
+			{
+				var bot = botsToAssign[bi];
+				for (int si = 0; si < assignCount; si++)
+				{
+					var seat = selectedSeats[si];
+					float c = 0f;
+					if (bot.HasAwp)
+					{
+						c += seat.FormationRole == CtFormationRole.Mid_Controller ? 0f : 100f;
+					}
+					else if (seat.FormationRole == CtFormationRole.Mid_Controller && bot.AssignedRole != BotRole.AWPer)
+					{
+						c += 60f;
+					}
+					if (bot.AssignedRole.HasValue && bot.AssignedRole.Value != seat.DefaultBotRole)
+					{
+						c += 20f;
+					}
+					costMatrix[bi, si] = c;
+				}
+			}
+
+			float bestCost = float.MaxValue;
+			var curPerm = new int[assignCount];
+			var used = new bool[assignCount];
+			void Enumerate(int bi, float acc)
+			{
+				if (bi == assignCount)
+				{
+					if (acc < bestCost)
+					{
+						bestCost = acc;
+						Array.Copy(curPerm, bestPerm, assignCount);
+					}
+					return;
+				}
+				for (int si = 0; si < assignCount; si++)
+				{
+					if (used[si]) continue;
+					used[si] = true;
+					curPerm[bi] = si;
+					Enumerate(bi + 1, acc + costMatrix[bi, si]);
+					used[si] = false;
+				}
+			}
+			Enumerate(0, 0f);
+		}
+
+		var botAssignments = new List<CtFormationAssignment>(assignCount);
+		for (int bi = 0; bi < assignCount; bi++)
+		{
+			var bot = aliveBots[bi];
+			var seat = selectedSeats[bestPerm[bi]];
+			botAssignments.Add(new CtFormationAssignment
+			{
+				Slot = bot.Slot,
+				FormationRole = seat.FormationRole,
+				AssignedSite = ToSiteLabel(seat.Site),
+				InitialSpot = seat.InitialSpotId,
+				ExecuteSpot = seat.ExecuteSpotId,
+				RotationPolicy = "HoldUntilTrigger",
+				HoldMinimumDuration = seat.Site == ResolvedSite.Mid ? 15f : 20f,
+				RotationTrigger = "None"
+			});
+		}
+
+		bool uniqueSlots = botAssignments.Select(a => a.Slot).Distinct().Count() == botAssignments.Count;
+		bool humanNotDuplicated = humanAlloc == null || botAssignments.All(a => a.Slot != humanAlloc.HumanSlot);
+		bool uniqueSpots = botAssignments.Select(a => a.InitialSpot).Distinct(StringComparer.OrdinalIgnoreCase).Count() == botAssignments.Count;
+		bool coversA = isStackTactic || botAssignments.Any(a => a.AssignedSite == "A") || (humanAlloc?.AssignedSite == "A");
+		bool coversB = isStackTactic || botAssignments.Any(a => a.AssignedSite == "B") || (humanAlloc?.AssignedSite == "B");
+		int totalAlive = aliveBots.Count + (humanAlloc != null ? 1 : 0);
+		bool minCoverageOk = totalAlive < 2 || (coversA && coversB);
+		bool allBotsHaveRole = botAssignments.Count == Math.Min(aliveBots.Count, freeSeats.Count);
+
+		bool valid = uniqueSlots && humanNotDuplicated && uniqueSpots && minCoverageOk && allBotsHaveRole;
+		string detail = valid
+			? $"ok(tactic={resolvedTacticId},bots={botAssignments.Count},human={humanAlloc?.AssignedSite ?? "none"},unfilled={unfilledSeatIds.Count})"
+			: $"invalid(uniqueSlots={uniqueSlots},humanNotDup={humanNotDuplicated},uniqueSpots={uniqueSpots},coversA={coversA},coversB={coversB},allBots={allBotsHaveRole})";
+
+		return new CtTeamCompositionResult(valid, resolvedTacticId, botAssignments, humanAlloc, unfilledSeatIds, detail);
+	}
+
+	private static bool HasAwpWeapon(CCSPlayerController bot)
+	{
+		try
+		{
+			var weapons = bot.PlayerPawn.Value?.WeaponServices?.MyWeapons;
+			if (weapons == null) return false;
+			foreach (var handle in weapons)
+			{
+				var dn = handle.Value?.DesignerName;
+				if (!string.IsNullOrEmpty(dn) && dn.Contains("awp", StringComparison.OrdinalIgnoreCase))
+					return true;
+			}
+		}
+		catch { }
+		return false;
+	}
+
+	public static bool MaterializeCtStandard212Formation(
+		TacticalPlan plan,
+		IReadOnlyList<CCSPlayerController>? ctBots,
+		MapProfileManager? mapProfile,
+		MatchTelemetryLogger? logger,
+		string decisionId,
+		IReadOnlyList<CCSPlayerController>? ctHumans = null,
+		IReadOnlyList<HumanSeatClaim>? humanClaims = null)
 	{
 		if (plan == null)
 		{
 			return false;
 		}
 		plan.CtFormationAssignments.Clear();
-		List<int> list = ((ctBots != null && ctBots.Count > 0) ? (from b in ctBots
-			where (CEntityInstance)(object)b != (CEntityInstance)null && ((CEntityInstance)b).IsValid && b.IsBot
-			select b.Slot).ToList() : new List<int> { 2, 3, 6, 7, 9 });
-		while (list.Count < 5)
+		string value = ((!string.IsNullOrEmpty(plan.CurrentTactic)) ? plan.CurrentTactic : (plan.TacticName ?? "Defesa Padrão 2-1-2"));
+		string tacticId = !string.IsNullOrEmpty(plan.SelectedTactic) ? plan.SelectedTactic : "CT_STANDARD_2_1_2_BALANCED";
+
+		List<CtFormationAssignment> list2;
+		CtHumanAllocationSummary? humanAlloc = null;
+		bool validWithHuman = false;
+		bool hasRealBots = ctBots != null && ctBots.Count > 0;
+		if (hasRealBots)
 		{
-			list.Add(list.Count + 1);
-		}
-		List<CtFormationAssignment> list2 = new List<CtFormationAssignment>
-		{
-			new CtFormationAssignment
+			var members = new List<CtTeamCompositionMember>();
+			foreach (var b in ctBots!)
 			{
-				Slot = list[0],
-				FormationRole = CtFormationRole.A1_Anchor,
-				AssignedSite = "A",
-				InitialSpot = "ct_a_ticket_passive",
-				ExecuteSpot = "ct_a_firebox_oneanddone",
-				RotationPolicy = "HoldUntilTrigger",
-				HoldMinimumDuration = 20f,
-				RotationTrigger = "None"
-			},
-			new CtFormationAssignment
-			{
-				Slot = list[1],
-				FormationRole = CtFormationRole.A2_Support,
-				AssignedSite = "A",
-				InitialSpot = "ct_a_palace_close_poke",
-				ExecuteSpot = "ct_a_stairs_cross",
-				RotationPolicy = "HoldUntilTrigger",
-				HoldMinimumDuration = 20f,
-				RotationTrigger = "None"
-			},
-			new CtFormationAssignment
-			{
-				Slot = list[2],
-				FormationRole = CtFormationRole.Mid_Controller,
-				AssignedSite = "Mid",
-				InitialSpot = "ct_mid_window_crouch",
-				ExecuteSpot = "ct_mid_window_deep_awp",
-				RotationPolicy = "HoldUntilTrigger",
-				HoldMinimumDuration = 15f,
-				RotationTrigger = "None"
-			},
-			new CtFormationAssignment
-			{
-				Slot = list[3],
-				FormationRole = CtFormationRole.B1_Anchor,
-				AssignedSite = "B",
-				InitialSpot = "ct_b_van_peek",
-				ExecuteSpot = "ct_b_site_default_crouch",
-				RotationPolicy = "HoldUntilTrigger",
-				HoldMinimumDuration = 20f,
-				RotationTrigger = "None"
-			},
-			new CtFormationAssignment
-			{
-				Slot = list[4],
-				FormationRole = CtFormationRole.B2_Support,
-				AssignedSite = "B",
-				InitialSpot = "ct_b_short_corner",
-				ExecuteSpot = "ct_b_bench_deep",
-				RotationPolicy = "HoldUntilTrigger",
-				HoldMinimumDuration = 20f,
-				RotationTrigger = "None"
+				if ((CEntityInstance)(object)b == (CEntityInstance)null || !((CEntityInstance)b).IsValid || !b.IsBot) continue;
+				var pos = b.PlayerPawn.Value?.AbsOrigin;
+				members.Add(new CtTeamCompositionMember(
+					b.Slot, IsHuman: false, IsAlive: b.PawnIsAlive, b.PlayerName,
+					pos?.X ?? 0f, pos?.Y ?? 0f, pos?.Z ?? 0f,
+					HasAwp: HasAwpWeapon(b), AssignedRole: null, ObservedSector: null));
 			}
-		};
+			if (ctHumans != null)
+			{
+				foreach (var h in ctHumans)
+				{
+					if ((CEntityInstance)(object)h == (CEntityInstance)null || !((CEntityInstance)h).IsValid || h.IsBot || h.Team != CsTeam.CounterTerrorist) continue;
+					var pos = h.PlayerPawn.Value?.AbsOrigin;
+					string? obsSector = pos != null ? CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.Classify(pos.X, pos.Y, pos.Z).AssociatedBomb : null;
+					members.Add(new CtTeamCompositionMember(
+						h.Slot, IsHuman: true, IsAlive: h.PawnIsAlive, h.PlayerName,
+						pos?.X ?? 0f, pos?.Y ?? 0f, pos?.Z ?? 0f,
+						HasAwp: false, AssignedRole: null, ObservedSector: obsSector));
+				}
+			}
+
+			var comp = ResolveCtTeamComposition(tacticId, value, members, humanClaims, mapProfile?.CurrentProfile?.MapName ?? "de_mirage");
+			list2 = comp.BotAssignments.ToList();
+			humanAlloc = comp.HumanAllocation;
+			validWithHuman = comp.IsValid;
+		}
+		else
+		{
+			List<int> list = new List<int> { 2, 3, 6, 7, 9 };
+			list2 = new List<CtFormationAssignment>
+			{
+				new CtFormationAssignment { Slot = list[0], FormationRole = CtFormationRole.A1_Anchor, AssignedSite = "A", InitialSpot = "ct_a_ticket_passive", ExecuteSpot = "ct_a_firebox_oneanddone", RotationPolicy = "HoldUntilTrigger", HoldMinimumDuration = 20f, RotationTrigger = "None" },
+				new CtFormationAssignment { Slot = list[1], FormationRole = CtFormationRole.A2_Support, AssignedSite = "A", InitialSpot = "ct_a_palace_close_poke", ExecuteSpot = "ct_a_stairs_cross", RotationPolicy = "HoldUntilTrigger", HoldMinimumDuration = 20f, RotationTrigger = "None" },
+				new CtFormationAssignment { Slot = list[2], FormationRole = CtFormationRole.Mid_Controller, AssignedSite = "Mid", InitialSpot = "ct_mid_window_crouch", ExecuteSpot = "ct_mid_window_deep_awp", RotationPolicy = "HoldUntilTrigger", HoldMinimumDuration = 15f, RotationTrigger = "None" },
+				new CtFormationAssignment { Slot = list[3], FormationRole = CtFormationRole.B1_Anchor, AssignedSite = "B", InitialSpot = "ct_b_van_peek", ExecuteSpot = "ct_b_site_default_crouch", RotationPolicy = "HoldUntilTrigger", HoldMinimumDuration = 20f, RotationTrigger = "None" },
+				new CtFormationAssignment { Slot = list[4], FormationRole = CtFormationRole.B2_Support, AssignedSite = "B", InitialSpot = "ct_b_short_corner", ExecuteSpot = "ct_b_bench_deep", RotationPolicy = "HoldUntilTrigger", HoldMinimumDuration = 20f, RotationTrigger = "None" }
+			};
+		}
 		int num = list2.Count((CtFormationAssignment a) => a.AssignedSite == "A");
 		int num2 = list2.Count((CtFormationAssignment a) => a.AssignedSite == "Mid");
 		int num3 = list2.Count((CtFormationAssignment a) => a.AssignedSite == "B");
@@ -512,22 +1061,92 @@ public static class TacticalOrderMaterializer
 		int num5 = (from a in list2
 			where a.AssignedSite == "B"
 			select a.InitialSpot).Distinct().Count();
-		bool flag = num == 2 && num2 == 1 && num3 == 2 && num4 == 2 && num5 == 2;
-		foreach (CtFormationAssignment item in list2.Where((CtFormationAssignment a) => a.AssignedSite == "B"))
+		bool flag = hasRealBots
+			? validWithHuman
+			: (num == 2 && num2 == 1 && num3 == 2 && num4 == 2 && num5 == 2);
+		if (!hasRealBots)
 		{
-			if (item.ExecuteSpot.Contains("mid", StringComparison.OrdinalIgnoreCase) || item.ExecuteSpot.Contains("ct_a_", StringComparison.OrdinalIgnoreCase))
+			foreach (CtFormationAssignment item in list2.Where((CtFormationAssignment a) => a.AssignedSite == "B"))
 			{
-				flag = false;
+				if (item.ExecuteSpot.Contains("mid", StringComparison.OrdinalIgnoreCase) || item.ExecuteSpot.Contains("ct_a_", StringComparison.OrdinalIgnoreCase))
+				{
+					flag = false;
+				}
 			}
 		}
-		string value = ((!string.IsNullOrEmpty(plan.CurrentTactic)) ? plan.CurrentTactic : (plan.TacticName ?? "Defesa Padrão 2-1-2"));
 		if (flag)
 		{
 			TrackerMetricsAggregator.RecordCtFormation(isValid: true);
+			// P3A: Avalia e aplica a melhor dupla complementar de spots CT A e CT B sem alegar oclusão não comprovada
+			if (mapProfile != null)
+			{
+				var usedByOtherBots = new HashSet<string>(list2.Select(x => x.InitialSpot), StringComparer.OrdinalIgnoreCase);
+				var awpSlots = new HashSet<int>();
+				if (ctBots != null)
+				{
+					foreach (var b in ctBots)
+					{
+						if ((CEntityInstance)(object)b != (CEntityInstance)null && ((CEntityInstance)b).IsValid && HasAwpWeapon(b))
+							awpSlots.Add(b.Slot);
+					}
+				}
+
+				foreach (string siteCode in new[] { "A", "B" })
+				{
+					var pair = list2.Where(x => x.AssignedSite == siteCode).Take(2).ToList();
+					if (pair.Count == 2)
+					{
+						var sa = mapProfile.GetSpotById(pair[0].InitialSpot);
+						var sb = mapProfile.GetSpotById(pair[1].InitialSpot);
+						var pool = new List<TacticalSpot>();
+						if (sa != null) pool.Add(sa);
+						if (sb != null) pool.Add(sb);
+						string sectorFilter = siteCode == "A" ? "Bombsite A" : "Bombsite B";
+						foreach (var cand in mapProfile.GetSpotsForSector(sectorFilter, "CT"))
+						{
+							if (cand == null || string.IsNullOrWhiteSpace(cand.Id)) continue;
+							if (pool.Any(p => string.Equals(p.Id, cand.Id, StringComparison.OrdinalIgnoreCase))) continue;
+							if (usedByOtherBots.Contains(cand.Id) && !string.Equals(cand.Id, pair[0].InitialSpot, StringComparison.OrdinalIgnoreCase) && !string.Equals(cand.Id, pair[1].InitialSpot, StringComparison.OrdinalIgnoreCase))
+								continue;
+							pool.Add(cand);
+						}
+
+						if (pool.Count >= 2)
+						{
+							var priorities = siteCode == "A" ? new[] { "Ramp", "Palace" } : new[] { "Apps", "Short" };
+							var alreadyCovered = (humanAlloc != null && string.Equals(humanAlloc.AssignedSite, siteCode, StringComparison.OrdinalIgnoreCase))
+								? new[] { priorities[0] }
+								: Array.Empty<string>();
+							var ctx = new ComplementaryCoverageContext(
+								SiteCode: siteCode,
+								PrioritySectors: priorities,
+								AlreadyCoveredSectors: alreadyCovered,
+								BotAHasAwp: awpSlots.Contains(pair[0].Slot),
+								BotBHasAwp: awpSlots.Contains(pair[1].Slot));
+
+							var sel = ComplementaryCoverageScorer.SelectBestComplementaryPair(pool, ctx, hasReliableVisibilityProof: false);
+							if (sel != null)
+							{
+								if (sel.SelectionChangedFromDefault)
+								{
+									usedByOtherBots.Remove(pair[0].InitialSpot);
+									usedByOtherBots.Remove(pair[1].InitialSpot);
+									pair[0].InitialSpot = sel.SpotA.Id;
+									pair[1].InitialSpot = sel.SpotB.Id;
+									usedByOtherBots.Add(sel.SpotA.Id);
+									usedByOtherBots.Add(sel.SpotB.Id);
+								}
+								var sc = sel.Score;
+								logger?.LogEvent("CT_COMPLEMENTARY_COVERAGE", $"site={siteCode} spots={sc.SpotAId},{sc.SpotBId} distinct={sc.DistinctSectorsCovered} trade={sc.TradePossibilityScore:F2} sharedExp={sc.SharedExposurePenalty:F2} block={sc.MutualBlockPenalty:F2} score={sc.TotalScore:F2} changed={sel.SelectionChangedFromDefault} vis={sc.VisibilityProofStatus}");
+							}
+						}
+					}
+				}
+			}
 			foreach (CtFormationAssignment item2 in list2)
 			{
 				plan.CtFormationAssignments[item2.Slot] = item2;
-				logger?.LogEvent("CT_FORMATION_MATERIALIZED", $"tacticId=\"{value}\" slot={item2.Slot} formationRole={item2.FormationRole} assignedSite={item2.AssignedSite} spotId={item2.InitialSpot} executeSpotId={item2.ExecuteSpot} rotationPolicy={item2.RotationPolicy}");
+				logger?.LogEvent("CT_FORMATION_MATERIALIZED", $"tacticId=\"{value}\" slot={item2.Slot} formationRole={item2.FormationRole} assignedSite={item2.AssignedSite} spotId={item2.InitialSpot} executeSpotId={item2.ExecuteSpot} rotationPolicy={item2.RotationPolicy} humanSlot={(humanAlloc != null ? humanAlloc.HumanSlot.ToString() : "none")} humanSite={humanAlloc?.AssignedSite ?? "none"}");
 			}
 			return true;
 		}
@@ -540,7 +1159,13 @@ public static class TacticalOrderMaterializer
 		return false;
 	}
 
-	public static bool MaterializeCt212Orders(TacticalPlan plan, IReadOnlyList<CCSPlayerController>? ctBots, MapProfileManager? mapProfile, MatchTelemetryLogger? logger = null)
+	public static bool MaterializeCt212Orders(
+		TacticalPlan plan,
+		IReadOnlyList<CCSPlayerController>? ctBots,
+		MapProfileManager? mapProfile,
+		MatchTelemetryLogger? logger = null,
+		IReadOnlyList<CCSPlayerController>? ctHumans = null,
+		IReadOnlyList<HumanSeatClaim>? humanClaims = null)
 	{
 		if (plan == null) return false;
 
@@ -554,21 +1179,43 @@ public static class TacticalOrderMaterializer
 			tacticId.Equals("CT_2_1_2_HEAVY_PALACE_RAMP_A", StringComparison.OrdinalIgnoreCase) ||
 			tacticId.Equals("CT_RETAKE_PASSIVE_SETUP", StringComparison.OrdinalIgnoreCase);
 
-		if (plan.CtFormationAssignments.Count < 5)
+		int realBotCount = ctBots?.Count(b => b != null && b.IsValid && b.IsBot) ?? 5;
+		bool hasAliveHuman = (ctHumans?.Any(h => h != null && h.IsValid && !h.IsBot && h.PawnIsAlive && h.Team == CsTeam.CounterTerrorist) ?? false)
+		                     || (humanClaims?.Count > 0);
+
+		if (plan.CtFormationAssignments.Count < Math.Min(5, realBotCount) || hasAliveHuman)
 		{
-			return MaterializeCtStandard212Formation(plan, ctBots, mapProfile, logger, plan.DecisionId);
+			bool ok = MaterializeCtStandard212Formation(plan, ctBots, mapProfile, logger, plan.DecisionId, ctHumans, humanClaims);
+			foreach (var kvp in plan.CtFormationAssignments)
+			{
+				var a = kvp.Value;
+				string targetArea = a.AssignedSite switch { "A" => "Bombsite A", "B" => "Bombsite B", _ => "Middle" };
+				plan.BotOrders[$"slot_{a.Slot}"] = new BotTacticalOrder
+				{
+					TargetArea = targetArea,
+					RoleAction = $"Hold {a.AssignedSite} ({a.FormationRole}) at {a.InitialSpot}",
+					StagingSpotId = a.InitialSpot,
+					ExecuteSpotId = a.ExecuteSpot,
+					FallbackSpotId = a.AssignedSite == "B" ? "ct_b_market_door" : "ct_jungle_safe",
+					Stance = a.FormationRole == CtFormationRole.Mid_Controller ? EngagementStance.JIGGLE_INFO : EngagementStance.PASSIVE_HOLD,
+					HoldSiteLocked = true,
+					RequiredUtilities = new List<string> { "smoke", "flashbang", "incgrenade" }
+				};
+			}
+			return ok;
 		}
 
-		// Reatribui para os slots reais se ctBots foi fornecido
+		// Reatribui apenas para os bots reais sem sintetizar slots 10 + i (Item 11)
 		if (ctBots != null && ctBots.Count > 0)
 		{
-			var realSlots = ctBots.Where(b => b != null && b.IsValid).Select(b => b.Slot).OrderBy(s => s).ToList();
+			var realSlots = ctBots.Where(b => b != null && b.IsValid && b.IsBot).Select(b => b.Slot).Distinct().OrderBy(s => s).ToList();
 			var existingAssignments = plan.CtFormationAssignments.Values.ToList();
 			plan.CtFormationAssignments.Clear();
 
-			for (int i = 0; i < existingAssignments.Count; i++)
+			int assignCount = Math.Min(realSlots.Count, existingAssignments.Count);
+			for (int i = 0; i < assignCount; i++)
 			{
-				int targetSlot = i < realSlots.Count ? realSlots[i] : (10 + i);
+				int targetSlot = realSlots[i];
 				existingAssignments[i].Slot = targetSlot;
 				plan.CtFormationAssignments[targetSlot] = existingAssignments[i];
 
@@ -602,11 +1249,16 @@ public static class TacticalOrderMaterializer
 		int distinctSpots = assignments.Select(a => a.InitialSpot).Distinct(StringComparer.OrdinalIgnoreCase).Count();
 
 		bool isValid;
-		if (isStrict212Family)
+		if (isStrict212Family && realBotCount >= 5)
 		{
 			int distinctASpots = assignments.Where(a => a.AssignedSite == "A").Select(a => a.InitialSpot).Distinct(StringComparer.OrdinalIgnoreCase).Count();
 			int distinctBSpots = assignments.Where(a => a.AssignedSite == "B").Select(a => a.InitialSpot).Distinct(StringComparer.OrdinalIgnoreCase).Count();
 			isValid = aCount == 2 && midCount == 1 && bCount == 2 && distinctASpots == 2 && distinctBSpots == 2;
+		}
+		else if (realBotCount < 5)
+		{
+			// Quando há um humano no time (4 bots), 4 atribuições reais distintas são válidas (a 5ª vaga é do humano)
+			isValid = assignments.Count == realBotCount && distinctSpots == assignments.Count;
 		}
 		else
 		{
@@ -626,7 +1278,7 @@ public static class TacticalOrderMaterializer
 		}
 
 		// Se falhar validação estrita na família 2-1-2, aplica fallback 2-1-2 padrão
-		return MaterializeCtStandard212Formation(plan, ctBots, mapProfile, logger, plan.DecisionId);
+		return MaterializeCtStandard212Formation(plan, ctBots, mapProfile, logger, plan.DecisionId, ctHumans, humanClaims);
 	}
 
 	public static void MaterializeTrOrders(TacticalPlan plan, IReadOnlyList<CCSPlayerController>? trBots, int carrierSlot, MapProfileManager? mapProfile, long currentTick)

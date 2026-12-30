@@ -4,6 +4,9 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
+using System.Threading.Channels;
+using System.Threading.Tasks;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
@@ -112,8 +115,14 @@ public sealed class GameplaySpotEventRecord
     public bool FallbackUsed { get; set; }
 }
 
-public sealed class GameplaySpotTelemetryTracker
+public sealed class GameplaySpotTelemetryTracker : IDisposable
 {
+    public const string DefaultServerLogPath = @"E:\CS2_AI_Server\debug_logs\profile_v2_normal_match_events.jsonl";
+    public const string PathOverrideEnvVar = "CSBOT_SPOT_TELEMETRY_PATH";
+    public const long DefaultMaxFileSizeBytes = 32L * 1024L * 1024L;
+    public const int DefaultChannelCapacity = 4096;
+    private const int MaxBatchSize = 64;
+
     private sealed class ActiveSpotEpisode
     {
         public TacticalSpot Spot { get; set; } = new();
@@ -139,14 +148,79 @@ public sealed class GameplaySpotTelemetryTracker
     private readonly CsBotManagerPlugin? _plugin;
     private readonly ConcurrentDictionary<int, ActiveSpotEpisode> _episodesBySlot = new();
     private static readonly UTF8Encoding Utf8NoBom = new(false);
-    private readonly object _writeLock = new();
+    private static readonly int NewLineByteCount = Utf8NoBom.GetByteCount(Environment.NewLine);
 
-    private readonly string _repoLogPath = @"C:\Users\ricar\Documents\Dev\CsBot\docs\fase_1_6\profile_v2_normal_match_events.jsonl";
-    private readonly string _serverLogPath = @"E:\CS2_AI_Server\debug_logs\profile_v2_normal_match_events.jsonl";
+    private readonly string _logPath;
+    private readonly string _backupLogPath;
+    private readonly long _maxFileSizeBytes;
+    private readonly Channel<string> _channel;
+    private readonly CancellationTokenSource _cts = new();
+    private readonly Task _writerTask;
+    private readonly object _writerLifecycleLock = new();
+    private StreamWriter? _writer;
+    private long _currentFileBytes;
+    private int _stopped;
+    private long _enqueuedCount;
+    private long _writtenCount;
+    private long _droppedCount;
+
+    internal string OutputPath => _logPath;
+    internal string BackupPath => _backupLogPath;
+    internal long MaxFileSizeBytes => _maxFileSizeBytes;
+    internal long EnqueuedCount => Interlocked.Read(ref _enqueuedCount);
+    internal long WrittenCount => Interlocked.Read(ref _writtenCount);
+    internal long DroppedCount => Interlocked.Read(ref _droppedCount);
 
     public GameplaySpotTelemetryTracker(CsBotManagerPlugin? plugin)
+        : this(plugin, null, DefaultMaxFileSizeBytes, DefaultChannelCapacity)
+    {
+    }
+
+    public GameplaySpotTelemetryTracker(
+        CsBotManagerPlugin? plugin,
+        string? outputPath,
+        long maxFileSizeBytes = DefaultMaxFileSizeBytes,
+        int channelCapacity = DefaultChannelCapacity)
     {
         _plugin = plugin;
+        _logPath = ResolveOutputPath(outputPath);
+        _backupLogPath = BuildBackupPath(_logPath);
+        _maxFileSizeBytes = Math.Max(256L, maxFileSizeBytes);
+
+        // Pre-rotation check on startup: rotate any pre-existing oversized file (e.g. ~749 MB) before opening active stream.
+        TryRotateIfOversized();
+
+        int boundedCapacity = Math.Max(1, channelCapacity);
+        var options = new BoundedChannelOptions(boundedCapacity)
+        {
+            FullMode = BoundedChannelFullMode.DropOldest,
+            SingleReader = true,
+            SingleWriter = false,
+            AllowSynchronousContinuations = false
+        };
+        _channel = Channel.CreateBounded<string>(options, _ => Interlocked.Increment(ref _droppedCount));
+        _writerTask = Task.Run(() => ConsumeLoopAsync(_cts.Token));
+    }
+
+    private static string ResolveOutputPath(string? explicitPath)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitPath))
+            return explicitPath.Trim();
+
+        string? envPath = Environment.GetEnvironmentVariable(PathOverrideEnvVar);
+        if (!string.IsNullOrWhiteSpace(envPath))
+            return envPath.Trim();
+
+        return DefaultServerLogPath;
+    }
+
+    private static string BuildBackupPath(string activePath)
+    {
+        string dir = Path.GetDirectoryName(activePath) ?? string.Empty;
+        string name = Path.GetFileNameWithoutExtension(activePath);
+        string ext = Path.GetExtension(activePath);
+        string fileName = string.IsNullOrEmpty(ext) ? $"{name}.prev.jsonl" : $"{name}.prev{ext}";
+        return string.IsNullOrEmpty(dir) ? fileName : Path.Combine(dir, fileName);
     }
 
     public UtilitySpotValidationContext BuildValidationContext(
@@ -370,24 +444,224 @@ public sealed class GameplaySpotTelemetryTracker
 
     private void WriteLineSafe(string line)
     {
-        lock (_writeLock)
-        {
-            TryAppendLine(_repoLogPath, line);
-            TryAppendLine(_serverLogPath, line);
-        }
+        EnqueueSerializedLine(line);
     }
 
-    private static void TryAppendLine(string path, string line)
+    internal bool EnqueueSerializedLine(string line)
+    {
+        if (string.IsNullOrEmpty(line) || Volatile.Read(ref _stopped) != 0)
+            return false;
+
+        if (_channel.Writer.TryWrite(line))
+        {
+            Interlocked.Increment(ref _enqueuedCount);
+            return true;
+        }
+        return false;
+    }
+
+    public async Task FlushAndStopAsync()
+    {
+        if (Interlocked.Exchange(ref _stopped, 1) == 0)
+        {
+            _channel.Writer.TryComplete();
+        }
+
+        try
+        {
+            var completed = await Task.WhenAny(_writerTask, Task.Delay(5000)).ConfigureAwait(false);
+            if (completed != _writerTask)
+            {
+                _cts.Cancel();
+                await Task.WhenAny(_writerTask, Task.Delay(1000)).ConfigureAwait(false);
+            }
+            else
+            {
+                await _writerTask.ConfigureAwait(false);
+            }
+        }
+        catch { }
+    }
+
+    public void Dispose()
     {
         try
         {
-            string? dir = Path.GetDirectoryName(path);
+            FlushAndStopAsync().GetAwaiter().GetResult();
+        }
+        catch { }
+        try
+        {
+            _cts.Dispose();
+        }
+        catch { }
+    }
+
+    private async Task ConsumeLoopAsync(CancellationToken ct)
+    {
+        try
+        {
+            // Ensure pre-existing oversized file is rotated before opening active stream.
+            TryRotateIfOversized();
+
+            while (await _channel.Reader.WaitToReadAsync(ct).ConfigureAwait(false))
+            {
+                int batch = 0;
+                while (batch < MaxBatchSize && _channel.Reader.TryRead(out var line))
+                {
+                    WriteBufferedLine(line);
+                    batch++;
+                }
+                FlushWriterSafe();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Drain any remaining buffered lines on cancellation unless disk failed.
+        }
+        catch { }
+        finally
+        {
+            try
+            {
+                while (_channel.Reader.TryRead(out var remaining))
+                {
+                    WriteBufferedLine(remaining);
+                }
+            }
+            catch { }
+            CloseWriterSafe();
+        }
+    }
+
+    private void TryRotateIfOversized()
+    {
+        try
+        {
+            string? dir = Path.GetDirectoryName(_logPath);
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
             {
                 Directory.CreateDirectory(dir);
             }
-            File.AppendAllText(path, line + Environment.NewLine, Utf8NoBom);
+
+            if (File.Exists(_logPath))
+            {
+                var info = new FileInfo(_logPath);
+                if (info.Length >= _maxFileSizeBytes)
+                {
+                    RotateToBackupFile();
+                }
+            }
         }
         catch { }
+    }
+
+    private void EnsureWriterOpen()
+    {
+        if (_writer != null) return;
+
+        string? dir = Path.GetDirectoryName(_logPath);
+        if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+        {
+            Directory.CreateDirectory(dir);
+        }
+
+        if (File.Exists(_logPath))
+        {
+            var info = new FileInfo(_logPath);
+            if (info.Length >= _maxFileSizeBytes)
+            {
+                RotateToBackupFile();
+                _currentFileBytes = 0;
+            }
+            else
+            {
+                _currentFileBytes = info.Length;
+            }
+        }
+        else
+        {
+            _currentFileBytes = 0;
+        }
+
+        var fs = new FileStream(_logPath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite, bufferSize: 16384);
+        _writer = new StreamWriter(fs, Utf8NoBom) { AutoFlush = false };
+    }
+
+    private void WriteBufferedLine(string line)
+    {
+        try
+        {
+            lock (_writerLifecycleLock)
+            {
+                EnsureWriterOpen();
+                int lineBytes = Utf8NoBom.GetByteCount(line) + NewLineByteCount;
+                if (_currentFileBytes > 0 && (_currentFileBytes + lineBytes) > _maxFileSizeBytes)
+                {
+                    CloseWriterNoLock();
+                    RotateToBackupFile();
+                    EnsureWriterOpen();
+                }
+
+                _writer?.WriteLine(line);
+                _currentFileBytes += lineBytes;
+                Interlocked.Increment(ref _writtenCount);
+            }
+        }
+        catch { }
+    }
+
+    private void FlushWriterSafe()
+    {
+        try
+        {
+            lock (_writerLifecycleLock)
+            {
+                _writer?.Flush();
+            }
+        }
+        catch { }
+    }
+
+    private void CloseWriterSafe()
+    {
+        lock (_writerLifecycleLock)
+        {
+            CloseWriterNoLock();
+        }
+    }
+
+    private void CloseWriterNoLock()
+    {
+        try
+        {
+            _writer?.Flush();
+            _writer?.Dispose();
+        }
+        catch { }
+        finally
+        {
+            _writer = null;
+        }
+    }
+
+    private void RotateToBackupFile()
+    {
+        try
+        {
+            if (!File.Exists(_logPath)) return;
+            File.Move(_logPath, _backupLogPath, overwrite: true);
+            _currentFileBytes = 0;
+        }
+        catch
+        {
+            try
+            {
+                if (File.Exists(_backupLogPath)) File.Delete(_backupLogPath);
+                if (File.Exists(_logPath)) File.Move(_logPath, _backupLogPath);
+                _currentFileBytes = 0;
+            }
+            catch { }
+        }
     }
 }

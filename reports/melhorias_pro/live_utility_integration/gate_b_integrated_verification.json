@@ -1,0 +1,112 @@
+{
+  "schema": "csbot.integrated_lineup_verification.v1",
+  "generated_at_utc": "2026-12-18T14:16:46.0458618Z",
+  "data_nature": "REAL",
+  "used_teleport": false,
+  "used_calibration_mode": false,
+  "mlmove_enabled": true,
+  "positioning_v4_was_active": true,
+  "total_tested": 2,
+  "passed_count": 2,
+  "all_passed": true,
+  "results": [
+    {
+      "LineupId": "ct_a_caverna_smoke_from_site",
+      "Side": "CT",
+      "UtilityKind": "smoke",
+      "TargetSectorId": "caverna",
+      "TaskId": "utask_1_1",
+      "BotSlot": 1,
+      "BotName": "Soldier",
+      "UsedTeleport": false,
+      "UsedCalibrationMode": false,
+      "MlMoveEnabled": true,
+      "PositioningV4WasActiveAtRoundStart": true,
+      "StartOrigin": [
+        -697.1,
+        -2210.8,
+        -180
+      ],
+      "StandSpotOrigin": [
+        -632.7,
+        -2183.1,
+        -180
+      ],
+      "WalkedDistance2D": 65,
+      "ArrivalError2D": 15.9,
+      "ArrivedAtStandSpot": true,
+      "StabilizedReady": true,
+      "PreSpeed2D": 3.49,
+      "PreOnGround": true,
+      "PreMoveType": 2,
+      "OriginDriftUnits": 0,
+      "GrenadeThrownConfirmed": true,
+      "DetonationConfirmed": true,
+      "LandingPosition": [
+        136.2,
+        -1585.4,
+        -174
+      ],
+      "Error2DUnits": 273.1,
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "TacticalEffectVerified": true,
+      "TacticalEffectDetail": "withinRadius=True(err2D=273u/320u,dz=-6u), blocksSightline=True(segDist=64u)",
+      "AuthorityRestored": true,
+      "WeaponRestored": true,
+      "ContinuityMovedUnits": 80.9,
+      "ContinuityResumed": true,
+      "FailureReason": "",
+      "PassedIntegratedCheck": true
+    },
+    {
+      "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+      "Side": "TR",
+      "UtilityKind": "smoke",
+      "TargetSectorId": "ct_a",
+      "TaskId": "utask_1_2",
+      "BotSlot": 9,
+      "BotName": "Steel",
+      "UsedTeleport": false,
+      "UsedCalibrationMode": false,
+      "MlMoveEnabled": true,
+      "PositioningV4WasActiveAtRoundStart": true,
+      "StartOrigin": [
+        1276.1,
+        -515.1,
+        -164
+      ],
+      "StandSpotOrigin": [
+        -120,
+        -1660,
+        -168
+      ],
+      "WalkedDistance2D": 1805.2,
+      "ArrivalError2D": 15.6,
+      "ArrivedAtStandSpot": true,
+      "StabilizedReady": true,
+      "PreSpeed2D": 3.49,
+      "PreOnGround": true,
+      "PreMoveType": 2,
+      "OriginDriftUnits": 0,
+      "GrenadeThrownConfirmed": true,
+      "DetonationConfirmed": true,
+      "LandingPosition": [
+        -1096.7,
+        -2379.8,
+        -166
+      ],
+      "Error2DUnits": 133,
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "TacticalEffectVerified": true,
+      "TacticalEffectDetail": "withinRadius=True(err2D=133u/260u,dz=2u), blocksSightline=True(segDist=87u)",
+      "AuthorityRestored": true,
+      "WeaponRestored": true,
+      "ContinuityMovedUnits": 80.6,
+      "ContinuityResumed": true,
+      "FailureReason": "",
+      "PassedIntegratedCheck": true
+    }
+  ]
+}

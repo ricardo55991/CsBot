@@ -1,0 +1,43 @@
+{
+  "schema": "csbot.ct_audio_defense_audit.v1",
+  "generated_at_utc": "2026-12-26T19:02:44.9439298Z",
+  "data_nature": "REAL",
+  "hidden_enemy_coordinates_exposed": false,
+  "total_evaluations": 1,
+  "counts_by_classification": {
+    "DECISION_OBSERVED": 1
+  },
+  "counts_by_pressure_level": {
+    "VisualConfirmedContact": 1
+  },
+  "counts_by_decision_action": {
+    "ForceFirearmSurvival": 1
+  },
+  "records_count": 1,
+  "records": [
+    {
+      "ServerTime": 64.484,
+      "Tick": 4127,
+      "RoundId": 1,
+      "ListenerSlot": 3,
+      "ListenerName": "Eldrin",
+      "PerceivedSectorId": "conector",
+      "Site": "Unknown",
+      "EventKind": "WeaponFire",
+      "Confidence": 0.71,
+      "EstimatedDistinctSources": 1,
+      "PressureLevel": "VisualConfirmedContact",
+      "DecisionAction": "ForceFirearmSurvival",
+      "DecisionReason": "EnemyVisibleNow-\u003ESurvivalFirearm",
+      "HasCoveringAlly": false,
+      "EnemyVisible": true,
+      "HasGrenadeEquipped": false,
+      "UtilityAction": "PRESERVED",
+      "RotationAuthorized": false,
+      "ObservedOutcome": "DecisionOnly",
+      "Classification": "DECISION_OBSERVED",
+      "CueId": "cue_1_1",
+      "Actions": []
+    }
+  ]
+}

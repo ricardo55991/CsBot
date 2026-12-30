@@ -1,0 +1,231 @@
+{
+  "schema": "csbot.melhoria_pro_v3.baseline_manifest.v1",
+  "generated_at_utc": "2026-12-22T14:00:00Z",
+  "updated_at_utc": "2026-12-25T15:08:00Z",
+  "data_nature": "REAL",
+  "git_head": "b629cdc52eceb617a481a8fe2e6f1971cacab14",
+  "previous_checkpoint_dll_sha256": "cd426fd3268c7cc103f2853921000135c30abbd4821be57261ffc6270014d366",
+  "active_baseline_dll_note": "Bloco 1 do MelhoriaProV3 compilado, implantado no servidor CS2 com paridade SHA-256 e validado em testes unitários, suíte global (vs baseline) e cenários controlados CS2. Backup da DLL pré-Bloco 1 preservado.",
+  "rollback_procedure": "Copiar reports/melhorias_pro/melhoria_pro_v3/backups/CsBotManager.baseline_f5cb7d4d.dll para E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll e verificar SHA-256 == f5cb7d4d6b92cded777f6112067f522c56f1afe0fc17d888be55afe83bbaa78f.",
+  "graphify_update": {
+    "status": "UPDATED",
+    "command": "python -m graphify update .",
+    "python_path": "C:\\Users\\ricar\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "previous_nodes": 11919,
+    "previous_edges": 28998,
+    "previous_communities": 648,
+    "updated_nodes": 21190,
+    "updated_edges": 50358,
+    "updated_communities": 903,
+    "graph_json_sha256": "86a706f961c3d91c49e5d8faadce4fcc57b2617d36b10aa4729d72208be44486",
+    "needs_update_removed": true,
+    "limitations": [
+      "Re-extração AST de código (714/1371 arquivos atualizados); sem extração semântica LLM de documentos novos.",
+      "10 scripts auxiliares não produziram símbolos AST; 23 arquivos binários/xml/flag ignorados."
+    ]
+  },
+  "baseline_artifacts": {
+    "CsBotManager.dll (backup_pre_block1)": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/backups/CsBotManager.baseline_f5cb7d4d.dll",
+      "sha256": "f5cb7d4d6b92cded777f6112067f522c56f1afe0fc17d888be55afe83bbaa78f"
+    },
+    "CsBotManager.dll (paused_intermediate_build)": {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll (2026-12-22)",
+      "sha256": "8cc50161bbede2e7862c9906decfd3730e11b594741ee98ad5f5dd1cdacd0774"
+    },
+    "CsBotManager.dll (v3_final_validation_local)": {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+      "sha256": "2b6039b1f832a6b35ecb7f8788fd136e407101b1f556eafbaad4b7919704d31b"
+    },
+    "CsBotManager.dll (v3_final_validation_deployed)": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll",
+      "sha256": "2b6039b1f832a6b35ecb7f8788fd136e407101b1f556eafbaad4b7919704d31b",
+      "parity_with_local": true
+    },
+    "CsBotManager.dll (block3_final_local)": {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+      "sha256": "0110287569920f3e0145f05b397daa57017a4b26b54cfaf18452f2cb76b33c51"
+    },
+    "CsBotManager.dll (block3_final_deployed)": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll",
+      "sha256": "0110287569920f3e0145f05b397daa57017a4b26b54cfaf18452f2cb76b33c51",
+      "parity_with_local": true
+    },
+    "CsBotManager.dll (block3_intermediate_builds)": {
+      "build_1_pre_x5_fix": "9c8f2c784ac44e1a5315b03ed342d7afd08b44c36ee07cfb039687af4236ef63",
+      "build_2_anchor_filter_only": "afb62de5c7e9785c708c7efd9797e924d3a86d525d90796262ced88f593fc4cb"
+    },
+    "CsBotManager.dll (block2_final_local)": {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+      "sha256": "7686bd1c30f774e13c668760ca5f8223ca3e25cd346b0329370a749b31eeb42d"
+    },
+    "CsBotManager.dll (block2_final_deployed)": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll",
+      "sha256": "7686bd1c30f774e13c668760ca5f8223ca3e25cd346b0329370a749b31eeb42d",
+      "parity_with_local": true
+    },
+    "CsBotManager.dll (block2_pre_harness_fix)": {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll (2026-12-25 12:42Z)",
+      "sha256": "29b6c49c9de77fd7c1de1a9af8c9d1e5746deb271177af5da8c1ba7c1f474838"
+    },
+    "CsBotManager.dll (block1_final_local)": {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll (2026-12-25 04:10Z)",
+      "sha256": "daaad1366d1acb6846375dd1d463df6312efeecae055f91cc53f964f8dfedcfd"
+    },
+    "CsBotManager.dll (block1_pre_addendum_m2_m3)": {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll (2026-12-25 03:44Z)",
+      "sha256": "3a2bb02370955d35f67ecf2f24ab45845795e1a5a9837f07f601750a24c86f4e"
+    }
+  },
+  "block1_evidence_artifacts": {
+    "global_suite_block1_trx": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/global_suite_block1.trx",
+      "note": "2236 PASS / 10 FAIL antes do blame timeout de 25s nos últimos 5 testes offline de replay."
+    },
+    "global_suite_block1_summary_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/global_suite_block1_summary.json"
+    },
+    "v3_block2_suite_run1": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\v3_block2_suite_results.json (run1)",
+      "sha256": "70fb35980f60dd64ba1a01341842c8d3bdb79922cc8a694aa70d09bb848c8346",
+      "result": "1/3 (B2_T3 PASS; B2_T1 teleport fora do NavMesh; B2_T4 pegou parede real 390.1u)"
+    },
+    "v3_block2_suite_final": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\v3_block2_suite_results.json",
+      "sha256": "b1e7a39e1bbf46a3cb1c90d7d2d177cda053946872f3b08451116983c2d3125b",
+      "result": "3/3 PASS"
+    },
+    "final_validation_report_md": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_validation_report.md"
+    },
+    "final_live_match_10r_audit": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_live_match/v3_final_match_audit.json",
+      "debug_match_sha256": "c12cc3e5dcaec8019ade16c135d4f530e7405a9bac4874ef149e15181b577807",
+      "duel_telemetry_sha256": "abdd5dbaa02b8078b0f419e77ddc34e933fd233e6a6c14d25e96a5a1718962fd",
+      "v4_authority_audit_sha256": "6293706d6c9d2152bd9852c19e30ba5d72fc83b66dd439831e5cc45cf4a15c9e",
+      "v4_ct_summary_sha256": "26cb4171a5aa2d14f157362204d7c895b344956c9bbc1f366c5f78683587a888",
+      "v4_tr_summary_sha256": "b706825beb7dc507d8c098e47511aabe9e4e302e9b8bd91e1d1e432a7ebbb561"
+    },
+    "final_validation_functional_gaps_24_of_24": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_144553.json",
+      "sha256": "d963e78440d812efe5cd95a3f06e8fa3da6aea4cf79bb436ffc37a63f914f065",
+      "result": "24/24 PASS (single run)"
+    },
+    "final_validation_v3_block2_3_of_3": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\v3_block2_suite_results.json",
+      "sha256": "24b123ce17268de798f9891071de1f160ec0fcb32456cd28e65473f9dfc3b30b",
+      "result": "3/3 PASS"
+    },
+    "final_validation_v3_block3_5_of_5": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\v3_block3_suite_results.json",
+      "sha256": "b80cbecf610647cdfbfef6081215b8e64ca382a60a1c4c031bcceac191f18b56",
+      "result": "5/5 PASS"
+    },
+    "t2_formation_seat_allocator_updated": {
+      "path": "src/CsBotManager/Tactics/FormationSeatAllocator.cs",
+      "previous_sha256": "11a2207f095d063df2492b7f221798f36c8b2287792e00cf54c2b38a664c98c9",
+      "sha256": "5ed86934dc451fcf4a53695399d2fed3086c5d6f2370847b23ad5e2d4ce61675",
+      "note": "Busca exaustiva determinística (<=7 assentos) + limite inferior admissível, filtro IsAlive e restrição opcional de setor."
+    },
+    "v3_block3_suite_final": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\v3_block3_suite_results.json",
+      "sha256": "2a0942bda81db0ee771c9994d822ddad2b0a8a9faceb04e66748161e28ccedbc",
+      "result": "5/5 PASS (42s, REMAINING_DEDICATED=0; 3/3 execuções consecutivas 5/5 PASS: 44508ce6..., 6928a807..., 2a0942bd...)"
+    },
+    "functional_gaps_post_block3_run1_final_dll": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_134010.json",
+      "sha256": "1ba5fb9b728383f92b07032b28e78dbcc0417d4192e6fd8e46fa6e6af613ddf4",
+      "result": "23/24 (X5 PASS, X7 PASS; D6 flake transitório enemyVisible=False elapsed=2.20s com bot_dont_shoot 1)"
+    },
+    "functional_gaps_post_block3_run2_final_dll": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_134227.json",
+      "sha256": "f40df1d86453439ac7c23f509b4265c96b237165451666bf1bccab84634885e1",
+      "result": "23/24 (D6 PASS, X7 PASS; X5 flake de setup de round: 3 bots sob lock=True, fallback slot 8 OPPOSITE_SITE_ANCHOR_PROTECTED)"
+    },
+    "functional_gaps_post_block3_prior_builds": {
+      "build_1_run1": "utility_scenarios_report_20261225_132951.json (9b2b1ddef09959db9703776da2e65635fcec9991b0216200ffd3ab3b11b23e10, 23/24, X5)",
+      "build_1_run2": "utility_scenarios_report_20261225_133143.json (f8a4b61fe1aff734882ce30baf3d0910170edfba1e58d074131cdffcc090c3ed, 23/24, X5)",
+      "build_2_run1": "utility_scenarios_report_20261225_133603.json (650c6cdabd1be7eb09f7cb63c193b63af69819a823321b2c421d1bf103478f60, 22/24, X5+X7)"
+    },
+    "functional_gaps_post_block2": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_124612.json",
+      "sha256": "4033eaea122c5530206e68bdb7896b2240096e2aeb2de65245da81c9410a3814",
+      "result": "24/24 PASS"
+    },
+    "t2_formation_seat_allocator_untouched": {
+      "path": "src/CsBotManager/Tactics/FormationSeatAllocator.cs",
+      "sha256": "11a2207f095d063df2492b7f221798f36c8b2287792e00cf54c2b38a664c98c9",
+      "note": "Preservado integralmente (T2 NOT_STARTED para Bloco 3)."
+    },
+    "functional_gaps_report": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_033950.json",
+      "sha256": "9ef8652aa7a00de2198d6ea8f8c0de6ce7ec55c80a5e9f6deef172ca89e1a832",
+      "result": "24/24 PASS"
+    },
+    "functional_gaps_post_m2_m3_run1_flake": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_041231.json",
+      "sha256": "e9cb274ac240ab3ad31779d92fb52d9be862abb2d6d772caaaac740122328c8f",
+      "result": "23/24 (X5 slot 7 OPPOSITE_SITE_ANCHOR_PROTECTED)"
+    },
+    "functional_gaps_post_m2_m3_run2": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\utility_scenarios_report_20261225_041416.json",
+      "sha256": "87e0bd1aa64ce6cf1c720fff9fb020f4ed5be9bb32b2235f3a320e95c3d2d429",
+      "result": "24/24 PASS"
+    },
+    "duel_telemetry_v4_post_m2_m3": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\duel_telemetry_20261225_041152.json",
+      "sha256": "555cef7c46b3ebbec7c3358cd8fd5f61b5f940fadcdafcd9f3747d47356cc6d0",
+      "schema": "csbot.duel_telemetry.v4",
+      "verified_new_sections": ["sniper_retreat_metrics", "pre_aim_selection_metrics"]
+    },
+    "duel_telemetry_v4_runtime": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\duel_telemetry_20261225_033911.json",
+      "sha256": "1b9f8d4367d2f4303d82f560df4fdf970fac4520ec5f2bc6993daa3f80980105",
+      "schema": "csbot.duel_telemetry.v4"
+    },
+    "defuse_trace_jsonl": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\defuse_trace.jsonl",
+      "sha256": "89977c06c7c0a82794d6fd30c76bea7dc4e823696bd2353abf41b2c3f676dbd0",
+      "lines": 78,
+      "note": "Comprova EventBombBegindefuse (tick 2423) -> DEFUSE_PROGRESSING (10.00->0.25, IN_USE=32) -> EventBombDefused (tick 3063)."
+    }
+  },
+  "protected_artifacts": {
+    "BotController.dll": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\BotController\\bin\\win64\\BotController.dll",
+      "expected_sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "actual_sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "intact": true
+    },
+    "BotControllerApi.dll": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\shared\\BotControllerApi\\BotControllerApi.dll",
+      "expected_sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "actual_sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "intact": true
+    },
+    "BotControllerImpl.dll": {
+      "path": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\BotControllerImpl\\BotControllerImpl.dll",
+      "expected_sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "actual_sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "intact": true
+    },
+    "mlmove_de_mirage.onnx": {
+      "path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+      "expected_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "actual_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "intact": true
+    },
+    "cs2_flash_ballistics.json": {
+      "path": "src/CsBotManager/MapProfiles/cs2_flash_ballistics.json",
+      "expected_sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+      "actual_sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+      "intact": true
+    },
+    "de_mirage_lineups.json": {
+      "path": "src/CsBotManager/MapProfiles/de_mirage_lineups.json",
+      "expected_sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+      "actual_sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+      "intact": true
+    }
+  }
+}

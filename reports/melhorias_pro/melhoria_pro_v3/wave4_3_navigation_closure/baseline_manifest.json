@@ -1,0 +1,226 @@
+{
+  "schema": "csbot.wave4_3_baseline_manifest.v1",
+  "generated_at_utc": "2026-12-27T16:17:48.775363+00:00",
+  "baseline_dll": {
+    "local_path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "local_sha256": "0bbc55e945e738bbd3db31687cce840f99014507fb84e5976fd6efdc1495e7d2",
+    "local_size_bytes": 5394944,
+    "server_sha256": "0bbc55e945e738bbd3db31687cce840f99014507fb84e5976fd6efdc1495e7d2",
+    "server_size_bytes": 5394944,
+    "deploy_parity": true,
+    "backup_path": "reports/melhorias_pro/melhoria_pro_v3/wave4_3_navigation_closure/backup_rule06/CsBotManager.dll.wave4_2.bak",
+    "backup_sha256": "0bbc55e945e738bbd3db31687cce840f99014507fb84e5976fd6efdc1495e7d2",
+    "backup_matches": true
+  },
+  "running_dedicated_cs2": 0,
+  "git_status_count": 191,
+  "git_status_sample": [
+    " D Collect_CsBot_HumanDebug.bat",
+    " M MelhoriasPro.md",
+    " D Restore_CsBot_Baseline.bat",
+    " D Start_CsBot_HumanDebug.bat",
+    " D Stop_CsBot_HumanDebug.bat",
+    " D abrir_arsenal_skins.bat",
+    " D abrir_radar.bat",
+    " D conectar_cs2.bat",
+    " D gerar_auditoria.bat",
+    " D iniciar_gravador_spots.bat",
+    " D minerar_e_treinar.bat",
+    " M scripts/check_env.ps1",
+    " M src/CsBotManager/BotLocomotionDriver.cs",
+    " M src/CsBotManager/CombatAdapter.cs",
+    " M src/CsBotManager/ContextualSmokeAndAudioBrain.cs",
+    " M src/CsBotManager/CsBotManagerPlugin.cs",
+    " M src/CsBotManager/CtDefenseController.cs",
+    " M src/CsBotManager/CtRetakeAndDefuseBrain.cs",
+    " M src/CsBotManager/EconomyManager.cs",
+    " M src/CsBotManager/GameplaySpotTelemetryTracker.cs",
+    " M src/CsBotManager/LiveRadarTelemetryService.cs",
+    " M src/CsBotManager/MapProfileManager.cs",
+    " M src/CsBotManager/MapProfiles/de_mirage.json",
+    " M src/CsBotManager/MatchTelemetryLogger.cs",
+    " M src/CsBotManager/MicroMoveEngine.cs",
+    " M src/CsBotManager/MidRoundAdapter.cs",
+    " M src/CsBotManager/MirageSectorClassifier.cs",
+    " M src/CsBotManager/MobilityController.cs",
+    " M src/CsBotManager/Models.cs",
+    " M src/CsBotManager/MovementArbitrator.cs"
+  ],
+  "protected_artifacts_count": 17,
+  "protected_artifacts_intact": 17,
+  "protected_artifacts": [
+    {
+      "name": "BotController.dll",
+      "path": "E:/CS2_AI_Server/game/csgo/addons/BotController/bin/win64/BotController.dll",
+      "size_bytes": 2197504,
+      "expected_sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "actual_sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "intact": true
+    },
+    {
+      "name": "BotControllerApi.dll",
+      "path": "E:/CS2_AI_Server/game/csgo/addons/counterstrikesharp/shared/BotControllerApi/BotControllerApi.dll",
+      "size_bytes": 9216,
+      "expected_sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "actual_sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "intact": true
+    },
+    {
+      "name": "BotControllerImpl.dll",
+      "path": "E:/CS2_AI_Server/game/csgo/addons/counterstrikesharp/plugins/BotControllerImpl/BotControllerImpl.dll",
+      "size_bytes": 27136,
+      "expected_sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "actual_sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "intact": true
+    },
+    {
+      "name": "mlmove_de_mirage.onnx",
+      "path": "E:/CS2_AI_Server/models/mlmove_de_mirage.onnx",
+      "size_bytes": 22004817,
+      "expected_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "actual_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "intact": true
+    },
+    {
+      "name": "cs2_flash_ballistics.json",
+      "path": "src/CsBotManager/MapProfiles/cs2_flash_ballistics.json",
+      "size_bytes": 427,
+      "expected_sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+      "actual_sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+      "intact": true
+    },
+    {
+      "name": "de_mirage_lineups.json",
+      "path": "src/CsBotManager/MapProfiles/de_mirage_lineups.json",
+      "size_bytes": 7775,
+      "expected_sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+      "actual_sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+      "intact": true
+    },
+    {
+      "name": "de_mirage.json",
+      "path": "src/CsBotManager/MapProfiles/de_mirage.json",
+      "size_bytes": 46763,
+      "expected_sha256": "6a14ddadb15850b568e556c0d96b7d1f4d0f32b3cdedcbf1f4d6b855c247a097",
+      "actual_sha256": "6a14ddadb15850b568e556c0d96b7d1f4d0f32b3cdedcbf1f4d6b855c247a097",
+      "intact": true
+    },
+    {
+      "name": "BotAimImprover.dll",
+      "path": "E:/CS2_AI_Server/game/csgo/addons/counterstrikesharp/plugins/BotAimImprover/BotAimImprover.dll",
+      "size_bytes": 15872,
+      "expected_sha256": "2bf55530fb85ff7ad5c6750fb7984309f4e0e6f0e6b09c9963eb0409d5077cd6",
+      "actual_sha256": "2bf55530fb85ff7ad5c6750fb7984309f4e0e6f0e6b09c9963eb0409d5077cd6",
+      "intact": true
+    },
+    {
+      "name": "server.dll",
+      "path": "E:/CS2_AI_Server/game/csgo/bin/win64/server.dll",
+      "size_bytes": 34572952,
+      "expected_sha256": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026",
+      "actual_sha256": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026",
+      "intact": true
+    },
+    {
+      "name": "ai_competitive.cfg",
+      "path": "E:/CS2_AI_Server/game/csgo/cfg/ai_competitive.cfg",
+      "size_bytes": 1491,
+      "expected_sha256": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+      "actual_sha256": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+      "intact": true
+    },
+    {
+      "name": "CsBot_Auditoria_Tatica_Arquitetural.md",
+      "path": "CsBot_Auditoria_Tatica_Arquitetural.md",
+      "size_bytes": 68536,
+      "expected_sha256": "ce2ed92058057722f188e4d9e26217567ebcb413d8ac87af7d3c7b19a12253d6",
+      "actual_sha256": "ce2ed92058057722f188e4d9e26217567ebcb413d8ac87af7d3c7b19a12253d6",
+      "intact": true
+    },
+    {
+      "name": "CsBot_Onda1_Correcao_Autoridade_Integridade.md",
+      "path": "CsBot_Onda1_Correcao_Autoridade_Integridade.md",
+      "size_bytes": 26229,
+      "expected_sha256": "b794bbc9e52425b2d5f456046877cae556ca1d51d2000fa300c9cf39ae1c9198",
+      "actual_sha256": "b794bbc9e52425b2d5f456046877cae556ca1d51d2000fa300c9cf39ae1c9198",
+      "intact": true
+    },
+    {
+      "name": "CsBot_Onda2_Performance_Equivalencia.md",
+      "path": "CsBot_Onda2_Performance_Equivalencia.md",
+      "size_bytes": 25248,
+      "expected_sha256": "9ed2785a7044f8b9bb68753c9dbd2fdabf52d55fb6e7ae5798dd3cd022ff72e5",
+      "actual_sha256": "9ed2785a7044f8b9bb68753c9dbd2fdabf52d55fb6e7ae5798dd3cd022ff72e5",
+      "intact": true
+    },
+    {
+      "name": "CsBot_Onda3_Performance_Autoridade.md",
+      "path": "CsBot_Onda3_Performance_Autoridade.md",
+      "size_bytes": 23806,
+      "expected_sha256": "0ec92fead0361f6d57ec7a2691817ed940bbea6a65d94fe7a5da134dc645babb",
+      "actual_sha256": "0ec92fead0361f6d57ec7a2691817ed940bbea6a65d94fe7a5da134dc645babb",
+      "intact": true
+    },
+    {
+      "name": "CsBot_Onda4_Inteligencia_Tatica.md",
+      "path": "CsBot_Onda4_Inteligencia_Tatica.md",
+      "size_bytes": 35399,
+      "expected_sha256": "cbfad91ca4b342c3fa998fb3af3475471a656529462da05ae1073f83e0b1de3d",
+      "actual_sha256": "cbfad91ca4b342c3fa998fb3af3475471a656529462da05ae1073f83e0b1de3d",
+      "intact": true
+    },
+    {
+      "name": "CsBot_Onda4_1_Fechamento_Residual.md",
+      "path": "c:\\Users\\ricar\\OneDrive\\Documentos\\Dev\\CsBot\\CsBot_Onda4_1_Fechamento_Residual.md",
+      "size_bytes": 31030,
+      "expected_sha256": "8aa3c014ae226b7f55f028f46921e0598392d34c7bc3a28889610d148532a233",
+      "actual_sha256": "8aa3c014ae226b7f55f028f46921e0598392d34c7bc3a28889610d148532a233",
+      "intact": true
+    },
+    {
+      "name": "CsBot_Onda4_2_Fechamento_Funcional.md",
+      "path": "CsBot_Onda4_2_Fechamento_Funcional.md",
+      "size_bytes": 37086,
+      "expected_sha256": "968d146e5fa469e944737dea2e30762c32192bf289fa5d0f1498c9f915eac315",
+      "actual_sha256": "968d146e5fa469e944737dea2e30762c32192bf289fa5d0f1498c9f915eac315",
+      "intact": true
+    }
+  ],
+  "legacy_jsonl_snapshot": [
+    {
+      "name": "diagnostic_replay_events.jsonl",
+      "exists": true,
+      "size_bytes": 39655,
+      "sha256": "5c6fdd3260ab45a5dcb00a6dfc332995774c393f19f29ade2c069bfd2fd83508"
+    },
+    {
+      "name": "opening_assignment_lifecycle.jsonl",
+      "exists": true,
+      "size_bytes": 6165751,
+      "sha256": "c3ffd77c1264a4f8245255036cc8ea4c3330fd532474329705cc2ff5bbb2cd7d"
+    },
+    {
+      "name": "positioning_one_bot_canary.jsonl",
+      "exists": true,
+      "size_bytes": 8409455,
+      "sha256": "33a51bd84ed82a9fd3efafe39bcd7a2ee6dbccc9b0aa1ef4c1589e60793f538a"
+    },
+    {
+      "name": "positioning_v3_ct_single_authority.jsonl",
+      "exists": true,
+      "size_bytes": 5907042,
+      "sha256": "94861c9d7cf0a9d885e9d9d9ccc85fbb48b29a820225d717255cc9d8457561d4"
+    },
+    {
+      "name": "shadow_route_suggestions.jsonl",
+      "exists": true,
+      "size_bytes": 1941903,
+      "sha256": "3c0a16eae1a776941ad97c0afb507e0adb2e9a474a4415833f7867f4807b8480"
+    }
+  ],
+  "rollback_procedure": [
+    "1. Encerrar processos cs2.exe -dedicated.",
+    "2. Copiar reports/melhorias_pro/melhoria_pro_v3/wave4_3_navigation_closure/backup_rule06/CsBotManager.dll.wave4_2.bak sobre src/CsBotManager/bin/Release/net10.0/CsBotManager.dll e sobre o plugin do servidor dedicado.",
+    "3. Confirmar SHA-256 = 0bbc55e945e738bbd3db31687cce840f99014507fb84e5976fd6efdc1495e7d2 e tamanho 5394944 bytes."
+  ]
+}

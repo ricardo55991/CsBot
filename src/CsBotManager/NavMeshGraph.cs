@@ -68,21 +68,164 @@ public sealed class NavMeshGraph
         float Cy,
         float Cz,
         float[][] Corners,
-        int[] Connections);
+        int[] Connections,
+        uint Flags = 0);
+
+    private readonly struct CachedDirectedEdge
+    {
+        public readonly DirectedEdgeTraversabilityStatus Status;
+        public readonly bool Traversable;
+        public readonly string ReasonCode;
+        public readonly DirectedEdgeTraversabilityStatus StatusWithSpecial;
+        public readonly bool TraversableWithSpecial;
+        public readonly string ReasonCodeWithSpecial;
+        public readonly double PortalWidthUnits;
+        public readonly double PlanarGapUnits;
+        public readonly double BoundaryStepUpZ;
+        public readonly double CentroidDeltaZ;
+
+        public CachedDirectedEdge(
+            DirectedEdgeTraversabilityStatus status,
+            bool traversable,
+            string reasonCode,
+            DirectedEdgeTraversabilityStatus statusWithSpecial,
+            bool traversableWithSpecial,
+            string reasonCodeWithSpecial,
+            double portalWidthUnits,
+            double planarGapUnits,
+            double boundaryStepUpZ,
+            double centroidDeltaZ)
+        {
+            Status = status;
+            Traversable = traversable;
+            ReasonCode = reasonCode;
+            StatusWithSpecial = statusWithSpecial;
+            TraversableWithSpecial = traversableWithSpecial;
+            ReasonCodeWithSpecial = reasonCodeWithSpecial;
+            PortalWidthUnits = portalWidthUnits;
+            PlanarGapUnits = planarGapUnits;
+            BoundaryStepUpZ = boundaryStepUpZ;
+            CentroidDeltaZ = centroidDeltaZ;
+        }
+    }
 
     private readonly Dictionary<int, AreaNode> _areas = new();
     private readonly List<AreaNode> _areaList = new();
+    private readonly Dictionary<(int From, int To), CachedDirectedEdge> _directedEdgeCache = new();
     private readonly ConcurrentDictionary<(int From, int To), (bool Connected, double Length, int[] Path)> _pathCache = new();
+    private readonly ConcurrentDictionary<(int From, int To, int MaxStepUpTenths, int MinWidthTenths), (bool Connected, double Length, int[] Path)> _filteredPathCache = new();
+    private const int MaxFilteredPathCacheEntries = 16384;
 
-    private static readonly Lazy<NavMeshGraph?> DefaultLazy = new(TryLoadDefaultInternal);
+    private static readonly object DefaultGraphLock = new();
+    private static volatile NavMeshGraph? _defaultGraph;
+    private static string? _defaultProbedSearchDir;
+    private static bool _defaultProbedOnce;
 
     public int AreaCount => _areas.Count;
     public int Version { get; }
 
+    public const uint NavFlagCrouch = 0x10000u;
     public const double DefaultStepUpLimitUnits = 18.0;
     public const double DefaultDisjointLedgeToleranceUnits = 6.0;
     public const double MaxOrdinaryDisjointLedgeStepUpUnits = DefaultStepUpLimitUnits + DefaultDisjointLedgeToleranceUnits; // 24.0u
     public const double MaxSharedPortalRampStepUpUnits = 96.0;
+    public const double CrouchAreaSoftPenaltyUnits = 650.0;
+    public const double NarrowSliverPortalPenaltyUnits = 120.0;
+
+    public bool TryGetAreaInfo(float x, float y, float z, out int areaId, out uint flags)
+    {
+        var proj = ProjectPoint(x, y, z, 48f);
+        if (proj.AreaId > 0 && proj.WithinMaxSnap && _areas.TryGetValue(proj.AreaId, out var node))
+        {
+            areaId = node.AreaId;
+            flags = node.Flags;
+            return true;
+        }
+        areaId = -1;
+        flags = 0u;
+        return false;
+    }
+
+    public bool IsPointInCrouchNavArea(float x, float y, float z, float maxSnapUnits = 48f)
+    {
+        var proj = ProjectPoint(x, y, z, maxSnapUnits);
+        return proj.AreaId > 0 && proj.WithinMaxSnap &&
+               _areas.TryGetValue(proj.AreaId, out var node) &&
+               (node.Flags & NavFlagCrouch) != 0u;
+    }
+
+    public bool TryGetWidestWalkableEscapePoint(
+        float x, float y, float z,
+        float goalX, float goalY,
+        out float escX, out float escY, out float escZ)
+    {
+        escX = goalX;
+        escY = goalY;
+        escZ = z;
+        var pStart = ProjectPoint(x, y, z, 72f);
+        if (pStart.AreaId <= 0 || !_areas.TryGetValue(pStart.AreaId, out var startNode))
+        {
+            return false;
+        }
+
+        var visited = new HashSet<int> { pStart.AreaId };
+        var queue = new Queue<(int Id, int Depth)>();
+        queue.Enqueue((pStart.AreaId, 0));
+        int maxDepth = (startNode.Flags & NavFlagCrouch) != 0u ? 4 : 2;
+
+        double bestScore = double.NegativeInfinity;
+        AreaNode? bestNode = null;
+        float startGoalDist = MathF.Sqrt((goalX - x) * (goalX - x) + (goalY - y) * (goalY - y));
+
+        while (queue.Count > 0)
+        {
+            var (curId, depth) = queue.Dequeue();
+            if (depth >= maxDepth || !_areas.TryGetValue(curId, out var curNode)) continue;
+
+            foreach (int nid in curNode.Connections)
+            {
+                if (!visited.Add(nid) || !_areas.TryGetValue(nid, out var nb)) continue;
+                double dz = nb.Cz - curNode.Cz;
+                if (dz > 20.0 || dz < -48.0) continue;
+                if (!IsTraversableDirectedEdge(curId, nid, allowExplicitSpecialTransition: false)) continue;
+
+                queue.Enqueue((nid, depth + 1));
+
+                if ((nb.Flags & NavFlagCrouch) != 0u || nb.Corners.Length < 3) continue;
+                float minX = float.PositiveInfinity, maxX = float.NegativeInfinity;
+                float minY = float.PositiveInfinity, maxY = float.NegativeInfinity;
+                foreach (var c in nb.Corners)
+                {
+                    if (c.Length < 2) continue;
+                    if (c[0] < minX) minX = c[0];
+                    if (c[0] > maxX) maxX = c[0];
+                    if (c[1] < minY) minY = c[1];
+                    if (c[1] > maxY) maxY = c[1];
+                }
+                float w = Math.Max(0f, maxX - minX);
+                float h = Math.Max(0f, maxY - minY);
+                float minDim = MathF.Min(w, h);
+                float distFromStart = MathF.Sqrt((nb.Cx - x) * (nb.Cx - x) + (nb.Cy - y) * (nb.Cy - y));
+                if (distFromStart < 42.0f || minDim < 24.0f) continue;
+
+                float goalDist = MathF.Sqrt((goalX - nb.Cx) * (goalX - nb.Cx) + (goalY - nb.Cy) * (goalY - nb.Cy));
+                float progressTowardGoal = startGoalDist - goalDist;
+                double wideBonus = Math.Min(minDim, 120.0) * 1.5 + (minDim >= 32.0f ? 80.0 : 0.0);
+                double score = wideBonus + progressTowardGoal * 0.45 - distFromStart * 0.15;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestNode = nb;
+                }
+            }
+        }
+
+        if (bestNode == null) return false;
+        escX = bestNode.Cx;
+        escY = bestNode.Cy;
+        escZ = bestNode.Cz;
+        return true;
+    }
 
     // Provenance:
     // - (1737, 1733): Mirage B Market Window ledge (Marco 2B.10.17.4, verified passable 7/7 real CT sessions).
@@ -106,14 +249,31 @@ public sealed class NavMeshGraph
         || string.Equals(mode, "VENT_ENTRY", StringComparison.OrdinalIgnoreCase)
         || string.Equals(mode, "VENT_EXIT", StringComparison.OrdinalIgnoreCase);
 
-    public bool IsTraversableDirectedEdge(int fromAreaId, int toAreaId, bool allowExplicitSpecialTransition = false) =>
-        EvaluateDirectedEdgeTraversability(fromAreaId, toAreaId, allowExplicitSpecialTransition).Traversable;
+    public bool IsTraversableDirectedEdge(int fromAreaId, int toAreaId, bool allowExplicitSpecialTransition = false)
+    {
+        if (_directedEdgeCache.TryGetValue((fromAreaId, toAreaId), out var edge))
+        {
+            return allowExplicitSpecialTransition ? edge.TraversableWithSpecial : edge.Traversable;
+        }
+        return EvaluateDirectedEdgeTraversability(fromAreaId, toAreaId, allowExplicitSpecialTransition).Traversable;
+    }
 
     public DirectedEdgeTraversabilityResult EvaluateDirectedEdgeTraversability(
         int fromAreaId,
         int toAreaId,
         bool allowExplicitSpecialTransition = false)
     {
+        if (_directedEdgeCache.TryGetValue((fromAreaId, toAreaId), out var edge))
+        {
+            return allowExplicitSpecialTransition
+                ? new DirectedEdgeTraversabilityResult(
+                    fromAreaId, toAreaId, edge.StatusWithSpecial, edge.TraversableWithSpecial,
+                    edge.PortalWidthUnits, edge.PlanarGapUnits, edge.BoundaryStepUpZ, edge.CentroidDeltaZ, edge.ReasonCodeWithSpecial)
+                : new DirectedEdgeTraversabilityResult(
+                    fromAreaId, toAreaId, edge.Status, edge.Traversable,
+                    edge.PortalWidthUnits, edge.PlanarGapUnits, edge.BoundaryStepUpZ, edge.CentroidDeltaZ, edge.ReasonCode);
+        }
+
         if (!_areas.TryGetValue(fromAreaId, out var uNode) || !_areas.TryGetValue(toAreaId, out var vNode))
         {
             return new DirectedEdgeTraversabilityResult(
@@ -121,58 +281,66 @@ public sealed class NavMeshGraph
                 false, -1.0, double.NaN, double.NaN, double.NaN, "INVALID_AREA_MISSING");
         }
 
+        var computed = ComputeDirectedEdgeData(fromAreaId, toAreaId, uNode, vNode);
+        return allowExplicitSpecialTransition
+            ? new DirectedEdgeTraversabilityResult(
+                fromAreaId, toAreaId, computed.StatusWithSpecial, computed.TraversableWithSpecial,
+                computed.PortalWidthUnits, computed.PlanarGapUnits, computed.BoundaryStepUpZ, computed.CentroidDeltaZ, computed.ReasonCodeWithSpecial)
+            : new DirectedEdgeTraversabilityResult(
+                fromAreaId, toAreaId, computed.Status, computed.Traversable,
+                computed.PortalWidthUnits, computed.PlanarGapUnits, computed.BoundaryStepUpZ, computed.CentroidDeltaZ, computed.ReasonCode);
+    }
+
+    private CachedDirectedEdge ComputeDirectedEdgeData(int fromAreaId, int toAreaId, AreaNode uNode, AreaNode vNode)
+    {
         double centroidDz = vNode.Cz - uNode.Cz;
-        double portalWidth = GetPortalWidth(fromAreaId, toAreaId);
+        double portalWidth = ComputePortalWidthUncached(uNode, vNode);
         var (planarGap, boundaryDz) = ComputeClosestBoundaryPair2D(uNode.Corners, vNode.Corners, centroidDz);
 
-        // Descending drops or flat steps are always preserved regardless of portal_width < 0.
         if (boundaryDz <= 0.0 && centroidDz <= 0.0)
         {
-            return portalWidth >= 0.0
-                ? new DirectedEdgeTraversabilityResult(fromAreaId, toAreaId, DirectedEdgeTraversabilityStatus.ValidSharedPortal, true, portalWidth, planarGap, boundaryDz, centroidDz, "VALID_SHARED_PORTAL")
-                : new DirectedEdgeTraversabilityResult(fromAreaId, toAreaId, DirectedEdgeTraversabilityStatus.ValidDescendingDrop, true, portalWidth, planarGap, boundaryDz, centroidDz, "VALID_DESCENDING_DROP");
+            var st = portalWidth >= 0.0 ? DirectedEdgeTraversabilityStatus.ValidSharedPortal : DirectedEdgeTraversabilityStatus.ValidDescendingDrop;
+            string rc = portalWidth >= 0.0 ? "VALID_SHARED_PORTAL" : "VALID_DESCENDING_DROP";
+            return new CachedDirectedEdge(st, true, rc, st, true, rc, portalWidth, planarGap, boundaryDz, centroidDz);
         }
 
         if (boundaryDz <= 0.0)
         {
-            return portalWidth >= 0.0
-                ? new DirectedEdgeTraversabilityResult(fromAreaId, toAreaId, DirectedEdgeTraversabilityStatus.ValidSharedPortal, true, portalWidth, planarGap, boundaryDz, centroidDz, "VALID_SHARED_PORTAL_RAMP")
-                : new DirectedEdgeTraversabilityResult(fromAreaId, toAreaId, DirectedEdgeTraversabilityStatus.ValidSmallStepDisjoint, true, portalWidth, planarGap, boundaryDz, centroidDz, "VALID_SMALL_STEP_DISJOINT");
+            var st = portalWidth >= 0.0 ? DirectedEdgeTraversabilityStatus.ValidSharedPortal : DirectedEdgeTraversabilityStatus.ValidSmallStepDisjoint;
+            string rc = portalWidth >= 0.0 ? "VALID_SHARED_PORTAL_RAMP" : "VALID_SMALL_STEP_DISJOINT";
+            return new CachedDirectedEdge(st, true, rc, st, true, rc, portalWidth, planarGap, boundaryDz, centroidDz);
         }
 
         if (portalWidth >= 0.0)
         {
             if (boundaryDz <= MaxSharedPortalRampStepUpUnits)
             {
-                return new DirectedEdgeTraversabilityResult(
-                    fromAreaId, toAreaId, DirectedEdgeTraversabilityStatus.ValidSharedPortal,
-                    true, portalWidth, planarGap, boundaryDz, centroidDz, "VALID_SHARED_PORTAL_ASCENDING");
+                return new CachedDirectedEdge(
+                    DirectedEdgeTraversabilityStatus.ValidSharedPortal, true, "VALID_SHARED_PORTAL_ASCENDING",
+                    DirectedEdgeTraversabilityStatus.ValidSharedPortal, true, "VALID_SHARED_PORTAL_ASCENDING",
+                    portalWidth, planarGap, boundaryDz, centroidDz);
             }
-            return new DirectedEdgeTraversabilityResult(
-                fromAreaId, toAreaId, DirectedEdgeTraversabilityStatus.InvalidSharedPortalExcessiveStepUp,
-                false, portalWidth, planarGap, boundaryDz, centroidDz, "INVALID_SHARED_PORTAL_EXCESSIVE_STEP_UP");
+            return new CachedDirectedEdge(
+                DirectedEdgeTraversabilityStatus.InvalidSharedPortalExcessiveStepUp, false, "INVALID_SHARED_PORTAL_EXCESSIVE_STEP_UP",
+                DirectedEdgeTraversabilityStatus.InvalidSharedPortalExcessiveStepUp, false, "INVALID_SHARED_PORTAL_EXCESSIVE_STEP_UP",
+                portalWidth, planarGap, boundaryDz, centroidDz);
         }
 
-        // Disjoint ascending ledge (portalWidth < 0 and boundaryDz > 0):
-        // portal_width < 0 alone does NOT invalidate; requires ALL conditions (direction up, finite boundary step-up > 24.0u,
-        // measured polygon boundary geometry, no shared portal, no explicit STEP_UP/JUMP/LADDER transition).
-        if (allowExplicitSpecialTransition || CertifiedSpecialTransitionEdges.Contains((fromAreaId, toAreaId)))
-        {
-            return new DirectedEdgeTraversabilityResult(
-                fromAreaId, toAreaId, DirectedEdgeTraversabilityStatus.ExplicitSpecialTransition,
-                true, portalWidth, planarGap, boundaryDz, centroidDz, "EXPLICIT_SPECIAL_TRANSITION");
-        }
+        bool isCertifiedSpecial = CertifiedSpecialTransitionEdges.Contains((fromAreaId, toAreaId));
+        bool unclimbable = double.IsFinite(boundaryDz) && boundaryDz > MaxOrdinaryDisjointLedgeStepUpUnits;
 
-        if (double.IsFinite(boundaryDz) && boundaryDz > MaxOrdinaryDisjointLedgeStepUpUnits)
-        {
-            return new DirectedEdgeTraversabilityResult(
-                fromAreaId, toAreaId, DirectedEdgeTraversabilityStatus.UnclimbableDisjointLedgeUp,
-                false, portalWidth, planarGap, boundaryDz, centroidDz, "UNCLIMBABLE_DISJOINT_LEDGE_UP");
-        }
+        var normalSt = isCertifiedSpecial
+            ? DirectedEdgeTraversabilityStatus.ExplicitSpecialTransition
+            : (unclimbable ? DirectedEdgeTraversabilityStatus.UnclimbableDisjointLedgeUp : DirectedEdgeTraversabilityStatus.ValidSmallStepDisjoint);
+        bool normalTrav = isCertifiedSpecial || !unclimbable;
+        string normalRc = isCertifiedSpecial
+            ? "EXPLICIT_SPECIAL_TRANSITION"
+            : (unclimbable ? "UNCLIMBABLE_DISJOINT_LEDGE_UP" : "VALID_SMALL_STEP_DISJOINT");
 
-        return new DirectedEdgeTraversabilityResult(
-            fromAreaId, toAreaId, DirectedEdgeTraversabilityStatus.ValidSmallStepDisjoint,
-            true, portalWidth, planarGap, boundaryDz, centroidDz, "VALID_SMALL_STEP_DISJOINT");
+        return new CachedDirectedEdge(
+            normalSt, normalTrav, normalRc,
+            DirectedEdgeTraversabilityStatus.ExplicitSpecialTransition, true, "EXPLICIT_SPECIAL_TRANSITION",
+            portalWidth, planarGap, boundaryDz, centroidDz);
     }
 
     private static (double PlanarGapUnits, double BoundaryStepUpZ) ComputeClosestBoundaryPair2D(
@@ -283,6 +451,77 @@ public sealed class NavMeshGraph
         else consider(gap, qz, p[2]);
     }
 
+    /// <summary>
+    /// MOV-RC2: Retorna o ponto geometrico na borda de toAreaId mais proximo de fromAreaId
+    /// (ex.: pe real de escada/rampa disjunta como 510->573) preservando o Z da borda real.
+    /// Reutilizavel em qualquer mapa sem hardcodes.
+    /// </summary>
+    public bool TryGetClosestBoundaryBridgePoint(
+        int fromAreaId,
+        int toAreaId,
+        out float bx,
+        out float by,
+        out float bz)
+    {
+        bx = 0f;
+        by = 0f;
+        bz = 0f;
+        if (!_areas.TryGetValue(fromAreaId, out var uNode) || !_areas.TryGetValue(toAreaId, out var vNode))
+            return false;
+        if (uNode.Corners.Length < 2 || vNode.Corners.Length < 2)
+            return false;
+
+        double bestGap = double.PositiveInfinity;
+        double bestAbsDz = double.PositiveInfinity;
+        float bestX = 0f, bestY = 0f, bestZ = 0f;
+        bool found = false;
+
+        void CheckVertexOnSeg(float[] pt, float[] s1, float[] s2, bool ptIsInTo)
+        {
+            if (pt.Length < 3 || s1.Length < 3 || s2.Length < 3) return;
+            double dx = s2[0] - s1[0];
+            double dy = s2[1] - s1[1];
+            double lenSq = dx * dx + dy * dy;
+            double t = lenSq <= 1e-6 ? 0.0 : Math.Clamp(((pt[0] - s1[0]) * dx + (pt[1] - s1[1]) * dy) / lenSq, 0.0, 1.0);
+            double qx = s1[0] + t * dx;
+            double qy = s1[1] + t * dy;
+            double qz = s1[2] + t * (s2[2] - s1[2]);
+            double gap = Math.Sqrt((pt[0] - qx) * (pt[0] - qx) + (pt[1] - qy) * (pt[1] - qy));
+            double absDz = Math.Abs(pt[2] - qz);
+            if (!found || gap < bestGap - 1.5 || (Math.Abs(gap - bestGap) <= 1.5 && absDz < bestAbsDz))
+            {
+                found = true;
+                bestGap = gap;
+                bestAbsDz = absDz;
+                if (ptIsInTo)
+                {
+                    bestX = pt[0]; bestY = pt[1]; bestZ = pt[2];
+                }
+                else
+                {
+                    bestX = (float)qx; bestY = (float)qy; bestZ = (float)qz;
+                }
+            }
+        }
+
+        for (int i = 0; i < uNode.Corners.Length; i++)
+        {
+            var a1 = uNode.Corners[i];
+            var a2 = uNode.Corners[(i + 1) % uNode.Corners.Length];
+            for (int j = 0; j < vNode.Corners.Length; j++)
+            {
+                var b1 = vNode.Corners[j];
+                var b2 = vNode.Corners[(j + 1) % vNode.Corners.Length];
+                CheckVertexOnSeg(b1, a1, a2, ptIsInTo: true);
+                CheckVertexOnSeg(a1, b1, b2, ptIsInTo: false);
+            }
+        }
+        bx = bestX;
+        by = bestY;
+        bz = bestZ;
+        return found;
+    }
+
     private NavMeshGraph(NavMeshGraphFileDto dto)
     {
         Version = dto.Version;
@@ -298,15 +537,48 @@ public sealed class NavMeshGraph
                 a.Centroid[1],
                 a.Centroid[2],
                 a.Corners,
-                a.Connections ?? Array.Empty<int>());
+                a.Connections ?? Array.Empty<int>(),
+                a.Flags);
             if (_areas.TryAdd(a.AreaId, node))
             {
                 _areaList.Add(node);
             }
         }
+        // PERF-02: pré-computa tabela imutável de arestas dirigidas 1x no load (zero alocação no loop interno do A*).
+        foreach (var uNode in _areaList)
+        {
+            foreach (int vId in uNode.Connections)
+            {
+                if (_areas.TryGetValue(vId, out var vNode))
+                {
+                    _directedEdgeCache[(uNode.AreaId, vId)] = ComputeDirectedEdgeData(uNode.AreaId, vId, uNode, vNode);
+                }
+            }
+        }
     }
 
-    public static NavMeshGraph? Default => DefaultLazy.Value;
+    public static NavMeshGraph? Default
+    {
+        get
+        {
+            var cached = _defaultGraph;
+            if (cached != null) return cached;
+
+            string? curDir = CsBotManager.Domain.Maps.NavGraphFileLocator.RegisteredSearchDirectory;
+            lock (DefaultGraphLock)
+            {
+                if (_defaultGraph != null) return _defaultGraph;
+                if (_defaultProbedOnce && string.Equals(_defaultProbedSearchDir, curDir, StringComparison.OrdinalIgnoreCase))
+                {
+                    return null;
+                }
+                _defaultProbedOnce = true;
+                _defaultProbedSearchDir = curDir;
+                _defaultGraph = TryLoadDefaultInternal();
+                return _defaultGraph;
+            }
+        }
+    }
 
     public static NavMeshGraph LoadFromFile(string path)
     {
@@ -316,11 +588,11 @@ public sealed class NavMeshGraph
         return new NavMeshGraph(dto);
     }
 
-    private static NavMeshGraph? TryLoadDefaultInternal()
+    public static NavMeshGraph? TryLoadForMap(string mapName, string? explicitDir = null)
     {
         try
         {
-            foreach (var candidate in EnumerateCandidatePaths())
+            foreach (var candidate in CsBotManager.Domain.Maps.NavGraphFileLocator.EnumerateCandidatePaths(mapName, explicitDir))
             {
                 if (string.IsNullOrWhiteSpace(candidate) || !File.Exists(candidate))
                 {
@@ -338,62 +610,17 @@ public sealed class NavMeshGraph
         }
         catch
         {
-            // fallback seguro caso o runtime não exponha diretório base
         }
         return null;
     }
 
-    private static IEnumerable<string> EnumerateCandidatePaths()
+    private static NavMeshGraph? TryLoadDefaultInternal()
     {
-        string? asmDir = null;
-        try
-        {
-            string loc = typeof(NavMeshGraph).Assembly.Location;
-            if (!string.IsNullOrWhiteSpace(loc))
-            {
-                asmDir = Path.GetDirectoryName(loc);
-            }
-        }
-        catch
-        {
-        }
-
-        if (!string.IsNullOrWhiteSpace(asmDir))
-        {
-            yield return Path.Combine(asmDir, "MapProfiles", "de_mirage_nav_graph.json");
-            yield return Path.Combine(asmDir, "de_mirage_nav_graph.json");
-        }
-
-        string? baseDir = AppContext.BaseDirectory;
-        if (!string.IsNullOrWhiteSpace(baseDir))
-        {
-            yield return Path.Combine(baseDir, "MapProfiles", "de_mirage_nav_graph.json");
-            yield return Path.Combine(baseDir, "de_mirage_nav_graph.json");
-        }
-
-        string cwd = Directory.GetCurrentDirectory();
-        if (!string.IsNullOrWhiteSpace(cwd))
-        {
-            yield return Path.Combine(cwd, "src", "CsBotManager", "MapProfiles", "de_mirage_nav_graph.json");
-        }
-
-        // Caminho dedicado do servidor CS2 local e subpastas CounterStrikeSharp
-        yield return @"E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\CsBotManager\MapProfiles\de_mirage_nav_graph.json";
-        yield return @"C:\Users\ricar\Documents\Dev\CsBot\src\CsBotManager\MapProfiles\de_mirage_nav_graph.json";
-
-        string? rootWalk = !string.IsNullOrWhiteSpace(asmDir) ? asmDir : baseDir;
-        if (!string.IsNullOrWhiteSpace(rootWalk))
-        {
-            var dir = new DirectoryInfo(rootWalk);
-            for (int depth = 0; depth < 7 && dir != null; depth++, dir = dir.Parent)
-            {
-                yield return Path.Combine(dir.FullName, "src", "CsBotManager", "MapProfiles", "de_mirage_nav_graph.json");
-                yield return Path.Combine(dir.FullName, "MapProfiles", "de_mirage_nav_graph.json");
-                yield return Path.Combine(dir.FullName, "csgo", "addons", "counterstrikesharp", "plugins", "CsBotManager", "MapProfiles", "de_mirage_nav_graph.json");
-                yield return Path.Combine(dir.FullName, "addons", "counterstrikesharp", "plugins", "CsBotManager", "MapProfiles", "de_mirage_nav_graph.json");
-            }
-        }
+        return TryLoadForMap("de_mirage");
     }
+
+    private static IEnumerable<string> EnumerateCandidatePaths() =>
+        CsBotManager.Domain.Maps.NavGraphFileLocator.EnumerateCandidatePaths("de_mirage");
 
     // MARCO 2B.10.17.4 §B — acesso somente-leitura para certificacao por segmento (edges + portais).
     // Nao altera ProjectPoint, FindShortestAreaPath nem qualquer caminho do planner.
@@ -421,10 +648,20 @@ public sealed class NavMeshGraph
     /// <summary>Largura do portal (aresta compartilhada) entre duas areas. Somente leitura.</summary>
     public double GetPortalWidth(int areaA, int areaB)
     {
-        if (areaA <= 0 || areaB <= 0 || !_areas.TryGetValue(areaA, out var a) || !_areas.TryGetValue(areaB, out var b))
+        if (areaA <= 0 || areaB <= 0) return -1.0;
+        if (_directedEdgeCache.TryGetValue((areaA, areaB), out var edge))
+        {
+            return edge.PortalWidthUnits;
+        }
+        if (!_areas.TryGetValue(areaA, out var a) || !_areas.TryGetValue(areaB, out var b))
         {
             return -1.0;
         }
+        return ComputePortalWidthUncached(a, b);
+    }
+
+    private static double ComputePortalWidthUncached(AreaNode a, AreaNode b)
+    {
         const double sharedEpsilon = 1.5;
         var shared = new List<(float X, float Y, float Z)>();
         foreach (var ca in a.Corners)
@@ -466,31 +703,105 @@ public sealed class NavMeshGraph
             return false;
         }
         const double sharedEpsilon = 1.5;
-        var shared = new List<(float X, float Y, float Z)>();
-        foreach (var ca in a.Corners)
+        double sx = 0, sy = 0, sz = 0;
+        int count = 0;
+        var caList = a.Corners;
+        var cbList = b.Corners;
+        for (int i = 0; i < caList.Length; i++)
         {
-            foreach (var cb in b.Corners)
+            var ca = caList[i];
+            for (int j = 0; j < cbList.Length; j++)
             {
+                var cb = cbList[j];
                 if (Dist3(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2]) <= sharedEpsilon)
                 {
-                    shared.Add((ca[0], ca[1], ca[2]));
+                    sx += ca[0]; sy += ca[1]; sz += ca[2];
+                    count++;
                     break;
                 }
             }
         }
-        if (shared.Count < 2)
+        if (count < 2)
         {
             return false;
         }
-        double sx = 0, sy = 0, sz = 0;
-        foreach (var p in shared)
-        {
-            sx += p.X; sy += p.Y; sz += p.Z;
-        }
-        x = (float)(sx / shared.Count);
-        y = (float)(sy / shared.Count);
-        z = (float)(sz / shared.Count);
+        x = (float)(sx / count);
+        y = (float)(sy / count);
+        z = (float)(sz / count);
         return true;
+    }
+
+    /// <summary>
+    /// Retorna os dois extremos mais distantes da aresta compartilhada (portal) entre duas areas.
+    /// Zero alocacao em heap; usado por PositioningV4 (M1) para selecionar ponto lateral alternativo seguro.
+    /// </summary>
+    public bool TryGetPortalSegment(
+        int areaA, int areaB,
+        out float x0, out float y0, out float z0,
+        out float x1, out float y1, out float z1)
+    {
+        x0 = y0 = z0 = x1 = y1 = z1 = 0f;
+        if (areaA <= 0 || areaB <= 0 || !_areas.TryGetValue(areaA, out var a) || !_areas.TryGetValue(areaB, out var b))
+        {
+            return false;
+        }
+        const double sharedEpsilon = 1.5;
+        var caList = a.Corners;
+        var cbList = b.Corners;
+        Span<float> sx = stackalloc float[16];
+        Span<float> sy = stackalloc float[16];
+        Span<float> sz = stackalloc float[16];
+        int count = 0;
+
+        for (int i = 0; i < caList.Length && count < sx.Length; i++)
+        {
+            var ca = caList[i];
+            for (int j = 0; j < cbList.Length; j++)
+            {
+                var cb = cbList[j];
+                if (Dist3(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2]) <= sharedEpsilon)
+                {
+                    sx[count] = ca[0];
+                    sy[count] = ca[1];
+                    sz[count] = ca[2];
+                    count++;
+                    break;
+                }
+            }
+        }
+
+        if (count < 2)
+        {
+            return false;
+        }
+
+        double bestDistSq2D = 0.0;
+        int bestI = -1, bestJ = -1;
+        for (int i = 0; i < count; i++)
+        {
+            for (int j = i + 1; j < count; j++)
+            {
+                double dx = sx[i] - sx[j];
+                double dy = sy[i] - sy[j];
+                double dSq2D = dx * dx + dy * dy;
+                if (double.IsFinite(dSq2D) && dSq2D > bestDistSq2D)
+                {
+                    bestDistSq2D = dSq2D;
+                    bestI = i;
+                    bestJ = j;
+                }
+            }
+        }
+
+        if (bestI < 0 || !double.IsFinite(bestDistSq2D) || bestDistSq2D <= 1e-6)
+        {
+            return false;
+        }
+
+        x0 = sx[bestI]; y0 = sy[bestI]; z0 = sz[bestI];
+        x1 = sx[bestJ]; y1 = sy[bestJ]; z1 = sz[bestJ];
+        return float.IsFinite(x0) && float.IsFinite(y0) && float.IsFinite(z0)
+            && float.IsFinite(x1) && float.IsFinite(y1) && float.IsFinite(z1);
     }
 
     public NavMeshProjectionResult ProjectPoint(float x, float y, float z, float maxSnapUnits = 32f)
@@ -560,7 +871,7 @@ public sealed class NavMeshGraph
         steerX = goalX;
         steerY = goalY;
         var pStart = ProjectPoint(x, y, z, 64f);
-        var pGoal = ProjectPoint(goalX, goalY, goalZ, 64f);
+        var pGoal = ProjectPointCached(goalX, goalY, goalZ, 64f);
         if (pStart.AreaId <= 0 || pGoal.AreaId <= 0 || pStart.AreaId == pGoal.AreaId)
         {
             return false;
@@ -625,6 +936,142 @@ public sealed class NavMeshGraph
         return false;
     }
 
+    public bool TryGetWalkableSteerTargetAlongPath(
+        float x, float y, float z,
+        float goalX, float goalY, float goalZ,
+        out float steerX, out float steerY)
+    {
+        return TryGetWalkableSteerTargetAlongPath(x, y, z, goalX, goalY, goalZ, out steerX, out steerY, out _);
+    }
+
+    public bool TryGetWalkableSteerTargetAlongPath(
+        float x, float y, float z,
+        float goalX, float goalY, float goalZ,
+        out float steerX, out float steerY, out float steerZ)
+    {
+        return TryGetWalkableSteerTargetAlongPath(x, y, z, goalX, goalY, goalZ, out steerX, out steerY, out steerZ, out _);
+    }
+
+    public bool TryGetWalkableSteerTargetAlongPath(
+        float x, float y, float z,
+        float goalX, float goalY, float goalZ,
+        out float steerX, out float steerY, out float steerZ,
+        out bool requiresNativeSpecialHandling)
+    {
+        steerX = goalX;
+        steerY = goalY;
+        steerZ = goalZ;
+        requiresNativeSpecialHandling = false;
+        var pStart = ProjectPoint(x, y, z, 64f);
+        var pGoal = ProjectPointCached(goalX, goalY, goalZ, 64f);
+        if (pStart.AreaId <= 0 || pGoal.AreaId <= 0 || pStart.AreaId == pGoal.AreaId)
+        {
+            if (pStart.AreaId > 0 && _areas.TryGetValue(pStart.AreaId, out var startOnlyNode) && startOnlyNode.Flags != 0)
+            {
+                requiresNativeSpecialHandling = true;
+            }
+            return false;
+        }
+
+        if (_areas.TryGetValue(pStart.AreaId, out var startNode) && startNode.Flags != 0)
+        {
+            requiresNativeSpecialHandling = true;
+        }
+
+        var (connected, _, areaPath) = FindShortestAreaPath(
+            pStart.AreaId,
+            pGoal.AreaId,
+            forbiddenAreas: null,
+            maxStepUpZ: 18.0,
+            minPortalWidth: 36.0);
+        if (!connected || areaPath.Length < 2)
+        {
+            var fallbackKey = (pStart.AreaId, pGoal.AreaId, -180, -1);
+            if (_filteredPathCache.TryGetValue(fallbackKey, out var cachedFb))
+            {
+                (connected, _, areaPath) = cachedFb;
+            }
+            else
+            {
+                var fb = ComputeShortestAreaPath(pStart.AreaId, pGoal.AreaId, null, 18.0, 0.0, false, penalizeNarrowSlivers: true);
+                if (!fb.Connected || fb.Path.Length < 2)
+                {
+                    fb = ComputeShortestAreaPath(pStart.AreaId, pGoal.AreaId, null, 24.0, 0.0, false, penalizeNarrowSlivers: true);
+                }
+                if (!fb.Connected || fb.Path.Length < 2)
+                {
+                    fb = ComputeShortestAreaPath(pStart.AreaId, pGoal.AreaId, null, double.PositiveInfinity, 0.0, false, penalizeNarrowSlivers: true);
+                }
+                if (_filteredPathCache.Count < MaxFilteredPathCacheEntries)
+                {
+                    _filteredPathCache.TryAdd(fallbackKey, fb);
+                }
+                (connected, _, areaPath) = fb;
+            }
+            if (!connected || areaPath.Length < 2)
+            {
+                return false;
+            }
+        }
+
+        int checkAreaLimit = Math.Min(4, areaPath.Length);
+        for (int i = 0; i < checkAreaLimit; i++)
+        {
+            if (_areas.TryGetValue(areaPath[i], out var node) && node.Flags != 0)
+            {
+                requiresNativeSpecialHandling = true;
+                break;
+            }
+        }
+        if (!requiresNativeSpecialHandling)
+        {
+            int checkEdgeLimit = Math.Min(3, areaPath.Length - 1);
+            for (int i = 1; i <= checkEdgeLimit; i++)
+            {
+                double w = GetPortalWidth(areaPath[i - 1], areaPath[i]);
+                if (w > 0.0 && w < 24.0)
+                {
+                    requiresNativeSpecialHandling = true;
+                    break;
+                }
+            }
+        }
+
+        bool hasPortal = false;
+        float lastPortalX = goalX;
+        float lastPortalY = goalY;
+        float lastPortalZ = goalZ;
+        for (int i = 1; i < areaPath.Length; i++)
+        {
+            if (!TryGetPortalMidpoint(areaPath[i - 1], areaPath[i], out float mx, out float my, out float mz))
+            {
+                continue;
+            }
+            hasPortal = true;
+            lastPortalX = mx;
+            lastPortalY = my;
+            lastPortalZ = mz;
+            float pdx = mx - x;
+            float pdy = my - y;
+            if ((pdx * pdx + pdy * pdy) >= (38f * 38f))
+            {
+                steerX = mx;
+                steerY = my;
+                steerZ = mz;
+                return true;
+            }
+        }
+        if (hasPortal)
+        {
+            steerX = lastPortalX;
+            steerY = lastPortalY;
+            steerZ = lastPortalZ;
+            return true;
+        }
+
+        return false;
+    }
+
     public (bool Connected, double PathLength, int[] AreaPath) FindShortestAreaPath(int startAreaId, int goalAreaId)
     {
         if (startAreaId <= 0 || goalAreaId <= 0 || !_areas.ContainsKey(startAreaId) || !_areas.ContainsKey(goalAreaId))
@@ -661,6 +1108,21 @@ public sealed class NavMeshGraph
         {
             return (true, 0.0, new[] { startAreaId });
         }
+        if (forbiddenAreas == null || forbiddenAreas.Count == 0)
+        {
+            int maxStepKey = double.IsPositiveInfinity(maxStepUpZ) ? int.MaxValue : (int)Math.Round(maxStepUpZ * 10.0);
+            var key = (startAreaId, goalAreaId, maxStepKey, 0);
+            if (_filteredPathCache.TryGetValue(key, out var cached))
+            {
+                return cached;
+            }
+            var computed = ComputeShortestAreaPath(startAreaId, goalAreaId, null, maxStepUpZ, 0.0);
+            if (_filteredPathCache.Count < MaxFilteredPathCacheEntries)
+            {
+                _filteredPathCache.TryAdd(key, computed);
+            }
+            return computed;
+        }
         return ComputeShortestAreaPath(startAreaId, goalAreaId, forbiddenAreas, maxStepUpZ, 0.0);
     }
 
@@ -669,7 +1131,7 @@ public sealed class NavMeshGraph
     /// tem largura inferior a <paramref name="minPortalWidth"/>. Um portal mais estreito
     /// que o minimo pre-registrado nao e traversavel pelo locomotion executor, portanto
     /// nao pode compor nem a rota candidata nem a sua certificacao.
-    /// Sem cache: a semantica depende do filtro de largura.
+    /// Com cache determinístico quando forbiddenAreas está vazio (elimina spikes de A* em 64Hz).
     /// </summary>
     public (bool Connected, double PathLength, int[] AreaPath) FindShortestAreaPath(
         int startAreaId,
@@ -693,6 +1155,22 @@ public sealed class NavMeshGraph
         if (startAreaId == goalAreaId)
         {
             return (true, 0.0, new[] { startAreaId });
+        }
+        if (forbiddenAreas == null || forbiddenAreas.Count == 0)
+        {
+            int maxStepKey = double.IsPositiveInfinity(maxStepUpZ) ? int.MaxValue : (int)Math.Round(maxStepUpZ * 10.0);
+            int minWidthKey = (int)Math.Round(minPortalWidth * 10.0);
+            var key = (startAreaId, goalAreaId, maxStepKey, minWidthKey);
+            if (_filteredPathCache.TryGetValue(key, out var cached))
+            {
+                return cached;
+            }
+            var computed = ComputeShortestAreaPath(startAreaId, goalAreaId, null, maxStepUpZ, minPortalWidth);
+            if (_filteredPathCache.Count < MaxFilteredPathCacheEntries)
+            {
+                _filteredPathCache.TryAdd(key, computed);
+            }
+            return computed;
         }
         return ComputeShortestAreaPath(startAreaId, goalAreaId, forbiddenAreas, maxStepUpZ, minPortalWidth);
     }
@@ -747,7 +1225,8 @@ public sealed class NavMeshGraph
         IReadOnlySet<int>? forbiddenAreas,
         double maxStepUpZ,
         double minPortalWidth,
-        bool allowExplicitSpecialTransition = false)
+        bool allowExplicitSpecialTransition = false,
+        bool penalizeNarrowSlivers = false)
     {
         var goalNode = _areas[goal];
         var pq = new PriorityQueue<int, double>();
@@ -769,7 +1248,14 @@ public sealed class NavMeshGraph
                 }
                 stack.Add(start);
                 stack.Reverse();
-                return (true, Math.Round(bestG[goal], 2), stack.ToArray());
+                double geomLength = 0.0;
+                for (int i = 0; i < stack.Count - 1; i++)
+                {
+                    var a = _areas[stack[i]];
+                    var b = _areas[stack[i + 1]];
+                    geomLength += Dist3(a.Cx, a.Cy, a.Cz, b.Cx, b.Cy, b.Cz);
+                }
+                return (true, Math.Round(geomLength, 2), stack.ToArray());
             }
 
             if (!bestG.TryGetValue(u, out double g))
@@ -787,19 +1273,54 @@ public sealed class NavMeshGraph
                 {
                     continue;
                 }
-                if (!double.IsPositiveInfinity(maxStepUpZ) && (vNode.Cz - uNode.Cz) > maxStepUpZ)
+                bool edgeTrav;
+                DirectedEdgeTraversabilityStatus edgeStatus;
+                double boundaryStepUpZ;
+                double portalW;
+                if (_directedEdgeCache.TryGetValue((u, v), out var cachedEdge))
+                {
+                    edgeTrav = allowExplicitSpecialTransition ? cachedEdge.TraversableWithSpecial : cachedEdge.Traversable;
+                    edgeStatus = allowExplicitSpecialTransition ? cachedEdge.StatusWithSpecial : cachedEdge.Status;
+                    boundaryStepUpZ = cachedEdge.BoundaryStepUpZ;
+                    portalW = cachedEdge.PortalWidthUnits;
+                }
+                else
+                {
+                    var fallbackEdge = ComputeDirectedEdgeData(u, v, uNode, vNode);
+                    edgeTrav = allowExplicitSpecialTransition ? fallbackEdge.TraversableWithSpecial : fallbackEdge.Traversable;
+                    edgeStatus = allowExplicitSpecialTransition ? fallbackEdge.StatusWithSpecial : fallbackEdge.Status;
+                    boundaryStepUpZ = fallbackEdge.BoundaryStepUpZ;
+                    portalW = fallbackEdge.PortalWidthUnits;
+                }
+                if (!edgeTrav)
                 {
                     continue;
                 }
-                if (!IsTraversableDirectedEdge(u, v, allowExplicitSpecialTransition))
+                if (!double.IsPositiveInfinity(maxStepUpZ))
                 {
-                    continue;
+                    bool stepBlocked = edgeStatus == DirectedEdgeTraversabilityStatus.ValidSharedPortal
+                        ? boundaryStepUpZ > maxStepUpZ
+                        : ((vNode.Cz - uNode.Cz) > maxStepUpZ || boundaryStepUpZ > maxStepUpZ);
+                    if (stepBlocked)
+                    {
+                        continue;
+                    }
                 }
-                if (minPortalWidth > 0.0 && GetPortalWidth(u, v) < minPortalWidth)
+                if (minPortalWidth > 0.0 && portalW < minPortalWidth)
                 {
                     continue;
                 }
                 double step = Dist3(uNode.Cx, uNode.Cy, uNode.Cz, vNode.Cx, vNode.Cy, vNode.Cz);
+                // Penalidade suave para túneis/dutos de agachar (ex.: Vents CT flags=0x10000) e slivers estreitos (ex.: Area 1449),
+                // preservando saída quando o bot já nasce/entra em uma área com flag != 0 ou quando o próprio destino é o objetivo.
+                if (vNode.Flags != 0 && v != goal && !(u == start && uNode.Flags != 0))
+                {
+                    step += CrouchAreaSoftPenaltyUnits;
+                }
+                else if (penalizeNarrowSlivers && portalW > 0.0 && portalW < 20.0 && v != goal)
+                {
+                    step += NarrowSliverPortalPenaltyUnits;
+                }
                 double ng = g + step;
                 if (!bestG.TryGetValue(v, out double prevG) || ng < prevG)
                 {
@@ -857,6 +1378,24 @@ public sealed class NavMeshGraph
         double lastEdge = Dist3(penult.Cx, penult.Cy, penult.Cz, lastNode.Cx, lastNode.Cy, lastNode.Cz);
         double middle = Math.Max(0.0, length - firstEdge - lastEdge);
         return Math.Round(startToSecond + middle + penultToGoal, 2);
+    }
+
+    public float EstimatePathTravelTimeSeconds(
+        float fromX, float fromY, float fromZ,
+        float toX, float toY, float toZ,
+        float speedUnitsPerSec = 220f)
+    {
+        float speed = MathF.Max(100f, speedUnitsPerSec);
+        double? navDist = GetNavDistance(fromX, fromY, fromZ, toX, toY, toZ);
+        if (navDist.HasValue && navDist.Value >= 0)
+        {
+            return (float)(navDist.Value / speed);
+        }
+        float dx = toX - fromX;
+        float dy = toY - fromY;
+        float dz = toZ - fromZ;
+        float euclid = MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+        return (euclid * 1.25f) / speed;
     }
 
     // MARCO 2B.10.4 §3 — resolução em lote de alcançabilidade para N alvos a partir de UMA origem.

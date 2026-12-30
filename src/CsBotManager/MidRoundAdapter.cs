@@ -7,8 +7,81 @@ using CsTimer = CounterStrikeSharp.API.Modules.Timers.Timer;
 
 namespace CsBotManager;
 
+public enum CornerEngagementIntent
+{
+    Probe = 0,
+    Commit = 1,
+    Fallback = 2,
+    Reassess = 3
+}
+
+/// <summary>
+/// V03: Controlador leve de abertura de quinas por (slot, vida) sem jitter aleatório.
+/// Evita repetir a mesma exposição após dano sem suporte, a menos que exista nova informação,
+/// parceiro pronto, utilitária efetiva ou urgência de relógio.
+/// </summary>
+public sealed class CornerEngagementTracker
+{
+    private readonly object _gate = new();
+    private readonly Dictionary<int, (string CornerSector, float LastDamageAt, bool HadNewInfoOrUtil, CornerEngagementIntent State)> _stateBySlot = new();
+
+    public void ResetForRound()
+    {
+        lock (_gate) _stateBySlot.Clear();
+    }
+
+    public void NotifyDamageAtCorner(int slot, string cornerSector, float now)
+    {
+        lock (_gate) _stateBySlot[slot] = (cornerSector, now, false, CornerEngagementIntent.Fallback);
+    }
+
+    public void NotifyNewInfoOrUtility(int slot, string cornerSector)
+    {
+        lock (_gate)
+        {
+            if (_stateBySlot.TryGetValue(slot, out var cur) &&
+                string.Equals(cur.CornerSector, cornerSector, StringComparison.OrdinalIgnoreCase))
+            {
+                _stateBySlot[slot] = (cur.CornerSector, cur.LastDamageAt, true, CornerEngagementIntent.Reassess);
+            }
+        }
+    }
+
+    public CornerEngagementIntent EvaluateNextIntent(
+        int slot,
+        string cornerSector,
+        bool partnerReady,
+        bool isolatedDuel,
+        bool effectiveUtilityActive,
+        float roundTimeRemaining,
+        float now)
+    {
+        bool clockForcesEntry = roundTimeRemaining <= 25.0f;
+        lock (_gate)
+        {
+            if (_stateBySlot.TryGetValue(slot, out var prev) &&
+                string.Equals(prev.CornerSector, cornerSector, StringComparison.OrdinalIgnoreCase) &&
+                (now - prev.LastDamageAt) <= 10.0f &&
+                !prev.HadNewInfoOrUtil &&
+                !partnerReady &&
+                !effectiveUtilityActive &&
+                !clockForcesEntry)
+            {
+                return CornerEngagementIntent.Fallback;
+            }
+
+            var next = (partnerReady || isolatedDuel || clockForcesEntry || effectiveUtilityActive)
+                ? CornerEngagementIntent.Commit
+                : CornerEngagementIntent.Probe;
+            _stateBySlot[slot] = (cornerSector, prev.LastDamageAt, prev.HadNewInfoOrUtil, next);
+            return next;
+        }
+    }
+}
+
 public class MidRoundAdapter
 {
+    public CornerEngagementTracker CornerTracker { get; } = new();
     public Func<int, CsTeam?>? PlayerTeamResolver { get; set; }
     public List<ActiveAdaptationRecord> ActiveAdaptations { get; } = new();
 
@@ -211,6 +284,7 @@ public class MidRoundAdapter
     {
         _fakeTimer?.Kill();
         _fakeTimer = null;
+        CornerTracker.ResetForRound();
 
         // Rematerializa ordens individuais dos 5 bots TR vivos (incluindo o carrier real após spawn)
         CCSPlayerController? bombCarrier = trBots.FirstOrDefault(b => HasC4(b));
@@ -221,7 +295,7 @@ public class MidRoundAdapter
         {
             if (string.IsNullOrEmpty(plan.FakeTargetSite)) plan.FakeTargetSite = "A";
             if (string.IsNullOrEmpty(plan.RealTargetSite)) plan.RealTargetSite = "B";
-            Server.PrintToChatAll($" {ChatColors.Gold}[TR Tática]{ChatColors.Default} Plano definido: {ChatColors.Yellow}SPLIT FAKE (Simula {plan.FakeTargetSite} -> Executa {plan.RealTargetSite}){ChatColors.Default}!");
+            UtilityAndClockCoordinator.PrintTeamChat(CsTeam.Terrorist, "TR Tática", $"Plano definido: SPLIT FAKE (Simula {plan.FakeTargetSite} -> Executa {plan.RealTargetSite})!");
         }
     }
 
@@ -280,25 +354,34 @@ public class MidRoundAdapter
             }
         }
 
-        Server.PrintToChatAll($" {ChatColors.Yellow}[TR Fake Group]{ChatColors.Default} Grupo Barulho ({string.Join(", ", noiseBots.Select(b => b.PlayerName))}) avançando para simular entrada no Bomb {fakeSite}!");
+        UtilityAndClockCoordinator.PrintTeamChat(CsTeam.Terrorist, "TR Fake Group", $"Grupo Barulho ({string.Join(", ", noiseBots.Select(b => b.PlayerName))}) avançando para simular entrada no Bomb {fakeSite}!");
 
         // 6.0s após saída do spawn: Grupo Barulho faz barulho no site falso e em seguida recua (F-006: AddRoundTimer)
         _fakeTimer = _plugin.AddRoundTimer(6.0f, () =>
         {
-            foreach (var bot in noiseBots)
+            // Frente 1: seleciona no máximo 1 bot viável com smoke real e alvo geométrico do site falso (sem loop cego).
+            var fakeCp = _mapProfileManager.FindChokepointByNameOrSynonym(fakeSite.Equals("B", StringComparison.OrdinalIgnoreCase) ? "mercado" : "caverna");
+            var fakeSmoker = noiseBots.FirstOrDefault(b =>
+                b != null && b.IsValid && b.PawnIsAlive &&
+                !_locomotionDriver.UtilityTaskCoordinator.IsSlotActive(b.Slot) &&
+                !_locomotionDriver.UtilityTaskCoordinator.IsSlotObjectiveOrLeaseLocked(b.Slot, out _) &&
+                BotLocomotionDriver.HasUtilityDefIndexInInventory(b, 45));
+            if (fakeSmoker != null && fakeCp != null)
             {
-                if (!bot.IsValid || !bot.PawnIsAlive) continue;
-                _locomotionDriver.ThrowUtility(bot, 45); // 45 = Smoke
+                _locomotionDriver.ThrowUtility(fakeSmoker, 45, fakeCp.X, fakeCp.Y, fakeCp.Z);
             }
 
-            // C-02B: Correção do bug de friendly-fire lógico. Passa ctBots para o CtDefenseController!
-            _ctController.ReportBombPressure(fakeArea, plan, ctBots);
-            Server.PrintToChatAll($" {ChatColors.Gold}[TR Fake]{ChatColors.Default} Utilitárias caíram no {fakeSite}! Barulho concluído. Grupo de barulho recuando com vida!");
+            // CT-D3: Removido vazamento cross-team (_ctController.ReportBombPressure direto pelo timer TR de fake).
+            // Os CTs reagem apenas quando percebem legitimamente smoke/passos/tiros pelos eventos reais do jogo.
+            if (fakeSmoker != null)
+            {
+                UtilityAndClockCoordinator.PrintTeamChat(CsTeam.Terrorist, "TR Fake", $"Barulho no {fakeSite} iniciado! Grupo de barulho se preparando para recuar com vida!");
+            }
 
             // 4.0s depois do fake: Grupo Silencioso com C4 explode no Bomb real (F-006: AddRoundTimer)
             _plugin.AddRoundTimer(4.0f, () =>
             {
-                Server.PrintToChatAll($" {ChatColors.Green}[TR Fake]{ChatColors.Default} ⚡ {ChatColors.Gold}HORA DO VERDADEIRO EXECUTE NO BOMB {realSite}!{ChatColors.Default} Entrada coordenada!");
+                UtilityAndClockCoordinator.PrintTeamChat(CsTeam.Terrorist, "TR Fake", $"HORA DO VERDADEIRO EXECUTE NO BOMB {realSite}! Entrada coordenada!");
 
                 foreach (var bot in trBots.Where(b => !noiseBots.Contains(b)))
                 {
@@ -317,7 +400,7 @@ public class MidRoundAdapter
         {
             case MidRoundAction.HIDE_COVER:
                 _locomotionDriver.HoldPosition(bot, 4.0f, true);
-                Server.PrintToChatAll($" {ChatColors.Yellow}[Micro Ação]{ChatColors.Default} {bot.PlayerName} adotou cobertura furtiva ({ChatColors.Gold}HIDE_COVER{ChatColors.Default}).");
+                UtilityAndClockCoordinator.PrintTeamChat(bot.Team, bot.PlayerName, "Adotou cobertura furtiva (HIDE_COVER).");
                 break;
 
             case MidRoundAction.JIGGLE_PEEK:
@@ -325,22 +408,28 @@ public class MidRoundAdapter
                 break;
 
             case MidRoundAction.ROTATE_SILENT:
-                string targetSector = (targetArea != null && targetArea.Contains("A")) ? "Bombsite A" : "Bombsite B";
+                var rotSiteRes = CsBotManager.Tactics.MapSiteResolver.Resolve(targetArea, _mapProfileManager).Site;
+                string targetSector = rotSiteRes == CsBotManager.Domain.ResolvedSite.A ? "Bombsite A"
+                    : rotSiteRes == CsBotManager.Domain.ResolvedSite.B ? "Bombsite B"
+                    : "Middle";
                 var rotateSpot = _mapProfileManager.GetSpotsForSector(targetSector, bot.Team == CsTeam.CounterTerrorist ? "CT" : "TR").FirstOrDefault();
                 if (rotateSpot != null)
                 {
                     _locomotionDriver.NavigateToSpot(bot, rotateSpot, hurry: false, EngagementStance.AGGRESSIVE_POKE);
                 }
-                Server.PrintToChatAll($" {ChatColors.LightBlue}[Micro Ação]{ChatColors.Default} {bot.PlayerName} rotacionando em modo silencioso ({ChatColors.Green}ROTATE_SILENT{ChatColors.Default}) para {targetArea ?? "bomb alternativo"}!");
+                UtilityAndClockCoordinator.PrintTeamChat(bot.Team, bot.PlayerName, $"Rotacionando em modo silencioso (ROTATE_SILENT) para {targetArea ?? "bomb alternativo"}!");
                 break;
 
             case MidRoundAction.WATCH_FLANK:
                 _locomotionDriver.HoldPosition(bot, 5.0f, false);
-                Server.PrintToChatAll($" {ChatColors.Gold}[Micro Ação]{ChatColors.Default} {bot.PlayerName} assumiu a marcação de costas ({ChatColors.Yellow}WATCH_FLANK{ChatColors.Default})!");
+                UtilityAndClockCoordinator.PrintTeamChat(bot.Team, bot.PlayerName, "Assumiu a marcação de costas (WATCH_FLANK)!");
                 break;
 
             case MidRoundAction.RUSH_TRADE:
-                string execSector = (targetArea != null && targetArea.Contains("A")) ? "Bombsite A" : "Bombsite B";
+                var execSiteRes = CsBotManager.Tactics.MapSiteResolver.Resolve(targetArea, _mapProfileManager).Site;
+                string execSector = execSiteRes == CsBotManager.Domain.ResolvedSite.A ? "Bombsite A"
+                    : execSiteRes == CsBotManager.Domain.ResolvedSite.B ? "Bombsite B"
+                    : "Middle";
                 var execSpot = _mapProfileManager.GetSpotsForSector(execSector, "TR").FirstOrDefault();
                 if (execSpot != null)
                 {
@@ -375,7 +464,8 @@ public class MidRoundAdapter
             }
         }
 
-        // Senso de Sobrevivência pós-kill do Bot (Reposiciona SEM virar as costas e SEM puxar granada no meio de duelo)
+        // Item 07: Senso de sobrevivência pós-kill SEM varredura onisciente de 750u e SEM andar às cegas 120u para trás.
+        // Só recua para cobertura conhecida no mapa quando não há inimigo visualmente confirmado nem contato ativo no PerceptionService.
         if (killer != null && killer.IsValid && killer.IsBot && killer.PawnIsAlive && killer.PlayerPawn.Value != null)
         {
             var pawn = killer.PlayerPawn.Value;
@@ -385,35 +475,50 @@ public class MidRoundAdapter
 
             if (!enemyStillVisible && origin != null && pawn.EyeAngles != null)
             {
-                bool anotherEnemyNear = Utilities.GetPlayers().Any(e =>
-                    e != null && e.IsValid && e.PawnIsAlive && e.Team != killer.Team &&
-                    e.Slot != (victim?.Slot ?? -1) &&
-                    e.PlayerPawn.Value?.AbsOrigin != null &&
-                    (e.PlayerPawn.Value.AbsOrigin - origin).Length() <= 750.0f);
+                float nowTime = Server.CurrentTime;
+                bool hasKnownRecentThreat =
+                    _locomotionDriver.PerceptionService.GetMostRecentVisualContactByObserver(killer.Slot, 2.0f, nowTime) != null ||
+                    _locomotionDriver.PerceptionService.GetFreshHostileAudioCues(killer.Slot, killer.Team, nowTime).Count > 0;
 
-                if (!anotherEnemyNear)
+                if (!hasKnownRecentThreat)
                 {
-                    float yawRad = (float)(pawn.EyeAngles.Y * Math.PI / 180.0);
-                    float backX = origin.X - (float)Math.Cos(yawRad) * 120.0f;
-                    float backY = origin.Y - (float)Math.Sin(yawRad) * 120.0f;
-                    float? lookX = victimOrigin?.X ?? (origin.X + (float)Math.Cos(yawRad) * 400.0f);
-                    float? lookY = victimOrigin?.Y ?? (origin.Y + (float)Math.Sin(yawRad) * 400.0f);
-                    float? lookZ = (victimOrigin?.Z ?? origin.Z) + 56.0f;
+                    // Usa fallback spot de cobertura do próprio mapa ao invés de andar às cegas para trás do yaw
+                    var coverSpot = _mapProfileManager.GetSpotsForSector(
+                            CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.Classify(origin.X, origin.Y, origin.Z).SectorName,
+                            killer.Team == CsTeam.CounterTerrorist ? "CT" : "TR")
+                        .FirstOrDefault(s => !string.IsNullOrEmpty(s.FallbackSpotId));
+                    var fallbackSpot = coverSpot != null ? _mapProfileManager.GetSpotById(coverSpot.FallbackSpotId!) : null;
+                    if (fallbackSpot != null &&
+                        !(killer.Team == CsTeam.CounterTerrorist && fallbackSpot.Id.Contains("spawn", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        float yawRad = (float)(pawn.EyeAngles.Y * Math.PI / 180.0);
+                        float? lookX = victimOrigin?.X ?? (origin.X + (float)Math.Cos(yawRad) * 400.0f);
+                        float? lookY = victimOrigin?.Y ?? (origin.Y + (float)Math.Sin(yawRad) * 400.0f);
+                        float? lookZ = (victimOrigin?.Z ?? origin.Z) + CsBotManager.Combat.ContextualPreAimPlanner.DefaultStandingHeadOffset;
 
-                    _locomotionDriver.NavigateToPosition(
-                        killer,
-                        backX,
-                        backY,
-                        origin.Z,
-                        lookX: lookX,
-                        lookY: lookY,
-                        lookZ: lookZ,
-                        hurry: false,
-                        stance: EngagementStance.AGGRESSIVE_POKE);
-                    Server.PrintToConsole($"[MidRoundAdapter] {killer.PlayerName} reposicionou 120u mantendo mira no angulo apos abate.");
+                        _locomotionDriver.NavigateToPosition(
+                            killer,
+                            fallbackSpot.X,
+                            fallbackSpot.Y,
+                            fallbackSpot.Z,
+                            lookX: lookX,
+                            lookY: lookY,
+                            lookZ: lookZ,
+                            hurry: false,
+                            stance: EngagementStance.AGGRESSIVE_POKE);
+                    }
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Decide se o CT deve fazer Save pós-plant em desvantagem numérica severa (1x3+ ou 2x4+).
+    /// Em 2x3 e 3x4, mantém tentativa de retake coordenado.
+    /// </summary>
+    public static bool ShouldCtSavePostPlant(int aliveCts, int aliveTrs)
+    {
+        return (aliveCts <= 1 && aliveTrs >= 3) || (aliveCts <= 2 && aliveTrs >= 4);
     }
 
     public void HandleBombPlanted(EventBombPlanted @event, TacticalPlan plan, List<CCSPlayerController> ctBots, List<CCSPlayerController> trBots)
@@ -425,8 +530,8 @@ public class MidRoundAdapter
         var aliveTrs = trBots.Where(b => b.PawnIsAlive).ToList();
         var ctSpeaker = aliveCts.FirstOrDefault()?.PlayerName ?? "CT IGL";
 
-        // Decisão orgânica de Retake CT vs. Save com 6% de heroísmo
-        bool isCtSevereDisadvantage = aliveCts.Count <= 2 && aliveTrs.Count >= 3;
+        // Decisão orgânica de Retake CT vs. Save com 6% de heroísmo (2x3 e 3x4 tentam retake; 1x3+ e 2x4+ fazem save)
+        bool isCtSevereDisadvantage = ShouldCtSavePostPlant(aliveCts.Count, aliveTrs.Count);
 
         if (isCtSevereDisadvantage)
         {
@@ -477,19 +582,31 @@ public class MidRoundAdapter
         if (aliveTrs.Count == 0) return;
 
         var defuser = @event.Userid;
-        bool hasKit = @event.Haskit;
+        Vector? defuserPos = defuser?.PlayerPawn.Value?.AbsOrigin;
 
-        // Delay humano calculado: 70% chance de esperar 1.8s a 2.4s (anti-fake); 30% checagem rápida após 1.1s se sem kit
+        // T03: Remove vazamento global — exige alcance auditivo legítimo (<= 950u) por algum TR vivo
+        // e NÃO lê @event.Haskit como certeza conhecida pelo TR!
+        const float maxAudibleDefuseDist = 950.0f;
+        CCSPlayerController? checkerBot = null;
+        if (defuserPos != null)
+        {
+            checkerBot = aliveTrs
+                .Select(b => (Bot: b, Dist: (b.PlayerPawn.Value!.AbsOrigin! - defuserPos).Length()))
+                .Where(x => x.Dist <= maxAudibleDefuseDist)
+                .OrderBy(x => x.Dist)
+                .Select(x => x.Bot)
+                .FirstOrDefault();
+        }
+        if (checkerBot == null)
+        {
+            // Defuse inaudível: não reage com conhecimento onisciente!
+            return;
+        }
+
+        // Delay humano calculado: 70% espera 1.8s–2.4s (anti-fake); 30% checagem rápida 1.1s–1.4s
         float delay = (_random.Next(100) < 70)
             ? (1.8f + (float)_random.NextDouble() * 0.6f)
             : (1.1f + (float)_random.NextDouble() * 0.3f);
-
-        Vector? defuserPos = defuser?.PlayerPawn.Value?.AbsOrigin;
-
-        // Encontra o bot Terrorista vivo mais próximo da C4/defuser
-        var checkerBot = (defuserPos != null)
-            ? aliveTrs.OrderBy(b => (b.PlayerPawn.Value!.AbsOrigin! - defuserPos).Length()).First()
-            : aliveTrs.First();
 
         // Demais defensores TR mantêm postura firme e ângulo travado
         foreach (var bot in aliveTrs.Where(b => b.Slot != checkerBot.Slot))
@@ -515,7 +632,8 @@ public class MidRoundAdapter
 
     public void TriggerSilentRotate(string targetSite, List<CCSPlayerController> teamBots)
     {
-        Server.PrintToChatAll($" {ChatColors.Yellow}[Voz Tática]{ChatColors.Default} Ordem de rotação silenciosa recebida! Todo o time no {ChatColors.Gold}SHIFT para o Bomb {targetSite.ToUpper()}{ChatColors.Default}!");
+        var team = teamBots.FirstOrDefault()?.Team ?? CsTeam.Terrorist;
+        UtilityAndClockCoordinator.PrintTeamChat(team, "Voz Tática", $"Ordem de rotação silenciosa recebida! Todo o time no SHIFT para o Bomb {targetSite.ToUpper()}!");
         foreach (var bot in teamBots.Where(b => b.PawnIsAlive))
         {
             ApplyAction(bot, MidRoundAction.ROTATE_SILENT, $"Bomb {targetSite.ToUpper()}");

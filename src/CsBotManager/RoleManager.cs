@@ -33,6 +33,11 @@ public class RoleManager
     private readonly Dictionary<int, BotRole> _botRoles = new();
     private readonly Dictionary<int, BotRoleAssignmentState> _roleStates = new();
     private readonly Dictionary<int, string> _claimedPositions = new();
+
+    public string? GetClaimedPosition(int slot)
+    {
+        return _claimedPositions.TryGetValue(slot, out var pos) ? pos : null;
+    }
     private readonly Dictionary<int, TacticalSpot> _enemyBotSpots = new();
 
     public bool IsHumanPositionLocked { get; private set; } = false;
@@ -223,23 +228,27 @@ public class RoleManager
 
         _claimedPositions[player.Slot] = resolvedTarget;
 
-        bool humanClaimedMid = resolvedTarget.Contains("Mid", StringComparison.OrdinalIgnoreCase) ||
-                               resolvedTarget.Contains("Meio", StringComparison.OrdinalIgnoreCase) ||
-                               resolvedTarget.Contains("Janela", StringComparison.OrdinalIgnoreCase) ||
-                               resolvedTarget.Contains("Conector", StringComparison.OrdinalIgnoreCase) ||
-                               sectorName.Contains("meio", StringComparison.OrdinalIgnoreCase) ||
-                               sectorName.Contains("janela", StringComparison.OrdinalIgnoreCase);
+        var resolvedSite = CsBotManager.Tactics.MapSiteResolver.Resolve(resolvedTarget, mapProfileManager).Site;
+        if (resolvedSite == CsBotManager.Domain.ResolvedSite.Unknown)
+        {
+            resolvedSite = CsBotManager.Tactics.MapSiteResolver.Resolve(sectorName, mapProfileManager).Site;
+        }
+        bool humanClaimedMid = resolvedSite == CsBotManager.Domain.ResolvedSite.Mid;
+        bool humanClaimedB = resolvedSite == CsBotManager.Domain.ResolvedSite.B;
+        bool humanClaimedA = resolvedSite == CsBotManager.Domain.ResolvedSite.A;
 
-        bool humanClaimedB = !humanClaimedMid &&
-                             (resolvedTarget.Contains("B", StringComparison.OrdinalIgnoreCase) ||
-                              resolvedTarget.Contains("Tapete", StringComparison.OrdinalIgnoreCase) ||
-                              resolvedTarget.Contains("Mercado", StringComparison.OrdinalIgnoreCase) ||
-                              resolvedTarget.Contains("Van", StringComparison.OrdinalIgnoreCase) ||
-                              sectorName.Equals("b", StringComparison.OrdinalIgnoreCase));
+        // Item 14: Prioriza mover Rotator/Support antes de deslocar um Anchor explícito (HoldSiteLocked)
+        var orderedBots = teamBots
+            .OrderBy(b =>
+            {
+                var r = GetBotRole(b) ?? BotRole.Rotator;
+                bool hasOrder = plan.TryGetOrderForBot(b.Slot, r, out var o);
+                bool locked = hasOrder && o != null && o.HoldSiteLocked;
+                return locked ? 1 : 0;
+            })
+            .ToList();
 
-        bool humanClaimedA = !humanClaimedMid && !humanClaimedB;
-
-        foreach (var bot in teamBots)
+        foreach (var bot in orderedBots)
         {
             var role = GetBotRole(bot) ?? BotRole.Rotator;
             if (!plan.TryGetOrderForBot(bot.Slot, role, out var order))
@@ -247,12 +256,9 @@ public class RoleManager
                 continue;
             }
 
+            var ordSite = CsBotManager.Tactics.MapSiteResolver.Resolve(order.TargetArea, mapProfileManager).Site;
             bool botIsInTarget = order.TargetArea.Equals(resolvedTarget, StringComparison.OrdinalIgnoreCase) ||
-                                 order.TargetArea.Contains(sectorName, StringComparison.OrdinalIgnoreCase) ||
-                                 resolvedTarget.Contains(order.TargetArea, StringComparison.OrdinalIgnoreCase) ||
-                                 (humanClaimedMid && (order.TargetArea.Contains("Mid", StringComparison.OrdinalIgnoreCase) || order.TargetArea.Contains("Janela", StringComparison.OrdinalIgnoreCase))) ||
-                                 (humanClaimedB && order.TargetArea.Contains("B", StringComparison.OrdinalIgnoreCase)) ||
-                                 (humanClaimedA && order.TargetArea.Contains("A", StringComparison.OrdinalIgnoreCase));
+                                 (resolvedSite != CsBotManager.Domain.ResolvedSite.Unknown && ordSite == resolvedSite);
 
             if (!botIsInTarget) continue;
 
@@ -267,11 +273,12 @@ public class RoleManager
                     var otherRole = GetBotRole(other) ?? BotRole.Rotator;
                     if (plan.TryGetOrderForBot(other.Slot, otherRole, out var otherOrd))
                     {
-                        if (otherOrd.TargetArea.Contains("Mid", StringComparison.OrdinalIgnoreCase) || otherOrd.TargetArea.Contains("Janela", StringComparison.OrdinalIgnoreCase) || otherOrd.TargetArea.Contains("Conector", StringComparison.OrdinalIgnoreCase))
+                        var otherSite = CsBotManager.Tactics.MapSiteResolver.Resolve(otherOrd.TargetArea, mapProfileManager).Site;
+                        if (otherSite == CsBotManager.Domain.ResolvedSite.Mid)
                             countMid++;
-                        else if (otherOrd.TargetArea.Contains("B", StringComparison.OrdinalIgnoreCase) || otherOrd.TargetArea.Contains("Tapete", StringComparison.OrdinalIgnoreCase))
+                        else if (otherSite == CsBotManager.Domain.ResolvedSite.B)
                             countB++;
-                        else
+                        else if (otherSite == CsBotManager.Domain.ResolvedSite.A)
                             countA++;
                     }
                 }
@@ -294,7 +301,8 @@ public class RoleManager
             }
             else
             {
-                alternativeArea = resolvedTarget.Contains("A", StringComparison.OrdinalIgnoreCase) ? "Bombsite B" : "Top Mid";
+                var resTgt = CsBotManager.Tactics.MapSiteResolver.Resolve(resolvedTarget, mapProfileManager).Site;
+                alternativeArea = resTgt == CsBotManager.Domain.ResolvedSite.A ? "Bombsite B" : "Top Mid";
             }
 
             // Escolhe um SpotId que ainda não esteja em uso por outro bot do time
@@ -346,15 +354,16 @@ public class RoleManager
 
             if (player.Team == CsTeam.CounterTerrorist && newStagingSpot != null)
             {
+                var altSite = CsBotManager.Tactics.MapSiteResolver.Resolve(alternativeArea, mapProfileManager).Site;
                 plan.CtFormationAssignments[bot.Slot] = new CtFormationAssignment
                 {
                     Slot = bot.Slot,
-                    FormationRole = alternativeArea.Contains("B", StringComparison.OrdinalIgnoreCase)
+                    FormationRole = altSite == CsBotManager.Domain.ResolvedSite.B
                         ? CtFormationRole.B2_Support
-                        : (alternativeArea.Contains("Mid", StringComparison.OrdinalIgnoreCase) ? CtFormationRole.Mid_Controller : CtFormationRole.A2_Support),
-                    AssignedSite = alternativeArea.Contains("B", StringComparison.OrdinalIgnoreCase)
+                        : (altSite == CsBotManager.Domain.ResolvedSite.Mid ? CtFormationRole.Mid_Controller : CtFormationRole.A2_Support),
+                    AssignedSite = altSite == CsBotManager.Domain.ResolvedSite.B
                         ? "B"
-                        : (alternativeArea.Contains("Mid", StringComparison.OrdinalIgnoreCase) ? "Mid" : "A"),
+                        : (altSite == CsBotManager.Domain.ResolvedSite.Mid ? "Mid" : "A"),
                     InitialSpot = newStagingSpot.Id,
                     ExecuteSpot = newExecSpot?.Id ?? newStagingSpot.Id,
                     RotationPolicy = "HoldUntilTrigger",
@@ -434,7 +443,8 @@ public class RoleManager
 
         if (plan.BotOrders.TryGetValue(key, out var order))
         {
-            if (order.TargetArea.Contains("A", StringComparison.OrdinalIgnoreCase))
+            var ordSite = CsBotManager.Tactics.MapSiteResolver.Resolve(order.TargetArea).Site;
+            if (ordSite == CsBotManager.Domain.ResolvedSite.A)
             {
                 order.StagingSpotId = "ct_a_ticket_passive";
                 order.Stance = EngagementStance.PASSIVE_HOLD;

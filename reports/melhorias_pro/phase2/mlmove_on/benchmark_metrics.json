@@ -1,0 +1,527 @@
+{
+  "schema": "csbot.melhorias_pro.benchmark.v1",
+  "stage": "phase2_mlmove_on",
+  "generated_at_utc": "2026-12-17T22:32:17.477885+00:00",
+  "data_nature": "REAL",
+  "command": "E:\\CS2_AI_Server\\game\\bin\\win64\\cs2.exe -dedicated -insecure +sv_lan 1 -port 27016 +game_type 0 +game_mode 1 +map de_mirage +bot_quota 10 +bot_quota_mode fill +exec benchmark_headless.cfg",
+  "cfg": "benchmark_headless.cfg",
+  "elapsed_sec": 282.01,
+  "server_dll": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll",
+  "server_dll_sha256": "d05c86978ac222fc2a6e732e6913b5bbfeb26685955c8b7f8c47a71200fc7f3a",
+  "mlmove_model": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+  "mlmove_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+  "console_log": "reports\\melhorias_pro\\phase2\\mlmove_on\\server_console.log",
+  "console_log_sha256": "189123d4aa24ce94ba8d7acdf3898f52eb005cbf27363f8d3f926339ddd340a1",
+  "match_summary": {
+    "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_192802.md",
+    "log_size_bytes": 68356,
+    "log_sha256": "75a74f76601cc53bfc7770289283acac1a52803b1720b98e1a310f97fc1f8df1",
+    "header_dll_sha256": "d05c86978ac222fc2a6e732e6913b5bbfeb26685955c8b7f8c47a71200fc7f3a",
+    "header_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+    "header_motor_mlmove": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.95ms)",
+    "round_headers_count": 2,
+    "fim_rounds_count": 3,
+    "official_fim_rounds_count": 1,
+    "ct_wins": 0,
+    "tr_wins": 1,
+    "kills_total": 7,
+    "headshots": 0,
+    "headshot_ratio_num": 0,
+    "headshot_ratio_den": 7,
+    "mlmove_onnx_events": 40,
+    "mlmove_counter_strafe_events": 0,
+    "mlmove_trade_spacing_events": 5,
+    "jump_events": 0,
+    "invalid_jump_events": 0,
+    "utility_requests": 0,
+    "utility_thrown": 0,
+    "utility_detonated": 0,
+    "trade_alerts": 0,
+    "abandoned_post_events": 0,
+    "abrupt_turns": 0,
+    "bomb_plants": 1,
+    "bomb_defuse_starts": 0,
+    "bomb_defuses": 0,
+    "auto_anomalies": 2,
+    "snapshot_ct_samples": 75,
+    "snapshot_tr_samples": 46,
+    "snapshot_bad_pitch_over_35deg": 0,
+    "snapshot_standstill_zero_samples": 41,
+    "snapshot_standstill_ratio_num": 41,
+    "snapshot_standstill_ratio_den": 121,
+    "snapshot_ct_sectors_top10": [
+      [
+        "Bomb A",
+        23
+      ],
+      [
+        "Catwalk / Short",
+        16
+      ],
+      [
+        "CT Spawn",
+        8
+      ],
+      [
+        "Conector",
+        6
+      ],
+      [
+        "Meio",
+        6
+      ],
+      [
+        "Top Mid",
+        5
+      ],
+      [
+        "TR Spawn",
+        5
+      ],
+      [
+        "Bomb B",
+        4
+      ],
+      [
+        "Beco",
+        2
+      ]
+    ],
+    "snapshot_tr_sectors_top10": [
+      [
+        "Bomb A",
+        17
+      ],
+      [
+        "Palácio A",
+        13
+      ],
+      [
+        "Rampa A",
+        9
+      ],
+      [
+        "TR Spawn",
+        6
+      ],
+      [
+        "CT Spawn",
+        1
+      ]
+    ],
+    "category_counts": {
+      "COMBATE": 45,
+      "MLMOVE - ONNX 16HZ": 40,
+      "MORTE": 7,
+      "MLMOVE - TRADE SPACING": 5,
+      "FIM_ROUND": 3,
+      "BOMBA": 1
+    },
+    "fim_rounds_raw": [
+      "internal_round_id=1 | round_oficial=1 | Vencedor: Spectator | Motivo: `GameCommencing` (16) — Início da partida oficial (Fim do Warmup) | Placar: CT 0 x 0 TR | tick=106",
+      "internal_round_id=2 | round_oficial=0 | Vencedor: None | Motivo: `GameCommencing` (16) — Transição de Warmup para Partida Oficial (Live) | Placar: CT 0 x 0 TR | tick=362",
+      "internal_round_id=3 | round_oficial=1 | Vencedor: Terrorist | Motivo: `TargetBombed` (1) — C4 detonada com sucesso (Alvo destruído pelos Terroristas) | Placar: CT 0 x 1 TR | tick=7624"
+    ]
+  },
+  "runtime_audit_artifacts": {
+    "perception_audit_20261217_222805.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\perception_audit_20261217_222805.json",
+      "sha256": "77933855726a48b7b5aa23952b6e733b4dded94a0fd7b6e33728f391a2aeb79d",
+      "data": {
+        "schema": "csbot.perception_audit.v1",
+        "generated_at_utc": "2026-12-17T22:28:05.7898317Z",
+        "data_nature": "REAL",
+        "spotted_by_mask_checked_samples": 0,
+        "spotted_by_slot_hits": 0,
+        "spotted_by_index_minus_one_hits": 0,
+        "spotted_mask_slot_vs_index_mismatches": 0,
+        "visual_confirmed_count": 0,
+        "native_visible_yield_count": 0,
+        "smoke_occluded_count": 0,
+        "blind_blocked_count": 0
+      }
+    },
+    "mlmove_audit_on_20261217_222805.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\mlmove_audit_on_20261217_222805.json",
+      "sha256": "4286b3176d7192374a22606d494b3257fba684b4b4f6188e8af684bb78b12eb3",
+      "data": {
+        "schema": "csbot.mlmove_audit.v1",
+        "generated_at_utc": "2026-12-17T22:28:05.8036654Z",
+        "data_nature": "REAL",
+        "tag": "on",
+        "enabled_by_config": true,
+        "enabled_effectively": true,
+        "disable_flag_exists": false,
+        "model_path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+        "model_exists": true,
+        "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+        "native_onnxruntime_loaded": false,
+        "session_created": true,
+        "is_neural_model_loaded": true,
+        "backend_name": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.95ms)",
+        "input_tensor_shape": [
+          2,
+          10,
+          18
+        ],
+        "input_total_elements": 720,
+        "input_nonzero_elements": 0,
+        "input_nonzero_ratio": 0,
+        "input_nan_or_inf_count": 0,
+        "total_onnx_inferences": 2,
+        "observed_inference_hz": 0,
+        "latency_ms": {
+          "p50": 330.856,
+          "p95": 330.856,
+          "max": 330.856
+        },
+        "output_nan_or_inf_count": 0,
+        "valid_outputs_count": 2,
+        "triggers_count": {},
+        "intents_published_by_mlmove": 0,
+        "jumps_requested_by_mlmove": 0,
+        "physical_avg_speed2d_when_publishing": 0,
+        "arbitrator_summary": {
+          "PublishedBySource": {},
+          "AppliedBySource": {},
+          "SuppressedPairs": {},
+          "JumpsRequested": 0,
+          "JumpsAllowed": 0,
+          "JumpsSuppressed": 0,
+          "NativeJumpSuppressionsSent": 0
+        }
+      }
+    },
+    "perception_audit_20261217_223018.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\perception_audit_20261217_223018.json",
+      "sha256": "4e1fecfd888bdb0c883bf4a26950cb15b72fadef25ce7d9c2a9706924c2b96ce",
+      "data": {
+        "schema": "csbot.perception_audit.v1",
+        "generated_at_utc": "2026-12-17T22:30:18.3421936Z",
+        "data_nature": "REAL",
+        "spotted_by_mask_checked_samples": 66279,
+        "spotted_by_slot_hits": 1269,
+        "spotted_by_index_minus_one_hits": 1269,
+        "spotted_mask_slot_vs_index_mismatches": 0,
+        "visual_confirmed_count": 1269,
+        "native_visible_yield_count": 529,
+        "smoke_occluded_count": 0,
+        "blind_blocked_count": 0
+      }
+    },
+    "mlmove_audit_on_20261217_223018.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\mlmove_audit_on_20261217_223018.json",
+      "sha256": "787299656080ab7295f24ca1c16ba860894568d8e7cbdb0bb1a3d3d20a5574ae",
+      "data": {
+        "schema": "csbot.mlmove_audit.v1",
+        "generated_at_utc": "2026-12-17T22:30:18.3469360Z",
+        "data_nature": "REAL",
+        "tag": "on",
+        "enabled_by_config": true,
+        "enabled_effectively": true,
+        "disable_flag_exists": false,
+        "model_path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+        "model_exists": true,
+        "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+        "native_onnxruntime_loaded": false,
+        "session_created": true,
+        "is_neural_model_loaded": true,
+        "backend_name": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.50ms)",
+        "input_tensor_shape": [
+          2,
+          10,
+          18
+        ],
+        "input_total_elements": 677160,
+        "input_nonzero_elements": 202148,
+        "input_nonzero_ratio": 0.2985,
+        "input_nan_or_inf_count": 0,
+        "total_onnx_inferences": 1881,
+        "observed_inference_hz": 16.03,
+        "latency_ms": {
+          "p50": 1.373,
+          "p95": 2.073,
+          "max": 330.856
+        },
+        "output_nan_or_inf_count": 0,
+        "valid_outputs_count": 1881,
+        "triggers_count": {
+          "None_SafeTransitGps": 9027,
+          "Audio_HeardCue": 361,
+          "Hotzone_PreMapped": 428,
+          "Vision_Spotted": 411
+        },
+        "intents_published_by_mlmove": 3279,
+        "jumps_requested_by_mlmove": 412,
+        "physical_avg_speed2d_when_publishing": 65.79,
+        "arbitrator_summary": {
+          "PublishedBySource": {
+            "RoundLifecycle": 3,
+            "BombObjective": 1471,
+            "Unstuck": 5,
+            "EmergencyFallback": 5297,
+            "TradeSpacing": 176,
+            "MicroMove": 4439,
+            "TacticalNavigation": 13420
+          },
+          "AppliedBySource": {
+            "RoundLifecycle": 30,
+            "BombObjective": 1498,
+            "Unstuck": 130,
+            "EmergencyFallback": 5384,
+            "TradeSpacing": 249,
+            "MicroMove": 3307,
+            "TacticalNavigation": 12380
+          },
+          "SuppressedPairs": {
+            "EmergencyFallback_suppressed_by_RoundLifecycle": 22,
+            "TacticalNavigation_suppressed_by_EmergencyFallback": 2,
+            "EmergencyFallback_suppressed_by_BombObjective": 27,
+            "TacticalNavigation_suppressed_by_TacticalNavigation": 19,
+            "MicroMove_suppressed_by_BombObjective": 71,
+            "TacticalNavigation_suppressed_by_MicroMove": 935,
+            "TradeSpacing_suppressed_by_EmergencyFallback": 21,
+            "EmergencyFallback_suppressed_by_Unstuck": 78,
+            "TacticalNavigation_suppressed_by_Unstuck": 52,
+            "TacticalNavigation_suppressed_by_TradeSpacing": 21,
+            "MicroMove_suppressed_by_TradeSpacing": 54,
+            "TacticalNavigation_suppressed_by_RoundLifecycle": 10,
+            "MicroMove_suppressed_by_EmergencyFallback": 1091,
+            "TacticalNavigation_suppressed_by_BombObjective": 1
+          },
+          "JumpsRequested": 0,
+          "JumpsAllowed": 0,
+          "JumpsSuppressed": 0,
+          "NativeJumpSuppressionsSent": 0
+        }
+      }
+    },
+    "runtime_events_audit_20261217_222805.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\runtime_events_audit_20261217_222805.json",
+      "sha256": "05e43fb3e1c605ddd9589b29305cfe2fc3266d8f1487a6faf6d1aab8ef28ee15",
+      "data": {
+        "schema": "csbot.runtime_events_audit.v1",
+        "generated_at_utc": "2026-12-17T22:31:10.7918596Z",
+        "data_nature": "REAL",
+        "events": {
+          "EventBombBeginplant": {
+            "trigger_count": 1,
+            "non_null_fields": {
+              "Site": 1,
+              "Userid": 1
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Ricksaw, Site=88"
+          },
+          "EventBombDropped": {
+            "trigger_count": 1,
+            "non_null_fields": {
+              "Entindex": 1,
+              "Userid": 1
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Shamat, Entindex=188"
+          },
+          "EventBombExploded": {
+            "trigger_count": 1,
+            "non_null_fields": {
+              "C4": 1,
+              "Site": 1,
+              "Userid": 1
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Ricksaw, Site=88, C4=1384808659"
+          },
+          "EventBombPickup": {
+            "trigger_count": 4,
+            "non_null_fields": {
+              "Userid": 4
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Crew"
+          },
+          "EventBombPlanted": {
+            "trigger_count": 1,
+            "non_null_fields": {
+              "C4": 1,
+              "Site": 1,
+              "Userid": 1
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Ricksaw, Site=88, C4=1384808659"
+          },
+          "EventBuytimeEnded": {
+            "trigger_count": 2,
+            "non_null_fields": {
+              "Triggered": 2
+            },
+            "null_fields": {},
+            "last_sample": "Triggered=148.1"
+          },
+          "EventGrenadeThrown": {
+            "trigger_count": 1,
+            "non_null_fields": {
+              "Userid": 1,
+              "Weapon": 1
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Rock, Weapon=smokegrenade"
+          },
+          "EventItemPickup": {
+            "trigger_count": 141,
+            "non_null_fields": {
+              "Defindex": 141,
+              "Item": 141,
+              "Silent": 141,
+              "Userid": 141
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Operator, Item=flashbang, Defindex=43, Silent=True"
+          },
+          "EventItemPurchase": {
+            "trigger_count": 33,
+            "non_null_fields": {
+              "Loadout": 33,
+              "Team": 33,
+              "Userid": 33,
+              "Weapon": 33
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Gunner, Weapon=weapon_hegrenade, Team=3, Loadout=28"
+          },
+          "EventSmokegrenadeDetonate": {
+            "trigger_count": 1,
+            "non_null_fields": {
+              "Entityid": 1,
+              "Userid": 1,
+              "X": 1,
+              "Y": 1,
+              "Z": 1
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Rock, Entityid=497, X=-634, Y=-1095, Z=-190"
+          },
+          "EventSmokegrenadeExpired": {
+            "trigger_count": 1,
+            "non_null_fields": {
+              "Entityid": 1,
+              "Userid": 1,
+              "X": 1
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Rock, Entityid=497, X=-634"
+          }
+        }
+      }
+    },
+    "perception_audit_20261217_223110.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\perception_audit_20261217_223110.json",
+      "sha256": "e8418f7e2ea40307e24a179708877b9ef861712ee6686f3a1365e45b551e9cd6",
+      "data": {
+        "schema": "csbot.perception_audit.v1",
+        "generated_at_utc": "2026-12-17T22:31:10.7938696Z",
+        "data_nature": "REAL",
+        "spotted_by_mask_checked_samples": 175244,
+        "spotted_by_slot_hits": 2678,
+        "spotted_by_index_minus_one_hits": 2678,
+        "spotted_mask_slot_vs_index_mismatches": 0,
+        "visual_confirmed_count": 2658,
+        "native_visible_yield_count": 993,
+        "smoke_occluded_count": 34637,
+        "blind_blocked_count": 0
+      }
+    },
+    "mlmove_audit_on_20261217_223110.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\mlmove_audit_on_20261217_223110.json",
+      "sha256": "f53f7d88d6fea4da26239318c7f53409cfc996fe7d7b8986f266aa53ec3b2020",
+      "data": {
+        "schema": "csbot.mlmove_audit.v1",
+        "generated_at_utc": "2026-12-17T22:31:10.7970276Z",
+        "data_nature": "REAL",
+        "tag": "on",
+        "enabled_by_config": true,
+        "enabled_effectively": true,
+        "disable_flag_exists": false,
+        "model_path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+        "model_exists": true,
+        "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+        "native_onnxruntime_loaded": false,
+        "session_created": true,
+        "is_neural_model_loaded": true,
+        "backend_name": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.31ms)",
+        "input_tensor_shape": [
+          2,
+          10,
+          18
+        ],
+        "input_total_elements": 979200,
+        "input_nonzero_elements": 330051,
+        "input_nonzero_ratio": 0.3371,
+        "input_nan_or_inf_count": 0,
+        "total_onnx_inferences": 2720,
+        "observed_inference_hz": 16.02,
+        "latency_ms": {
+          "p50": 1.355,
+          "p95": 2.035,
+          "max": 330.856
+        },
+        "output_nan_or_inf_count": 0,
+        "valid_outputs_count": 2720,
+        "triggers_count": {
+          "None_SafeTransitGps": 12929,
+          "Audio_HeardCue": 517,
+          "Hotzone_PreMapped": 1036,
+          "Vision_Spotted": 2431
+        },
+        "intents_published_by_mlmove": 10318,
+        "jumps_requested_by_mlmove": 1402,
+        "physical_avg_speed2d_when_publishing": 56.57,
+        "arbitrator_summary": {
+          "PublishedBySource": {
+            "RoundLifecycle": 3,
+            "BombObjective": 3027,
+            "Unstuck": 5,
+            "CounterStrafe": 54,
+            "EmergencyFallback": 11521,
+            "TradeSpacing": 416,
+            "MicroMove": 14146,
+            "TacticalNavigation": 22940
+          },
+          "AppliedBySource": {
+            "RoundLifecycle": 30,
+            "BombObjective": 3072,
+            "Unstuck": 130,
+            "CounterStrafe": 36,
+            "EmergencyFallback": 11835,
+            "TradeSpacing": 635,
+            "MicroMove": 10863,
+            "TacticalNavigation": 20632
+          },
+          "SuppressedPairs": {
+            "EmergencyFallback_suppressed_by_RoundLifecycle": 22,
+            "TacticalNavigation_suppressed_by_EmergencyFallback": 35,
+            "EmergencyFallback_suppressed_by_BombObjective": 45,
+            "TacticalNavigation_suppressed_by_TacticalNavigation": 25,
+            "MicroMove_suppressed_by_BombObjective": 891,
+            "TacticalNavigation_suppressed_by_MicroMove": 2067,
+            "TradeSpacing_suppressed_by_EmergencyFallback": 73,
+            "EmergencyFallback_suppressed_by_Unstuck": 78,
+            "TacticalNavigation_suppressed_by_Unstuck": 52,
+            "TradeSpacing_suppressed_by_BombObjective": 20,
+            "EmergencyFallback_suppressed_by_CounterStrafe": 27,
+            "TacticalNavigation_suppressed_by_TradeSpacing": 117,
+            "CounterStrafe_suppressed_by_BombObjective": 18,
+            "MicroMove_suppressed_by_TradeSpacing": 232,
+            "TacticalNavigation_suppressed_by_RoundLifecycle": 10,
+            "MicroMove_suppressed_by_EmergencyFallback": 2519,
+            "TacticalNavigation_suppressed_by_BombObjective": 2
+          },
+          "JumpsRequested": 0,
+          "JumpsAllowed": 0,
+          "JumpsSuppressed": 0,
+          "NativeJumpSuppressionsSent": 0
+        }
+      }
+    }
+  }
+}

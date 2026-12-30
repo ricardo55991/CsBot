@@ -1,0 +1,984 @@
+{
+  "schema": "csbot.wave4_1_residual_closure.match_audit.v1",
+  "generated_at_utc": "2026-12-27T11:50:24.775832+00:00",
+  "data_nature": "REAL",
+  "build_dll_sha256": "25b3f1f97665eec26a7df9ada3040599e05ee54a8ac7d4af1aa08a95ea9a865a",
+  "protected_and_prior_integrity": {
+    "intact_count": 15,
+    "total_count": 15,
+    "all_intact": true,
+    "artifacts": {
+      "BotController.dll": {
+        "exists": true,
+        "expected_sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+        "current_sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+        "intact": true
+      },
+      "BotControllerApi.dll": {
+        "exists": true,
+        "expected_sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+        "current_sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+        "intact": true
+      },
+      "BotControllerImpl.dll": {
+        "exists": true,
+        "expected_sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+        "current_sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+        "intact": true
+      },
+      "mlmove_de_mirage.onnx": {
+        "exists": true,
+        "expected_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+        "current_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+        "intact": true
+      },
+      "cs2_flash_ballistics.json": {
+        "exists": true,
+        "expected_sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+        "current_sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+        "intact": true
+      },
+      "de_mirage_lineups.json": {
+        "exists": true,
+        "expected_sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+        "current_sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+        "intact": true
+      },
+      "de_mirage.json": {
+        "exists": true,
+        "expected_sha256": "6a14ddadb15850b568e556c0d96b7d1f4d0f32b3cdedcbf1f4d6b855c247a097",
+        "current_sha256": "6a14ddadb15850b568e556c0d96b7d1f4d0f32b3cdedcbf1f4d6b855c247a097",
+        "intact": true
+      },
+      "BotAimImprover.dll": {
+        "exists": true,
+        "expected_sha256": "2bf55530fb85ff7ad5c6750fb7984309f4e0e6f0e6b09c9963eb0409d5077cd6",
+        "current_sha256": "2bf55530fb85ff7ad5c6750fb7984309f4e0e6f0e6b09c9963eb0409d5077cd6",
+        "intact": true
+      },
+      "server.dll": {
+        "exists": true,
+        "expected_sha256": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026",
+        "current_sha256": "c30c577958c46dacb8558a0187494e40ad1e1131b0b77ea561de143e12a98026",
+        "intact": true
+      },
+      "ai_competitive.cfg": {
+        "exists": true,
+        "expected_sha256": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+        "current_sha256": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+        "intact": true
+      },
+      "CsBot_Auditoria_Tatica_Arquitetural.md": {
+        "exists": true,
+        "expected_sha256": "ce2ed92058057722f188e4d9e26217567ebcb413d8ac87af7d3c7b19a12253d6",
+        "current_sha256": "ce2ed92058057722f188e4d9e26217567ebcb413d8ac87af7d3c7b19a12253d6",
+        "intact": true
+      },
+      "CsBot_Onda1_Correcao_Autoridade_Integridade.md": {
+        "exists": true,
+        "expected_sha256": "b794bbc9e52425b2d5f456046877cae556ca1d51d2000fa300c9cf39ae1c9198",
+        "current_sha256": "b794bbc9e52425b2d5f456046877cae556ca1d51d2000fa300c9cf39ae1c9198",
+        "intact": true
+      },
+      "CsBot_Onda2_Performance_Equivalencia.md": {
+        "exists": true,
+        "expected_sha256": "9ed2785a7044f8b9bb68753c9dbd2fdabf52d55fb6e7ae5798dd3cd022ff72e5",
+        "current_sha256": "9ed2785a7044f8b9bb68753c9dbd2fdabf52d55fb6e7ae5798dd3cd022ff72e5",
+        "intact": true
+      },
+      "CsBot_Onda3_Performance_Autoridade.md": {
+        "exists": true,
+        "expected_sha256": "0ec92fead0361f6d57ec7a2691817ed940bbea6a65d94fe7a5da134dc645babb",
+        "current_sha256": "0ec92fead0361f6d57ec7a2691817ed940bbea6a65d94fe7a5da134dc645babb",
+        "intact": true
+      },
+      "CsBot_Onda4_Inteligencia_Tatica.md": {
+        "exists": true,
+        "expected_sha256": "cbfad91ca4b342c3fa998fb3af3475471a656529462da05ae1073f83e0b1de3d",
+        "current_sha256": "cbfad91ca4b342c3fa998fb3af3475471a656529462da05ae1073f83e0b1de3d",
+        "intact": true
+      }
+    }
+  },
+  "controlled_gates_summary": {
+    "wave4_flash_suite": {
+      "passed": 3,
+      "total": 4,
+      "scenarios": {
+        "W4F1_CtRetakeFlash_ExposedOpenLos_Rejected": {
+          "passed": true,
+          "summary": "enq=False rej=FLASH_THROWER_EXPOSED_OPEN_LOS wallOccluded=False"
+        },
+        "W4F2_CtRetakeFlash_FromCoverBehindWall_ApprovedAndSafe": {
+          "passed": false,
+          "summary": "threw=True det=True warnAt=24.328 alliesBlinded=0 nonThrowerBlinded=0 throwerBlind=0.00s maxAllyBlind=0.00s enemiesBlinded=0 maxEnemyBlind=0.00s antiFlashTurn=False wallOccluded=True pfn=False class=NO_TACTICAL_GAIN"
+        },
+        "W4F3_CtRetakeFlash_EnemyVisiblePreemption_CombatsInsteadOfBlind": {
+          "passed": true,
+          "summary": "enemyVis=True enq=False rej=COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow replaying=False tid="
+        },
+        "W4F4_TrExecuteUtility_HeAndMolotovToEnemyHolds": {
+          "passed": true,
+          "summary": "HE_STAGE=Completed,threw=True,det=False,cat=: | MOL_REJECTED(PHYSICAL_STATE_INVALID:CONTEXTUAL_THROW_WALL_OBSTRUCTION)"
+        }
+      }
+    },
+    "wave4_1_residual_suite": {
+      "passed": 7,
+      "total": 7,
+      "scenarios": {
+        "W41_SmokeTrB_FromApps_SelectedThrownDetonated": {
+          "passed": true,
+          "summary": "appsRej=ETA_EXCEEDS_PLAY_DEADLINE:eta=18.9s>dl=14.5s(nav=3452u) | arr=True err2D=21.2u threw=True det=True eff=True stage=Completed cat=:"
+        },
+        "W41_TrMolotov_ExecuteA_And_B": {
+          "passed": true,
+          "summary": "A:threw=True,det=True,stage=Completed,cat=: | B:threw=True,det=True,stage=Completed,cat=:"
+        },
+        "W41_MidControl_ArrivalAndAuthorizedRotation": {
+          "passed": true,
+          "summary": "midSlot=5 arrived=True dist2D=71.3u elapsed=13.02s rotOk=True rotCount=2 reason=CONFIRMED_PRESSURE_A losses=0->0 traceWritten=474 preVis[PURE_UNIT_CHECK]=True/False"
+        },
+        "W41_SplitB_R04_BuddyAndTransitUnstuck": {
+          "passed": true,
+          "summary": "maxDisp2D=101.1u cur=(-27,-489,-166) elapsed=0.95s"
+        },
+        "W41_SplitB_R18_BombB_EnterTriggerAndPlant": {
+          "passed": true,
+          "summary": "inZone=True enterAt=8.11s arming=True hasC4=True pos=(-2043,330,-160) navGoal=(-1850,300,-160) bounds=[map=de_mirage count=2 A:[-616..-264,-2328..-1972,z=-168] B:[-2216..-1880,72..440,z=-151]]"
+        },
+        "W41_CtDefensiveUtility_Categories": {
+          "passed": true,
+          "summary": "[SYNTHETIC_CUE_INJECTION] probed=True cp=caverna level=ProbablePressure estSrc=2 hasUtilSound=True action=ContainSingleUtility shouldThrow=True all4Cats=True"
+        },
+        "W41_JsonlRotation_TwoSessions": {
+          "passed": true,
+          "summary": "[DIRECT_LOGGER_ROTATION_TEST] distinct=True bad=0 dir=w41_rot_test_20261227_055615"
+        }
+      }
+    },
+    "functional_gaps": {
+      "passed": 24,
+      "total": 24
+    }
+  },
+  "match_overview": {
+    "official_rounds": 23,
+    "final_score": "CT 4 x 18 TR",
+    "has_match_end_marker": true,
+    "debug_match_file": "debug_match_20261227_081911.md",
+    "by_winner": {
+      "CounterTerrorist": 16,
+      "Terrorist": 6
+    },
+    "by_reason": {
+      "CTsWin": 11,
+      "BombDefused": 4,
+      "TargetBombed": 1,
+      "TargetSaved": 1,
+      "TerroristsWin": 5
+    },
+    "exceptions_in_debug_md": 0,
+    "exceptions_in_stdout": 0
+  },
+  "items_wave4_1": {
+    "item1_flash_contextual": {
+      "controlled_w4f1_w4f2_w4f3": {
+        "W4F1_CtRetakeFlash_ExposedOpenLos_Rejected": {
+          "passed": true,
+          "summary": "enq=False rej=FLASH_THROWER_EXPOSED_OPEN_LOS wallOccluded=False"
+        },
+        "W4F2_CtRetakeFlash_FromCoverBehindWall_ApprovedAndSafe": {
+          "passed": false,
+          "summary": "threw=True det=True warnAt=24.328 alliesBlinded=0 nonThrowerBlinded=0 throwerBlind=0.00s maxAllyBlind=0.00s enemiesBlinded=0 maxEnemyBlind=0.00s antiFlashTurn=False wallOccluded=True pfn=False class=NO_TACTICAL_GAIN"
+        },
+        "W4F3_CtRetakeFlash_EnemyVisiblePreemption_CombatsInsteadOfBlind": {
+          "passed": true,
+          "summary": "enemyVis=True enq=False rej=COMBAT_INTERRUPTION:EnemyVisibleBeforeThrow replaying=False tid="
+        }
+      },
+      "organic_flash_contextual_count": 0,
+      "organic_flash_allies_blinded": 0,
+      "organic_max_ally_blind_s": 0.0,
+      "organic_flash_policy_false_negatives": 0,
+      "organic_validation_status": "INSUFFICIENT_EVIDENCE"
+    },
+    "item2_smoke_tr_b": {
+      "organic_tr_by_lineup": {
+        "tr_a_ct_smoke_from_ramp_staging": 21,
+        "tr_b_market_smoke_from_apps": 8,
+        "CONTEXTUAL": 18
+      },
+      "organic_tr_b_market_smoke_count": 8,
+      "organic_tr_a_ct_smoke_count": 21,
+      "organic_b_rounds": [],
+      "controlled_status": "CONTROLLED_VALIDATED",
+      "organic_validation_status": "ORGANIC_VALIDATED"
+    },
+    "item3_tr_execute_molotov": {
+      "organic_tr_by_kind": {
+        "smoke": 33,
+        "molotov": 7,
+        "hegrenade": 7
+      },
+      "organic_tr_by_caller": {
+        "TacticalLineupScheduler": 29,
+        "TrExecuteMolotov": 6,
+        "TrExecuteHE": 7,
+        "BotLocomotionDriver.ThrowUtility": 4,
+        "TrPostPlantMolotovDeny": 1
+      },
+      "organic_tr_execute_molotov_count": 6,
+      "controlled_status": "CONTROLLED_VALIDATED",
+      "organic_validation_status": "ORGANIC_VALIDATED"
+    },
+    "item4_mid_control": {
+      "organic_ct_by_role": {
+        "A_ANCHOR": {
+          "count": 18,
+          "arrived": 18,
+          "held": 5,
+          "p50_min_dist_2d": 36.3,
+          "p50_elapsed_arrival_s": 7.859,
+          "zero_dt_arrivals": 0,
+          "arrival_statuses": {
+            "ARRIVED": 18
+          }
+        },
+        "B_ANCHOR": {
+          "count": 18,
+          "arrived": 18,
+          "held": 0,
+          "p50_min_dist_2d": 69.6,
+          "p50_elapsed_arrival_s": 8.484,
+          "zero_dt_arrivals": 0,
+          "arrival_statuses": {
+            "ARRIVED": 18
+          }
+        },
+        "CONNECTOR_ROTATOR": {
+          "count": 16,
+          "arrived": 15,
+          "held": 3,
+          "p50_min_dist_2d": 25.8,
+          "p50_elapsed_arrival_s": 7.062,
+          "zero_dt_arrivals": 0,
+          "arrival_statuses": {
+            "ARRIVED": 15,
+            "AUTHORIZED_REPOSITION": 1
+          }
+        },
+        "FLEX_ROTATOR": {
+          "count": 18,
+          "arrived": 14,
+          "held": 1,
+          "p50_min_dist_2d": 24.7,
+          "p50_elapsed_arrival_s": 7.0,
+          "zero_dt_arrivals": 0,
+          "arrival_statuses": {
+            "ARRIVED": 14,
+            "AUTHORIZED_REPOSITION": 4
+          }
+        },
+        "MID_CONTROL": {
+          "count": 2,
+          "arrived": 0,
+          "held": 0,
+          "p50_min_dist_2d": 786.9,
+          "p50_elapsed_arrival_s": null,
+          "zero_dt_arrivals": 0,
+          "arrival_statuses": {
+            "COMBAT_INTERRUPTION": 2
+          }
+        },
+        "SUPPORT": {
+          "count": 2,
+          "arrived": 2,
+          "held": 1,
+          "p50_min_dist_2d": 25.7,
+          "p50_elapsed_arrival_s": 7.047,
+          "zero_dt_arrivals": 0,
+          "arrival_statuses": {
+            "ARRIVED": 2
+          }
+        },
+        "WINDOW_CONTROL": {
+          "count": 16,
+          "arrived": 8,
+          "held": 0,
+          "p50_min_dist_2d": 174.7,
+          "p50_elapsed_arrival_s": 12.516,
+          "zero_dt_arrivals": 0,
+          "arrival_statuses": {
+            "ARRIVED": 8,
+            "AUTHORIZED_REPOSITION": 5,
+            "COMBAT_INTERRUPTION": 3
+          }
+        }
+      },
+      "organic_mid_control_count": 2,
+      "controlled_status": "CONTROLLED_VALIDATED",
+      "organic_validation_status": "ORGANIC_VALIDATED"
+    },
+    "item5_split_b_r04_r18": {
+      "organic_target_saved_count": 1,
+      "organic_target_bombed_count": 1,
+      "organic_bomb_defused_count": 4,
+      "organic_funnel_counts": {
+        "C4_IN_ZONE": 11,
+        "ACTIVE_PLANT_HOLD": 9,
+        "PLANT_CONFIRMED": 5
+      },
+      "organic_target_saved_details": [
+        {
+          "round": 17,
+          "tr_tactic": "Fake A & Execução Real Bomb B",
+          "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+          "has_in_zone": false,
+          "has_active_plant_hold": false,
+          "c4_events_count": 34,
+          "last_c4_event": "| 20 | Vex (Rotator) | TR | 42 | ak47 | Catwalk / Short | `-1104,-56,-168` | `1°,42°` | 0.0 | AGGRESSIVE_POKE | Nenhuma | BombObjective:NavigateNavMesh(C4Carrier_AdvanceToSite_B) |",
+          "unstuck_events": 0
+        }
+      ],
+      "organic_split_or_b_rounds": [
+        {
+          "round": 2,
+          "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+          "reason": "CTsWin",
+          "has_in_zone": false,
+          "has_active_plant_hold": false,
+          "plant_confirmed": false,
+          "unstuck_events": 0
+        },
+        {
+          "round": 4,
+          "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+          "reason": "BombDefused",
+          "has_in_zone": true,
+          "has_active_plant_hold": true,
+          "plant_confirmed": true,
+          "unstuck_events": 0
+        },
+        {
+          "round": 5,
+          "tr_tactic": "Split A pelo Meio e Conector",
+          "reason": "BombDefused",
+          "has_in_zone": true,
+          "has_active_plant_hold": true,
+          "plant_confirmed": true,
+          "unstuck_events": 0
+        },
+        {
+          "round": 8,
+          "tr_tactic": "Split A pelo Meio e Conector",
+          "reason": "CTsWin",
+          "has_in_zone": true,
+          "has_active_plant_hold": false,
+          "plant_confirmed": false,
+          "unstuck_events": 0
+        },
+        {
+          "round": 15,
+          "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+          "reason": "CTsWin",
+          "has_in_zone": false,
+          "has_active_plant_hold": false,
+          "plant_confirmed": false,
+          "unstuck_events": 0
+        },
+        {
+          "round": 16,
+          "tr_tactic": "Split A pelo Meio e Conector",
+          "reason": "CTsWin",
+          "has_in_zone": false,
+          "has_active_plant_hold": false,
+          "plant_confirmed": false,
+          "unstuck_events": 0
+        },
+        {
+          "round": 21,
+          "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+          "reason": "TerroristsWin",
+          "has_in_zone": false,
+          "has_active_plant_hold": false,
+          "plant_confirmed": false,
+          "unstuck_events": 0
+        }
+      ],
+      "controlled_status": "CONTROLLED_VALIDATED"
+    },
+    "item6_mov01_jsonl_rotation": {
+      "tr_session_id": "match_20261227_111838",
+      "tr_trace_file": "positioning_v4_tick_trace_match_20261227_111838.jsonl",
+      "tr_events_file": "positioning_v4_full_route_events_match_20261227_111838.jsonl",
+      "tr_trace_overflow": 0,
+      "tr_trace_errors": 0,
+      "ct_session_id": "match_20261227_111838",
+      "ct_trace_file": "positioning_v4_ct_tick_trace_match_20261227_111838.jsonl",
+      "ct_events_file": "positioning_v4_ct_full_team_events_match_20261227_111838.jsonl",
+      "ct_trace_overflow": 0,
+      "ct_trace_errors": 0,
+      "session_jsonl_integrity": {
+        "positioning_v4_ct_full_team_events_match_20261227_111838.jsonl": {
+          "exists": true,
+          "file": "positioning_v4_ct_full_team_events_match_20261227_111838.jsonl",
+          "size_bytes": 58381,
+          "has_bom": false,
+          "lines": 79,
+          "invalid_json_lines": 0
+        },
+        "positioning_v4_ct_tick_trace_match_20261227_111838.jsonl": {
+          "exists": true,
+          "file": "positioning_v4_ct_tick_trace_match_20261227_111838.jsonl",
+          "size_bytes": 7002609,
+          "has_bom": false,
+          "lines": 7815,
+          "invalid_json_lines": 0
+        },
+        "positioning_v4_full_route_events_match_20261227_111838.jsonl": {
+          "exists": true,
+          "file": "positioning_v4_full_route_events_match_20261227_111838.jsonl",
+          "size_bytes": 30643,
+          "has_bom": false,
+          "lines": 79,
+          "invalid_json_lines": 0
+        },
+        "positioning_v4_tick_trace_match_20261227_111838.jsonl": {
+          "exists": true,
+          "file": "positioning_v4_tick_trace_match_20261227_111838.jsonl",
+          "size_bytes": 7730344,
+          "has_bom": false,
+          "lines": 7349,
+          "invalid_json_lines": 0
+        }
+      },
+      "legacy_pre_match_count": 55,
+      "legacy_preserved_intact": 50,
+      "legacy_diverged": [
+        {
+          "name": "diagnostic_replay_events.jsonl",
+          "reason": "mutated",
+          "before": "b759a6a388179700b9fa93b8e59f505b0341a49b0ba4597558bae8b4514655b4",
+          "after": "01bf17953b93f37cd5b539235c24a96e95838ef1aa84c0ffe52894df66f5b5fb"
+        },
+        {
+          "name": "opening_assignment_lifecycle.jsonl",
+          "reason": "mutated",
+          "before": "c2e5e342bbd574d0c6787bf01cd7da821e52b03631c24b5a2ce729c1adfd2541",
+          "after": "d46c7b19a63866338f7e9533c45aa60d6573da2c5f2bb451b55516b31ebb69f2"
+        },
+        {
+          "name": "positioning_one_bot_canary.jsonl",
+          "reason": "mutated",
+          "before": "4ac4c60f30971999c358400d103838794d2f6ef9b895c6dfc2ed60098d36fe5c",
+          "after": "49bcdb86c3a16e71a963a8d93e2c4b499c369e681434aa0f2454c968cebf26a5"
+        },
+        {
+          "name": "positioning_v3_ct_single_authority.jsonl",
+          "reason": "mutated",
+          "before": "62fd9971320926817fa53b9e3c00f2640b12a525cf32a9b25481dc858a2684bc",
+          "after": "9904358945d90815c594782ac1b1ac4e7e01767174066fbd4c0bfe7c94c83fed"
+        },
+        {
+          "name": "shadow_route_suggestions.jsonl",
+          "reason": "mutated",
+          "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "after": "8887c4b91a857db50dcc1973bd3e736c4ce10bf06157602ee1ec2443adbb645e"
+        }
+      ]
+    },
+    "item7_tac06_igl_log": {
+      "v4_ct_committed_count": 19,
+      "v4_ct_deferred_count": 4,
+      "v4_ct_rotation_executed_count": 5,
+      "spurious_ct_standard_212_count": 0,
+      "deferred_samples": [
+        "[V4_CT_DEFERRED_TO_IGL] round=6 reason=DEFERRED_TO_IGL_NON_2_1_2_FORMATION:CHEESE_SMOKE_PUSH_SURPRISE",
+        "[V4_CT_DEFERRED_TO_IGL] round=13 reason=DEFERRED_TO_IGL_NON_2_1_2_FORMATION:CT_ECO_STACK_GAMBLE_B",
+        "[V4_CT_DEFERRED_TO_IGL] round=14 reason=DEFERRED_TO_IGL_NON_2_1_2_FORMATION:CT_ECO_STACK_GAMBLE_A",
+        "[V4_CT_DEFERRED_TO_IGL] round=21 reason=DEFERRED_TO_IGL_NON_2_1_2_FORMATION:CT_MID_AGGRESSIVE_DOMINANCE"
+      ],
+      "rotation_samples": [
+        "[V4_CT_ROTATION_EXECUTED] round=3 site=B slots=8,1 reason=CONFIRMED_PRESSURE_B",
+        "[V4_CT_ROTATION_EXECUTED] round=7 site=A slots=1,10 reason=CONFIRMED_PRESSURE_A",
+        "[V4_CT_ROTATION_EXECUTED] round=9 site=A slots=1,10 reason=CONFIRMED_PRESSURE_A",
+        "[V4_CT_ROTATION_EXECUTED] round=12 site=A slots=1,10 reason=CONFIRMED_PRESSURE_A",
+        "[V4_CT_ROTATION_EXECUTED] round=17 site=A slots=15,18 reason=CONFIRMED_PRESSURE_A"
+      ]
+    },
+    "item8_ct_defensive_utilities": {
+      "organic_ct_tasks": 81,
+      "organic_ct_by_kind": {
+        "smoke": 79,
+        "molotov": 1,
+        "hegrenade": 1
+      },
+      "organic_ct_by_caller": {
+        "TacticalLineupScheduler": 68,
+        "DeathReassignment": 10,
+        "CtRetakeAndDefuseBrain.TryDeploySmokeOnC4": 2,
+        "CtRetakeHE": 1
+      },
+      "organic_ct_thrown": 33,
+      "organic_ct_det": 31,
+      "organic_ct_eff": 31,
+      "ct_defensive_utility_categories": {
+        "smoke": {
+          "status": "TACTICAL_EFFECT_VERIFIED",
+          "selected_count": 79,
+          "thrown_count": 33,
+          "detonated_count": 31,
+          "tactical_effect_verified_count": 31,
+          "not_available_opp_count": 3031,
+          "not_tactically_justified_opp_count": 5394,
+          "blocked_by_safety_opp_count": 649,
+          "other_opp_count": 1087
+        },
+        "molotov": {
+          "status": "SELECTED",
+          "selected_count": 1,
+          "thrown_count": 0,
+          "detonated_count": 0,
+          "tactical_effect_verified_count": 0,
+          "not_available_opp_count": 581,
+          "not_tactically_justified_opp_count": 2989,
+          "blocked_by_safety_opp_count": 108,
+          "other_opp_count": 3
+        },
+        "hegrenade": {
+          "status": "SELECTED",
+          "selected_count": 1,
+          "thrown_count": 0,
+          "detonated_count": 0,
+          "tactical_effect_verified_count": 0,
+          "not_available_opp_count": 0,
+          "not_tactically_justified_opp_count": 0,
+          "blocked_by_safety_opp_count": 9,
+          "other_opp_count": 0
+        },
+        "flashbang": {
+          "status": "BLOCKED_BY_SAFETY",
+          "selected_count": 0,
+          "thrown_count": 0,
+          "detonated_count": 0,
+          "tactical_effect_verified_count": 0,
+          "not_available_opp_count": 0,
+          "not_tactically_justified_opp_count": 0,
+          "blocked_by_safety_opp_count": 10,
+          "other_opp_count": 0
+        }
+      },
+      "ct_audio_defense_records": 103,
+      "ct_audio_event_kinds": {
+        "WeaponFire": 101,
+        "Footstep": 2
+      }
+    }
+  },
+  "regressions_waves_1_to_4": {
+    "last_auth_summary": {
+      "round": 22,
+      "weap_ro_queries": 88131,
+      "weap_auth": 1019,
+      "weap_sup": 1,
+      "weap_emerg": 1,
+      "own_eval": 134,
+      "own_double": 0,
+      "own_rel": 51,
+      "own_death_rel": 0,
+      "own_plant_tr_rel": 0,
+      "own_binter_rel": 0
+    },
+    "auth_summary_count": 23,
+    "ct_dual_owner_ticks": 0,
+    "ct_concurrent_authority_ticks": 0,
+    "ct_cleanup_failures": 0,
+    "ct_active_leases_remaining": 0,
+    "tr_active_leases_remaining": 0,
+    "tr_unrecovered_stuck": 2,
+    "ct_egress_hold_ticks": 6574,
+    "tac05_unique_ct_ids": 23,
+    "tac05_unique_tr_ids": 23,
+    "tac05_dup_ct": [],
+    "tac05_dup_tr": [],
+    "stuck_replay_detected_count": 0,
+    "physical_inconsistency_count": 0,
+    "max_origin_drift_units": 0.02,
+    "effective_tickrate_hz": 63.83,
+    "total_ticks_measured": 111345,
+    "gc_gen0_per_1k_ticks": 51.54,
+    "plugin_spikes_gt20ms": 0,
+    "total_spikes_logged": 128,
+    "components": {
+      "OnTick_Total": {
+        "mean_ms": 3.6955,
+        "p50_ms": 3.3508,
+        "p95_ms": 7.112,
+        "p99_ms": 7.9983,
+        "max_ms": 353.9564
+      },
+      "MovementArbitrator_ResolveAndApply": {
+        "mean_ms": 0.7759,
+        "p50_ms": 0.7617,
+        "p95_ms": 1.518,
+        "p99_ms": 1.8186,
+        "max_ms": 126.5719
+      },
+      "BotLocomotionDriver_Total": {
+        "mean_ms": 2.5206,
+        "p50_ms": 2.012,
+        "p95_ms": 6.0089,
+        "p99_ms": 6.7613,
+        "max_ms": 245.9463
+      },
+      "BotLocomotionDriver_NavAndObjectives": {
+        "mean_ms": 0.7019,
+        "p50_ms": 0.614,
+        "p95_ms": 1.3213,
+        "p99_ms": 1.6732,
+        "max_ms": 118.7851
+      },
+      "PositioningV4_TR": {
+        "mean_ms": 0.0844,
+        "p50_ms": 0.0004,
+        "p95_ms": 0.3889,
+        "p99_ms": 0.4443,
+        "max_ms": 98.7917
+      },
+      "PositioningV4_CT": {
+        "mean_ms": 0.0999,
+        "p50_ms": 0.0003,
+        "p95_ms": 0.8072,
+        "p99_ms": 0.9186,
+        "max_ms": 41.9474
+      },
+      "MicroMoveEngine_OnTick": {
+        "mean_ms": 0.8605,
+        "p50_ms": 0.0429,
+        "p95_ms": 3.4641,
+        "p99_ms": 3.7777,
+        "max_ms": 75.6644
+      },
+      "RadarTelemetryService": {
+        "mean_ms": 0.301,
+        "p50_ms": 0.2764,
+        "p95_ms": 0.3775,
+        "p99_ms": 0.976,
+        "max_ms": 21.1184
+      },
+      "CombatAdapter": {
+        "mean_ms": 0.0014,
+        "p50_ms": 0.0001,
+        "p95_ms": 0.0099,
+        "p99_ms": 0.0161,
+        "max_ms": 4.5821
+      },
+      "UtilityTaskCoordinator_OnTick": {
+        "mean_ms": 0.0132,
+        "p50_ms": 0.0026,
+        "p95_ms": 0.0461,
+        "p99_ms": 0.0715,
+        "max_ms": 31.0521
+      }
+    },
+    "mlmove_inferences": null,
+    "mlmove_nan_or_inf": 0
+  },
+  "wave4_baseline_comparison": {
+    "wave4_score": {
+      "ct": 13,
+      "tr": 7
+    },
+    "wave4_rounds": 20,
+    "wave4_components": {
+      "OnTick_Total": {
+        "mean_ms": 3.6729,
+        "p50_ms": 3.4407,
+        "p95_ms": 7.3283,
+        "p99_ms": 8.0091,
+        "max_ms": 354.5478
+      },
+      "MovementArbitrator_ResolveAndApply": {
+        "mean_ms": 0.8035,
+        "p50_ms": 0.8536,
+        "p95_ms": 1.4637,
+        "p99_ms": 1.7397,
+        "max_ms": 128.451
+      },
+      "BotLocomotionDriver_Total": {
+        "mean_ms": 2.5034,
+        "p50_ms": 2.2005,
+        "p95_ms": 6.2251,
+        "p99_ms": 6.8496,
+        "max_ms": 246.2958
+      },
+      "BotLocomotionDriver_NavAndObjectives": {
+        "mean_ms": 0.7233,
+        "p50_ms": 0.7283,
+        "p95_ms": 1.3607,
+        "p99_ms": 1.6766,
+        "max_ms": 117.3083
+      },
+      "PositioningV4_TR": {
+        "mean_ms": 0.0858,
+        "p50_ms": 0.0004,
+        "p95_ms": 0.3889,
+        "p99_ms": 0.4526,
+        "max_ms": 100.3761
+      },
+      "PositioningV4_CT": {
+        "mean_ms": 0.0932,
+        "p50_ms": 0.0003,
+        "p95_ms": 0.7643,
+        "p99_ms": 0.9187,
+        "max_ms": 42.2503
+      },
+      "MicroMoveEngine_OnTick": {
+        "mean_ms": 0.8705,
+        "p50_ms": 0.0403,
+        "p95_ms": 3.6056,
+        "p99_ms": 3.8858,
+        "max_ms": 76.5737
+      },
+      "RadarTelemetryService": {
+        "mean_ms": 0.2985,
+        "p50_ms": 0.2752,
+        "p95_ms": 0.4632,
+        "p99_ms": 0.983,
+        "max_ms": 21.7552
+      },
+      "CombatAdapter": {
+        "mean_ms": 0.0014,
+        "p50_ms": 0.0002,
+        "p95_ms": 0.0091,
+        "p99_ms": 0.0134,
+        "max_ms": 4.2538
+      },
+      "UtilityTaskCoordinator_OnTick": {
+        "mean_ms": 0.0131,
+        "p50_ms": 0.0022,
+        "p95_ms": 0.0429,
+        "p99_ms": 0.0588,
+        "max_ms": 31.3702
+      }
+    },
+    "wave4_tickrate_hz": 63.85,
+    "wave4_gc0_per_1k": 50.97
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "ct_decision_id": "R3_CT_CT_RETAKE_PASSIVE_SETUP_6b6887",
+      "ct_tactic": "Setup Passivo de Retake e Preservação de Utilitárias",
+      "tr_decision_id": "R3_TR_TR_EXEC_B_APARTMENTS_RUSH_919771",
+      "tr_tactic": "Execução Rápida Tapete B (Rush Apartamentos)",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 2,
+      "ct_decision_id": "R4_CT_CT_STANDARD_2_1_2_BALANCED_bffab2",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R4_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_82d741",
+      "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 3,
+      "ct_decision_id": "R5_CT_CT_STANDARD_2_1_2_BALANCED_7103be",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R5_TR_TR_FAKE_B_EXEC_A_16b1ae",
+      "tr_tactic": "Fake B & Execução Real Bomb A",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 4,
+      "ct_decision_id": "R6_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_417b88",
+      "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+      "tr_decision_id": "R6_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_f275c7",
+      "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+      "winner": "CounterTerrorist",
+      "reason": "BombDefused"
+    },
+    {
+      "round": 5,
+      "ct_decision_id": "R7_CT_CT_STANDARD_2_1_2_BALANCED_796577",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R7_TR_TR_SPLIT_A_MID_TO_CONNECTOR_1330dc",
+      "tr_tactic": "Split A pelo Meio e Conector",
+      "winner": "CounterTerrorist",
+      "reason": "BombDefused"
+    },
+    {
+      "round": 6,
+      "ct_decision_id": "R8_CT_CHEESE_CHEESE_SMOKE_PUSH_SURPRISE_9605ce",
+      "ct_tactic": "[CHEESE] Avanço Relâmpago através da Smoke",
+      "tr_decision_id": "R8_TR_TR_SLOW_DEFAULT_MAP_CONTROL_91ecf4",
+      "tr_tactic": "Default Lento de Controle de Mapa (1-2-2)",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 7,
+      "ct_decision_id": "R9_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_8ebbcd",
+      "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+      "tr_decision_id": "R9_TR_TR_FAKE_A_EXEC_B_083cfb",
+      "tr_tactic": "Fake A & Execução Real Bomb B",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 8,
+      "ct_decision_id": "R10_CT_CT_STANDARD_2_1_2_BALANCED_952e02",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R10_TR_TR_SPLIT_A_MID_TO_CONNECTOR_f5c966",
+      "tr_tactic": "Split A pelo Meio e Conector",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 9,
+      "ct_decision_id": "R11_CT_CT_STANDARD_2_1_2_BALANCED_065052",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R11_TR_TR_FAKE_A_EXEC_B_bcf40f",
+      "tr_tactic": "Fake A & Execução Real Bomb B",
+      "winner": "CounterTerrorist",
+      "reason": "BombDefused"
+    },
+    {
+      "round": 10,
+      "ct_decision_id": "R12_CT_CT_2_1_2_HEAVY_PALACE_RAMP_A_29ef3e",
+      "ct_tactic": "Defesa 2-1-2 Crossfire Pesado Bomb A",
+      "tr_decision_id": "R12_TR_TR_EXEC_A_PALACE_RAMP_SPLIT_a362bd",
+      "tr_tactic": "Execução Coordenada Bomb A (Rampa + Palácio)",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 11,
+      "ct_decision_id": "R13_CT_CT_2_1_2_HEAVY_ANCHOR_B_5be139",
+      "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+      "tr_decision_id": "R13_TR_TR_SLOW_DEFAULT_MAP_CONTROL_c434ca",
+      "tr_tactic": "Default Lento de Controle de Mapa (1-2-2)",
+      "winner": "CounterTerrorist",
+      "reason": "BombDefused"
+    },
+    {
+      "round": 12,
+      "ct_decision_id": "R14_CT_CT_STANDARD_2_1_2_BALANCED_162bb5",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R14_TR_TR_FAKE_A_EXEC_B_01787c",
+      "tr_tactic": "Fake A & Execução Real Bomb B",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 13,
+      "ct_decision_id": "R15_CT_CT_ECO_STACK_GAMBLE_B_6da06d",
+      "ct_tactic": "Gamble Eco Stack B (Emboscada Tapete)",
+      "tr_decision_id": "R15_TR_TR_EXEC_B_APARTMENTS_RUSH_1ab83e",
+      "tr_tactic": "Execução Rápida Tapete B (Rush Apartamentos)",
+      "winner": "Terrorist",
+      "reason": "TargetBombed"
+    },
+    {
+      "round": 14,
+      "ct_decision_id": "R18_CT_CT_ECO_STACK_GAMBLE_A_5add94",
+      "ct_tactic": "Gamble Eco Stack A (Curta Distância)",
+      "tr_decision_id": "R18_TR_TR_FAKE_B_EXEC_A_7535b6",
+      "tr_tactic": "Fake B & Execução Real Bomb A",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 15,
+      "ct_decision_id": "R19_CT_CT_STANDARD_2_1_2_BALANCED_5a94e0",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R19_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_292f47",
+      "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 16,
+      "ct_decision_id": "R20_CT_CT_2_1_2_HEAVY_ANCHOR_B_11bd1c",
+      "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+      "tr_decision_id": "R20_TR_TR_SPLIT_A_MID_TO_CONNECTOR_11a60b",
+      "tr_tactic": "Split A pelo Meio e Conector",
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin"
+    },
+    {
+      "round": 17,
+      "ct_decision_id": "R21_CT_CT_STANDARD_2_1_2_BALANCED_c8e1cf",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R21_TR_TR_FAKE_A_EXEC_B_50a2b6",
+      "tr_tactic": "Fake A & Execução Real Bomb B",
+      "winner": "CounterTerrorist",
+      "reason": "TargetSaved"
+    },
+    {
+      "round": 18,
+      "ct_decision_id": "R22_CT_CT_STANDARD_2_1_2_BALANCED_bd7a5c",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R22_TR_TR_EXEC_B_APARTMENTS_RUSH_e2b90f",
+      "tr_tactic": "Execução Rápida Tapete B (Rush Apartamentos)",
+      "winner": "Terrorist",
+      "reason": "TerroristsWin"
+    },
+    {
+      "round": 19,
+      "ct_decision_id": "R23_CT_CT_2_1_2_HEAVY_ANCHOR_B_af2bc6",
+      "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+      "tr_decision_id": "R23_TR_TR_EXEC_A_PALACE_RAMP_SPLIT_92f334",
+      "tr_tactic": "Execução Coordenada Bomb A (Rampa + Palácio)",
+      "winner": "Terrorist",
+      "reason": "TerroristsWin"
+    },
+    {
+      "round": 20,
+      "ct_decision_id": "R24_CT_CT_RETAKE_PASSIVE_SETUP_ecce60",
+      "ct_tactic": "Setup Passivo de Retake e Preservação de Utilitárias",
+      "tr_decision_id": "R24_TR_TR_EXEC_A_PALACE_RAMP_SPLIT_436ecb",
+      "tr_tactic": "Execução Coordenada Bomb A (Rampa + Palácio)",
+      "winner": "Terrorist",
+      "reason": "TerroristsWin"
+    },
+    {
+      "round": 21,
+      "ct_decision_id": "R25_CT_CT_MID_AGGRESSIVE_DOMINANCE_307343",
+      "ct_tactic": "Domínio Agressivo de Meio (1-3-1)",
+      "tr_decision_id": "R25_TR_TR_SPLIT_B_MID_TO_SHORT_CATWALK_9aba84",
+      "tr_tactic": "Split B pelo Meio/Catwalk e Tapete",
+      "winner": "Terrorist",
+      "reason": "TerroristsWin"
+    },
+    {
+      "round": 22,
+      "ct_decision_id": "R26_CT_CT_STANDARD_2_1_2_BALANCED_e994a4",
+      "ct_tactic": "Defesa 2-1-2 Padrão Equilibrada",
+      "tr_decision_id": "R26_TR_TR_SLOW_DEFAULT_MAP_CONTROL_dc3a70",
+      "tr_tactic": "Default Lento de Controle de Mapa (1-2-2)",
+      "winner": "Terrorist",
+      "reason": "TerroristsWin"
+    },
+    {
+      "round": 23,
+      "ct_decision_id": "R27_CT_CT_2_1_2_HEAVY_ANCHOR_B_9bfca2",
+      "ct_tactic": "Defesa 2-1-2 Anti-Rush B (Tapete + Short)",
+      "tr_decision_id": "R27_TR_TR_SLOW_DEFAULT_MAP_CONTROL_d2f5dc",
+      "tr_tactic": "Default Lento de Controle de Mapa (1-2-2)",
+      "winner": null,
+      "reason": null
+    }
+  ],
+  "economy_post_buy_totals": {
+    "total_smokes": 159,
+    "total_flashes": 159,
+    "total_molotovs": 60,
+    "total_he": 55
+  }
+}

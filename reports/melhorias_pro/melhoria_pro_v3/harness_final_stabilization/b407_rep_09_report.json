@@ -1,0 +1,104 @@
+{
+  "schema": "csbot.block4_utility_suite.v1",
+  "mode": "BLOCK4_UTILITY_SUITE",
+  "generated_at_utc": "2026-12-29T22:49:09.1481112Z",
+  "data_nature": "CONTROLLED_SERVER_SCENARIO",
+  "total_scenarios": 1,
+  "passed_scenarios": 1,
+  "failed_scenarios": 0,
+  "flash_safety": {
+    "model_data_nature": "REAL_CALIBRATED",
+    "model_calibrated_from_server": true,
+    "model_sample_count": 6,
+    "evaluations_total": 0,
+    "approved_total": 0,
+    "blocked_total": 0,
+    "false_negatives_total": 0,
+    "blocks_by_reason": {},
+    "diagnostic_breakdown": {},
+    "decision_samples_count": 0,
+    "decision_samples": [],
+    "observed_detonation_samples": 0,
+    "mean_prediction_error_3d": null,
+    "max_prediction_error_3d": null,
+    "records": []
+  },
+  "scenarios": [
+    {
+      "ScenarioId": "B4_07_EnemyVisibleDuringEquip_And_StandSpotSafety",
+      "Description": "UTL-03/Combat: Inimigo visivel durante preparo cancela com COMBAT_INTERRUPTION e equipa arma; StandSpot exposto rejeitado e protegido aprovado",
+      "Passed": true,
+      "Summary": "enemyVis=False(native=False,perc=False,dist=162u,occ=False,eAlive=True,aYaw=13.0,elapsed=2.50s) blocked=True(OTHER:FLASH_THROWER_EXPOSED_OPEN_LOS) wep=weapon_m4a1 exposed=ExposedPreEntryRejected:STANDSPOT_EXPOSED_KNOWN_THREAT protected=ProtectedCover",
+      "LineupId": null,
+      "ThrowerSlot": -1,
+      "TaskEnqueued": false,
+      "ArrivedAtStandSpot": false,
+      "ThrowConfirmed": false,
+      "DetonationConfirmed": false,
+      "TacticalEffectVerified": false,
+      "TacticalEffectDetail": "",
+      "AlliesBlindedCount": 0,
+      "MaxAllyBlindDuration": 0,
+      "AuthorityRestored": false,
+      "WeaponRestored": false,
+      "IsReplayingAtEnd": false,
+      "OriginDriftDuringThrow": 0,
+      "ContinuityMovedUnits": 0,
+      "MlMoveIntentsDeltaAfterThrow": 0,
+      "CancelCategory": null,
+      "CancelDetail": null,
+      "PreventiveUnsafeBlocked": null,
+      "PreventiveBlockReason": null,
+      "NonDefuserSelectedForC4Smoke": false,
+      "DurationSeconds": 2.5,
+      "DataNature": "REAL"
+    }
+  ],
+  "detailed_records": [
+    {
+      "scenario_id": "B4_07_EnemyVisibleDuringEquip_And_StandSpotSafety",
+      "passed": true,
+      "detail": "enemyVis=False(native=False,perc=False,dist=162u,occ=False,eAlive=True,aYaw=13.0,elapsed=2.50s) blocked=True(OTHER:FLASH_THROWER_EXPOSED_OPEN_LOS) wep=weapon_m4a1 exposed=ExposedPreEntryRejected:STANDSPOT_EXPOSED_KNOWN_THREAT protected=ProtectedCover",
+      "server_time": 26.5,
+      "extra": {
+        "enemy_visible": false,
+        "native_visible": false,
+        "perc_visual_confirmed": false,
+        "dist_2d": 162,
+        "occluded": false,
+        "enemy_alive": true,
+        "actor_yaw": 12.963181,
+        "enemy_yaw": 112,
+        "actor_pos": [
+          -690.9,
+          -1642.9,
+          -119
+        ],
+        "enemy_pos": [
+          -604.5,
+          -1780,
+          -180
+        ],
+        "elapsed_s": 2.5,
+        "equip_blocked": true,
+        "active_wep": "weapon_m4a1",
+        "exposed": {
+          "Approved": false,
+          "Classification": 4,
+          "ReasonCode": "STANDSPOT_EXPOSED_KNOWN_THREAT",
+          "Detail": "PreEntryExposed(dist=168u,covered=False,target=2)",
+          "PriorityAdjustment": -100,
+          "ClosestExposedThreatDist2D": 167.50299
+        },
+        "protected_eval": {
+          "Approved": true,
+          "Classification": 1,
+          "ReasonCode": "APPROVED_SAFE",
+          "Detail": "AllNearbyKnownThreatsOccludedBySolidCover",
+          "PriorityAdjustment": 12,
+          "ClosestExposedThreatDist2D": null
+        }
+      }
+    }
+  ]
+}

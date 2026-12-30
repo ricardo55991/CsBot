@@ -12,7 +12,7 @@ public class Phase2DatasetInvariantsTests
     {
         // Navega até a raiz do repositório
         string current = AppDomain.CurrentDomain.BaseDirectory;
-        while (!string.IsNullOrEmpty(current) && !File.Exists(Path.Combine(current, "start_cs2_ai_server.bat")))
+        while (!string.IsNullOrEmpty(current) && !File.Exists(Path.Combine(current, "AGENTS.md")))
         {
             string? parent = Directory.GetParent(current)?.FullName;
             if (parent == current) break;

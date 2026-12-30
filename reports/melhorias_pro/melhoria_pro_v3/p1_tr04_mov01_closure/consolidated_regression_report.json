@@ -1,0 +1,526 @@
+{
+  "schema": "csbot.consolidated_regression.v1",
+  "generated_at_utc": "2026-12-29T17:20:57.743347+00:00",
+  "data_nature": "CONTROLLED_SERVER_SCENARIO",
+  "profile": "full",
+  "preflight": {
+    "local_dll_bytes": 5859328,
+    "local_dll_sha256": "ca4e24b1329ad7c56c84ecc444149a817895a3074d0b589cb876fd1fa7bfef14",
+    "server_dll_sha256": "ca4e24b1329ad7c56c84ecc444149a817895a3074d0b589cb876fd1fa7bfef14",
+    "deploy_parity": true,
+    "protected_intact": 20,
+    "protected_total": 20,
+    "running_dedicated_before": 0
+  },
+  "xunit": {
+    "command": "dotnet test tests/CsBotManager.Tests/CsBotManager.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~Block5ObservabilityAndFreezeTests|FullyQualifiedName~Block4UtilityAndSafetyTests|FullyQualifiedName~Block3Ct01DisciplineTests|FullyQualifiedName~Block2Tr02ContinuityTests|FullyQualifiedName~Block1Mov01StructuralTests|FullyQualifiedName~FlashSafetyPolicyTests|FullyQualifiedName~FlashAndLatencyClosureTests|FullyQualifiedName~DeterministicUtilityThrowTests|FullyQualifiedName~CompetitiveAimUtilityClosureTests|FullyQualifiedName~CompetitiveContextualClosureTests|FullyQualifiedName~CtAudioDefenseIntelligenceTests|FullyQualifiedName~PerceptionAndAimFairnessTests|FullyQualifiedName~MovementArbitrationAndStuckTests|FullyQualifiedName~MovementAuthorityIsolationTests|FullyQualifiedName~FormationAndCommandRouterTests --verbosity minimal -- RunConfiguration.MaxCpuCount=1",
+    "returncode": 0,
+    "passed": true,
+    "classes_count": 15,
+    "elapsed_s": 31.26,
+    "output_tail": [
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MelhoriaProV3Block2Tests.cs(98,9): warning xUnit2012: Do not use Assert.True() to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2012) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MelhoriaProV3Block2Tests.cs(99,9): warning xUnit2012: Do not use Assert.True() to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2012) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MelhoriaProV3Block2Tests.cs(154,9): warning xUnit2012: Do not use Assert.True() to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2012) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MelhoriaProV3Block2Tests.cs(161,9): warning xUnit2012: Do not use Assert.True() to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2012) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MelhoriaProV3Block2Tests.cs(162,9): warning xUnit2012: Do not use Assert.True() to check if a value exists in a collection. Use Assert.Contains instead. (https://xunit.net/xunit.analyzers/rules/xUnit2012) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\PositioningV3OccupancyEvidence2B1017_9Tests.cs(642,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RunIsolation2B912Tests.cs(41,9): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RunIsolation2B912Tests.cs(48,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RuntimeRoundIdentity2B103Tests.cs(552,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "  CsBotManager.Tests -> C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll",
+      "Execu\u00e7\u00e3o de teste para C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll (.NETCoreApp,Version=v10.0)",
+      "1 arquivos de teste no total corresponderam ao padr\u00e3o especificado.",
+      "",
+      "Aprovado!  \u2013 Com falha:     0, Aprovado:   147, Ignorado:     0, Total:   147, Dura\u00e7\u00e3o: 2 s - CsBotManager.Tests.dll (net10.0)",
+      ""
+    ]
+  },
+  "suites_total_passed": 50,
+  "suites_total_scenarios": 51,
+  "stdout_exceptions_total": 0,
+  "flaky_suites": [],
+  "functional_defects": [
+    "FUNCTIONAL_GAPS"
+  ],
+  "running_dedicated_after": 0,
+  "behavior_class_coverage": {
+    "total_classes": 24,
+    "covered_classes": 24,
+    "passed_classes": 24,
+    "classes": {
+      "NAV-01": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_M1_M2_PORTAL_723_722"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "NAV-02": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_M3_OVERSHOOT_1139_1219"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "NAV-03": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_M4_LOW_OBSTACLE_HULL_PROBE"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "NAV-04": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_C6_ALLY_BLOCK_AND_C10_FAILCLOSED"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "NAV-05": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_C6_ALLY_BLOCK_AND_C10_FAILCLOSED"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "NAV-06": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_M1_PORTAL_722_724"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C1": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_T4_T5_OTHER_SECTOR_AND_SPACED_FIGHTS"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C2": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_CYCLE_PREEMPT_RESUME_COMPLETE"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C3": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_CYCLE_PREEMPT_RESUME_COMPLETE"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C4": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_CYCLE_ADAPT_OR_REPLAN_PROGRESS"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C5": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_T1_T6_SUPPORT_AND_C4_COVER"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C6": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_C16_PARTNER_DEATH_AND_INVIABLE_ABORT"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C1": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C1_C2_C12_C13_FullTeamArrivalFacingAndHold"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C2": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C1_C2_C12_C13_FullTeamArrivalFacingAndHold"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C3": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C3_C5_C9_IsolatedContactFakeAndSimultaneousAB"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C4": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C7_C11_CombatPreemptionReturnAndExpiredOrder"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C5": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C4_C8_ConfirmedRushAuthorizedRotation"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C6": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C6_C10_AllyDeathRedistributionAndBombPlantRetake"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C1": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_01_TrCoordinatedFlash_EntryTraderSafeAndEffective"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C2": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_03_ProtectedOpeningSmoke_LineupVerified"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C3": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C4": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_04_InternalContextualUtility_PostPlantAllowed"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C5": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_02_FlashLegitimatelyBlocked_AllyExposedAndOpenLos"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C6": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      }
+    }
+  },
+  "decision_trace_jsonl_validation": {
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/decision_trace_audit_match_20261229_171343.jsonl": {
+      "exists": true,
+      "bytes": 88817,
+      "sha256": "95836b7a526c65c47ad4cdc07d334f0f22291be1fd4d77bf464de8a16793d05d",
+      "has_bom": false,
+      "lines": 213,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/decision_trace_audit_match_20261229_171500.jsonl": {
+      "exists": true,
+      "bytes": 33930,
+      "sha256": "95a75182dbc970d5ab8af95b57e93ac3f874d981fefd27c96a10b22600fe27a4",
+      "has_bom": false,
+      "lines": 81,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/decision_trace_audit_match_20261229_171552.jsonl": {
+      "exists": true,
+      "bytes": 6184,
+      "sha256": "42d6416583e9ee7d940a5f405871a8005ebd73a300628ac881ff175e0ef92b39",
+      "has_bom": false,
+      "lines": 14,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/decision_trace_audit_match_20261229_171643.jsonl": {
+      "exists": true,
+      "bytes": 9754,
+      "sha256": "834b0cb393a04e6fd27e8d12d1069f555a67985e51aac1d32617f9cc20adafd2",
+      "has_bom": false,
+      "lines": 22,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/decision_trace_audit_match_20261229_171739.jsonl": {
+      "exists": true,
+      "bytes": 30511,
+      "sha256": "56d7c47b30a30743b24ca7acd1a8c3b5b5285645540181e78c5c3d194dd2be60",
+      "has_bom": false,
+      "lines": 71,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/decision_trace_audit_match_20261229_171900.jsonl": {
+      "exists": true,
+      "bytes": 52451,
+      "sha256": "e9c43b90296625d088f35ff8ab5222cf774effb7da7d923dff215dbd82eb5410",
+      "has_bom": false,
+      "lines": 124,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/decision_trace_audit_match_20261229_172004.jsonl": {
+      "exists": true,
+      "bytes": 51606,
+      "sha256": "0fd69e476b8f9e3330073645e4ae3d7edd51692dd8a999f871bc170df94a826a",
+      "has_bom": false,
+      "lines": 122,
+      "bad_lines": 0,
+      "valid": true
+    }
+  },
+  "freeze_time_jsonl_validation": {
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/freeze_time_c4_audit_match_20261229_171343.jsonl": {
+      "exists": true,
+      "bytes": 2593873,
+      "sha256": "4d5f227e7007ba255e6e37cad76dc6aac8b1121d19855a6f6b140eed918d3061",
+      "has_bom": false,
+      "lines": 3099,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/freeze_time_c4_audit_match_20261229_171500.jsonl": {
+      "exists": true,
+      "bytes": 1372230,
+      "sha256": "aa163bcbcb7a1845f6773009ee8c8484dfc0a8550c4469ba6a77bc3ad052ab72",
+      "has_bom": false,
+      "lines": 1636,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/freeze_time_c4_audit_match_20261229_171552.jsonl": {
+      "exists": true,
+      "bytes": 502030,
+      "sha256": "edabd8f6acf3ea2cdf9a88e52fa458b3beb58b770b66d29cf3474527f5975af5",
+      "has_bom": false,
+      "lines": 605,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/freeze_time_c4_audit_match_20261229_171643.jsonl": {
+      "exists": true,
+      "bytes": 933612,
+      "sha256": "e101340f5f3bc12265042e32a8e75e3ae7ae50041eb84d130743edd4e2b0c4bd",
+      "has_bom": false,
+      "lines": 1121,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/freeze_time_c4_audit_match_20261229_171739.jsonl": {
+      "exists": true,
+      "bytes": 6998925,
+      "sha256": "8537ddfade17c6d726de8da02d74129788dee64309745c02c4933c66b28cb93c",
+      "has_bom": false,
+      "lines": 8392,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/freeze_time_c4_audit_match_20261229_171900.jsonl": {
+      "exists": true,
+      "bytes": 4051654,
+      "sha256": "0b8fef4271afe0129041e43e70f57f587ed05e183be91773dd623de330f7ba95",
+      "has_bom": false,
+      "lines": 4841,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/freeze_time_c4_audit_match_20261229_172004.jsonl": {
+      "exists": true,
+      "bytes": 4429490,
+      "sha256": "4333b95d7b1ffebab68463518847fcd7b04043c0f994a07ba3ece9eaf28730b7",
+      "has_bom": false,
+      "lines": 5292,
+      "bad_lines": 0,
+      "valid": true
+    }
+  },
+  "suites": {
+    "BLOCK4_UTILITY_SUITE": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 8,
+      "total": 8,
+      "elapsed_s": 72.9,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block4_utility_suite_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 8,
+          "total": 8,
+          "elapsed_s": 72.9,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    },
+    "WAVE4_FLASH_SUITE": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 4,
+      "total": 4,
+      "elapsed_s": 46.8,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/wave4_flash_suite_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 4,
+          "total": 4,
+          "elapsed_s": 46.8,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    },
+    "BLOCK1_MOV01_SUITE": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 5,
+      "total": 5,
+      "elapsed_s": 46.9,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block1_mov01_suite_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 5,
+          "total": 5,
+          "elapsed_s": 46.9,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    },
+    "BLOCK2_TR02_SUITE": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 5,
+      "total": 5,
+      "elapsed_s": 50.8,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block2_tr02_suite_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 5,
+          "total": 5,
+          "elapsed_s": 50.8,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    },
+    "BLOCK3_CT01_SUITE": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 5,
+      "total": 5,
+      "elapsed_s": 76.9,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/block3_ct01_suite_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 5,
+          "total": 5,
+          "elapsed_s": 76.9,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    },
+    "FUNCTIONAL_GAPS": {
+      "classification": {
+        "status": "FUNCTIONAL_DEFECT",
+        "flaky": false,
+        "attempts": 2,
+        "failed_scenarios": [
+          "D6_CtWithMolotovSurprisedCloseEnemy"
+        ]
+      },
+      "passed": 23,
+      "total": 24,
+      "elapsed_s": 56.8,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/p1_tr04_mov01_closure/functional_gaps_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 23,
+          "total": 24,
+          "elapsed_s": 58.8,
+          "stdout_exceptions": 0,
+          "timeout": false
+        },
+        {
+          "attempt": 2,
+          "passed": 23,
+          "total": 24,
+          "elapsed_s": 56.8,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    }
+  }
+}

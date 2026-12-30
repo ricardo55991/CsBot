@@ -1,0 +1,2543 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-29T12:37:16.474072+00:00",
+  "workspace_root": "C:\\Users\\ricar\\Documents\\Dev\\CsBot",
+  "graph_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\graphify-out\\graph.json",
+  "graph_exists": true,
+  "dry_run": false,
+  "data_nature": "INFERRED",
+  "workspace_files_nature": "REAL",
+  "verdict": "PASS",
+  "required_attributes": [
+    "entry_points",
+    "writers",
+    "readers",
+    "authoritative_state",
+    "fallbacks",
+    "caches",
+    "side_effects",
+    "telemetry",
+    "tests",
+    "blast_radius"
+  ],
+  "total_flows_analyzed": 5,
+  "flows": {
+    "Positioning Transformer -> GoalPosition": {
+      "flow_name": "Positioning Transformer -> GoalPosition",
+      "data_nature": "INFERRED",
+      "entry_points": [
+        "src/CsBotManager/CsBotManagerPlugin.cs",
+        "src/CsBotManager/MapProfileManager.cs",
+        "src/CsBotManager/MidRoundAdapter.cs",
+        "src/CsBotManager/CtDefenseController.cs"
+      ],
+      "entry_points_verified": [
+        {
+          "path": "src/CsBotManager/CsBotManagerPlugin.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CsBotManagerPlugin.cs",
+          "exists": true,
+          "sha256": "1c5749c4b6e9808c5c9d7f8324c8eed431a33925e7d05635b20b076237553b87",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/MapProfileManager.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MapProfileManager.cs",
+          "exists": true,
+          "sha256": "50ce0da4c24f6d70dce3c960dfdbba5a6fe4dc5ec688402bd31cc8a0d73312d4",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/MidRoundAdapter.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MidRoundAdapter.cs",
+          "exists": true,
+          "sha256": "0f8da6407d92db3cf431159dd3f8efb04d1a64a3870a682f1e428128347c222c",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/CtDefenseController.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtDefenseController.cs",
+          "exists": true,
+          "sha256": "c5f6bd0d8d8970d9f52914b89006319c14727b49e7e1e625363bdff81ddb7c9a",
+          "data_nature": "REAL"
+        }
+      ],
+      "writers": [
+        "src/CsBotManager/CsBotManagerPlugin.cs (atualização de GoalPosition por inferência/perfil)",
+        "src/CsBotManager/MidRoundAdapter.cs (adaptação tática de destino no mid-round)",
+        "src/CsBotManager/CtDefenseController.cs (atribuição de âncoras e rotações CT)"
+      ],
+      "readers": [
+        "src/CsBotManager/MovementArbitrator.cs",
+        "src/CsBotManager/BotLocomotionDriver.cs",
+        "src/CsBotManager/MicroMoveEngine.cs",
+        "src/CsBotManager/GameplaySpotTelemetryTracker.cs"
+      ],
+      "authoritative_state": [
+        "src/CsBotManager/Models.cs (estado tático e GoalPosition do bot)",
+        "src/CsBotManager/MapProfileManager.cs (spots carregados de de_mirage.json)"
+      ],
+      "fallbacks": [
+        "src/CsBotManager/MapProfileManager.cs (fallback determinístico para spots/âncoras de src/CsBotManager/MapProfiles/de_mirage.json)",
+        "src/CsBotManager/MapPlayableBounds.cs (clamping dentro dos limites jogáveis do mapa)"
+      ],
+      "caches": [
+        "src/CsBotManager/MapProfileManager.cs (cache em memória do perfil tático de_mirage.json)"
+      ],
+      "side_effects": [
+        "Atualização do objetivo espacial consumido por src/CsBotManager/MovementArbitrator.cs e src/CsBotManager/BotLocomotionDriver.cs"
+      ],
+      "telemetry": [
+        "src/CsBotManager/GameplaySpotTelemetryTracker.cs",
+        "src/CsBotManager/LiveRadarTelemetryService.cs"
+      ],
+      "tests": [
+        "tests/CsBotManager.Tests/ARampStepDown2B1024GTests.cs",
+        "tests/CsBotManager.Tests/Block1Mov01StructuralTests.cs",
+        "tests/CsBotManager.Tests/Block2Tr02ContinuityTests.cs",
+        "tests/CsBotManager.Tests/Block3Ct01DisciplineTests.cs",
+        "tests/CsBotManager.Tests/Block4UtilityAndSafetyTests.cs"
+      ],
+      "tests_verified": [],
+      "blast_radius": [
+        "src/CsBotManager/MovementArbitrator.cs",
+        "src/CsBotManager/BotLocomotionDriver.cs",
+        "src/CsBotManager/GameplaySpotTelemetryTracker.cs"
+      ],
+      "workspace_verification": {
+        "data_nature": "REAL",
+        "matched_source_files_count": 169,
+        "matched_source_files": [
+          {
+            "file": "src/CsBotManager/BotLocomotionDriver.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotLocomotionDriver.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "MapProfileManager",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/BotSystemConfig.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotSystemConfig.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/BotWeaponAuthorityGate.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotWeaponAuthorityGate.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CanonicalRouteModel.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CanonicalRouteModel.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CanonicalSectorContract.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CanonicalSectorContract.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CombatAdapter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CombatAdapter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MapProfileManager",
+              "Spot",
+              "MidRoundAdapter"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Commands/UnifiedHumanCommandRouter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Commands\\UnifiedHumanCommandRouter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MapProfileManager",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/ContextualSmokeAndAudioBrain.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\ContextualSmokeAndAudioBrain.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MapProfileManager",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CsBotManagerPlugin.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CsBotManagerPlugin.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "MapProfileManager",
+              "Spot",
+              "MidRoundAdapter"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CtDefenseController.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtDefenseController.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MapProfileManager",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CtRetakeAndDefuseBrain.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtRetakeAndDefuseBrain.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MapProfileManager"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Diagnostics/ServerTickAndPluginLatencyProfiler.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Diagnostics\\ServerTickAndPluginLatencyProfiler.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Maps/IMapUtilityTargetResolver.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Maps\\IMapUtilityTargetResolver.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MapProfileManager"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Maps/ISectorClassifier.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Maps\\ISectorClassifier.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MapProfileManager",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Models/AdaptationAndObjectiveModels.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Models\\AdaptationAndObjectiveModels.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Models/MapProfileModels.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Models\\MapProfileModels.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Models/TacticalEnumsAndOrders.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Models\\TacticalEnumsAndOrders.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/FiniteTelemetryNumber.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\FiniteTelemetryNumber.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/GameplaySpotTelemetryTracker.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\GameplaySpotTelemetryTracker.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/GeometricTransitionPlanner.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\GeometricTransitionPlanner.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          }
+        ],
+        "matched_test_files_count": 150,
+        "matched_test_files": [
+          {
+            "file": "tests/CsBotManager.Tests/ARampStepDown2B1024GTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ARampStepDown2B1024GTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block1Mov01StructuralTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block1Mov01StructuralTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block2Tr02ContinuityTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block2Tr02ContinuityTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block3Ct01DisciplineTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block3Ct01DisciplineTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "MapProfileManager",
+              "Spot",
+              "MidRoundAdapter"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block4UtilityAndSafetyTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block4UtilityAndSafetyTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "MapProfileManager",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block5ObservabilityAndFreezeTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block5ObservabilityAndFreezeTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/BombBAndPostPlantFixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\BombBAndPostPlantFixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MidRoundAdapter"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CalibrationArtifacts2B103Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CalibrationArtifacts2B103Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CandidateRouteWidePortal2B1017_4Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CandidateRouteWidePortal2B1017_4Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CanonicalRoute2B89Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CanonicalRoute2B89Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CertifiedRouteRebind2B1024FTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CertifiedRouteRebind2B1024FTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Combined2B99Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Combined2B99Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Combined5v5Debug2B98Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Combined5v5Debug2B98Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CompetitiveAimUtilityClosureTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CompetitiveAimUtilityClosureTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CompetitiveContextualClosureTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CompetitiveContextualClosureTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/ConfidenceClock2B102Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ConfidenceClock2B102Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/ContractSeal2B912Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ContractSeal2B912Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CtAudioDefenseIntelligenceTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CtAudioDefenseIntelligenceTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter1FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter1FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter4FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter4FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Positioning",
+              "Spot"
+            ],
+            "data_nature": "REAL"
+          }
+        ],
+        "graphify": {
+          "graph_json_present": true,
+          "graph_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\graphify-out\\graph.json",
+          "graph_sha256": "789234a3c97a42246e8977b19cebe2094966dfaa8b95b53f913862be00224ac4",
+          "total_graph_nodes": 24085,
+          "matched_nodes_count": 9818,
+          "sample_matched_nodes": [
+            "src_csbotmanager_positioningv3spotoccupancytracker_csbotmanager_positioningv3spotoccupancytracker",
+            "src_csbotmanager_positioningv3spotoccupancytracker_csbotmanager_positioningv3spotoccupancytracker_track",
+            "src_csbotmanager_positioningv3trcontracts_csbotmanager_positioningv3trobjectivecontextgate",
+            "src_csbotmanager_positioningv3trcontracts_csbotmanager_positioningv3trsingleauthoritycontract",
+            "src_csbotmanager_positioningv3trcontracts_csbotmanager_trbombstate",
+            "src_csbotmanager_positioningv3trcontracts_csbotmanager_trobjectivecontextdecision",
+            "tests_csbotmanager_tests_positioningv3trsinglepreflight2b1018tests_csbotmanager_tests_positioningv3trsinglepreflight2b1018tests",
+            "src_csbotmanager_positioningv3neuralspotreservation_csbotmanager_neuralspotreservation",
+            "src_csbotmanager_positioningv3neuralspotreservation_csbotmanager_positioningv3neuralspotreservationregistry",
+            "src_csbotmanager_positioningv3trcanonicaleligibility_csbotmanager_trauthorityeligibilityinput",
+            "src_csbotmanager_positioningv3ctsingleauthoritycoordinator_csbotmanager_iauthorityhandoffbackend",
+            "src_csbotmanager_positioningv3ctsingleauthoritycoordinator_csbotmanager_terminalroutecandidateoutcome",
+            "src_csbotmanager_positioningv3trsingleauthoritycoordinator_csbotmanager_positioningv3trsingleauthoritycoordinator",
+            "src_csbotmanager_positioningv4_positioningv4globalroutecertifier_csbotmanager_positioningv4_positioningv4globalroute",
+            "src_csbotmanager_positioningv4_positioningv4lifecyclecontracts_csbotmanager_positioningv4_positioningv4featureflags"
+          ]
+        }
+      },
+      "all_10_attributes_present": true,
+      "missing_attributes": []
+    },
+    "BombObjectiveState -> C4 movement": {
+      "flow_name": "BombObjectiveState -> C4 movement",
+      "data_nature": "INFERRED",
+      "entry_points": [
+        "src/CsBotManager/CsBotManagerPlugin.cs",
+        "src/CsBotManager/MidRoundAdapter.cs",
+        "src/CsBotManager/CtDefenseController.cs"
+      ],
+      "entry_points_verified": [
+        {
+          "path": "src/CsBotManager/CsBotManagerPlugin.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CsBotManagerPlugin.cs",
+          "exists": true,
+          "sha256": "1c5749c4b6e9808c5c9d7f8324c8eed431a33925e7d05635b20b076237553b87",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/MidRoundAdapter.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MidRoundAdapter.cs",
+          "exists": true,
+          "sha256": "0f8da6407d92db3cf431159dd3f8efb04d1a64a3870a682f1e428128347c222c",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/CtDefenseController.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtDefenseController.cs",
+          "exists": true,
+          "sha256": "c5f6bd0d8d8970d9f52914b89006319c14727b49e7e1e625363bdff81ddb7c9a",
+          "data_nature": "REAL"
+        }
+      ],
+      "writers": [
+        "src/CsBotManager/CsBotManagerPlugin.cs (rastreamento de eventos de C4 dropped/carried/planted/defuse)",
+        "src/CsBotManager/MidRoundAdapter.cs (transição de objetivo de round com base no estado da C4)"
+      ],
+      "readers": [
+        "src/CsBotManager/MovementArbitrator.cs",
+        "src/CsBotManager/BotLocomotionDriver.cs",
+        "src/CsBotManager/CtDefenseController.cs"
+      ],
+      "authoritative_state": [
+        "src/CsBotManager/Models.cs (BombObjectiveState e metadados da C4 no round)"
+      ],
+      "fallbacks": [
+        "src/CsBotManager/MapProfileManager.cs (coordenadas canônicas dos bombsites A/B em de_mirage.json)"
+      ],
+      "caches": [
+        "src/CsBotManager/Models.cs (última posição conhecida da C4 e portador ativo)"
+      ],
+      "side_effects": [
+        "Priorização de navegação para pickup, plant, retake ou defuse em src/CsBotManager/CsBotManagerPlugin.cs"
+      ],
+      "telemetry": [
+        "src/CsBotManager/LiveRadarTelemetryService.cs",
+        "src/CsBotManager/GameplaySpotTelemetryTracker.cs"
+      ],
+      "tests": [
+        "tests/CsBotManager.Tests/Block1Mov01StructuralTests.cs",
+        "tests/CsBotManager.Tests/Block2Tr02ContinuityTests.cs",
+        "tests/CsBotManager.Tests/Block3Ct01DisciplineTests.cs",
+        "tests/CsBotManager.Tests/Block4UtilityAndSafetyTests.cs",
+        "tests/CsBotManager.Tests/Block5ObservabilityAndFreezeTests.cs"
+      ],
+      "tests_verified": [],
+      "blast_radius": [
+        "src/CsBotManager/CsBotManagerPlugin.cs",
+        "src/CsBotManager/MovementArbitrator.cs",
+        "src/CsBotManager/CtDefenseController.cs"
+      ],
+      "workspace_verification": {
+        "data_nature": "REAL",
+        "matched_source_files_count": 133,
+        "matched_source_files": [
+          {
+            "file": "src/CsBotManager/BotLocomotionDriver.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotLocomotionDriver.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Planted",
+              "Carrier",
+              "Defuse",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/BotSystemConfig.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotSystemConfig.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/C4MismatchEpisode.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\C4MismatchEpisode.cs",
+            "exists": true,
+            "matched_keywords": [
+              "C4",
+              "Carrier",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/C4MismatchEpisodeTracker.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\C4MismatchEpisodeTracker.cs",
+            "exists": true,
+            "matched_keywords": [
+              "C4",
+              "Carrier",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CanonicalSectorContract.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CanonicalSectorContract.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Combat/ProDuelAndPreAimController.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Combat\\ProDuelAndPreAimController.cs",
+            "exists": true,
+            "matched_keywords": [
+              "C4",
+              "Planted",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CombatAdapter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CombatAdapter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Commands/UnifiedHumanCommandRouter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Commands\\UnifiedHumanCommandRouter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/ContextualSmokeAndAudioBrain.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\ContextualSmokeAndAudioBrain.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CsBotManagerPlugin.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CsBotManagerPlugin.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Planted",
+              "Carrier",
+              "Defuse",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CtDefenseController.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtDefenseController.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Planted",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CtRetakeAndDefuseBrain.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtRetakeAndDefuseBrain.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Carrier",
+              "Defuse",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Diagnostics/DefuseTraceWriter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Diagnostics\\DefuseTraceWriter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Defuse"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Diagnostics/ServerTickAndPluginLatencyProfiler.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Diagnostics\\ServerTickAndPluginLatencyProfiler.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/HumanCtPositionPolicy.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\HumanCtPositionPolicy.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Maps/ISectorClassifier.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Maps\\ISectorClassifier.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/MapSiteContracts.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\MapSiteContracts.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Models/AdaptationAndObjectiveModels.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Models\\AdaptationAndObjectiveModels.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Planted",
+              "Carrier",
+              "Defuse",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Models/EconomyAndSaveModels.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Models\\EconomyAndSaveModels.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "Planted",
+              "Defuse"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Models/MapProfileModels.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Models\\MapProfileModels.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "Defuse"
+            ],
+            "data_nature": "REAL"
+          }
+        ],
+        "matched_test_files_count": 132,
+        "matched_test_files": [
+          {
+            "file": "tests/CsBotManager.Tests/Block1Mov01StructuralTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block1Mov01StructuralTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "C4",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block2Tr02ContinuityTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block2Tr02ContinuityTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Planted",
+              "Carrier"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block3Ct01DisciplineTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block3Ct01DisciplineTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Planted"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block4UtilityAndSafetyTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block4UtilityAndSafetyTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Carrier",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block5ObservabilityAndFreezeTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block5ObservabilityAndFreezeTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "C4",
+              "Carrier"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/BombBAndPostPlantFixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\BombBAndPostPlantFixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Planted",
+              "Carrier",
+              "Defuse"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CandidateRouteWidePortal2B1017_4Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CandidateRouteWidePortal2B1017_4Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CanonicalRoute2B89Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CanonicalRoute2B89Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CertifiedRouteRebind2B1024FTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CertifiedRouteRebind2B1024FTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Carrier",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Combined2B99Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Combined2B99Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "Carrier"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Combined5v5Debug2B98Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Combined5v5Debug2B98Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CompetitiveAimUtilityClosureTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CompetitiveAimUtilityClosureTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "Defuse",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CompetitiveContextualClosureTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CompetitiveContextualClosureTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/ConfidenceClock2B102Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ConfidenceClock2B102Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "C4",
+              "Carrier"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/ContractSeal2B912Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ContractSeal2B912Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "C4"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CtAudioDefenseIntelligenceTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CtAudioDefenseIntelligenceTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "Planted"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter1FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter1FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Planted",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter4FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter4FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "Planted",
+              "Defuse"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DeterministicUtilityThrowTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DeterministicUtilityThrowTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb",
+              "Objective"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DiagnosticReplayInstrumentation2B1017_4Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DiagnosticReplayInstrumentation2B1017_4Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Bomb"
+            ],
+            "data_nature": "REAL"
+          }
+        ],
+        "graphify": {
+          "graph_json_present": true,
+          "graph_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\graphify-out\\graph.json",
+          "graph_sha256": "789234a3c97a42246e8977b19cebe2094966dfaa8b95b53f913862be00224ac4",
+          "total_graph_nodes": 24085,
+          "matched_nodes_count": 858,
+          "sample_matched_nodes": [
+            "src_csbotmanager_positioningv3trcontracts_csbotmanager_positioningv3trobjectivecontextgate",
+            "src_csbotmanager_positioningv3trcontracts_csbotmanager_trbombstate",
+            "src_csbotmanager_positioningv3trcontracts_csbotmanager_trobjectivecontextdecision",
+            "src_csbotmanager_botlocomotiondriver_csbotmanager_botlocomotiondriver_defuseobjectivedecision",
+            "src_csbotmanager_telemetry_freezetimec4auditlogger_csbotmanager_telemetry_freezetimemovementclassification",
+            "src_csbotmanager_telemetry_freezetimec4auditlogger_csbotmanager_telemetry_freezetimeslotepisode",
+            "src_csbotmanager_utility_utilitycoordinationscenariorunner_defuseandctb_csbotmanager_utility_utilitycoordinationscenariorunner_defuseprobephase",
+            "src_csbotmanager_ctretakeanddefusebrain_csbotmanager_c4smokecoveragerecord",
+            "src_csbotmanager_ctretakeanddefusebrain_csbotmanager_c4smokecoveragestate",
+            "src_csbotmanager_telemetry_freezetimec4auditlogger_csbotmanager_telemetry_freezetimec4auditlogger",
+            "src_csbotmanager_diagnostics_defusetracewriter_csbotmanager_diagnostics_defusetracewriter",
+            "src_csbotmanager_ctretakeanddefusebrain_csbotmanager_c4smokecoveragetracker",
+            "src_csbotmanager_c4mismatchepisode_csbotmanager_c4mismatchepisode",
+            "src_csbotmanager_c4mismatchepisodetracker_csbotmanager_c4mismatchepisodetracker",
+            "src_csbotmanager_positioningv4_trfullteam_positioningv4trfullteamcontracts_csbotmanager_positioningv4_trfullteam_trbomblifecyclestate"
+          ]
+        }
+      },
+      "all_10_attributes_present": true,
+      "missing_attributes": []
+    },
+    "ONNX Jump request -> JumpExecutionGate -> usercmd": {
+      "flow_name": "ONNX Jump request -> JumpExecutionGate -> usercmd",
+      "data_nature": "INFERRED",
+      "entry_points": [
+        "src/CsBotManager/JumpExecutionGate.cs",
+        "src/CsBotManager/BotLocomotionDriver.cs",
+        "src/CsBotManager/MicroMoveEngine.cs",
+        "src/CsBotManager/CsBotManagerPlugin.cs"
+      ],
+      "entry_points_verified": [
+        {
+          "path": "src/CsBotManager/JumpExecutionGate.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\JumpExecutionGate.cs",
+          "exists": true,
+          "sha256": "55e2ff88b2e13aad3739219ba6b7b2697f9da7b8e84ccc1e199ff4102637259d",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/BotLocomotionDriver.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotLocomotionDriver.cs",
+          "exists": true,
+          "sha256": "42dd6674b42194914412fa33a8b727e9b7afec47d644511310b4589989fd7b2a",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/MicroMoveEngine.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MicroMoveEngine.cs",
+          "exists": true,
+          "sha256": "b96c3c0fcc7c3936e91a1aabc04ca44cdcaa41bb827fcc1ab3e542547feaaa8c",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/CsBotManagerPlugin.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CsBotManagerPlugin.cs",
+          "exists": true,
+          "sha256": "1c5749c4b6e9808c5c9d7f8324c8eed431a33925e7d05635b20b076237553b87",
+          "data_nature": "REAL"
+        }
+      ],
+      "writers": [
+        "src/CsBotManager/MicroMoveEngine.cs (decisão de micro-movimento e requisição de pulo)",
+        "src/CsBotManager/JumpExecutionGate.cs (avaliação e filtragem de permissão de pulo)"
+      ],
+      "readers": [
+        "src/CsBotManager/BotLocomotionDriver.cs (aplicação de botões/usercmd de locomoção)",
+        "src/CsBotManager/CsBotManagerPlugin.cs"
+      ],
+      "authoritative_state": [
+        "src/CsBotManager/JumpExecutionGate.cs (cooldown, validação contextual e gate de execução de pulo)"
+      ],
+      "fallbacks": [
+        "src/CsBotManager/JumpExecutionGate.cs (bloqueio determinístico de pulo quando fora das condições seguras)"
+      ],
+      "caches": [
+        "src/CsBotManager/JumpExecutionGate.cs (estado temporal do último pulo por bot)"
+      ],
+      "side_effects": [
+        "Emissão ou supressão do comando físico de pulo em src/CsBotManager/BotLocomotionDriver.cs"
+      ],
+      "telemetry": [
+        "src/CsBotManager/CsBotManagerPlugin.cs (telemetria de decisões e bloqueios do JumpExecutionGate)"
+      ],
+      "tests": [
+        "tests/CsBotManager.Tests/Block3Ct01DisciplineTests.cs",
+        "tests/CsBotManager.Tests/CanonicalRoute2B89Tests.cs",
+        "tests/CsBotManager.Tests/Combined5v5Debug2B98Tests.cs",
+        "tests/CsBotManager.Tests/DebugLoopIter1FixesTests.cs",
+        "tests/CsBotManager.Tests/DebugLoopIter2FixesTests.cs"
+      ],
+      "tests_verified": [],
+      "blast_radius": [
+        "src/CsBotManager/JumpExecutionGate.cs",
+        "src/CsBotManager/BotLocomotionDriver.cs",
+        "src/CsBotManager/MovementArbitrator.cs"
+      ],
+      "workspace_verification": {
+        "data_nature": "REAL",
+        "matched_source_files_count": 61,
+        "matched_source_files": [
+          {
+            "file": "src/CsBotManager/BotLocomotionDriver.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotLocomotionDriver.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump",
+              "MicroMoveEngine",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CanonicalRouteModel.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CanonicalRouteModel.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CombatAdapter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CombatAdapter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/ContextualSmokeAndAudioBrain.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\ContextualSmokeAndAudioBrain.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CsBotManagerPlugin.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CsBotManagerPlugin.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump",
+              "MicroMoveEngine",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CtDefenseController.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtDefenseController.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CtRetakeAndDefuseBrain.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtRetakeAndDefuseBrain.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Diagnostics/ServerTickAndPluginLatencyProfiler.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Diagnostics\\ServerTickAndPluginLatencyProfiler.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MicroMoveEngine",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/EconomyManager.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\EconomyManager.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/GeometricTransitionPlanner.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\GeometricTransitionPlanner.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/JumpExecutionGate.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\JumpExecutionGate.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump",
+              "JumpExecutionGate"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Locomotion/BotLocomotionDriver.BombAndDefuse.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Locomotion\\BotLocomotionDriver.BombAndDefuse.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Locomotion/MovementArbitratorContracts.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Locomotion\\MovementArbitratorContracts.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MatchTelemetryLogger.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MatchTelemetryLogger.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MicroMoveEngine",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MicroMoveEngine.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MicroMoveEngine.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump",
+              "MicroMoveEngine",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MidRoundAdapter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MidRoundAdapter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MobilityController.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MobilityController.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Movement/UnifiedJumpPolicy.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Movement\\UnifiedJumpPolicy.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump",
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MovementArbitrator.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MovementArbitrator.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MovementAuthorityIsolation.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MovementAuthorityIsolation.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump"
+            ],
+            "data_nature": "REAL"
+          }
+        ],
+        "matched_test_files_count": 53,
+        "matched_test_files": [
+          {
+            "file": "tests/CsBotManager.Tests/Block3Ct01DisciplineTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block3Ct01DisciplineTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CanonicalRoute2B89Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CanonicalRoute2B89Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Combined5v5Debug2B98Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Combined5v5Debug2B98Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter1FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter1FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter2FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter2FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MicroMoveEngine",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter3FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter3FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter4FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter4FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter5FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter5FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/FiveBotTrCanary2B97Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\FiveBotTrCanary2B97Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/FlashAndLatencyClosureTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\FlashAndLatencyClosureTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/GameplayBehaviorFixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\GameplayBehaviorFixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump",
+              "MicroMoveEngine",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/GameplayFixM1_LocomotionTacticsTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\GameplayFixM1_LocomotionTacticsTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump",
+              "MicroMoveEngine",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/GameplayFixM2_TelemetryChatPauseTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\GameplayFixM2_TelemetryChatPauseTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/GeometricTransitionPatchTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\GeometricTransitionPatchTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Jump"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/MasterLoopCycle2FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MasterLoopCycle2FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/MasterLoopCycle3FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MasterLoopCycle3FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/MasterLoopCycle4FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MasterLoopCycle4FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/MelhoriasPro2Block1Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MelhoriasPro2Block1Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/MelhoriasPro2Block2Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MelhoriasPro2Block2Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/MlMoveArbitrationAndConflictTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\MlMoveArbitrationAndConflictTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          }
+        ],
+        "graphify": {
+          "graph_json_present": true,
+          "graph_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\graphify-out\\graph.json",
+          "graph_sha256": "789234a3c97a42246e8977b19cebe2094966dfaa8b95b53f913862be00224ac4",
+          "total_graph_nodes": 24085,
+          "matched_nodes_count": 644,
+          "sample_matched_nodes": [
+            "src_csbotmanager_botlocomotiondriver_csbotmanager_botorderpriority",
+            "src_csbotmanager_botlocomotiondriver_csbotmanager_botlocomotiondriver_defuseobjectivedecision",
+            "tools_phase2_dataset_dataloaders_jumpepisodedatasetv2",
+            "src_csbotmanager_locomotion_movementarbitratorcontracts_csbotmanager_jumpphysicallifecyclecounters",
+            "src_csbotmanager_jumpexecutiongate_csbotmanager_jumpexecutiongate",
+            "src_csbotmanager_micromoveengine_csbotmanager_counterstrafediagnostic",
+            "src_csbotmanager_jumpexecutiongate_csbotmanager_jumpgateevent",
+            "src_csbotmanager_movement_unifiedjumppolicy_csbotmanager_movement_jumpauthorizationtoken",
+            "src_csbotmanager_movement_unifiedjumppolicy_csbotmanager_movement_jumpdecisionresult",
+            "src_csbotmanager_movement_unifiedjumppolicy_csbotmanager_movement_jumpneedkind",
+            "src_csbotmanager_movement_unifiedjumppolicy_csbotmanager_movement_unifiedjumppolicy",
+            "tests_csbotmanager_tests_unifiedjumpandmotortests_csbotmanager_tests_unifiedjumpandmotortests",
+            "tests_csbotmanager_tests_phase17semanticandjumptests_csbotmanager_tests_phase17semanticandjumptests",
+            "src_csbotmanager_micromoveengine_csbotmanager_adrenalinetriggertype",
+            "src_csbotmanager_micromoveengine_csbotmanager_imicromovepredictor"
+          ]
+        }
+      },
+      "all_10_attributes_present": true,
+      "missing_attributes": []
+    },
+    "Recovery request -> MovementArbitrator -> physical movement": {
+      "flow_name": "Recovery request -> MovementArbitrator -> physical movement",
+      "data_nature": "INFERRED",
+      "entry_points": [
+        "src/CsBotManager/MovementArbitrator.cs",
+        "src/CsBotManager/BotLocomotionDriver.cs",
+        "src/CsBotManager/MicroMoveEngine.cs",
+        "src/CsBotManager/CsBotManagerPlugin.cs"
+      ],
+      "entry_points_verified": [
+        {
+          "path": "src/CsBotManager/MovementArbitrator.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MovementArbitrator.cs",
+          "exists": true,
+          "sha256": "5d4bf5505b96eabc16c2614d8bb33a4b5d68f8e43ceaf37cf7147d0c3da84d7a",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/BotLocomotionDriver.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotLocomotionDriver.cs",
+          "exists": true,
+          "sha256": "42dd6674b42194914412fa33a8b727e9b7afec47d644511310b4589989fd7b2a",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/MicroMoveEngine.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MicroMoveEngine.cs",
+          "exists": true,
+          "sha256": "b96c3c0fcc7c3936e91a1aabc04ca44cdcaa41bb827fcc1ab3e542547feaaa8c",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/CsBotManagerPlugin.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CsBotManagerPlugin.cs",
+          "exists": true,
+          "sha256": "1c5749c4b6e9808c5c9d7f8324c8eed431a33925e7d05635b20b076237553b87",
+          "data_nature": "REAL"
+        }
+      ],
+      "writers": [
+        "src/CsBotManager/MovementArbitrator.cs (arbitragem entre navegação normal, combate e recovery)",
+        "src/CsBotManager/BotLocomotionDriver.cs (execução física de vetores de destravamento)"
+      ],
+      "readers": [
+        "src/CsBotManager/BotLocomotionDriver.cs",
+        "src/CsBotManager/CsBotManagerPlugin.cs"
+      ],
+      "authoritative_state": [
+        "src/CsBotManager/MovementArbitrator.cs (fonte autoritativa do comando de movimento vencedor no tick)"
+      ],
+      "fallbacks": [
+        "src/CsBotManager/BotLocomotionDriver.cs (manobra física de recovery quando progresso espacial falha)",
+        "src/CsBotManager/MapPlayableBounds.cs (validação de limites jogáveis)"
+      ],
+      "caches": [
+        "src/CsBotManager/MovementArbitrator.cs (histórico recente de posições/velocidade e estado de arbitragem)"
+      ],
+      "side_effects": [
+        "Sobrescrita temporária do vetor de locomoção em src/CsBotManager/BotLocomotionDriver.cs"
+      ],
+      "telemetry": [
+        "src/CsBotManager/CsBotManagerPlugin.cs",
+        "src/CsBotManager/LiveRadarTelemetryService.cs"
+      ],
+      "tests": [
+        "tests/CsBotManager.Tests/ARampStepDown2B1024GTests.cs",
+        "tests/CsBotManager.Tests/Block1Mov01StructuralTests.cs",
+        "tests/CsBotManager.Tests/Block2Tr02ContinuityTests.cs",
+        "tests/CsBotManager.Tests/Block3Ct01DisciplineTests.cs",
+        "tests/CsBotManager.Tests/Block4UtilityAndSafetyTests.cs"
+      ],
+      "tests_verified": [],
+      "blast_radius": [
+        "src/CsBotManager/MovementArbitrator.cs",
+        "src/CsBotManager/BotLocomotionDriver.cs",
+        "src/CsBotManager/JumpExecutionGate.cs"
+      ],
+      "workspace_verification": {
+        "data_nature": "REAL",
+        "matched_source_files_count": 86,
+        "matched_source_files": [
+          {
+            "file": "src/CsBotManager/BotLocomotionDriver.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotLocomotionDriver.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "Recovery",
+              "Stuck",
+              "BotLocomotionDriver",
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/BotSystemConfig.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotSystemConfig.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery",
+              "Stuck"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CombatAdapter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CombatAdapter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/ContextualSmokeAndAudioBrain.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\ContextualSmokeAndAudioBrain.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CsBotManagerPlugin.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CsBotManagerPlugin.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "Recovery",
+              "BotLocomotionDriver",
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CtDefenseController.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtDefenseController.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CtRetakeAndDefuseBrain.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtRetakeAndDefuseBrain.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Diagnostics/ServerTickAndPluginLatencyProfiler.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Diagnostics\\ServerTickAndPluginLatencyProfiler.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "BotLocomotionDriver",
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Models/AdaptationAndObjectiveModels.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Models\\AdaptationAndObjectiveModels.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/EconomyManager.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\EconomyManager.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/GameplaySpotTelemetryTracker.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\GameplaySpotTelemetryTracker.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/JumpExecutionGate.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\JumpExecutionGate.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery",
+              "Stuck"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Locomotion/BotLocomotionDriver.BombAndDefuse.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Locomotion\\BotLocomotionDriver.BombAndDefuse.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Locomotion/MovementArbitratorContracts.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Locomotion\\MovementArbitratorContracts.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "Recovery",
+              "Stuck"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MapPlayableBounds.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MapPlayableBounds.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MatchTelemetryLogger.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MatchTelemetryLogger.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Stuck",
+              "BotLocomotionDriver",
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MicroMoveEngine.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MicroMoveEngine.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "BotLocomotionDriver",
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MidRoundAdapter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MidRoundAdapter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MobilityController.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MobilityController.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Movement/UnifiedJumpPolicy.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Movement\\UnifiedJumpPolicy.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          }
+        ],
+        "matched_test_files_count": 79,
+        "matched_test_files": [
+          {
+            "file": "tests/CsBotManager.Tests/ARampStepDown2B1024GTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ARampStepDown2B1024GTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block1Mov01StructuralTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block1Mov01StructuralTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery",
+              "Stuck"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block2Tr02ContinuityTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block2Tr02ContinuityTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery",
+              "Stuck"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block3Ct01DisciplineTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block3Ct01DisciplineTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "Recovery",
+              "Stuck",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block4UtilityAndSafetyTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block4UtilityAndSafetyTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery",
+              "Stuck"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block5ObservabilityAndFreezeTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block5ObservabilityAndFreezeTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "Recovery",
+              "Stuck"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/BombBAndPostPlantFixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\BombBAndPostPlantFixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery",
+              "Stuck"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CanonicalRoute2B89Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CanonicalRoute2B89Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CertifiedRouteRebind2B1024FTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CertifiedRouteRebind2B1024FTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/ConfidenceClock2B102Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ConfidenceClock2B102Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter1FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter1FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter2FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter2FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Stuck",
+              "BotLocomotionDriver",
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter3FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter3FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Stuck",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter4FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter4FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter5FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter5FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DeterministicUtilityThrowTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DeterministicUtilityThrowTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "Stuck"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/FlashAndLatencyClosureTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\FlashAndLatencyClosureTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "BotLocomotionDriver"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/ForensicContract2B911Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ForensicContract2B911Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/FullTeamDeparture2B92Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\FullTeamDeparture2B92Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Recovery"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/GameplayBehaviorFixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\GameplayBehaviorFixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "MovementArbitrator",
+              "Stuck",
+              "BotLocomotionDriver",
+              "MicroMoveEngine"
+            ],
+            "data_nature": "REAL"
+          }
+        ],
+        "graphify": {
+          "graph_json_present": true,
+          "graph_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\graphify-out\\graph.json",
+          "graph_sha256": "789234a3c97a42246e8977b19cebe2094966dfaa8b95b53f913862be00224ac4",
+          "total_graph_nodes": 24085,
+          "matched_nodes_count": 1079,
+          "sample_matched_nodes": [
+            "src_csbotmanager_botlocomotiondriver_csbotmanager_botorderpriority",
+            "src_csbotmanager_botlocomotiondriver_csbotmanager_botlocomotiondriver_defuseobjectivedecision",
+            "src_csbotmanager_locomotion_movementarbitratorcontracts_csbotmanager_movementcommandkind",
+            "src_csbotmanager_positioningv4_ctfullteam_positioningv4ctportalchainprofile_csbotmanager_positioningv4_ctfullteam_ctportalchainrecoverypolicy",
+            "src_csbotmanager_positioningv3localrecoverypolicy_csbotmanager_activerecoveryprogressevaluation",
+            "src_csbotmanager_positioningv3localrecoverypolicy_csbotmanager_localrecoverydecisionstatus",
+            "src_csbotmanager_positioningv3localrecoverypolicy_csbotmanager_localrecoveryoutcomeclassification",
+            "src_csbotmanager_positioningv3localrecoverypolicy_csbotmanager_localrecoveryprecheckresult",
+            "src_csbotmanager_positioningv3localrecoverypolicy_csbotmanager_localrecoverystate",
+            "src_csbotmanager_positioningv3localrecoverypolicy_csbotmanager_positioningv3localrecoverypolicy",
+            "src_csbotmanager_locomotion_movementarbitratorcontracts_csbotmanager_appliedintentsnapshot",
+            "src_csbotmanager_locomotion_movementarbitratorcontracts_csbotmanager_arbitrationwindowphase",
+            "src_csbotmanager_locomotion_movementarbitratorcontracts_csbotmanager_intentpublishchannel",
+            "src_csbotmanager_locomotion_movementarbitratorcontracts_csbotmanager_jumpphysicallifecyclecounters",
+            "src_csbotmanager_locomotion_movementarbitratorcontracts_csbotmanager_movementintentdisposition"
+          ]
+        }
+      },
+      "all_10_attributes_present": true,
+      "missing_attributes": []
+    },
+    "Economy decision -> buy command -> inventory confirmation": {
+      "flow_name": "Economy decision -> buy command -> inventory confirmation",
+      "data_nature": "INFERRED",
+      "entry_points": [
+        "src/CsBotManager/EconomyManager.cs",
+        "src/CsBotManager/CsBotManagerPlugin.cs"
+      ],
+      "entry_points_verified": [
+        {
+          "path": "src/CsBotManager/EconomyManager.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\EconomyManager.cs",
+          "exists": true,
+          "sha256": "30d060c94781b9f3645bdf8ee07ee773d4072e2e92ea24874220e1d41870ffaa",
+          "data_nature": "REAL"
+        },
+        {
+          "path": "src/CsBotManager/CsBotManagerPlugin.cs",
+          "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CsBotManagerPlugin.cs",
+          "exists": true,
+          "sha256": "1c5749c4b6e9808c5c9d7f8324c8eed431a33925e7d05635b20b076237553b87",
+          "data_nature": "REAL"
+        }
+      ],
+      "writers": [
+        "src/CsBotManager/EconomyManager.cs (decisão de compra por round e emissão de ordens de compra)",
+        "src/CsBotManager/CsBotManagerPlugin.cs (integração com eventos de freeze time e inventário do servidor CS2)"
+      ],
+      "readers": [
+        "src/CsBotManager/CsBotManagerPlugin.cs",
+        "src/CsBotManager/MidRoundAdapter.cs"
+      ],
+      "authoritative_state": [
+        "src/CsBotManager/EconomyManager.cs (plano econômico e confirmação de equipamento adquirido)",
+        "src/CsBotManager/Models.cs"
+      ],
+      "fallbacks": [
+        "src/CsBotManager/EconomyManager.cs (fallback de compra econômica/eco quando saldo é insuficiente)"
+      ],
+      "caches": [
+        "src/CsBotManager/EconomyManager.cs (estado de compra do round atual)"
+      ],
+      "side_effects": [
+        "Execução de comandos de compra e atualização do inventário do bot em src/CsBotManager/CsBotManagerPlugin.cs"
+      ],
+      "telemetry": [
+        "src/CsBotManager/CsBotManagerPlugin.cs (logs de decisão econômica e confirmação de inventário)"
+      ],
+      "tests": [
+        "tests/CsBotManager.Tests/ARampStepDown2B1024GTests.cs",
+        "tests/CsBotManager.Tests/Block1Mov01StructuralTests.cs",
+        "tests/CsBotManager.Tests/Block2Tr02ContinuityTests.cs",
+        "tests/CsBotManager.Tests/Block3Ct01DisciplineTests.cs",
+        "tests/CsBotManager.Tests/Block5ObservabilityAndFreezeTests.cs"
+      ],
+      "tests_verified": [],
+      "blast_radius": [
+        "src/CsBotManager/EconomyManager.cs",
+        "src/CsBotManager/CsBotManagerPlugin.cs"
+      ],
+      "workspace_verification": {
+        "data_nature": "REAL",
+        "matched_source_files_count": 100,
+        "matched_source_files": [
+          {
+            "file": "src/CsBotManager/BotLocomotionDriver.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotLocomotionDriver.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/BotSystemConfig.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotSystemConfig.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Buy"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/BotWeaponAuthorityGate.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\BotWeaponAuthorityGate.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Combat/ProDuelAndPreAimController.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Combat\\ProDuelAndPreAimController.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CombatAdapter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CombatAdapter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Commands/UnifiedHumanCommandRouter.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Commands\\UnifiedHumanCommandRouter.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Economy",
+              "Buy",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/ContextualSmokeAndAudioBrain.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\ContextualSmokeAndAudioBrain.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CsBotManagerPlugin.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CsBotManagerPlugin.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Economy",
+              "EconomyManager",
+              "Buy",
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CtDefenseController.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtDefenseController.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/CtRetakeAndDefuseBrain.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\CtRetakeAndDefuseBrain.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/MapSiteContracts.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\MapSiteContracts.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Models/AdaptationAndObjectiveModels.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Models\\AdaptationAndObjectiveModels.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Models/EconomyAndSaveModels.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Models\\EconomyAndSaveModels.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Economy",
+              "Buy",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Domain/Models/TacticalEnumsAndOrders.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Domain\\Models\\TacticalEnumsAndOrders.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Buy"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/EconomyManager.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\EconomyManager.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Economy",
+              "EconomyManager",
+              "Buy",
+              "Money",
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/GameplaySpotTelemetryTracker.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\GameplaySpotTelemetryTracker.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/LiveRadarTelemetryService.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\LiveRadarTelemetryService.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Economy",
+              "EconomyManager",
+              "Buy",
+              "Money",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/Locomotion/BotLocomotionDriver.BombAndDefuse.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\Locomotion\\BotLocomotionDriver.BombAndDefuse.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MatchTelemetryLogger.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MatchTelemetryLogger.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Economy",
+              "Buy",
+              "Money",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "src/CsBotManager/MicroMoveEngine.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\MicroMoveEngine.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          }
+        ],
+        "matched_test_files_count": 87,
+        "matched_test_files": [
+          {
+            "file": "tests/CsBotManager.Tests/ARampStepDown2B1024GTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ARampStepDown2B1024GTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block1Mov01StructuralTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block1Mov01StructuralTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block2Tr02ContinuityTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block2Tr02ContinuityTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block3Ct01DisciplineTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block3Ct01DisciplineTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Block5ObservabilityAndFreezeTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Block5ObservabilityAndFreezeTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CanonicalRoute2B89Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CanonicalRoute2B89Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/Combined5v5Debug2B98Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\Combined5v5Debug2B98Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CompetitiveAimUtilityClosureTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CompetitiveAimUtilityClosureTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CompetitiveContextualClosureTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CompetitiveContextualClosureTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/ContractSeal2B912Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ContractSeal2B912Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/CtAudioDefenseIntelligenceTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CtAudioDefenseIntelligenceTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter1FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter1FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter4FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter4FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DebugLoopIter5FixesTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DebugLoopIter5FixesTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DeterministicUtilityThrowTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DeterministicUtilityThrowTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Buy",
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/DuelTelemetrySanityTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\DuelTelemetrySanityTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/EconomyAndIglTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\EconomyAndIglTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Economy",
+              "EconomyManager",
+              "Buy",
+              "Money",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/FiveBotCtCanary2B96Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\FiveBotCtCanary2B96Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/FlashAndLatencyClosureTests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\FlashAndLatencyClosureTests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Inventory",
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          },
+          {
+            "file": "tests/CsBotManager.Tests/ForensicContract2B911Tests.cs",
+            "absolute_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\ForensicContract2B911Tests.cs",
+            "exists": true,
+            "matched_keywords": [
+              "Weapon"
+            ],
+            "data_nature": "REAL"
+          }
+        ],
+        "graphify": {
+          "graph_json_present": true,
+          "graph_path": "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\graphify-out\\graph.json",
+          "graph_sha256": "789234a3c97a42246e8977b19cebe2094966dfaa8b95b53f913862be00224ac4",
+          "total_graph_nodes": 24085,
+          "matched_nodes_count": 555,
+          "sample_matched_nodes": [
+            "src_csbotmanager_combat_produelandpreaimcontroller_csbotmanager_combat_duelweaponbehaviorprofile",
+            "src_csbotmanager_botweaponauthoritygate_csbotmanager_botweaponauthorityauditsnapshot",
+            "src_csbotmanager_economymanager_csbotmanager_actualenemyeconomyforaudit",
+            "src_csbotmanager_economymanager_csbotmanager_estimatedenemyeconomy",
+            "src_csbotmanager_economymanager_csbotmanager_postbuytacticalreadiness",
+            "src_csbotmanager_economymanager_csbotmanager_teameconomysnapshot",
+            "src_csbotmanager_tacticalutilityiglengine_csbotmanager_trpostbuyvalidationresult",
+            "tests_csbotmanager_tests_economyandigltests_csbotmanager_tests_economyandigltests",
+            "src_csbotmanager_botweaponauthoritygate_csbotmanager_botweaponauthoritygate",
+            "src_csbotmanager_botweaponauthoritygate_csbotmanager_botweaponsuppressionevent",
+            "src_csbotmanager_positioningv4_positioningv4weaponauthority_csbotmanager_positioningv4_positioningv4weaponauthoritylease",
+            "src_csbotmanager_positioningv4_positioningv4weaponauthority_csbotmanager_positioningv4_suppressedweaponwriterecord",
+            "src_csbotmanager_economymanager_csbotmanager_economymanager",
+            "src_csbotmanager_economymanager_csbotmanager_economymanager_droptransactionrecord",
+            "src_csbotmanager_economymanager_csbotmanager_economymanager_droptransactionstate"
+          ]
+        }
+      },
+      "all_10_attributes_present": true,
+      "missing_attributes": []
+    }
+  }
+}

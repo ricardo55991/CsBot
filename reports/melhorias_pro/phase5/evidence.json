@@ -1,0 +1,121 @@
+{
+  "phase": "phase5",
+  "status": "PASS",
+  "items_covered": [
+    5,
+    6,
+    7,
+    14,
+    15,
+    16
+  ],
+  "deployed_sha256": {
+    "CsBotManager.dll": "cb9d9658a36dece2eb5372f0efa56538c4a6d39a5d55411df051b5e10e9856fb",
+    "CsBotManager.pdb": "231af6622e7f3b92db11f784d9184ad0c7aa67f6557c7e0ec297a9d4bb2f7183"
+  },
+  "benchmark_summary": {
+    "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_200024.md",
+    "log_size_bytes": 57444,
+    "log_sha256": "ec2b17d42c181d730c6f06a5274410a5254c689639ff4680a1b368710dc1ea54",
+    "header_dll_sha256": "cb9d9658a36dece2eb5372f0efa56538c4a6d39a5d55411df051b5e10e9856fb",
+    "header_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+    "header_motor_mlmove": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 2.86ms)",
+    "round_headers_count": 2,
+    "fim_rounds_count": 3,
+    "official_fim_rounds_count": 1,
+    "ct_wins": 0,
+    "tr_wins": 1,
+    "kills_total": 8,
+    "headshots": 0,
+    "headshot_ratio_num": 0,
+    "headshot_ratio_den": 8,
+    "mlmove_onnx_events": 54,
+    "mlmove_counter_strafe_events": 0,
+    "mlmove_trade_spacing_events": 1,
+    "jump_events": 0,
+    "invalid_jump_events": 0,
+    "utility_requests": 0,
+    "utility_thrown": 0,
+    "utility_detonated": 0,
+    "trade_alerts": 0,
+    "abandoned_post_events": 0,
+    "abrupt_turns": 0,
+    "bomb_plants": 0,
+    "bomb_defuse_starts": 0,
+    "bomb_defuses": 0,
+    "auto_anomalies": 3,
+    "snapshot_ct_samples": 35,
+    "snapshot_tr_samples": 41,
+    "snapshot_bad_pitch_over_35deg": 0,
+    "snapshot_standstill_zero_samples": 42,
+    "snapshot_standstill_ratio_num": 42,
+    "snapshot_standstill_ratio_den": 76,
+    "snapshot_ct_sectors_top10": [
+      [
+        "Bomb A",
+        28
+      ],
+      [
+        "CT Spawn",
+        7
+      ]
+    ],
+    "snapshot_tr_sectors_top10": [
+      [
+        "Palácio A",
+        25
+      ],
+      [
+        "Rampa A",
+        9
+      ],
+      [
+        "TR Spawn",
+        7
+      ]
+    ],
+    "category_counts": {
+      "COMBATE": 58,
+      "MLMOVE - ONNX 16HZ": 54,
+      "MORTE": 8,
+      "PIVOT TÁTICO TR - REJEITADO": 4,
+      "FIM_ROUND": 3,
+      "MLMOVE - TRADE SPACING": 1
+    },
+    "fim_rounds_raw": [
+      "internal_round_id=1 | round_oficial=1 | Vencedor: Spectator | Motivo: `GameCommencing` (16) — Início da partida oficial (Fim do Warmup) | Placar: CT 0 x 0 TR | tick=75",
+      "internal_round_id=2 | round_oficial=0 | Vencedor: None | Motivo: `GameCommencing` (16) — Transição de Warmup para Partida Oficial (Live) | Placar: CT 0 x 0 TR | tick=331",
+      "internal_round_id=3 | round_oficial=1 | Vencedor: Terrorist | Motivo: `TerroristsWin` (9) — Eliminação total dos Contraterroristas pelos Terroristas | Placar: CT 0 x 1 TR | tick=4019"
+    ]
+  },
+  "duel_telemetry_path": "E:\\CS2_AI_Server\\debug_logs\\duel_telemetry_20261217_230445.json",
+  "duel_telemetry": {
+    "schema": "csbot.duel_telemetry.v1",
+    "generated_at_utc": "2026-12-17T23:04:45.0351409Z",
+    "data_nature": "REAL",
+    "total_encounters": 88,
+    "finished_duels": 64,
+    "wins": 18,
+    "losses": 46,
+    "win_rate": 0.2812,
+    "mean_initial_angular_error_deg": 4.37,
+    "p50_acquisition_ms": 0,
+    "mean_first_shot_speed_u_s": 10,
+    "counter_strafe_braked_ratio": 1,
+    "native_aim_bottleneck_detected": true
+  },
+  "created_files": [
+    "src/CsBotManager/Combat/ProDuelAndPreAimController.cs",
+    "src/CsBotManager/Tactics/BuddyEntryAndTradeCoordinator.cs",
+    "tests/CsBotManager.Tests/ProDuelAndTeamSynergyTests.cs"
+  ],
+  "modified_files": [
+    "src/CsBotManager/CombatAdapter.cs",
+    "src/CsBotManager/MidRoundAdapter.cs",
+    "src/CsBotManager/PlayerIntentTracker.cs",
+    "src/CsBotManager/RoleManager.cs",
+    "src/CsBotManager/TrMacroPivotController.cs",
+    "src/CsBotManager/BotLocomotionDriver.cs",
+    "src/CsBotManager/CsBotManagerPlugin.cs"
+  ]
+}

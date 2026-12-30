@@ -1,0 +1,297 @@
+{
+  "schema": "csbot.wave2_performance_equivalence.match_audit.v1",
+  "generated_at_utc": "2026-12-26T20:51:27.836932+00:00",
+  "data_nature": "REAL",
+  "build_dll_sha256": "8fd1dce88e9b24e31583d5ee1021d1000f210dd056552d625a4e09b1e428339f",
+  "match_overview": {
+    "official_rounds": 23,
+    "final_score": {
+      "ct": 13,
+      "tr": 10
+    },
+    "has_match_end_marker": true,
+    "debug_match_file": "debug_match_20261226_171809.md",
+    "by_winner": {
+      "Terrorist": 8,
+      "CounterTerrorist": 15
+    },
+    "by_reason": {
+      "TerroristsWin": 6,
+      "TargetBombed": 2,
+      "TargetSaved": 2,
+      "CTsWin": 8,
+      "BombDefused": 5
+    },
+    "exceptions_in_debug_md": 0,
+    "exceptions_in_stdout": 0
+  },
+  "auth_and_v4_equivalence": {
+    "ct_plans_committed": 23,
+    "ct_plans_completed": 13,
+    "ct_plans_cancelled": 10,
+    "ct_cancellations_by_reason": {
+      "DEGRADED_COVERAGE_UNSAFE_COMBAT_PREEMPTION": 10
+    },
+    "ct_concurrent_authority_ticks": 0,
+    "ct_dual_owner_ticks_total": 0,
+    "ct_ownership_gap_ticks_total": 0,
+    "ct_active_leases_remaining": 0,
+    "ct_active_weapon_owners_remaining": 0,
+    "ct_active_safetime_owners_remaining": 0,
+    "ct_cleanup_failures": 0,
+    "tr_plans_committed": 23,
+    "tr_plans_completed": 9,
+    "tr_plans_cancelled": 14,
+    "tr_cancellations_by_reason": {
+      "ENEMY_VISIBLE_INTERRUPTION": 10,
+      "V4_RECOVERY_BUDGET_EXHAUSTED": 2,
+      "DAMAGE_INTERRUPTION": 1,
+      "STUCK_INSIDE_NARROW_CHOKE_CANCEL_FAIL_CLOSED": 1
+    },
+    "tr_concurrent_authority_ticks": 0,
+    "tr_suppressed_weapon_writes": 58460,
+    "tr_unrecovered_stuck": 3,
+    "tr_tick_trace_records_written": 7303,
+    "tr_trace_overflow_count": 0,
+    "tr_trace_write_errors": 0,
+    "tr_trace_integrity": {
+      "exists": true,
+      "size_bytes": 8164865,
+      "lines": 7768,
+      "invalid_json_lines": 0
+    },
+    "ct_by_role": {
+      "A_ANCHOR": {
+        "count": 23,
+        "followed_or_held": 23,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 36.4
+      },
+      "B_ANCHOR": {
+        "count": 23,
+        "followed_or_held": 23,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 149.6
+      },
+      "CONNECTOR_ROTATOR": {
+        "count": 12,
+        "followed_or_held": 12,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 25.6
+      },
+      "FLEX_ROTATOR": {
+        "count": 23,
+        "followed_or_held": 23,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 24.4
+      },
+      "MID_CONTROL": {
+        "count": 11,
+        "followed_or_held": 5,
+        "ratio": 0.4545,
+        "p50_min_dist_2d": 374.5
+      },
+      "SUPPORT": {
+        "count": 11,
+        "followed_or_held": 11,
+        "ratio": 1.0,
+        "p50_min_dist_2d": 25.6
+      },
+      "WINDOW_CONTROL": {
+        "count": 12,
+        "followed_or_held": 9,
+        "ratio": 0.75,
+        "p50_min_dist_2d": 75.8
+      }
+    }
+  },
+  "tac05_decision_ids": {
+    "rounds_parsed": 23,
+    "unique_ct_decision_ids": 23,
+    "total_ct_decision_ids": 23,
+    "unique_tr_decision_ids": 23,
+    "total_tr_decision_ids": 23,
+    "dup_consecutive_ct": [],
+    "dup_consecutive_tr": [],
+    "cheese_rounds_in_md": [],
+    "cheese_in_stdout": []
+  },
+  "map01_pivots": {
+    "pivot_lines_in_md": [
+      "- **`[01:40]`** `[PIVOT TÁTICO TR]` First Kill conquistado por **Twitch** (`setor_killer=Rampa A`) sobre **Gunter** (`setor_vitima=Bomb A`) | C4: **Saurak** (`setor_c4=Rampa A`, `d",
+      "- **`[01:36]`** `[PIVOT TÁTICO TR]` First Kill conquistado por **Mordecai** (`setor_killer=Rampa A`) sobre **Braum** (`setor_vitima=CT Spawn`) | C4: **Saurak** (`setor_c4=Palácio A",
+      "- **`[01:22]`** `[PIVOT TÁTICO TR]` First Kill conquistado por **Kragor** (`setor_killer=Bomb A`) sobre **Eldrin** (`setor_vitima=CT Spawn`) | C4: **Twitch** (`setor_c4=Bomb A`, `d"
+    ]
+  },
+  "utility_and_physics": {
+    "total_requested": 148,
+    "total_confirmed_thrown": 38,
+    "stuck_replay_detected_count": 0,
+    "physical_inconsistency_count": 0,
+    "max_origin_drift_units": 0,
+    "tr_tasks": 26,
+    "tr_thrown": 9,
+    "tr_det": 8,
+    "tr_eff": 5,
+    "tr_allies_blinded": 0,
+    "ct_tasks": 77,
+    "ct_thrown": 29,
+    "ct_allies_blinded": 1,
+    "flash_false_negatives": 0
+  },
+  "mlmove_and_latency": {
+    "effective_tickrate_hz": 62.3,
+    "total_ticks_measured": 123072,
+    "active_bots_avg": 6.89,
+    "tick_wall_delta_ms": {
+      "mean": 16.0504,
+      "p50": 15.0934,
+      "p95": 26.319,
+      "p99": 31.7762,
+      "max": 2847.3441,
+      "samples": 16384
+    },
+    "overruns": {
+      "ticks_over_budget": 58737,
+      "pct_over_budget": 47.726,
+      "ticks_over_20ms": 10840,
+      "ticks_over_31_25ms": 1349,
+      "accumulated_overrun_ms": 244762.037
+    },
+    "gc_and_memory": {
+      "gc_gen0_collections": 15306,
+      "gc_gen1_collections": 1423,
+      "gc_gen2_collections": 22,
+      "managed_heap_avg_mb": 42.62,
+      "managed_heap_peak_mb": 70.92
+    },
+    "cpu": {
+      "cpu_time_ms": 1593578.12,
+      "wall_time_ms": 1975355.62,
+      "cpu_cores_equivalent": 0.807,
+      "cpu_total_host_pct": 4.03,
+      "logical_processors": 20
+    },
+    "mlmove_total_inferences": 30759,
+    "mlmove_nan_in": 0,
+    "mlmove_nan_out": 0,
+    "mlmove_latency_ms": {
+      "samples": 8192,
+      "mean": 2.872,
+      "p50": 2.828,
+      "p95": 3.19,
+      "p99": 3.371,
+      "max": 3.855
+    },
+    "components": {
+      "OnTick_Total": {
+        "mean_ms": 4.4105,
+        "p50_ms": 3.7499,
+        "p95_ms": 7.9512,
+        "p99_ms": 12.8848,
+        "max_ms": 440.7393
+      },
+      "PositioningV4_TR": {
+        "mean_ms": 0.0853,
+        "p50_ms": 0.0004,
+        "p95_ms": 0.4183,
+        "p99_ms": 0.5197,
+        "max_ms": 97.5796
+      },
+      "PositioningV4_CT": {
+        "mean_ms": 0.1664,
+        "p50_ms": 0.0003,
+        "p95_ms": 0.8492,
+        "p99_ms": 1.0064,
+        "max_ms": 39.7679
+      },
+      "BotLocomotionDriver_Total": {
+        "mean_ms": 3.1016,
+        "p50_ms": 2.3883,
+        "p95_ms": 6.8011,
+        "p99_ms": 10.3729,
+        "max_ms": 335.9265
+      },
+      "BotLocomotionDriver_NavAndObjectives": {
+        "mean_ms": 1.02,
+        "p50_ms": 0.8809,
+        "p95_ms": 1.7227,
+        "p99_ms": 2.5123,
+        "max_ms": 184.8452
+      },
+      "MovementArbitrator_ResolveAndApply": {
+        "mean_ms": 1.0678,
+        "p50_ms": 0.8704,
+        "p95_ms": 1.7816,
+        "p99_ms": 6.5174,
+        "max_ms": 150.3748
+      },
+      "MicroMoveEngine_OnTick": {
+        "mean_ms": 0.9033,
+        "p50_ms": 0.042,
+        "p95_ms": 3.6963,
+        "p99_ms": 4.0692,
+        "max_ms": 78.0182
+      },
+      "RadarTelemetryService": {
+        "mean_ms": 0.3082,
+        "p50_ms": 0.2808,
+        "p95_ms": 0.4762,
+        "p99_ms": 0.9297,
+        "max_ms": 23.4911
+      },
+      "OpeningRouteAndShadow": {
+        "mean_ms": 0.3596,
+        "p50_ms": 0.2874,
+        "p95_ms": 0.6032,
+        "p99_ms": 0.9654,
+        "max_ms": 42.027
+      }
+    }
+  },
+  "duel_and_audio": {
+    "finished_duels": 197,
+    "win_rate": 0.5939,
+    "headshot_kill_ratio": 0.8235,
+    "signed_pitch_err_mean": 0.45,
+    "hidden_enemy_coords_exposed": false,
+    "economy_rounds_recorded": 46
+  },
+  "wave1_reference": {
+    "official_rounds": 19,
+    "final_score": {
+      "ct": 13,
+      "tr": 6
+    },
+    "tick_wall_delta_ms": {
+      "mean": 16.1319,
+      "p50": 15.0664,
+      "p95": 19.7345,
+      "p99": 23.7179,
+      "max": 4276.8982,
+      "samples": 16384
+    },
+    "overruns": {
+      "ticks_over_budget": 43179,
+      "pct_over_budget": 48.991,
+      "ticks_over_20ms": 2924,
+      "ticks_over_31_25ms": 457,
+      "accumulated_overrun_ms": 154295.213
+    },
+    "gc_and_memory": {
+      "gc_gen0_collections": 12252,
+      "gc_gen1_collections": 710,
+      "gc_gen2_collections": 15,
+      "managed_heap_avg_mb": 43.86,
+      "managed_heap_peak_mb": 68.18
+    },
+    "mlmove_latency_ms": {
+      "samples": 8192,
+      "mean": 2.873,
+      "p50": 2.842,
+      "p95": 3.122,
+      "p99": 3.311,
+      "max": 3.969
+    }
+  }
+}

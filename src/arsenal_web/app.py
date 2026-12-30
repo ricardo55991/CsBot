@@ -5,11 +5,12 @@ import httpx
 from typing import Optional, List, Dict, Any, Union, Tuple
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, JSONResponse
 from pydantic import BaseModel
 import pymysql
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CS2_RADAR_BRIDGE_URL = os.environ.get("CS2_RADAR_BRIDGE_URL", "http://127.0.0.1:27080").rstrip("/")
 WEAPON_PAINTS_DATA = r"E:\CS2_AI_Server\game\csgo\addons\counterstrikesharp\plugins\WeaponPaints\data"
 DEFAULT_STEAMID = "76561198816182970"
 MOCK_STEAMID = "76561198063731155"
@@ -686,62 +687,226 @@ def favicon():
 # ==============================================================================
 # Rotas e WebSocket da Segunda Tela (Radar 2D & Central Tática)
 # ==============================================================================
+NO_CACHE_HEADERS = {
+    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    "Pragma": "no-cache",
+    "Expires": "0",
+}
+
+@app.middleware("http")
+async def disable_radar_cache(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path in ("/central", "/radar") or path.startswith("/static/radar."):
+        for k, v in NO_CACHE_HEADERS.items():
+            response.headers[k] = v
+    return response
+
+@app.get("/central")
+def central_page():
+    central_html = os.path.join(static_dir, "central.html")
+    if os.path.exists(central_html):
+        return FileResponse(central_html, headers=NO_CACHE_HEADERS)
+    return Response(content="<h1>central.html não encontrado</h1>", media_type="text/html")
+
 @app.get("/radar")
 def radar_page():
     radar_html = os.path.join(static_dir, "radar.html")
     if os.path.exists(radar_html):
-        return FileResponse(radar_html)
+        return FileResponse(radar_html, headers=NO_CACHE_HEADERS)
     return Response(content="<h1>radar.html em construção</h1>", media_type="text/html")
 
 @app.get("/api/radar/state")
 async def get_radar_state():
     try:
-        async with httpx.AsyncClient(timeout=0.3) as client:
-            resp = await client.get("http://127.0.0.1:27080/radar/state")
+        async with httpx.AsyncClient(timeout=0.5) as client:
+            resp = await client.get(f"{CS2_RADAR_BRIDGE_URL}/radar/state")
             if resp.status_code == 200:
                 return resp.json()
+            return JSONResponse(
+                status_code=502,
+                content={
+                    "status": "bridge_error",
+                    "is_paused": False,
+                    "error": f"bridge_http_{resp.status_code}",
+                    "players": [],
+                    "c4": {"is_planted": False},
+                },
+            )
     except Exception:
         pass
-    return {"status": "server_offline", "players": [], "c4": {"is_planted": False}}
+    return {"status": "server_offline", "is_paused": False, "players": [], "c4": {"is_planted": False}}
 
 class RadarCommandRequest(BaseModel):
     command: str
 
 @app.post("/api/radar/command")
 async def post_radar_command(req: RadarCommandRequest):
+    cmd = (req.command or "").strip()
+    if not cmd:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "status": "error",
+                "error": "empty_command",
+                "message": "Command cannot be empty",
+            },
+        )
+
     try:
-        async with httpx.AsyncClient(timeout=0.5) as client:
-            resp = await client.post("http://127.0.0.1:27080/radar/command", json={"command": req.command})
-            if resp.status_code == 200:
-                return resp.json()
+        async with httpx.AsyncClient(timeout=1.5) as client:
+            resp = await client.post(f"{CS2_RADAR_BRIDGE_URL}/radar/command", json={"command": cmd})
+    except httpx.TimeoutException as e:
+        return JSONResponse(
+            status_code=504,
+            content={
+                "status": "error",
+                "error": "cs2_bridge_timeout",
+                "message": f"CS2 radar bridge timed out: {e}",
+                "command": cmd,
+            },
+        )
+    except httpx.RequestError as e:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "error",
+                "error": "cs2_bridge_unreachable",
+                "message": f"CS2 radar bridge unreachable: {e}",
+                "command": cmd,
+            },
+        )
     except Exception as e:
-        return {"status": "error", "message": str(e)}
-    return {"status": "ok"}
+        return JSONResponse(
+            status_code=502,
+            content={
+                "status": "error",
+                "error": "bridge_proxy_error",
+                "message": str(e),
+                "command": cmd,
+            },
+        )
+
+    try:
+        payload = resp.json()
+    except ValueError:
+        payload = None
+
+    if resp.status_code == 200:
+        if isinstance(payload, dict):
+            return payload
+        return JSONResponse(
+            status_code=502,
+            content={
+                "status": "error",
+                "error": "invalid_bridge_response",
+                "message": "CS2 radar bridge returned invalid JSON",
+                "command": cmd,
+            },
+        )
+
+    error_payload: Dict[str, Any] = payload if isinstance(payload, dict) else {}
+    error_payload.setdefault("status", "error")
+    error_payload.setdefault("error", f"bridge_http_{resp.status_code}")
+    error_payload.setdefault("message", resp.text or f"CS2 radar bridge returned HTTP {resp.status_code}")
+    error_payload.setdefault("command", cmd)
+    out_status = 502 if resp.status_code >= 500 else resp.status_code
+    return JSONResponse(status_code=out_status, content=error_payload)
 
 @app.websocket("/ws/radar")
 async def radar_websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
-    async with httpx.AsyncClient(timeout=0.35) as http_client:
+    ws_send_lock = asyncio.Lock()
+
+    async def safe_send_text(text: str):
+        async with ws_send_lock:
+            await websocket.send_text(text)
+
+    async with httpx.AsyncClient(timeout=1.0) as http_client:
         async def receive_commands():
             while True:
-                client_msg = await websocket.receive_text()
-                if client_msg:
+                try:
+                    client_msg = await websocket.receive_text()
+                except WebSocketDisconnect:
+                    break
+                if not client_msg:
+                    continue
+                try:
+                    data = json.loads(client_msg)
+                except Exception:
+                    continue
+                cmd = data.get("command") if isinstance(data, dict) else None
+                if not isinstance(cmd, str) or not cmd.strip():
+                    continue
+                cmd = cmd.strip()
+                try:
+                    resp = await http_client.post(f"{CS2_RADAR_BRIDGE_URL}/radar/command", json={"command": cmd})
+                    if resp.status_code == 200:
+                        ack_payload: Dict[str, Any] = {"type": "command_ack", "command": cmd, "status": "ok"}
+                        try:
+                            bridge_json = resp.json()
+                            if isinstance(bridge_json, dict):
+                                ack_payload.update(bridge_json)
+                        except ValueError:
+                            pass
+                        await safe_send_text(json.dumps(ack_payload))
+                        try:
+                            state_resp = await http_client.get(f"{CS2_RADAR_BRIDGE_URL}/radar/state")
+                            if state_resp.status_code == 200:
+                                await safe_send_text(state_resp.text)
+                        except WebSocketDisconnect:
+                            break
+                        except Exception:
+                            pass
+                    else:
+                        await safe_send_text(json.dumps({
+                            "type": "command_error",
+                            "command": cmd,
+                            "status": "error",
+                            "error": f"bridge_http_{resp.status_code}",
+                            "message": f"CS2 radar bridge returned HTTP {resp.status_code}",
+                        }))
+                except WebSocketDisconnect:
+                    break
+                except Exception as e:
                     try:
-                        data = json.loads(client_msg)
-                        cmd = data.get("command")
-                        if cmd:
-                            await http_client.post("http://127.0.0.1:27080/radar/command", json={"command": cmd})
+                        await safe_send_text(json.dumps({
+                            "type": "command_error",
+                            "command": cmd,
+                            "status": "error",
+                            "error": "cs2_bridge_unreachable",
+                            "message": str(e),
+                        }))
+                    except WebSocketDisconnect:
+                        break
                     except Exception:
                         pass
 
         async def send_telemetry():
             while True:
                 try:
-                    resp = await http_client.get("http://127.0.0.1:27080/radar/state")
+                    resp = await http_client.get(f"{CS2_RADAR_BRIDGE_URL}/radar/state")
                     if resp.status_code == 200:
-                        await websocket.send_text(resp.text)
+                        await safe_send_text(resp.text)
+                    else:
+                        await safe_send_text(json.dumps({
+                            "status": "connecting",
+                            "is_paused": False,
+                            "players": [],
+                        }))
+                except WebSocketDisconnect:
+                    break
                 except Exception:
-                    await websocket.send_text(json.dumps({"status": "connecting", "players": []}))
+                    try:
+                        await safe_send_text(json.dumps({
+                            "status": "connecting",
+                            "is_paused": False,
+                            "players": [],
+                        }))
+                    except WebSocketDisconnect:
+                        break
+                    except Exception:
+                        break
                 await asyncio.sleep(0.05)  # Taxa de atualização estável de 20Hz
 
         recv_task = asyncio.create_task(receive_commands())

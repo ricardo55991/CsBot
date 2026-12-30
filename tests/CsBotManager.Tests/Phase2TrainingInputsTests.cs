@@ -13,7 +13,7 @@ public class Phase2TrainingInputsTests
     public Phase2TrainingInputsTests()
     {
         string current = AppDomain.CurrentDomain.BaseDirectory;
-        while (!string.IsNullOrEmpty(current) && !File.Exists(Path.Combine(current, "start_cs2_ai_server.bat")))
+        while (!string.IsNullOrEmpty(current) && !File.Exists(Path.Combine(current, "AGENTS.md")))
         {
             string? parent = Directory.GetParent(current)?.FullName;
             if (parent == current) break;

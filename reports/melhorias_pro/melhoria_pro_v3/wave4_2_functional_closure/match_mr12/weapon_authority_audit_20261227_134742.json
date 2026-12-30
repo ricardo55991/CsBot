@@ -1,0 +1,29 @@
+{
+  "schema": "csbot.weapon_authority_audit.v1",
+  "generated_at_utc": "2026-12-27T13:47:42.2128874Z",
+  "data_nature": "REAL",
+  "match_id": "match_20261227_131755",
+  "read_only_queries_total": 91012,
+  "write_attempts_authorized": 1199,
+  "write_attempts_suppressed": 1,
+  "combat_emergencies_authorized": 0,
+  "authorized_by_writer": {
+    "UTILITY_TASK_COORDINATOR": 102,
+    "BOT_LOCOMOTION_GRENADE_WATCHDOG": 875,
+    "BOT_LOCOMOTION_THROW_GRENADE": 36,
+    "MOBILITY_CONTROLLER_KNIFE_SWITCH": 186
+  },
+  "suppressed_by_writer": {
+    "BOT_LOCOMOTION_THROW_GRENADE": 1
+  },
+  "recent_suppressions": [
+    {
+      "BotSlot": 9,
+      "Tick": 0,
+      "WriterId": "BOT_LOCOMOTION_THROW_GRENADE",
+      "Reason": "UTILITY_THROW_OR_BRAKE_LOCKED",
+      "IsCombatEmergency": false,
+      "Detail": ""
+    }
+  ]
+}

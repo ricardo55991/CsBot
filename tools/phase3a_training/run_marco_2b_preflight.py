@@ -52,7 +52,7 @@ def main():
     out_dir = Path("training_runs/positioning_v2_real_temporal")
     out_dir.mkdir(parents=True, exist_ok=True)
     
-    npz_dir = Path("F:/CS2_MLMove_Pipeline/extracted_tensors/de_mirage")
+    npz_dir = Path("H:/CS2_MLMove_Pipeline/extracted_tensors/de_mirage")
     parquet_path = Path("datasets/mirage_v2/positioning/positioning_sequences_v1/positioning_sample_sequences.parquet")
     splits_cfg_path = Path("datasets/mirage_v2/canonical_temporal_splits_v1.json")
     

@@ -40,8 +40,8 @@ RUN_DIR = (
     / "positioning_v3_candidate"
     / "retrain_offline_v1"
 )
-CACHE_DIR = Path(r"F:\CS2_MLMove_Pipeline\derived\v3_frame_cache_2b108")
-NPZ_DIR = Path(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
+CACHE_DIR = Path(r"H:\CS2_MLMove_Pipeline\derived\v3_frame_cache_2b108")
+NPZ_DIR = Path(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
 MODELS_DIR = REPO / "models" / "positioning"
 
 ONNX_V2 = MODELS_DIR / "de_mirage_positioning_hybrid_v2.onnx"

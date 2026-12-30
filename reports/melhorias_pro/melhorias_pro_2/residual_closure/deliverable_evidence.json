@@ -1,0 +1,402 @@
+{
+  "schema": "csbot.melhorias_pro_2.residual_closure.v1",
+  "review_seal": "AGENT_REVIEWED",
+  "capture_seal": "SCRIPT_CAPTURED",
+  "human_approval_verified": false,
+  "verdict": "MELHORIASPRO2_READY_FOR_INTEGRATION",
+  "dll_sha256_baseline": "1aea19a3921bca5de9503c6ada253965ec253d774b529d620f02203eb244277e",
+  "dll_sha256_final": "7e91ab0a0311ed4c89f654af10c60038c951363b631d1d193108b46cfa98242f",
+  "lineups_sha256_baseline": "ed6ed3e2588f0760fb05bc0d0bd139ea4a75ca8e944fb344c92e5bba84216b7f",
+  "lineups_sha256_final": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+  "lineup_verdicts": {
+    "tr_a_entry_flash_over_ramp": "DISABLED_WITH_HONEST_FALLBACK",
+    "tr_b_market_smoke_from_apps": "REAL_VALIDATED"
+  },
+  "official_rounds_completed": 10,
+  "admin_warmup_ends_excluded": 2,
+  "partial_score": {
+    "ct": 2,
+    "tr": 8
+  },
+  "approval_criteria": {
+    "zero_allies_blinded_ge_075s": true,
+    "zero_stuck_replays": true,
+    "zero_physical_inconsistencies": true,
+    "zero_origin_drift": true,
+    "immutable_protected_5_of_5": true,
+    "dll_and_lineups_parity": true,
+    "zero_new_unit_regressions": true,
+    "functional_gaps_24_of_24": true,
+    "positioning_v4_operational": true,
+    "mlmove_operational_no_nan": true,
+    "disabled_flash_zero_executions": true,
+    "official_rounds_ge_8": true
+  },
+  "metrics_summary": {
+    "targeted_unit_tests": {
+      "passed": 55,
+      "failed": 0,
+      "total": 55
+    },
+    "global_tests_baseline_ref": {
+      "passed": 2158,
+      "failed": 10,
+      "total": 2168
+    },
+    "functional_gaps": {
+      "passed": 24,
+      "total": 24
+    },
+    "mp2_scenarios": {
+      "passed": 12,
+      "total": 13
+    },
+    "probe": {
+      "passed": 10,
+      "total": 21
+    },
+    "v4_ct": {
+      "plans_committed": 10,
+      "plans_completed": 3,
+      "concurrent_ticks": 0,
+      "active_leases_remaining": 0
+    },
+    "v4_tr": {
+      "plans_committed": 10,
+      "plans_completed": 4,
+      "concurrent_ticks": 0,
+      "active_leases_remaining": 0
+    },
+    "v4_tracks": {
+      "count": 70,
+      "movement_observed": 70,
+      "arrivals": 52,
+      "facing_sector": 49,
+      "held": 45
+    },
+    "mlmove": {
+      "inferences": 14799,
+      "valid_outputs": 14799,
+      "nan_inf": 0
+    },
+    "utilities": {
+      "throws_confirmed": 23,
+      "throws_started": 24,
+      "detonations_confirmed": 21,
+      "unattributed_detonations": 1,
+      "tactical_effects_verified": 19,
+      "allies_blinded": 0,
+      "max_ally_blind_s": 0.0,
+      "disabled_flash_executions": 0,
+      "throws_by_lineup": {
+        "tr_a_ct_smoke_from_ramp_staging": 8,
+        "tr_b_market_smoke_from_apps": 4,
+        "contextual": 6,
+        "ct_a_caverna_smoke_from_site": 4,
+        "ct_b_apps_smoke_from_van": 1
+      },
+      "throws_by_kind_side": {
+        "TR:smoke": 12,
+        "TR:molotov": 5,
+        "CT:smoke": 6
+      },
+      "continuity_classifications": {
+        "INSUFFICIENT_OBSERVATION": 1,
+        "MOVEMENT_OBSERVED": 15,
+        "GEOMETRY_BLOCK": 2,
+        "LEGITIMATE_HOLD": 5
+      },
+      "reassignments_triggered": 24,
+      "reassignments_succeeded": 2
+    },
+    "throws_safety": {
+      "stuck_replays": 0,
+      "physical_inconsistencies": 0,
+      "max_origin_drift": 0.0
+    },
+    "economy": {
+      "rounds_recorded": 20,
+      "utility_value": 45400,
+      "downgrades": 1
+    },
+    "duels": {
+      "finished_duels": 102,
+      "causal_firearm_metrics": {
+        "firearm_shots_fired": 765,
+        "unique_shots_with_damage": 322,
+        "unique_shot_damage_ratio": 0.4209,
+        "damage_events_total": 374,
+        "damage_events_firearm": 358,
+        "damage_events_non_firearm": 16,
+        "damage_events_unattributed": 30,
+        "damage_events_ambiguous": 0,
+        "multiple_victims_same_shot": 6,
+        "kills_total": 67,
+        "kills_firearm": 65,
+        "kills_non_firearm": 2,
+        "headshot_kills_firearm": 3,
+        "headshot_kill_ratio": 0.0462,
+        "aim_error_before_contact_deg_mean": 19.49,
+        "aim_horizontal_error_before_contact_deg_mean": 18.68,
+        "aim_height_error_before_contact_deg_mean": 3.39,
+        "pre_contact_samples": 24,
+        "angular_velocity_p50_deg_s": 13.1,
+        "angular_velocity_p95_deg_s": 215.6,
+        "angular_accel_p95_deg_s2": 1497.6
+      },
+      "counter_strafe_causal": {
+        "counts_by_outcome": {
+          "NoShot": 98,
+          "AlreadyStable": 115,
+          "BrakedBeforeShot": 13,
+          "ShotWhileMoving": 8,
+          "InterruptedByObjective": 0
+        },
+        "needed_brake_and_fired": 21,
+        "braked_before_shot": 13,
+        "braked_before_shot_ratio": 0.619,
+        "brake_requests": 22,
+        "return_to_cover_triggered": 0
+      }
+    },
+    "ct_audio": {
+      "total_evaluations": 69,
+      "hidden_exposed": false,
+      "action_stages": {
+        "Applied": 5,
+        "Accepted": 1,
+        "Rejected": 4
+      }
+    }
+  },
+  "protected_hashes_verified": [
+    {
+      "name": "BotController.dll",
+      "location": "server",
+      "bytes": 2197504,
+      "sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "match_expected": true
+    },
+    {
+      "name": "BotControllerApi.dll",
+      "location": "server",
+      "bytes": 9216,
+      "sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "match_expected": true
+    },
+    {
+      "name": "BotControllerImpl.dll",
+      "location": "server",
+      "bytes": 27136,
+      "sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "match_expected": true
+    },
+    {
+      "name": "mlmove_de_mirage.onnx",
+      "location": "server",
+      "bytes": 22004817,
+      "sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+      "match_expected": true
+    },
+    {
+      "name": "de_mirage_lineups.json",
+      "location": "server",
+      "bytes": 7775,
+      "sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+      "match_expected": true
+    },
+    {
+      "name": "cs2_flash_ballistics.json",
+      "location": "server",
+      "bytes": 427,
+      "sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+      "match_expected": true
+    },
+    {
+      "name": "de_mirage_lineups.json",
+      "location": "server",
+      "bytes": 7775,
+      "sha256": "36304c43fcb11d972b6492d552235f219698c3dab7b88f1427379cd16bc9cd52",
+      "match_expected": true
+    },
+    {
+      "name": "CsBotManager.dll",
+      "location": "server",
+      "bytes": 4491264,
+      "sha256": "7e91ab0a0311ed4c89f654af10c60038c951363b631d1d193108b46cfa98242f"
+    },
+    {
+      "name": "CsBotManager.dll",
+      "location": "workspace-release",
+      "bytes": 4491264,
+      "sha256": "7e91ab0a0311ed4c89f654af10c60038c951363b631d1d193108b46cfa98242f"
+    }
+  ],
+  "evidences": [
+    {
+      "evidence_id": "EV-RULE06",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/rule06_authorization_lineups.json",
+      "sha256": "94646b571e21a023977b8487c7dfad5e6fa312f35e89dd728650cd34c5af1922",
+      "bytes": 1979,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "autorizacao formal Regra 06 com backups e SHA-256 anterior",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-PROBE",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/calibration/residual_closure_probe_result.json",
+      "sha256": "1345f18f3bd4aa3545db2d9392250b499c7325d9f046cd3861bb3a48cc8541ed",
+      "bytes": 56872,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "passed/total = 10/21 (S2 Gate A 2/2 + Gate B 2/2; F1-F3 6/6 PolicyRejected)",
+      "data_nature": "SIMULATED",
+      "protocol": "CONTROLLED_SERVER_SCENARIO"
+    },
+    {
+      "evidence_id": "EV-FG",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/scenarios/functional_gaps_residual.json",
+      "sha256": "1cfd2b5bfe2aa1f80389582135e0f07376f4b4bca2483bef0fba8ce4dc4dd7af",
+      "bytes": 73142,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "passed/total = 24/24",
+      "data_nature": "SIMULATED",
+      "protocol": "REAL_SERVER_SCRIPTED_SETUP"
+    },
+    {
+      "evidence_id": "EV-MP2",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/scenarios/melhoriaspro2_scenarios_residual.json",
+      "sha256": "3ebb8a8ac444c06e74a8bdeb97526fbe712bf247c60ae96a70d259a07b636c9a",
+      "bytes": 25468,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "passed/total = 12/13 (T02 Left/Right PASS err=109u/95u)",
+      "data_nature": "SIMULATED",
+      "protocol": "CONTROLLED_SERVER_SCENARIO"
+    },
+    {
+      "evidence_id": "EV-MATCH",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/debug_match_20261220_124005.md",
+      "sha256": "6425649d6b430020a46483281c620683b3c59c15f5032cc86eef7bf11b24c75a",
+      "bytes": 667552,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "rounds_oficiais_sem_warmup = 10/10 (CT 2 x 8 TR)",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-TASK",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/utility_task_audit_20261220_155551.json",
+      "sha256": "3647c4a5e4f6df8264fe2db827831b3af151fb0af33c83ea3e9d12e731c4b381",
+      "bytes": 484704,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "throws=23/24, blind=0, max_blind=0.00s, disabled_flash_exec=0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-THROW",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/utility_throw_audit_20261220_155551.json",
+      "sha256": "69d9a3a9a15cd26f9aa2522790731c3045021971e89bdc75d06b4db680139b51",
+      "bytes": 60477,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "stuck=0, incons=0, drift=0.0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-V4-AUTH",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/positioning_v4_authority_audit_20261220_155551.json",
+      "sha256": "4acac3a8f7bdaae68447b5b26495f87ea6006683fbf01357b844959b32d1da74",
+      "bytes": 402170,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "mov=70/70, arr=52, face=49, held=45",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-V4-CT",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/positioning_v4_ct_full_team_summary.json",
+      "sha256": "3d75393a9111c6b07505912e1a06cbffbf89233e01e0babc02a172eabcf9da6d",
+      "bytes": 2503,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "ct_plans_committed=10, conc=0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-V4-TR",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/positioning_v4_full_route_summary.json",
+      "sha256": "329d8d82843e4b5d089edef400b2b56de5e35bd240f5973c0b30749427843675",
+      "bytes": 794,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "tr_plans_committed=10, conc=0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-MLMOVE",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/mlmove_audit_on_20261220_155551.json",
+      "sha256": "a8aa11f2df5841cfe88d929d12b0fd022b17e2bed98032b96fc23c1796e73681",
+      "bytes": 4745,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "valid=14799/14799, nan_inf=0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-ECO",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/economy_audit_20261220_155551.json",
+      "sha256": "de79f40083927fefa820b833dfb8711ec9cfc54cb5ae658f5d59dbab8a4f4407",
+      "bytes": 27498,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "rounds=20, utilVal=$45400",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-CT-AUDIO",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/ct_audio_defense_audit_20261220_155551.json",
+      "sha256": "e257b700b0ce8da3abe4c6a1aea3f5dedd0f895d3a3e085ebf057c527de70127",
+      "bytes": 57205,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "evals=69, hidden=False",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-DUEL",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/duel_telemetry_20261220_155551.json",
+      "sha256": "6004bef4920851853627447647bb8e7ea8f4919c8755d3cdb8f010dad2ebfbca",
+      "bytes": 33353,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "finished_duels=102",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-PERC",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/perception_audit_20261220_155551.json",
+      "sha256": "0c05e36bcb1201853196ebbeb7d8da9e71eaecfecda6c205ec65c8d15dba0c60",
+      "bytes": 515,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "spotted_mismatches=0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-LIFECYCLE",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/utility_lifecycle_audit_20261220_155551.json",
+      "sha256": "b56f4b2693a0c6e7c7a8c708d7238b683fd4271a5c193faf538ec4c5f015a3dd",
+      "bytes": 288,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "released/reservations=23/86",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-EVENTS",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/runtime_events_audit_20261220_154006.json",
+      "sha256": "21d1ae4b52acad4713b7f3f5b75d0559ba6d3d9b5430243c70dc79ca1b412986",
+      "bytes": 4008,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "eventos de runtime registrados na partida oficial",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-HASHES",
+      "artifact_path": "reports/melhorias_pro/melhorias_pro_2/residual_closure/live_match/protected_hashes_verified.json",
+      "sha256": "0d54c52f6981eba57137e450ff39d7d6145e801868068c333d525b6fbd9be599",
+      "bytes": 2079,
+      "reproducible_command": "python tools/reconcile_residual_closure.py",
+      "aggregation_formula": "immutable=5/5, dll_parity=True, lineups_parity=True",
+      "data_nature": "REAL"
+    }
+  ]
+}

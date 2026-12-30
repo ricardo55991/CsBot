@@ -1,0 +1,131 @@
+{
+  "schema": "csbot.mlmove_audit.v2",
+  "generated_at_utc": "2026-12-25T18:39:30.1428706Z",
+  "data_nature": "REAL",
+  "tag": "on",
+  "enabled_by_config": true,
+  "enabled_effectively": true,
+  "disable_flag_exists": false,
+  "model_path": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+  "model_exists": true,
+  "model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+  "native_onnxruntime_loaded": false,
+  "session_created": true,
+  "is_neural_model_loaded": true,
+  "backend_name": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.58ms)",
+  "input_tensor_shape": [
+    2,
+    10,
+    18
+  ],
+  "input_total_elements": 1620360,
+  "input_nonzero_elements": 541525,
+  "input_nonzero_ratio": 0.3342,
+  "input_nan_or_inf_count": 0,
+  "total_onnx_inferences": 4501,
+  "observed_inference_hz": 16.01,
+  "latency_ms": {
+    "p50": 1.614,
+    "p95": 1.926,
+    "max": 435.446
+  },
+  "output_nan_or_inf_count": 0,
+  "valid_outputs_count": 4501,
+  "triggers_count": {
+    "None_SafeTransitGps": 24562,
+    "Audio_HeardCue": 840,
+    "Hotzone_PreMapped": 1570,
+    "Vision_Spotted": 1799
+  },
+  "intents_published_by_mlmove": 8122,
+  "intents_published_usercmd_vector": 5001,
+  "intents_published_holdstop_standstill": 3121,
+  "holdstop_suppressed_in_safe_transit": 0,
+  "standstill_classifications": {
+    "Airborne": 19,
+    "CombatHold": 2652,
+    "AuthorizedHold": 16,
+    "GeometryBlock": 434
+  },
+  "jumps_requested_by_mlmove": 284,
+  "physical_avg_speed2d_when_publishing": 26.7,
+  "micromove_reconciliation": {
+    "published": 7493,
+    "direct_wins": 6797,
+    "suppressed": 696,
+    "hysteresis_reapplied": 92,
+    "same_tick_skipped": 0,
+    "applied": 6889,
+    "residual_published_minus_wins_plus_suppressed": 0,
+    "residual_applied_minus_wins_plus_hyst_minus_skip": 0
+  },
+  "arbitrator_summary": {
+    "PublishedBySource": {
+      "RoundLifecycle": 3,
+      "BombObjective": 3510,
+      "Unstuck": 17,
+      "CounterStrafe": 44,
+      "EmergencyFallback": 16660,
+      "TradeSpacing": 2374,
+      "MicroMove": 7493,
+      "TacticalNavigation": 45066
+    },
+    "DirectWinsBySource": {
+      "RoundLifecycle": 3,
+      "BombObjective": 3510,
+      "Unstuck": 17,
+      "CounterStrafe": 44,
+      "EmergencyFallback": 16444,
+      "TradeSpacing": 1512,
+      "MicroMove": 6797,
+      "TacticalNavigation": 42811
+    },
+    "HysteresisReappliedBySource": {
+      "RoundLifecycle": 19,
+      "BombObjective": 27,
+      "Unstuck": 425,
+      "CounterStrafe": 15,
+      "EmergencyFallback": 352,
+      "TradeSpacing": 93,
+      "MicroMove": 92
+    },
+    "SameTickSkippedBySource": {},
+    "AppliedBySource": {
+      "RoundLifecycle": 22,
+      "BombObjective": 3537,
+      "Unstuck": 442,
+      "CounterStrafe": 59,
+      "EmergencyFallback": 16796,
+      "TradeSpacing": 1605,
+      "MicroMove": 6889,
+      "TacticalNavigation": 42811
+    },
+    "SuppressedPairs": {
+      "EmergencyFallback_suppressed_by_RoundLifecycle": 11,
+      "TacticalNavigation_suppressed_by_EmergencyFallback": 248,
+      "EmergencyFallback_suppressed_by_BombObjective": 27,
+      "TacticalNavigation_suppressed_by_TacticalNavigation": 35,
+      "MicroMove_suppressed_by_BombObjective": 25,
+      "TradeSpacing_suppressed_by_RoundLifecycle": 4,
+      "TacticalNavigation_suppressed_by_MicroMove": 220,
+      "TradeSpacing_suppressed_by_EmergencyFallback": 641,
+      "EmergencyFallback_suppressed_by_Unstuck": 178,
+      "TacticalNavigation_suppressed_by_Unstuck": 264,
+      "MicroMove_suppressed_by_CounterStrafe": 58,
+      "TradeSpacing_suppressed_by_BombObjective": 217,
+      "TacticalNavigation_suppressed_by_TradeSpacing": 1486,
+      "MicroMove_suppressed_by_TradeSpacing": 35,
+      "MicroMove_suppressed_by_RoundLifecycle": 12,
+      "MicroMove_suppressed_by_EmergencyFallback": 566,
+      "TacticalNavigation_suppressed_by_BombObjective": 2
+    },
+    "JumpsRequested": 0,
+    "JumpsAllowed": 0,
+    "JumpsSuppressed": 0,
+    "NativeJumpSuppressionsSent": 0,
+    "UsercmdUpdatedInPlaceCount": 4239,
+    "UsercmdRecreatedCount": 385,
+    "UsercmdCancelledCleanlyCount": 382,
+    "EffectiveOnnxDeltaAppliedCount": 4049
+  }
+}

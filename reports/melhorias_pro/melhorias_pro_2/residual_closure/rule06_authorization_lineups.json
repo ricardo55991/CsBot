@@ -1,0 +1,15 @@
+﻿{
+    "schema":  "csbot.rule06_authorization.v1",
+    "authorized_by_user_at":  "2026-12-20T12:28:21-03:00",
+    "target_file":  "src/CsBotManager/MapProfiles/de_mirage_lineups.json",
+    "previous_sha256":  "ed6ed3e2588f0760fb05bc0d0bd139ea4a75ca8e944fb344c92e5bba84216b7f",
+    "backup_path":  "reports/melhorias_pro/melhorias_pro_2/residual_closure/backups/de_mirage_lineups.pre_residual_ed6ed3e2.json",
+    "dll_previous_sha256":  "1aea19a3921bca5de9503c6ada253965ec253d774b529d620f02203eb244277e",
+    "dll_backup_path":  "reports/melhorias_pro/melhorias_pro_2/residual_closure/backups/CsBotManager.pre_residual_1aea19a3.dll",
+    "planned_diff":  [
+                         "tr_a_entry_flash_over_ramp: acao imediata enabled=false (DISABLED_UNSAFE_FLASH_BLINDS_ALLY); testar candidatos voltados para Oeste/Site A e manter desativada se nao atingir Gate A 2/2 + Gate B 2/2 + 0 aliados cegados \u003e= 0.75s + FlashSafetyPolicy.Approved=true.",
+                         "tr_b_market_smoke_from_apps: testar stand-spots adjacentes (-14u/-24u X, yaw/pitch) sob Gate A 2/2 + Gate B \u003e= 2/2 sem teleporte; promover somente se convergir ou desativar com fallback honesto."
+                     ],
+    "rollback_procedure":  "Copy reports/melhorias_pro/melhorias_pro_2/residual_closure/backups/de_mirage_lineups.pre_residual_ed6ed3e2.json to src/CsBotManager/MapProfiles/de_mirage_lineups.json and E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\MapProfiles\\de_mirage_lineups.json; copy CsBotManager.pre_residual_1aea19a3.dll back if needed; verify SHA-256.",
+    "technical_justification":  "Partida real 11 rounds: tr_a_entry_flash_over_ramp (utask_3_15) cegou 1 aliado por 1.60s \u003e= 0.75s (utask_8_51 e utask_9_58 cegaram 2 aliados por 0.72s, pop em z=464, err2D=518-521u). tr_b_market_smoke_from_apps comprovou cliff fisico de 28u no eixo X com vel=[0,0,0] (+14.32u rebate err2D=321u; -13.72u acerta err2D=129u)."
+}

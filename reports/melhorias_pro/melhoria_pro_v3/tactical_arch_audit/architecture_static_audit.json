@@ -1,0 +1,2170 @@
+{
+  "schema": "csbot.tactical_arch_audit.static_architecture.v1",
+  "generated_at_utc": "2026-12-26T17:04:43.158582+00:00",
+  "data_nature": "REAL",
+  "total_cs_files_excl_obj_bin": 171,
+  "total_loc": 115501,
+  "total_non_empty_loc": 102068,
+  "totals": {
+    "get_players": 83,
+    "find_all_entities": 19,
+    "linq_ops": 1775,
+    "new_list_dict": 433,
+    "lock_stmt": 360,
+    "mirage_ref": 99,
+    "vector3_lit": 0,
+    "vector_lit": 226,
+    "nav_calls": 82,
+    "onnx_calls": 49,
+    "json_serialize": 72,
+    "server_print_or_log": 108,
+    "authority_tokens": 129
+  },
+  "folder_summary": {
+    "(root)": {
+      "files": 93,
+      "loc": 81585,
+      "non_empty": 72104,
+      "mirage_refs": 61,
+      "linq_ops": 1123
+    },
+    "Utility": {
+      "files": 23,
+      "loc": 14082,
+      "non_empty": 12620,
+      "mirage_refs": 21,
+      "linq_ops": 269
+    },
+    "PositioningV4/CtFullTeam": {
+      "files": 11,
+      "loc": 4882,
+      "non_empty": 4266,
+      "mirage_refs": 4,
+      "linq_ops": 116
+    },
+    "PositioningV4": {
+      "files": 15,
+      "loc": 4360,
+      "non_empty": 3762,
+      "mirage_refs": 5,
+      "linq_ops": 24
+    },
+    "Combat": {
+      "files": 1,
+      "loc": 2375,
+      "non_empty": 2169,
+      "mirage_refs": 0,
+      "linq_ops": 109
+    },
+    "Tactics": {
+      "files": 3,
+      "loc": 1190,
+      "non_empty": 1043,
+      "mirage_refs": 0,
+      "linq_ops": 32
+    },
+    "Perception": {
+      "files": 3,
+      "loc": 1044,
+      "non_empty": 903,
+      "mirage_refs": 0,
+      "linq_ops": 18
+    },
+    "PositioningV4/FiveVFive": {
+      "files": 2,
+      "loc": 839,
+      "non_empty": 709,
+      "mirage_refs": 0,
+      "linq_ops": 26
+    },
+    "TacticalCatalogs": {
+      "files": 3,
+      "loc": 798,
+      "non_empty": 705,
+      "mirage_refs": 5,
+      "linq_ops": 7
+    },
+    "PositioningV4/HumanCoordination": {
+      "files": 1,
+      "loc": 746,
+      "non_empty": 654,
+      "mirage_refs": 1,
+      "linq_ops": 9
+    },
+    "PositioningV4/TrFullTeam": {
+      "files": 2,
+      "loc": 686,
+      "non_empty": 599,
+      "mirage_refs": 2,
+      "linq_ops": 14
+    },
+    "Commands": {
+      "files": 1,
+      "loc": 672,
+      "non_empty": 579,
+      "mirage_refs": 0,
+      "linq_ops": 7
+    },
+    "PositioningV4/GlobalRound": {
+      "files": 2,
+      "loc": 623,
+      "non_empty": 563,
+      "mirage_refs": 0,
+      "linq_ops": 1
+    },
+    "Diagnostics": {
+      "files": 1,
+      "loc": 511,
+      "non_empty": 452,
+      "mirage_refs": 0,
+      "linq_ops": 0
+    },
+    "Domain": {
+      "files": 4,
+      "loc": 463,
+      "non_empty": 391,
+      "mirage_refs": 0,
+      "linq_ops": 3
+    },
+    "Movement": {
+      "files": 1,
+      "loc": 173,
+      "non_empty": 144,
+      "mirage_refs": 0,
+      "linq_ops": 0
+    },
+    "PositioningV4/Economy": {
+      "files": 1,
+      "loc": 164,
+      "non_empty": 143,
+      "mirage_refs": 0,
+      "linq_ops": 4
+    },
+    "Telemetry": {
+      "files": 1,
+      "loc": 87,
+      "non_empty": 72,
+      "mirage_refs": 0,
+      "linq_ops": 6
+    },
+    "PositioningV4/Information": {
+      "files": 1,
+      "loc": 81,
+      "non_empty": 69,
+      "mirage_refs": 0,
+      "linq_ops": 3
+    },
+    "PositioningV4/Utility": {
+      "files": 1,
+      "loc": 76,
+      "non_empty": 68,
+      "mirage_refs": 0,
+      "linq_ops": 0
+    },
+    "PositioningV4/Communication": {
+      "files": 1,
+      "loc": 64,
+      "non_empty": 53,
+      "mirage_refs": 0,
+      "linq_ops": 4
+    }
+  },
+  "top_25_files_by_loc": [
+    {
+      "file": "src/CsBotManager/CsBotManagerPlugin.cs",
+      "folder": "(root)",
+      "loc": 11423,
+      "non_empty_loc": 10367,
+      "type_counts": {
+        "record": 2,
+        "class": 4
+      },
+      "counts": {
+        "get_players": 18,
+        "find_all_entities": 5,
+        "linq_ops": 219,
+        "new_list_dict": 48,
+        "lock_stmt": 4,
+        "mirage_ref": 8,
+        "vector3_lit": 0,
+        "vector_lit": 1,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 43,
+        "nav_calls": 2,
+        "onnx_calls": 1,
+        "json_serialize": 8,
+        "authority_tokens": 6
+      },
+      "partials": [
+        "CsBotManagerPlugin"
+      ],
+      "rough_fan_out": 47,
+      "rough_fan_in": 0
+    },
+    {
+      "file": "src/CsBotManager/BotLocomotionDriver.cs",
+      "folder": "(root)",
+      "loc": 4467,
+      "non_empty_loc": 4101,
+      "type_counts": {
+        "enum": 3,
+        "class": 3,
+        "record": 1
+      },
+      "counts": {
+        "get_players": 11,
+        "find_all_entities": 4,
+        "linq_ops": 36,
+        "new_list_dict": 10,
+        "lock_stmt": 2,
+        "mirage_ref": 1,
+        "vector3_lit": 0,
+        "vector_lit": 2,
+        "static_mutable_coll": 3,
+        "static_readonly_coll": 1,
+        "server_print_or_log": 2,
+        "nav_calls": 3,
+        "onnx_calls": 0,
+        "json_serialize": 1,
+        "authority_tokens": 22
+      },
+      "partials": [],
+      "rough_fan_out": 20,
+      "rough_fan_in": 30
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs",
+      "folder": "Utility",
+      "loc": 3794,
+      "non_empty_loc": 3481,
+      "type_counts": {
+        "enum": 1,
+        "record": 8,
+        "class": 8,
+        "interface": 1
+      },
+      "counts": {
+        "get_players": 1,
+        "find_all_entities": 0,
+        "linq_ops": 47,
+        "new_list_dict": 2,
+        "lock_stmt": 21,
+        "mirage_ref": 2,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 3,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 2,
+        "authority_tokens": 4
+      },
+      "partials": [],
+      "rough_fan_out": 6,
+      "rough_fan_in": 7
+    },
+    {
+      "file": "src/CsBotManager/OpeningRouteCanaryController.cs",
+      "folder": "(root)",
+      "loc": 3061,
+      "non_empty_loc": 2842,
+      "type_counts": {
+        "enum": 1,
+        "class": 8,
+        "record": 3
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 21,
+        "new_list_dict": 6,
+        "lock_stmt": 0,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 3,
+        "server_print_or_log": 4,
+        "nav_calls": 7,
+        "onnx_calls": 0,
+        "json_serialize": 2,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 3,
+      "rough_fan_in": 1
+    },
+    {
+      "file": "src/CsBotManager/PositioningV3CtSingleAuthorityCoordinator.cs",
+      "folder": "(root)",
+      "loc": 2862,
+      "non_empty_loc": 2665,
+      "type_counts": {
+        "enum": 2,
+        "record": 1,
+        "class": 6,
+        "interface": 1
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 1,
+        "new_list_dict": 3,
+        "lock_stmt": 35,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 0,
+        "nav_calls": 0,
+        "onnx_calls": 1,
+        "json_serialize": 1,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 2,
+      "rough_fan_in": 7
+    },
+    {
+      "file": "src/CsBotManager/EconomyManager.cs",
+      "folder": "(root)",
+      "loc": 2823,
+      "non_empty_loc": 2481,
+      "type_counts": {
+        "enum": 2,
+        "record": 7,
+        "class": 6,
+        "struct": 1
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 4,
+        "linq_ops": 57,
+        "new_list_dict": 6,
+        "lock_stmt": 22,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 2,
+        "server_print_or_log": 1,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 1,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 5,
+      "rough_fan_in": 7
+    },
+    {
+      "file": "src/CsBotManager/PositioningV3TrSingleAuthorityCoordinator.cs",
+      "folder": "(root)",
+      "loc": 2505,
+      "non_empty_loc": 2245,
+      "type_counts": {
+        "record": 9,
+        "class": 5
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 22,
+        "new_list_dict": 8,
+        "lock_stmt": 26,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 0,
+        "nav_calls": 0,
+        "onnx_calls": 1,
+        "json_serialize": 2,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 2,
+      "rough_fan_in": 4
+    },
+    {
+      "file": "src/CsBotManager/Combat/ProDuelAndPreAimController.cs",
+      "folder": "Combat",
+      "loc": 2375,
+      "non_empty_loc": 2169,
+      "type_counts": {
+        "enum": 7,
+        "record": 15,
+        "class": 3
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 109,
+        "new_list_dict": 2,
+        "lock_stmt": 21,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 1,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 1,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 0,
+      "rough_fan_in": 4
+    },
+    {
+      "file": "src/CsBotManager/MicroMoveEngine.cs",
+      "folder": "(root)",
+      "loc": 2335,
+      "non_empty_loc": 2055,
+      "type_counts": {
+        "enum": 3,
+        "class": 4,
+        "struct": 1,
+        "interface": 1
+      },
+      "counts": {
+        "get_players": 1,
+        "find_all_entities": 0,
+        "linq_ops": 15,
+        "new_list_dict": 1,
+        "lock_stmt": 3,
+        "mirage_ref": 1,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 1,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 3,
+        "nav_calls": 0,
+        "onnx_calls": 6,
+        "json_serialize": 2,
+        "authority_tokens": 9
+      },
+      "partials": [],
+      "rough_fan_out": 6,
+      "rough_fan_in": 5
+    },
+    {
+      "file": "src/CsBotManager/MovementAuthorityIsolation.cs",
+      "folder": "(root)",
+      "loc": 2040,
+      "non_empty_loc": 1846,
+      "type_counts": {
+        "enum": 1,
+        "class": 8
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 10,
+        "new_list_dict": 0,
+        "lock_stmt": 0,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 10,
+        "server_print_or_log": 1,
+        "nav_calls": 2,
+        "onnx_calls": 0,
+        "json_serialize": 2,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 0,
+      "rough_fan_in": 0
+    },
+    {
+      "file": "src/CsBotManager/GeometricTransitionPlanner.cs",
+      "folder": "(root)",
+      "loc": 1880,
+      "non_empty_loc": 1781,
+      "type_counts": {
+        "enum": 3,
+        "class": 5
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 0,
+        "new_list_dict": 12,
+        "lock_stmt": 0,
+        "mirage_ref": 1,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 2,
+        "server_print_or_log": 0,
+        "nav_calls": 2,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 0,
+      "rough_fan_in": 1
+    },
+    {
+      "file": "src/CsBotManager/PositioningV3PreparedNeuralRoute.cs",
+      "folder": "(root)",
+      "loc": 1792,
+      "non_empty_loc": 1631,
+      "type_counts": {
+        "class": 4,
+        "record": 4
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 33,
+        "new_list_dict": 11,
+        "lock_stmt": 0,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 2,
+        "server_print_or_log": 0,
+        "nav_calls": 10,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 0
+      },
+      "partials": [
+        "PreparedNeuralRouteBuilder"
+      ],
+      "rough_fan_out": 4,
+      "rough_fan_in": 0
+    },
+    {
+      "file": "src/CsBotManager/TacticalOrderMaterializer.cs",
+      "folder": "(root)",
+      "loc": 1757,
+      "non_empty_loc": 1623,
+      "type_counts": {
+        "record": 6,
+        "class": 2
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 84,
+        "new_list_dict": 25,
+        "lock_stmt": 0,
+        "mirage_ref": 2,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 0,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 5,
+      "rough_fan_in": 6
+    },
+    {
+      "file": "src/CsBotManager/MovementArbitrator.cs",
+      "folder": "(root)",
+      "loc": 1740,
+      "non_empty_loc": 1512,
+      "type_counts": {
+        "enum": 6,
+        "class": 4,
+        "record": 3
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 24,
+        "new_list_dict": 6,
+        "lock_stmt": 5,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 1,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 9
+      },
+      "partials": [],
+      "rough_fan_out": 3,
+      "rough_fan_in": 5
+    },
+    {
+      "file": "src/CsBotManager/OllamaIglService.cs",
+      "folder": "(root)",
+      "loc": 1478,
+      "non_empty_loc": 1347,
+      "type_counts": {
+        "class": 3
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 18,
+        "new_list_dict": 7,
+        "lock_stmt": 5,
+        "mirage_ref": 1,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 1,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 3,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 5,
+      "rough_fan_in": 3
+    },
+    {
+      "file": "src/CsBotManager/NavMeshGraph.cs",
+      "folder": "(root)",
+      "loc": 1412,
+      "non_empty_loc": 1239,
+      "type_counts": {
+        "class": 3,
+        "record": 4,
+        "enum": 1
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 1,
+        "new_list_dict": 7,
+        "lock_stmt": 0,
+        "mirage_ref": 2,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 1,
+        "server_print_or_log": 0,
+        "nav_calls": 21,
+        "onnx_calls": 0,
+        "json_serialize": 1,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 1,
+      "rough_fan_in": 0
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.FunctionalGaps.cs",
+      "folder": "Utility",
+      "loc": 1355,
+      "non_empty_loc": 1228,
+      "type_counts": {
+        "class": 1
+      },
+      "counts": {
+        "get_players": 5,
+        "find_all_entities": 0,
+        "linq_ops": 56,
+        "new_list_dict": 5,
+        "lock_stmt": 0,
+        "mirage_ref": 3,
+        "vector3_lit": 0,
+        "vector_lit": 26,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 0,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 0
+      },
+      "partials": [
+        "UtilityCoordinationScenarioRunner"
+      ],
+      "rough_fan_out": 6,
+      "rough_fan_in": 0
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamPlannerAndCoordinator.cs",
+      "folder": "PositioningV4/CtFullTeam",
+      "loc": 1285,
+      "non_empty_loc": 1150,
+      "type_counts": {
+        "class": 2
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 84,
+        "new_list_dict": 16,
+        "lock_stmt": 0,
+        "mirage_ref": 1,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 0,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 1
+      },
+      "partials": [],
+      "rough_fan_out": 3,
+      "rough_fan_in": 0
+    },
+    {
+      "file": "src/CsBotManager/PositioningV3CandidateRouteCatalog.cs",
+      "folder": "(root)",
+      "loc": 1218,
+      "non_empty_loc": 1063,
+      "type_counts": {
+        "enum": 1,
+        "record": 1,
+        "class": 4
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 13,
+        "new_list_dict": 20,
+        "lock_stmt": 0,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 0,
+        "nav_calls": 9,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 1,
+      "rough_fan_in": 0
+    },
+    {
+      "file": "src/CsBotManager/TacticalUtilityIglEngine.cs",
+      "folder": "(root)",
+      "loc": 1215,
+      "non_empty_loc": 1035,
+      "type_counts": {
+        "class": 6,
+        "record": 2
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 33,
+        "new_list_dict": 5,
+        "lock_stmt": 3,
+        "mirage_ref": 4,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 0,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 4,
+      "rough_fan_in": 4
+    },
+    {
+      "file": "src/CsBotManager/PositioningTransformerV3Service.cs",
+      "folder": "(root)",
+      "loc": 1179,
+      "non_empty_loc": 1047,
+      "type_counts": {
+        "record": 1,
+        "class": 3
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 18,
+        "new_list_dict": 3,
+        "lock_stmt": 4,
+        "mirage_ref": 2,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 0,
+        "nav_calls": 0,
+        "onnx_calls": 10,
+        "json_serialize": 0,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 0,
+      "rough_fan_in": 8
+    },
+    {
+      "file": "src/CsBotManager/CtDefenseController.cs",
+      "folder": "(root)",
+      "loc": 1161,
+      "non_empty_loc": 980,
+      "type_counts": {
+        "class": 1,
+        "record": 2
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 34,
+        "new_list_dict": 5,
+        "lock_stmt": 2,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 1,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 1,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 11,
+      "rough_fan_in": 6
+    },
+    {
+      "file": "src/CsBotManager/Models.cs",
+      "folder": "(root)",
+      "loc": 1161,
+      "non_empty_loc": 954,
+      "type_counts": {
+        "enum": 28,
+        "class": 21,
+        "record": 5
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 0,
+        "new_list_dict": 0,
+        "lock_stmt": 0,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 0,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 0,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 1,
+      "rough_fan_in": 0
+    },
+    {
+      "file": "src/CsBotManager/MovementExecutionTracker.cs",
+      "folder": "(root)",
+      "loc": 1154,
+      "non_empty_loc": 1018,
+      "type_counts": {
+        "enum": 5,
+        "record": 4,
+        "class": 4
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 0,
+        "new_list_dict": 4,
+        "lock_stmt": 9,
+        "mirage_ref": 0,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 1,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 1,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 0
+      },
+      "partials": [],
+      "rough_fan_out": 1,
+      "rough_fan_in": 2
+    },
+    {
+      "file": "src/CsBotManager/MatchTelemetryLogger.cs",
+      "folder": "(root)",
+      "loc": 1135,
+      "non_empty_loc": 940,
+      "type_counts": {
+        "enum": 1,
+        "class": 1,
+        "record": 1
+      },
+      "counts": {
+        "get_players": 0,
+        "find_all_entities": 0,
+        "linq_ops": 11,
+        "new_list_dict": 2,
+        "lock_stmt": 3,
+        "mirage_ref": 1,
+        "vector3_lit": 0,
+        "vector_lit": 0,
+        "static_mutable_coll": 3,
+        "static_readonly_coll": 0,
+        "server_print_or_log": 2,
+        "nav_calls": 0,
+        "onnx_calls": 0,
+        "json_serialize": 0,
+        "authority_tokens": 6
+      },
+      "partials": [],
+      "rough_fan_out": 6,
+      "rough_fan_in": 18
+    }
+  ],
+  "partial_types_spread": {
+    "CsBotManagerPlugin": [
+      {
+        "file": "src/CsBotManager/CsBotManagerPlugin.cs",
+        "kind": "class",
+        "loc": 11423
+      },
+      {
+        "file": "src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs",
+        "kind": "class",
+        "loc": 352
+      },
+      {
+        "file": "src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs",
+        "kind": "class",
+        "loc": 407
+      }
+    ],
+    "PositioningSpotSemanticContract": [
+      {
+        "file": "src/CsBotManager/PositioningSpotSemanticContract.Generated.cs",
+        "kind": "class",
+        "loc": 186
+      },
+      {
+        "file": "src/CsBotManager/PositioningSpotSemanticContract.cs",
+        "kind": "class",
+        "loc": 231
+      }
+    ],
+    "PreparedNeuralRouteBuilder": [
+      {
+        "file": "src/CsBotManager/PositioningV3PreparedNeuralRoute.cs",
+        "kind": "class",
+        "loc": 1792
+      },
+      {
+        "file": "src/CsBotManager/PositioningV3TrGrantRouteRebind.cs",
+        "kind": "class",
+        "loc": 273
+      }
+    ],
+    "UtilityCoordinationScenarioRunner": [
+      {
+        "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.CompetitiveAimUtility.cs",
+        "kind": "class",
+        "loc": 691
+      },
+      {
+        "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.DefuseAndCtB.cs",
+        "kind": "class",
+        "loc": 646
+      },
+      {
+        "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.FunctionalGaps.cs",
+        "kind": "class",
+        "loc": 1355
+      },
+      {
+        "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.MelhoriasPro2.cs",
+        "kind": "class",
+        "loc": 480
+      },
+      {
+        "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.PostLoopClosure.cs",
+        "kind": "class",
+        "loc": 412
+      },
+      {
+        "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.ResidualClosure.cs",
+        "kind": "class",
+        "loc": 335
+      },
+      {
+        "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.V3Block2.cs",
+        "kind": "class",
+        "loc": 351
+      },
+      {
+        "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.V3Block3.cs",
+        "kind": "class",
+        "loc": 301
+      },
+      {
+        "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.cs",
+        "kind": "class",
+        "loc": 833
+      }
+    ]
+  },
+  "top_perf_indicator_files": [
+    {
+      "file": "src/CsBotManager/CsBotManagerPlugin.cs",
+      "loc": 11423,
+      "perf_indicator_score": 667,
+      "get_players": 18,
+      "find_all_entities": 5,
+      "linq_ops": 219,
+      "new_list_dict": 48,
+      "lock_stmt": 4,
+      "nav_calls": 2,
+      "onnx_calls": 1,
+      "json_serialize": 8,
+      "server_print_or_log": 43
+    },
+    {
+      "file": "src/CsBotManager/BotLocomotionDriver.cs",
+      "loc": 4467,
+      "perf_indicator_score": 239,
+      "get_players": 11,
+      "find_all_entities": 4,
+      "linq_ops": 36,
+      "new_list_dict": 10,
+      "lock_stmt": 2,
+      "nav_calls": 3,
+      "onnx_calls": 0,
+      "json_serialize": 1,
+      "server_print_or_log": 2
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.DefuseAndCtB.cs",
+      "loc": 646,
+      "perf_indicator_score": 153,
+      "get_players": 6,
+      "find_all_entities": 4,
+      "linq_ops": 17,
+      "new_list_dict": 1,
+      "lock_stmt": 0,
+      "nav_calls": 2,
+      "onnx_calls": 0,
+      "json_serialize": 2,
+      "server_print_or_log": 4
+    },
+    {
+      "file": "src/CsBotManager/PositioningTransformerService.cs",
+      "loc": 987,
+      "perf_indicator_score": 135,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 16,
+      "new_list_dict": 2,
+      "lock_stmt": 2,
+      "nav_calls": 0,
+      "onnx_calls": 23,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/TacticalOrderMaterializer.cs",
+      "loc": 1757,
+      "perf_indicator_score": 134,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 84,
+      "new_list_dict": 25,
+      "lock_stmt": 0,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/EconomyManager.cs",
+      "loc": 2823,
+      "perf_indicator_score": 131,
+      "get_players": 0,
+      "find_all_entities": 4,
+      "linq_ops": 57,
+      "new_list_dict": 6,
+      "lock_stmt": 22,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 1,
+      "server_print_or_log": 1
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamPlannerAndCoordinator.cs",
+      "loc": 1285,
+      "perf_indicator_score": 116,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 84,
+      "new_list_dict": 16,
+      "lock_stmt": 0,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.FunctionalGaps.cs",
+      "loc": 1355,
+      "perf_indicator_score": 116,
+      "get_players": 5,
+      "find_all_entities": 0,
+      "linq_ops": 56,
+      "new_list_dict": 5,
+      "lock_stmt": 0,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/Combat/ProDuelAndPreAimController.cs",
+      "loc": 2375,
+      "perf_indicator_score": 115,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 109,
+      "new_list_dict": 2,
+      "lock_stmt": 21,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 1,
+      "server_print_or_log": 1
+    },
+    {
+      "file": "src/CsBotManager/TacticalCalloutSystem.cs",
+      "loc": 778,
+      "perf_indicator_score": 89,
+      "get_players": 6,
+      "find_all_entities": 0,
+      "linq_ops": 27,
+      "new_list_dict": 1,
+      "lock_stmt": 4,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/PositioningV3PreparedNeuralRoute.cs",
+      "loc": 1792,
+      "perf_indicator_score": 85,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 33,
+      "new_list_dict": 11,
+      "lock_stmt": 0,
+      "nav_calls": 10,
+      "onnx_calls": 0,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/PositioningV3CandidateRouteCatalog.cs",
+      "loc": 1218,
+      "perf_indicator_score": 80,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 13,
+      "new_list_dict": 20,
+      "lock_stmt": 0,
+      "nav_calls": 9,
+      "onnx_calls": 0,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/NavMeshGraph.cs",
+      "loc": 1412,
+      "perf_indicator_score": 78,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 1,
+      "new_list_dict": 7,
+      "lock_stmt": 0,
+      "nav_calls": 21,
+      "onnx_calls": 0,
+      "json_serialize": 1,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/PositioningTransformerV3Service.cs",
+      "loc": 1179,
+      "perf_indicator_score": 74,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 18,
+      "new_list_dict": 3,
+      "lock_stmt": 4,
+      "nav_calls": 0,
+      "onnx_calls": 10,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs",
+      "loc": 3794,
+      "perf_indicator_score": 67,
+      "get_players": 1,
+      "find_all_entities": 0,
+      "linq_ops": 47,
+      "new_list_dict": 2,
+      "lock_stmt": 21,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 2,
+      "server_print_or_log": 3
+    },
+    {
+      "file": "src/CsBotManager/MicroMoveEngine.cs",
+      "loc": 2335,
+      "perf_indicator_score": 63,
+      "get_players": 1,
+      "find_all_entities": 0,
+      "linq_ops": 15,
+      "new_list_dict": 1,
+      "lock_stmt": 3,
+      "nav_calls": 0,
+      "onnx_calls": 6,
+      "json_serialize": 2,
+      "server_print_or_log": 3
+    },
+    {
+      "file": "src/CsBotManager/OpeningRouteCanaryController.cs",
+      "loc": 3061,
+      "perf_indicator_score": 62,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 21,
+      "new_list_dict": 6,
+      "lock_stmt": 0,
+      "nav_calls": 7,
+      "onnx_calls": 0,
+      "json_serialize": 2,
+      "server_print_or_log": 4
+    },
+    {
+      "file": "src/CsBotManager/VoiceCommandBridge.cs",
+      "loc": 608,
+      "perf_indicator_score": 61,
+      "get_players": 3,
+      "find_all_entities": 0,
+      "linq_ops": 16,
+      "new_list_dict": 0,
+      "lock_stmt": 1,
+      "nav_calls": 0,
+      "onnx_calls": 3,
+      "json_serialize": 3,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.V3Block2.cs",
+      "loc": 351,
+      "perf_indicator_score": 58,
+      "get_players": 3,
+      "find_all_entities": 0,
+      "linq_ops": 18,
+      "new_list_dict": 3,
+      "lock_stmt": 0,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 1,
+      "server_print_or_log": 2
+    },
+    {
+      "file": "src/CsBotManager/PositioningV3DiagnosticReplay.cs",
+      "loc": 901,
+      "perf_indicator_score": 52,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 32,
+      "new_list_dict": 7,
+      "lock_stmt": 0,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 3,
+      "server_print_or_log": 3
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.CompetitiveAimUtility.cs",
+      "loc": 691,
+      "perf_indicator_score": 50,
+      "get_players": 3,
+      "find_all_entities": 0,
+      "linq_ops": 14,
+      "new_list_dict": 0,
+      "lock_stmt": 0,
+      "nav_calls": 2,
+      "onnx_calls": 0,
+      "json_serialize": 1,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/TrackerMetricsAggregator.cs",
+      "loc": 917,
+      "perf_indicator_score": 47,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 39,
+      "new_list_dict": 4,
+      "lock_stmt": 0,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/CtDefenseController.cs",
+      "loc": 1161,
+      "perf_indicator_score": 46,
+      "get_players": 0,
+      "find_all_entities": 0,
+      "linq_ops": 34,
+      "new_list_dict": 5,
+      "lock_stmt": 2,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 1,
+      "server_print_or_log": 1
+    },
+    {
+      "file": "src/CsBotManager/LiveRadarTelemetryService.cs",
+      "loc": 525,
+      "perf_indicator_score": 45,
+      "get_players": 1,
+      "find_all_entities": 2,
+      "linq_ops": 5,
+      "new_list_dict": 0,
+      "lock_stmt": 6,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    },
+    {
+      "file": "src/CsBotManager/TrMacroPivotController.cs",
+      "loc": 1060,
+      "perf_indicator_score": 45,
+      "get_players": 2,
+      "find_all_entities": 0,
+      "linq_ops": 21,
+      "new_list_dict": 2,
+      "lock_stmt": 0,
+      "nav_calls": 0,
+      "onnx_calls": 0,
+      "json_serialize": 0,
+      "server_print_or_log": 0
+    }
+  ],
+  "mirage_and_literal_coord_hotspots": [
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.CompetitiveAimUtility.cs",
+      "folder": "Utility",
+      "loc": 691,
+      "mirage_refs": 1,
+      "vector3_literals": 0,
+      "vector_literals": 43
+    },
+    {
+      "file": "src/CsBotManager/SpotTestRunner.cs",
+      "folder": "(root)",
+      "loc": 698,
+      "mirage_refs": 7,
+      "vector3_literals": 0,
+      "vector_literals": 24
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.FunctionalGaps.cs",
+      "folder": "Utility",
+      "loc": 1355,
+      "mirage_refs": 3,
+      "vector3_literals": 0,
+      "vector_literals": 26
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.PostLoopClosure.cs",
+      "folder": "Utility",
+      "loc": 412,
+      "mirage_refs": 0,
+      "vector3_literals": 0,
+      "vector_literals": 35
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.V3Block2.cs",
+      "folder": "Utility",
+      "loc": 351,
+      "mirage_refs": 8,
+      "vector3_literals": 0,
+      "vector_literals": 11
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.DefuseAndCtB.cs",
+      "folder": "Utility",
+      "loc": 646,
+      "mirage_refs": 0,
+      "vector3_literals": 0,
+      "vector_literals": 26
+    },
+    {
+      "file": "src/CsBotManager/CsBotManagerPlugin.cs",
+      "folder": "(root)",
+      "loc": 11423,
+      "mirage_refs": 8,
+      "vector3_literals": 0,
+      "vector_literals": 1
+    },
+    {
+      "file": "src/CsBotManager/MapPlayableBounds.cs",
+      "folder": "(root)",
+      "loc": 282,
+      "mirage_refs": 6,
+      "vector3_literals": 0,
+      "vector_literals": 3
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.ResidualClosure.cs",
+      "folder": "Utility",
+      "loc": 335,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 13
+    },
+    {
+      "file": "src/CsBotManager/MirageSectorClassifier.cs",
+      "folder": "(root)",
+      "loc": 362,
+      "mirage_refs": 6,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.cs",
+      "folder": "Utility",
+      "loc": 833,
+      "mirage_refs": 0,
+      "vector3_literals": 0,
+      "vector_literals": 15
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.MelhoriasPro2.cs",
+      "folder": "Utility",
+      "loc": 480,
+      "mirage_refs": 1,
+      "vector3_literals": 0,
+      "vector_literals": 10
+    },
+    {
+      "file": "src/CsBotManager/TacticalUtilityIglEngine.cs",
+      "folder": "(root)",
+      "loc": 1215,
+      "mirage_refs": 4,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/SpotRecordingController.cs",
+      "folder": "(root)",
+      "loc": 300,
+      "mirage_refs": 3,
+      "vector3_literals": 0,
+      "vector_literals": 1
+    },
+    {
+      "file": "src/CsBotManager/PositioningTransformerContract.cs",
+      "folder": "(root)",
+      "loc": 563,
+      "mirage_refs": 3,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/TacticalCatalogs/MirageTacticalCatalog.cs",
+      "folder": "TacticalCatalogs",
+      "loc": 478,
+      "mirage_refs": 3,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.V3Block3.cs",
+      "folder": "Utility",
+      "loc": 301,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 3
+    },
+    {
+      "file": "src/CsBotManager/LiveRadarTelemetryService.cs",
+      "folder": "(root)",
+      "loc": 525,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/NavMeshGraph.cs",
+      "folder": "(root)",
+      "loc": 1412,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/OpeningRoutePlanner.cs",
+      "folder": "(root)",
+      "loc": 597,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/PositioningSpotSemanticContract.cs",
+      "folder": "(root)",
+      "loc": 231,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/PositioningTransformerV3Service.cs",
+      "folder": "(root)",
+      "loc": 1179,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/TacticalOrderMaterializer.cs",
+      "folder": "(root)",
+      "loc": 1757,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/UtilitySpotAssignmentValidator.cs",
+      "folder": "(root)",
+      "loc": 293,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/PositioningV4PhysicallyCertifiedPortalOverride.cs",
+      "folder": "PositioningV4",
+      "loc": 200,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtEdgeTraversalProfile.cs",
+      "folder": "PositioningV4/CtFullTeam",
+      "loc": 345,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/TrFullTeam/PositioningV4TrFullTeamPlannerAndCoordinator.cs",
+      "folder": "PositioningV4/TrFullTeam",
+      "loc": 535,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/TacticalCatalogs/IMapTacticalCatalog.cs",
+      "folder": "TacticalCatalogs",
+      "loc": 18,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityLineupCatalog.cs",
+      "folder": "Utility",
+      "loc": 201,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    },
+    {
+      "file": "src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs",
+      "folder": "Utility",
+      "loc": 3794,
+      "mirage_refs": 2,
+      "vector3_literals": 0,
+      "vector_literals": 0
+    }
+  ],
+  "static_state_files": [
+    {
+      "file": "src/CsBotManager/TrackerMetricsAggregator.cs",
+      "static_mutable_fields": 13,
+      "static_readonly_collections": 4
+    },
+    {
+      "file": "src/CsBotManager/MovementAuthorityIsolation.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 10
+    },
+    {
+      "file": "src/CsBotManager/BotLocomotionDriver.cs",
+      "static_mutable_fields": 3,
+      "static_readonly_collections": 1
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/PositioningV4PhysicallyCertifiedPortalOverride.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 4
+    },
+    {
+      "file": "src/CsBotManager/MatchTelemetryLogger.cs",
+      "static_mutable_fields": 3,
+      "static_readonly_collections": 0
+    },
+    {
+      "file": "src/CsBotManager/OpeningRouteCanaryController.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 3
+    },
+    {
+      "file": "src/CsBotManager/Commands/UnifiedHumanCommandRouter.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 3
+    },
+    {
+      "file": "src/CsBotManager/CanonicalSectorContract.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 2
+    },
+    {
+      "file": "src/CsBotManager/EconomyManager.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 2
+    },
+    {
+      "file": "src/CsBotManager/GeometricTransitionPlanner.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 2
+    },
+    {
+      "file": "src/CsBotManager/PositioningV3PreparedNeuralRoute.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 2
+    },
+    {
+      "file": "src/CsBotManager/MapPlayableBounds.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 1
+    },
+    {
+      "file": "src/CsBotManager/MapProfileManager.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 1
+    },
+    {
+      "file": "src/CsBotManager/MicroMoveEngine.cs",
+      "static_mutable_fields": 1,
+      "static_readonly_collections": 0
+    },
+    {
+      "file": "src/CsBotManager/MirageSectorClassifier.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 1
+    },
+    {
+      "file": "src/CsBotManager/MovementExecutionTracker.cs",
+      "static_mutable_fields": 1,
+      "static_readonly_collections": 0
+    },
+    {
+      "file": "src/CsBotManager/NavMeshGraph.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 1
+    },
+    {
+      "file": "src/CsBotManager/OpeningRoutePlanner.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 1
+    },
+    {
+      "file": "src/CsBotManager/Tactics/MapSiteResolver.cs",
+      "static_mutable_fields": 0,
+      "static_readonly_collections": 1
+    }
+  ],
+  "domain_contracts_inventory": [
+    {
+      "file": "src/CsBotManager/Models.cs",
+      "folder": "(root)",
+      "loc": 1161,
+      "type_counts": {
+        "enum": 28,
+        "class": 21,
+        "record": 5
+      },
+      "sample_types": [
+        "enum:CtFormationRole",
+        "class:CtFormationAssignment",
+        "enum:BuyState",
+        "enum:BuyCompletionState",
+        "enum:TacticalDecisionSource",
+        "enum:BotRole",
+        "enum:RoundTempo",
+        "enum:EngagementStance",
+        "enum:RoundPhase",
+        "enum:AlertLevel",
+        "enum:CtDuoPlayType",
+        "enum:TrTacticType",
+        "enum:MidRoundAction",
+        "enum:PlayTier",
+        "enum:SpotUsage",
+        "enum:SpotSide",
+        "enum:SpotBombsite",
+        "enum:SpotConfidence",
+        "enum:SpotValidationStatus",
+        "class:AllowedRoleCollection"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/PositioningV3TrContracts.cs",
+      "folder": "(root)",
+      "loc": 959,
+      "type_counts": {
+        "enum": 5,
+        "class": 8,
+        "record": 10
+      },
+      "sample_types": [
+        "enum:TrOffensiveRole",
+        "enum:TrBombState",
+        "class:TrCausalStateNames",
+        "record:TrObjectiveContextSnapshot",
+        "record:TrObjectiveContextDecision",
+        "class:PositioningV3TrObjectiveContextGate",
+        "record:TrRoleProjection",
+        "class:PositioningV3TrRoleContract",
+        "enum:TrRoleAbsenceClassification",
+        "class:PositioningV3TrRoleAuditClassifier",
+        "enum:TrSafeRedirectStatus",
+        "enum:TrOpeningContext",
+        "record:TrSafeRedirectInput",
+        "record:TrSafeRedirectEvaluation",
+        "class:PositioningV3TrSafeRedirectEvaluator",
+        "record:TrTeammateState",
+        "record:TrDistributionInput",
+        "record:TrDistributionDecision",
+        "class:PositioningV3TrTeamDistributionGate",
+        "record:TrSingleCandidateInput"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamContracts.cs",
+      "folder": "PositioningV4/CtFullTeam",
+      "loc": 529,
+      "type_counts": {
+        "record": 12,
+        "enum": 8,
+        "class": 3
+      },
+      "sample_types": [
+        "record:PositioningV4CtFeatureFlags",
+        "enum:CtRoleType",
+        "enum:CtRoleReleaseStatus",
+        "enum:CtTeamIntent",
+        "enum:CtSubgroupType",
+        "enum:CtExecutionPhase",
+        "record:CtFreezeBotInput",
+        "record:CtSpotInput",
+        "record:CtWatchIntent",
+        "record:CtInformationSnapshot",
+        "enum:CtMemberLossKind",
+        "enum:CtRevalidationResult",
+        "enum:CtDegradedPolicyDecision",
+        "class:CtMemberRevalidationState",
+        "record:CtDegradedExecutionIdentity",
+        "record:PositioningV4CtMemberPlan",
+        "record:PositioningV4CtSubgroupPlan",
+        "record:PositioningV4CtFullTeamPlan",
+        "record:CtRotationDecision",
+        "record:CtRetakeDefuseShadowProposal"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/TacticalCatalogs/MirageTacticalCatalog.cs",
+      "folder": "TacticalCatalogs",
+      "loc": 478,
+      "type_counts": {
+        "class": 1
+      },
+      "sample_types": [
+        "class:MirageTacticalCatalog"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/TacticalCatalogs/TacticalDictionaryRetriever.cs",
+      "folder": "TacticalCatalogs",
+      "loc": 302,
+      "type_counts": {
+        "class": 5,
+        "record": 1
+      },
+      "sample_types": [
+        "class:TacticalDictionaryRoot",
+        "class:TacticalGlobalContext",
+        "class:TacticalMapContext",
+        "class:TacticalDictionaryEntry",
+        "record:RankedTacticCandidate",
+        "class:TacticalDictionaryRetriever"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/GlobalRound/PositioningV4GlobalRoundContracts.cs",
+      "folder": "PositioningV4/GlobalRound",
+      "loc": 267,
+      "type_counts": {
+        "enum": 12,
+        "record": 7
+      },
+      "sample_types": [
+        "enum:GlobalRoundState",
+        "enum:EconomyClass",
+        "enum:UtilityType",
+        "enum:UtilityAuditStatus",
+        "enum:UtilityExecutionState",
+        "enum:InfoType",
+        "enum:InfoOrigin",
+        "enum:TrStrategyPlan",
+        "enum:CtStrategyPlan",
+        "enum:CommMessageType",
+        "enum:TacticalStyle",
+        "enum:DifficultyTier",
+        "record:StyleAndDifficultyProfile",
+        "record:PlayerEconomyState",
+        "record:BuyActionResult",
+        "record:UtilityContract",
+        "record:TeamInfoItem",
+        "record:InternalCommMessage",
+        "record:ActivePlanRecord"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/PositioningV4LifecycleContracts.cs",
+      "folder": "PositioningV4",
+      "loc": 226,
+      "type_counts": {
+        "enum": 1,
+        "class": 2,
+        "record": 3
+      },
+      "sample_types": [
+        "enum:PositioningV4ExecutionPhase",
+        "class:PositioningV4FeatureFlags",
+        "record:PositioningV4PhaseDeadline",
+        "record:PositioningV4PhaseTransition",
+        "record:PositioningV4ExecutionCancellation",
+        "class:PositioningV4TeamExecutionLifecycle"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/Domain/HumanCtPositionPolicy.cs",
+      "folder": "Domain",
+      "loc": 175,
+      "type_counts": {
+        "record": 2,
+        "class": 1
+      },
+      "sample_types": [
+        "record:HumanCtPositionOption",
+        "record:HumanPositionResolution",
+        "class:HumanCtPositionPolicy"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/Domain/TeamPlanStore.cs",
+      "folder": "Domain",
+      "loc": 160,
+      "type_counts": {
+        "class": 1
+      },
+      "sample_types": [
+        "class:TeamPlanStore"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/TrFullTeam/PositioningV4TrFullTeamContracts.cs",
+      "folder": "PositioningV4/TrFullTeam",
+      "loc": 151,
+      "type_counts": {
+        "enum": 4,
+        "record": 9
+      },
+      "sample_types": [
+        "enum:TrFullTeamRole",
+        "enum:TrExecutionIntent",
+        "enum:TrExecutionPhase",
+        "enum:TrBombLifecycleState",
+        "record:PositioningV4TrFullTeamFeatureFlags",
+        "record:TrFreezeBotInput",
+        "record:TrWaypoint",
+        "record:TrWatchIntent",
+        "record:TrMemberPlan",
+        "record:TrFullTeamPlan",
+        "record:TrBombStateSnapshot",
+        "record:TrMemberLossResult",
+        "record:TrTickDecision"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/PositioningV4/FiveVFive/PositioningV4FiveVFiveContracts.cs",
+      "folder": "PositioningV4/FiveVFive",
+      "loc": 140,
+      "type_counts": {
+        "enum": 6,
+        "record": 8
+      },
+      "sample_types": [
+        "enum:FiveVFiveTeamSide",
+        "enum:FiveVFiveAuthorityOwner",
+        "enum:FiveVFiveContactType",
+        "enum:FiveVFiveBombState",
+        "enum:FiveVFiveRotationAction",
+        "enum:FiveVFiveRoundState",
+        "record:FiveVFiveAuthorityLease",
+        "record:FiveVFiveContactRecord",
+        "record:FiveVFiveBombTruth",
+        "record:FiveVFiveTradeEvent",
+        "record:FiveVFiveRotationDecision",
+        "record:FiveVFiveRetakePlan",
+        "record:FiveVFiveRoundDenominatorEntry",
+        "record:FiveVFiveMemberLossAudit"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/Domain/TeamBotIdentity.cs",
+      "folder": "Domain",
+      "loc": 86,
+      "type_counts": {
+        "class": 1
+      },
+      "sample_types": [
+        "class:TeamBotIdentity"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/Domain/MapSiteContracts.cs",
+      "folder": "Domain",
+      "loc": 42,
+      "type_counts": {
+        "enum": 2,
+        "record": 2
+      },
+      "sample_types": [
+        "enum:ResolvedSite",
+        "record:struct",
+        "enum:CommandDomain",
+        "record:struct"
+      ]
+    },
+    {
+      "file": "src/CsBotManager/TacticalCatalogs/IMapTacticalCatalog.cs",
+      "folder": "TacticalCatalogs",
+      "loc": 18,
+      "type_counts": {
+        "interface": 1
+      },
+      "sample_types": [
+        "interface:IMapTacticalCatalog"
+      ]
+    }
+  ],
+  "type_counts_by_folder": {
+    "(root)": {
+      "enum": 111,
+      "class": 261,
+      "record": 144,
+      "struct": 2,
+      "interface": 2
+    },
+    "Combat": {
+      "enum": 7,
+      "record": 15,
+      "class": 3
+    },
+    "Commands": {
+      "enum": 4,
+      "record": 2,
+      "class": 2
+    },
+    "Diagnostics": {
+      "enum": 1,
+      "record": 2,
+      "class": 1
+    },
+    "Domain": {
+      "record": 4,
+      "class": 3,
+      "enum": 2
+    },
+    "Movement": {
+      "enum": 1,
+      "record": 2,
+      "class": 1
+    },
+    "Perception": {
+      "record": 8,
+      "class": 2,
+      "enum": 3
+    },
+    "PositioningV4": {
+      "class": 25,
+      "enum": 8,
+      "record": 33
+    },
+    "PositioningV4/Communication": {
+      "class": 1
+    },
+    "PositioningV4/CtFullTeam": {
+      "class": 16,
+      "enum": 16,
+      "record": 26
+    },
+    "PositioningV4/Economy": {
+      "class": 1
+    },
+    "PositioningV4/FiveVFive": {
+      "enum": 6,
+      "record": 8,
+      "class": 1
+    },
+    "PositioningV4/GlobalRound": {
+      "enum": 12,
+      "record": 7,
+      "class": 1
+    },
+    "PositioningV4/HumanCoordination": {
+      "enum": 4,
+      "record": 6,
+      "class": 4
+    },
+    "PositioningV4/Information": {
+      "class": 1
+    },
+    "PositioningV4/TrFullTeam": {
+      "enum": 4,
+      "record": 9,
+      "class": 2
+    },
+    "PositioningV4/Utility": {
+      "class": 1
+    },
+    "TacticalCatalogs": {
+      "interface": 1,
+      "class": 6,
+      "record": 1
+    },
+    "Tactics": {
+      "enum": 3,
+      "record": 12,
+      "class": 3
+    },
+    "Telemetry": {
+      "class": 2
+    },
+    "Utility": {
+      "enum": 12,
+      "record": 36,
+      "interface": 2,
+      "class": 42
+    }
+  },
+  "rough_bidirectional_file_pairs_count": 14,
+  "rough_bidirectional_file_pairs_sample": [
+    [
+      "BotLocomotionDriver",
+      "CombatAdapter"
+    ],
+    [
+      "BotLocomotionDriver",
+      "CtRetakeAndDefuseBrain"
+    ],
+    [
+      "BotLocomotionDriver",
+      "DeterministicUtilityThrowCoordinator"
+    ],
+    [
+      "BotLocomotionDriver",
+      "MatchTelemetryLogger"
+    ],
+    [
+      "BotLocomotionDriver",
+      "MicroMoveEngine"
+    ],
+    [
+      "BotLocomotionDriver",
+      "MovementArbitrator"
+    ],
+    [
+      "BotLocomotionDriver",
+      "SiteClearAndPlantController"
+    ],
+    [
+      "BotLocomotionDriver",
+      "UtilityAndClockCoordinator"
+    ],
+    [
+      "BotLocomotionDriver",
+      "UtilityLineupTaskCoordinator"
+    ],
+    [
+      "MapProfileManager",
+      "MatchTelemetryLogger"
+    ],
+    [
+      "MapProfileManager",
+      "PerceptionAndIntelService"
+    ],
+    [
+      "MatchTelemetryLogger",
+      "MicroMoveEngine"
+    ],
+    [
+      "MovementArbitrator",
+      "UnifiedJumpPolicy"
+    ],
+    [
+      "RoleManager",
+      "UtilityAndClockCoordinator"
+    ]
+  ],
+  "methodology_note": "Contagens por regex sobre .cs (excluindo bin/ e obj/). Pares bidirecionais e fan-in/fan-out são heurísticas lexicais sobre nomes de arquivos/símbolos, não AST completo; servem de suporte quantitativo à revisão manual/subagente."
+}

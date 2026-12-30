@@ -1,0 +1,82 @@
+{
+  "schema": "csbot.full_match_debug_audit.v1",
+  "data_nature": "REAL",
+  "official_rounds": 21,
+  "motivos": {
+    "CTsWin": 5,
+    "TerroristsWin": 4,
+    "TargetBombed": 8,
+    "BombDefused": 3,
+    "TargetSaved": 1
+  },
+  "final_score": "CT 9 x 12 TR",
+  "standstill_alerts": 9,
+  "exceptions": 0,
+  "nan_in_md": 0,
+  "error_tokens": 0,
+  "plants": 13,
+  "defuse_wins": 3,
+  "mlmove_inferences": 28790,
+  "mlmove_nan_inf": 0,
+  "v4_ct_committed": 22,
+  "v4_ct_completed": 10,
+  "v4_tr_committed": 22,
+  "v4_tr_completed": 8,
+  "v4_concurrent_ticks": 0,
+  "ct_complementary_coverage_lines": 44,
+  "counter_strafe_causal": {
+    "counts_by_outcome": {
+      "NoShot": 181,
+      "AlreadyStable": 276,
+      "BrakedBeforeShot": 30,
+      "ShotWhileMoving": 10,
+      "InterruptedByObjective": 1,
+      "ReacceleratedBeforeShot": 3,
+      "NonFirearmEvent": 0,
+      "SpeedUnavailable": 0
+    },
+    "counts_by_canonical_outcome": {
+      "NO_SHOT": 181,
+      "ALREADY_STABLE": 276,
+      "BRAKED_BEFORE_SHOT": 30,
+      "SHOT_WHILE_MOVING": 10,
+      "INTERRUPTED_BY_OBJECTIVE": 1,
+      "REACCELERATED_BEFORE_SHOT": 3,
+      "NON_FIREARM_EVENT": 0,
+      "SPEED_UNAVAILABLE": 0
+    },
+    "needed_brake_and_fired": 43,
+    "braked_before_shot": 30,
+    "reaccelerated_before_shot": 3,
+    "braked_before_shot_ratio": 0.6977,
+    "brake_requests": 43,
+    "return_to_cover_triggered": 4
+  },
+  "readiness_state_counts": {
+    "ARRIVED": 50256,
+    "UNKNOWN": 13711,
+    "WEAPON_READY": 14093,
+    "MOVING": 24,
+    "INTERRUPTED": 142,
+    "FACING_SECTOR": 1340
+  },
+  "nav_progress_classification_counts": {
+    "INSUFFICIENT_EVIDENCE": 139,
+    "LATERAL_MOVEMENT": 22196,
+    "PROGRESSING": 18274,
+    "BUDDY_BLOCK": 1102,
+    "WORLD_BLOCK": 489,
+    "LEGITIMATE_HOLD": 2176
+  },
+  "utilities": {
+    "tasks": 110,
+    "thrown": 40,
+    "detonated": 38,
+    "effect_verified": 33,
+    "blind_any": 0,
+    "blind_ge_075": 0,
+    "replays_stuck": 0,
+    "outside_lineup_origin": 2,
+    "outside_start_gt_1500u": 0
+  }
+}

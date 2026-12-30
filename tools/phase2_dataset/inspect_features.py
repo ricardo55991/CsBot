@@ -1,6 +1,6 @@
 import numpy as np
 
-d = np.load(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage\100-thieves-vs-magic-m2-mirage_16hz.npz")
+d = np.load(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage\100-thieves-vs-magic-m2-mirage_16hz.npz")
 X = d["X"]
 print("X shape:", X.shape)
 p0 = X[0, 0, :]

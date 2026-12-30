@@ -1,0 +1,86 @@
+{
+  "schema": "csbot_checkpoint_v1",
+  "mission": "FINAL_ORGANIC_MR12_DE_MIRAGE",
+  "generated_at_utc": "2026-12-30T00:53:47.468766+00:00",
+  "verdict": "FINAL_ORGANIC_MR12_PARTIAL",
+  "data_nature": "REAL",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NONE",
+  "code_modified": false,
+  "config_modified": false,
+  "second_match_started": false,
+  "running_dedicated_after_stop": 0,
+  "active_subagents_after": 0,
+  "auto_advance_blocked_rule08": true,
+  "baseline_dll": {
+    "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "bytes": 5932032,
+    "sha256": "0f7ef41c62e9253d77d5740b836ab5d871dca2895d7289d1c921c96855c189e2",
+    "deploy_parity": true
+  },
+  "protected_artifacts_pre": "20/20",
+  "protected_artifacts_post": "20/20",
+  "match": {
+    "match_id": "match_20261230_001509",
+    "ct_score": 13,
+    "tr_score": 10,
+    "official_rounds": 23,
+    "termination_signal": "MATCH_COMPLETED_FLAG",
+    "terminated_naturally": true,
+    "elapsed_sec": 1994.74,
+    "second_match_started": false,
+    "running_dedicated_after_stop": 0,
+    "server_dll_sha256": "0f7ef41c62e9253d77d5740b836ab5d871dca2895d7289d1c921c96855c189e2",
+    "mlmove_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+    "v4_env_flags": {
+      "CSBOT_POSITIONING_SHADOW_DISABLED": "true",
+      "CSBOT_POSITIONING_V4_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_FULL_ROUTE_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_TR_TWO_BOT_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_CT_FULL_TEAM_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_CT_FIVE_BOT_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_CT_ROTATION_ENABLED": "true",
+      "CSBOT_POSITIONING_V4_CT_SHADOW_ONLY_ENABLED": "false"
+    }
+  },
+  "domain_statuses": {
+    "MATCH_EXECUTION": "PASS",
+    "TR-04": "PASS_ORGANIC_OBSERVED",
+    "OBS-01": "PASS_ORGANIC_OBSERVED",
+    "CT-01": "PASS_ORGANIC_OBSERVED",
+    "WEP_AUTH_03": "PASS_ORGANIC_OBSERVED",
+    "PERCEPTION": "PASS_ORGANIC_OBSERVED",
+    "MLMOVE": "PASS_ORGANIC_OBSERVED",
+    "UTL-01/02": "PARTIAL_ORGANIC (SMOKES/HE/MOL OK; 0 FLASHES THROWN, 1 UNATTRIBUTED SMOKE DET)",
+    "X7": "PARTIAL_ORGANIC (44/44 THROWN RESTORED, 0 INCONSISTENCIES; PRE-THROW CANCEL RECORDING PENDING)",
+    "B4_08": "PASS_ORGANIC_PARTIAL (R3 & R23 HE+MOL PAIRS; SAFETY BLOCKS ACTIVE; R23 MOL ERR2D=509u)",
+    "MOV-01": "FAIL_ORGANIC_RESIDUAL (8x OFF_ROUTE_UNRECOVERABLE 1139->1219 + 5x V4_RECOVERY_BUDGET_EXHAUSTED)",
+    "TR-02": "FAIL_ORGANIC_RESIDUAL (0/23 TR V4 PLANS COMPLETED; 23/23 CANCELLED, 9/23 HANDOFFS APPROVED)",
+    "PERF-10": "INSTRUMENTED_AWAITING_CLIENT_CAPTURE (32 WINDOWS R1..R4; 0 CLIENT SAMPLES; 45.20% OVERRUNS >15.625ms)",
+    "ARC-02": "OPEN_PRESERVED"
+  },
+  "deliverables": {
+    "report_md": {
+      "path": "CsBot_MR12_Organica_Final.md",
+      "sha256": "fd6fd49011165820b5da874dc96ab741704d7d9ec8cefba9bb7791ae6f3dc0e7"
+    },
+    "evidence_matrix_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_organic_mr12/phase_evidence_matrix.json",
+      "sha256": "8ed21966f6e230ad6bebeb0d13a475edc715a4d4826dc9cd375b9a552532b74b"
+    },
+    "forensic_audit_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_organic_mr12/forensic_audit_report.json",
+      "sha256": "2fceed3c47062da02a6f87da6ac6018b4caee8436811842190af132ab1609650"
+    },
+    "perf10_correlation_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_organic_mr12/perf10_correlation_report.json",
+      "sha256": "c82b5e9ed521f069d3f98fdd6cfc266f9cf250750fb4afd45fd057d8186e9972"
+    },
+    "skeptic_audit_json": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_organic_mr12/skeptic_audit_report.json",
+      "sha256": "cdf459df273795372ebc9b2063547ae22e08d198b526f2ba13bad102c801b8d6",
+      "verdict": "PASS"
+    }
+  }
+}

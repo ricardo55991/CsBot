@@ -1,0 +1,36 @@
+{
+  "schema": "csbot.mr12_runner_termination.v1",
+  "generated_at_utc": "2026-12-28T01:01:14.056566+00:00",
+  "data_nature": "REAL",
+  "elapsed_sec": 1629.54,
+  "cfg": "ai_competitive.cfg",
+  "v4_env_flags": {
+    "CSBOT_POSITIONING_SHADOW_DISABLED": "true",
+    "CSBOT_POSITIONING_V4_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_FULL_ROUTE_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_TR_TWO_BOT_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_FULL_TEAM_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_FIVE_BOT_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_ROTATION_ENABLED": "true",
+    "CSBOT_POSITIONING_V4_CT_SHADOW_ONLY_ENABLED": "false"
+  },
+  "terminated_naturally": true,
+  "termination_signal": "MATCH_COMPLETED_FLAG",
+  "match_completed_flag_present": true,
+  "match_completed_flag_payload": {
+    "completed_at_utc": "2026-12-28T01:01:08.2186385Z",
+    "reason": "WIN_PANEL_MATCH",
+    "match_id": "match_20261228_003410",
+    "ct_score": 13,
+    "tr_score": 7,
+    "official_rounds": 20,
+    "debug_match_file": "debug_match_20261227_213416.md"
+  },
+  "match_id": "match_20261228_003410",
+  "official_rounds": 20,
+  "second_match_started": false,
+  "running_dedicated_after_stop": 0,
+  "server_dll_sha256": "1dac4814493ff85ea20f582d43f72ac5a73915bfe6d22eaa9c3cc0ee1571e2d9",
+  "mlmove_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+  "copied_artifacts_count": 29
+}

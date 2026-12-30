@@ -1,0 +1,125 @@
+{
+  "phase": "phase4",
+  "status": "PASS",
+  "items_covered": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "deployed_sha256": {
+    "CsBotManager.dll": "c0d0895b5e92a0df46c8d74db010617407bcdc92d3ccc2c13789962c8921552b",
+    "CsBotManager.pdb": "278ad759d165f3d4e379ee511fa2e15f29d97c8c8533ecdeff07916e6d14d1e3",
+    "MapProfiles/de_mirage_lineups.json": "49cad6da692e446986f4b5bd333aef952b48beda3b886bc9e68b2acd42e2ab3a"
+  },
+  "benchmark_summary": {
+    "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_195207.md",
+    "log_size_bytes": 66949,
+    "log_sha256": "c0fbf4fcbd66b19ed2b80d55f4d40b6ba5360a47566629416f969c0e939124d1",
+    "header_dll_sha256": "c0d0895b5e92a0df46c8d74db010617407bcdc92d3ccc2c13789962c8921552b",
+    "header_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+    "header_motor_mlmove": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 1.85ms)",
+    "round_headers_count": 2,
+    "fim_rounds_count": 3,
+    "official_fim_rounds_count": 1,
+    "ct_wins": 0,
+    "tr_wins": 1,
+    "kills_total": 8,
+    "headshots": 0,
+    "headshot_ratio_num": 0,
+    "headshot_ratio_den": 8,
+    "mlmove_onnx_events": 50,
+    "mlmove_counter_strafe_events": 0,
+    "mlmove_trade_spacing_events": 16,
+    "jump_events": 0,
+    "invalid_jump_events": 0,
+    "utility_requests": 0,
+    "utility_thrown": 0,
+    "utility_detonated": 0,
+    "trade_alerts": 0,
+    "abandoned_post_events": 0,
+    "abrupt_turns": 0,
+    "bomb_plants": 0,
+    "bomb_defuse_starts": 0,
+    "bomb_defuses": 0,
+    "auto_anomalies": 3,
+    "snapshot_ct_samples": 47,
+    "snapshot_tr_samples": 56,
+    "snapshot_bad_pitch_over_35deg": 0,
+    "snapshot_standstill_zero_samples": 56,
+    "snapshot_standstill_ratio_num": 56,
+    "snapshot_standstill_ratio_den": 103,
+    "snapshot_ct_sectors_top10": [
+      [
+        "Bomb A",
+        36
+      ],
+      [
+        "CT Spawn",
+        8
+      ],
+      [
+        "Conector",
+        3
+      ]
+    ],
+    "snapshot_tr_sectors_top10": [
+      [
+        "Palácio A",
+        26
+      ],
+      [
+        "Rampa A",
+        23
+      ],
+      [
+        "TR Spawn",
+        7
+      ]
+    ],
+    "category_counts": {
+      "COMBATE": 63,
+      "MLMOVE - ONNX 16HZ": 50,
+      "MLMOVE - TRADE SPACING": 16,
+      "MORTE": 8,
+      "FIM_ROUND": 3,
+      "PIVOT TÁTICO TR - REJEITADO": 3,
+      "IMPACTO SEM DANO": 1
+    },
+    "fim_rounds_raw": [
+      "internal_round_id=1 | round_oficial=1 | Vencedor: Spectator | Motivo: `GameCommencing` (16) — Início da partida oficial (Fim do Warmup) | Placar: CT 0 x 0 TR | tick=75",
+      "internal_round_id=2 | round_oficial=0 | Vencedor: None | Motivo: `GameCommencing` (16) — Transição de Warmup para Partida Oficial (Live) | Placar: CT 0 x 0 TR | tick=331",
+      "internal_round_id=3 | round_oficial=1 | Vencedor: Terrorist | Motivo: `TerroristsWin` (9) — Eliminação total dos Contraterroristas pelos Terroristas | Placar: CT 0 x 1 TR | tick=4725"
+    ]
+  },
+  "utility_lifecycle_audit_path": "E:\\CS2_AI_Server\\debug_logs\\utility_lifecycle_audit_20261217_225616.json",
+  "utility_lifecycle_audit": {
+    "schema": "csbot.utility_lifecycle_audit.v1",
+    "generated_at_utc": "2026-12-17T22:56:16.0676119Z",
+    "data_nature": "REAL",
+    "round_id": 3,
+    "total_reservations": 3,
+    "total_released": 0,
+    "total_detonated": 0,
+    "total_cancelled": 2,
+    "active_effects_count": 0
+  },
+  "runtime_events_audit_path": "E:\\CS2_AI_Server\\debug_logs\\runtime_events_audit_20261217_225208.json",
+  "created_files": [
+    "src/CsBotManager/Utility/UtilityLifecycleTracker.cs",
+    "src/CsBotManager/Utility/UtilityLineupCatalog.cs",
+    "src/CsBotManager/MapProfiles/de_mirage_lineups.json",
+    "src/CsBotManager/Utility/SupportFlashCoordinator.cs",
+    "src/CsBotManager/Utility/UtilityPlayScheduler.cs",
+    "tests/CsBotManager.Tests/UtilityLifecycleAndLineupTests.cs"
+  ],
+  "modified_files": [
+    "src/CsBotManager/BotLocomotionDriver.cs",
+    "src/CsBotManager/UtilityAndClockCoordinator.cs",
+    "src/CsBotManager/CtDefenseController.cs",
+    "src/CsBotManager/EconomyManager.cs",
+    "src/CsBotManager/CsBotManagerPlugin.cs"
+  ]
+}

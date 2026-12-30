@@ -1,0 +1,865 @@
+{
+  "schema": "csbot.contextual_intelligence_closure.v1",
+  "review": "AGENT_REVIEWED",
+  "match_capture": "SCRIPT_CAPTURED",
+  "readiness": "FAIL",
+  "rounds": [
+    {
+      "internal_id": 3,
+      "round": 1,
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin",
+      "ct_score": 1,
+      "tr_score": 0,
+      "tick": 3543,
+      "source_line": 300
+    },
+    {
+      "internal_id": 4,
+      "round": 2,
+      "winner": "Terrorist",
+      "reason": "TargetBombed",
+      "ct_score": 1,
+      "tr_score": 1,
+      "tick": 8744,
+      "source_line": 797
+    },
+    {
+      "internal_id": 5,
+      "round": 3,
+      "winner": "Terrorist",
+      "reason": "TargetBombed",
+      "ct_score": 1,
+      "tr_score": 2,
+      "tick": 16896,
+      "source_line": 1441
+    },
+    {
+      "internal_id": 6,
+      "round": 4,
+      "winner": "Terrorist",
+      "reason": "TargetBombed",
+      "ct_score": 1,
+      "tr_score": 3,
+      "tick": 22600,
+      "source_line": 1894
+    },
+    {
+      "internal_id": 7,
+      "round": 5,
+      "winner": "Terrorist",
+      "reason": "TerroristsWin",
+      "ct_score": 1,
+      "tr_score": 4,
+      "tick": 26181,
+      "source_line": 2220
+    },
+    {
+      "internal_id": 8,
+      "round": 6,
+      "winner": "Terrorist",
+      "reason": "TargetBombed",
+      "ct_score": 1,
+      "tr_score": 5,
+      "tick": 31040,
+      "source_line": 2625
+    },
+    {
+      "internal_id": 9,
+      "round": 7,
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin",
+      "ct_score": 2,
+      "tr_score": 5,
+      "tick": 37515,
+      "source_line": 3193
+    },
+    {
+      "internal_id": 10,
+      "round": 8,
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin",
+      "ct_score": 3,
+      "tr_score": 5,
+      "tick": 39980,
+      "source_line": 3394
+    },
+    {
+      "internal_id": 11,
+      "round": 9,
+      "winner": "CounterTerrorist",
+      "reason": "CTsWin",
+      "ct_score": 4,
+      "tr_score": 5,
+      "tick": 44211,
+      "source_line": 3750
+    }
+  ],
+  "administrative_ends": [
+    {
+      "internal_id": 1,
+      "round": 1,
+      "winner": "Spectator",
+      "reason": "GameCommencing",
+      "ct_score": 0,
+      "tr_score": 0,
+      "tick": 75,
+      "source_line": 25
+    },
+    {
+      "internal_id": 2,
+      "round": 0,
+      "winner": "None",
+      "reason": "GameCommencing",
+      "ct_score": 0,
+      "tr_score": 0,
+      "tick": 331,
+      "source_line": 26
+    }
+  ],
+  "economy_team_rounds": [
+    {
+      "round": 1,
+      "team": "CT",
+      "initial": "PISTOL_ROUND",
+      "final": "PISTOL_ROUND",
+      "cash_avg_before": 800,
+      "cash_avg_after": 140,
+      "spend": 3300,
+      "primaries": 0,
+      "rifles": 0,
+      "utilities_value": 0,
+      "source_line": 34
+    },
+    {
+      "round": 1,
+      "team": "TR",
+      "initial": "PISTOL_ROUND",
+      "final": "PISTOL_ROUND",
+      "cash_avg_before": 800,
+      "cash_avg_after": 150,
+      "spend": 3250,
+      "primaries": 0,
+      "rifles": 0,
+      "utilities_value": 0,
+      "source_line": 35
+    },
+    {
+      "round": 2,
+      "team": "CT",
+      "initial": "HALF_BUY",
+      "final": "HALF_BUY",
+      "cash_avg_before": 3940,
+      "cash_avg_after": 1850,
+      "spend": 10450,
+      "primaries": 5,
+      "rifles": 0,
+      "utilities_value": 0,
+      "source_line": 312
+    },
+    {
+      "round": 2,
+      "team": "TR",
+      "initial": "FORCE_BUY",
+      "final": "FORCE_BUY",
+      "cash_avg_before": 2110,
+      "cash_avg_after": 150,
+      "spend": 9800,
+      "primaries": 5,
+      "rifles": 0,
+      "utilities_value": 0,
+      "source_line": 313
+    },
+    {
+      "round": 3,
+      "team": "CT",
+      "initial": "HALF_BUY",
+      "final": "HALF_BUY",
+      "cash_avg_before": 3980,
+      "cash_avg_after": 2010,
+      "spend": 9850,
+      "primaries": 5,
+      "rifles": 0,
+      "utilities_value": 0,
+      "source_line": 810
+    },
+    {
+      "round": 3,
+      "team": "TR",
+      "initial": "FULL_BUY",
+      "final": "FULL_BUY",
+      "cash_avg_before": 3950,
+      "cash_avg_after": 110,
+      "spend": 19200,
+      "primaries": 5,
+      "rifles": 5,
+      "utilities_value": 0,
+      "source_line": 811
+    },
+    {
+      "round": 4,
+      "team": "CT",
+      "initial": "HALF_BUY",
+      "final": "HALF_BUY",
+      "cash_avg_before": 4300,
+      "cash_avg_after": 2180,
+      "spend": 10600,
+      "primaries": 5,
+      "rifles": 0,
+      "utilities_value": 0,
+      "source_line": 1450
+    },
+    {
+      "round": 4,
+      "team": "TR",
+      "initial": "FULL_BUY",
+      "final": "FULL_BUY",
+      "cash_avg_before": 3910,
+      "cash_avg_after": 1070,
+      "spend": 14200,
+      "primaries": 5,
+      "rifles": 5,
+      "utilities_value": 0,
+      "source_line": 1451
+    },
+    {
+      "round": 5,
+      "team": "CT",
+      "initial": "FULL_BUY",
+      "final": "FULL_BUY",
+      "cash_avg_before": 4900,
+      "cash_avg_after": 140,
+      "spend": 23800,
+      "primaries": 5,
+      "rifles": 5,
+      "utilities_value": 0,
+      "source_line": 1904
+    },
+    {
+      "round": 5,
+      "team": "TR",
+      "initial": "FULL_BUY",
+      "final": "FULL_BUY",
+      "cash_avg_before": 4870,
+      "cash_avg_after": 1390,
+      "spend": 17400,
+      "primaries": 5,
+      "rifles": 5,
+      "utilities_value": 0,
+      "source_line": 1905
+    },
+    {
+      "round": 6,
+      "team": "CT",
+      "initial": "HALF_BUY",
+      "final": "HALF_BUY",
+      "cash_avg_before": 3370,
+      "cash_avg_after": 1150,
+      "spend": 11100,
+      "primaries": 5,
+      "rifles": 0,
+      "utilities_value": 0,
+      "source_line": 2231
+    },
+    {
+      "round": 6,
+      "team": "TR",
+      "initial": "FULL_BUY",
+      "final": "FULL_BUY",
+      "cash_avg_before": 4940,
+      "cash_avg_after": 1880,
+      "spend": 15300,
+      "primaries": 5,
+      "rifles": 5,
+      "utilities_value": 0,
+      "source_line": 2232
+    },
+    {
+      "round": 7,
+      "team": "CT",
+      "initial": "FULL_BUY",
+      "final": "FULL_BUY",
+      "cash_avg_before": 4820,
+      "cash_avg_after": 140,
+      "spend": 23400,
+      "primaries": 5,
+      "rifles": 5,
+      "utilities_value": 0,
+      "source_line": 2646
+    },
+    {
+      "round": 7,
+      "team": "TR",
+      "initial": "FULL_BUY",
+      "final": "FULL_BUY",
+      "cash_avg_before": 5740,
+      "cash_avg_after": 2540,
+      "spend": 16000,
+      "primaries": 5,
+      "rifles": 5,
+      "utilities_value": 0,
+      "source_line": 2647
+    },
+    {
+      "round": 8,
+      "team": "CT",
+      "initial": "SAVE_WITH_WEAPONS",
+      "final": "FULL_BUY",
+      "cash_avg_before": 3940,
+      "cash_avg_after": 1530,
+      "spend": 12050,
+      "primaries": 5,
+      "rifles": 5,
+      "utilities_value": 0,
+      "source_line": 3225
+    },
+    {
+      "round": 8,
+      "team": "TR",
+      "initial": "FULL_BUY",
+      "final": "FORCE_BUY",
+      "cash_avg_before": 4000,
+      "cash_avg_after": 290,
+      "spend": 18550,
+      "primaries": 3,
+      "rifles": 3,
+      "utilities_value": 0,
+      "source_line": 3226
+    },
+    {
+      "round": 9,
+      "team": "CT",
+      "initial": "FULL_BUY",
+      "final": "FULL_BUY",
+      "cash_avg_before": 5270,
+      "cash_avg_after": 3010,
+      "spend": 11300,
+      "primaries": 5,
+      "rifles": 4,
+      "utilities_value": 0,
+      "source_line": 3404
+    },
+    {
+      "round": 9,
+      "team": "TR",
+      "initial": "FULL_ECO",
+      "final": "FULL_ECO",
+      "cash_avg_before": 2250,
+      "cash_avg_after": 2250,
+      "spend": 0,
+      "primaries": 0,
+      "rifles": 0,
+      "utilities_value": 0,
+      "source_line": 3405
+    }
+  ],
+  "reconciled": {
+    "confirmed_by_side_kind": {
+      "CT:smoke": 13,
+      "TR:smoke": 4
+    },
+    "confirmed_by_lineup": {
+      "ct_a_caverna_smoke_from_site": 8,
+      "tr_a_ct_smoke_from_ramp_staging": 4,
+      "ct_b_apps_smoke_from_van": 5
+    },
+    "locks": [
+      {
+        "Slot": 4,
+        "BotName": "Syfers",
+        "WeaponDefIndex": 45,
+        "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+        "ReservationId": "util_3_13",
+        "reason_category": "OBJECTIVE_LOCK",
+        "RawDetail": "BombObjective:NavPriority(Critical_SaveOrPivot)",
+        "CallerSource": "TacticalLineupScheduler",
+        "Timestamp": 216.125,
+        "Speed2D": null,
+        "VelZ": null,
+        "OnGround": null,
+        "MoveType": null,
+        "DistToStandSpot2D": 1168.2,
+        "BotActiveWeaponDef": null
+      },
+      {
+        "Slot": 5,
+        "BotName": "Operator",
+        "WeaponDefIndex": 43,
+        "LineupId": null,
+        "ReservationId": "",
+        "reason_category": "OBJECTIVE_LOCK",
+        "RawDetail": "BombObjective:NavPriority(Critical_SaveOrPivot)",
+        "CallerSource": "BotLocomotionDriver.ThrowUtility",
+        "Timestamp": 286.23438,
+        "Speed2D": null,
+        "VelZ": null,
+        "OnGround": null,
+        "MoveType": null,
+        "DistToStandSpot2D": null,
+        "BotActiveWeaponDef": null
+      },
+      {
+        "Slot": 5,
+        "BotName": "Operator",
+        "WeaponDefIndex": 43,
+        "LineupId": null,
+        "ReservationId": "",
+        "reason_category": "OBJECTIVE_LOCK",
+        "RawDetail": "BombObjective:NavPriority(Critical_SaveOrPivot)",
+        "CallerSource": "BotLocomotionDriver.ThrowUtility",
+        "Timestamp": 374.35938,
+        "Speed2D": null,
+        "VelZ": null,
+        "OnGround": null,
+        "MoveType": null,
+        "DistToStandSpot2D": null,
+        "BotActiveWeaponDef": null
+      },
+      {
+        "Slot": 10,
+        "BotName": "Rebel",
+        "WeaponDefIndex": 45,
+        "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+        "ReservationId": "util_7_40",
+        "reason_category": "OBJECTIVE_LOCK",
+        "RawDetail": "BombObjective:NavPriority(Critical_SaveOrPivot)",
+        "CallerSource": "TacticalLineupScheduler",
+        "Timestamp": 564.5,
+        "Speed2D": null,
+        "VelZ": null,
+        "OnGround": null,
+        "MoveType": null,
+        "DistToStandSpot2D": 1077.7,
+        "BotActiveWeaponDef": null
+      },
+      {
+        "Slot": 5,
+        "BotName": "Operator",
+        "WeaponDefIndex": 43,
+        "LineupId": null,
+        "ReservationId": "",
+        "reason_category": "OBJECTIVE_LOCK",
+        "RawDetail": "BombObjective:NavPriority(Critical_SaveOrPivot)",
+        "CallerSource": "BotLocomotionDriver.ThrowUtility",
+        "Timestamp": 607.40625,
+        "Speed2D": null,
+        "VelZ": null,
+        "OnGround": null,
+        "MoveType": null,
+        "DistToStandSpot2D": null,
+        "BotActiveWeaponDef": null
+      }
+    ],
+    "lock_task_cancellations": [
+      {
+        "TaskId": "utask_3_12",
+        "RoundId": 3,
+        "Slot": 4,
+        "BotName": "Syfers",
+        "Side": "TR",
+        "UtilityKind": "smoke",
+        "WeaponDefIndex": 45,
+        "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+        "TargetSectorId": "ct_a",
+        "TargetSite": "A",
+        "CallerSource": "TacticalLineupScheduler",
+        "IsLineupTask": true,
+        "StartOrigin": [
+          -484.4,
+          -442.3,
+          -167.3
+        ],
+        "StandSpotOrigin": [
+          -120,
+          -1660,
+          -168
+        ],
+        "WalkedDistance2D": 0,
+        "ArrivedAtStandSpot": false,
+        "ArrivalError2D": null,
+        "StabilizedReady": false,
+        "PreSpeed2D": null,
+        "PreOnGround": null,
+        "PreMoveType": null,
+        "ReplayStarted": false,
+        "GrenadeThrownConfirmed": false,
+        "DetonationConfirmed": false,
+        "LandingPosition": null,
+        "LandingError2D": null,
+        "TacticalEffectVerified": false,
+        "TacticalEffectDetail": "",
+        "AlliesBlindedCount": 0,
+        "MaxAllyBlindDuration": 0,
+        "AuthorityRestored": false,
+        "WeaponRestored": false,
+        "ContinuityMovedUnits": 0,
+        "ContinuityResumed": false,
+        "ControlResumed": false,
+        "PhysicalMovementObserved": false,
+        "ContinuityStatus": "PENDING",
+        "FinalStage": "Cancelled",
+        "CancelOrRejectCategory": "OBJECTIVE_LOCK",
+        "CancelOrRejectDetail": "BombObjective:NavPriority(Critical_SaveOrPivot)",
+        "CreatedAt": 210.125,
+        "FinishedAt": 216.125
+      },
+      {
+        "TaskId": "utask_7_37",
+        "RoundId": 7,
+        "Slot": 10,
+        "BotName": "Rebel",
+        "Side": "TR",
+        "UtilityKind": "smoke",
+        "WeaponDefIndex": 45,
+        "LineupId": "tr_a_ct_smoke_from_ramp_staging",
+        "TargetSectorId": "ct_a",
+        "TargetSite": "A",
+        "CallerSource": "TacticalLineupScheduler",
+        "IsLineupTask": true,
+        "StartOrigin": [
+          -198.2,
+          -626.1,
+          -240
+        ],
+        "StandSpotOrigin": [
+          -120,
+          -1660,
+          -168
+        ],
+        "WalkedDistance2D": 0,
+        "ArrivedAtStandSpot": false,
+        "ArrivalError2D": null,
+        "StabilizedReady": false,
+        "PreSpeed2D": null,
+        "PreOnGround": null,
+        "PreMoveType": null,
+        "ReplayStarted": false,
+        "GrenadeThrownConfirmed": false,
+        "DetonationConfirmed": false,
+        "LandingPosition": null,
+        "LandingError2D": null,
+        "TacticalEffectVerified": false,
+        "TacticalEffectDetail": "",
+        "AlliesBlindedCount": 0,
+        "MaxAllyBlindDuration": 0,
+        "AuthorityRestored": false,
+        "WeaponRestored": false,
+        "ContinuityMovedUnits": 0,
+        "ContinuityResumed": false,
+        "ControlResumed": false,
+        "PhysicalMovementObserved": false,
+        "ContinuityStatus": "PENDING",
+        "FinalStage": "Cancelled",
+        "CancelOrRejectCategory": "OBJECTIVE_LOCK",
+        "CancelOrRejectDetail": "BombObjective:NavPriority(Critical_SaveOrPivot)",
+        "CreatedAt": 562.5,
+        "FinishedAt": 564.5
+      }
+    ],
+    "same_key_lock_gaps_seconds": [
+      88.125,
+      233.04687
+    ],
+    "events_by_type": {
+      "EventBombBeginplant": 4,
+      "EventBombDropped": 9,
+      "EventBombExploded": 4,
+      "EventBombPickup": 18,
+      "EventBombPlanted": 4,
+      "EventBuytimeEnded": 9,
+      "EventGrenadeThrown": 17,
+      "EventItemPickup": 422,
+      "EventItemPurchase": 31,
+      "EventSmokegrenadeDetonate": 17,
+      "EventSmokegrenadeExpired": 10
+    },
+    "protected_baseline_sha256": {
+      "BotControllerApi.dll": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849",
+      "BotControllerImpl.dll": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2",
+      "BotController.dll": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756",
+      "de_mirage_lineups.json": "ed6ed3e2588f0760fb05bc0d0bd139ea4a75ca8e944fb344c92e5bba84216b7f",
+      "cs2_flash_ballistics.json": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879",
+      "mlmove_de_mirage.onnx": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522"
+    },
+    "hash_observations": [
+      {
+        "name": "BotControllerApi.dll",
+        "location": "server",
+        "bytes": 9216,
+        "sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849"
+      },
+      {
+        "name": "BotControllerImpl.dll",
+        "location": "server",
+        "bytes": 27136,
+        "sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2"
+      },
+      {
+        "name": "BotController.dll",
+        "location": "server",
+        "bytes": 2197504,
+        "sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756"
+      },
+      {
+        "name": "de_mirage_lineups.json",
+        "location": "server",
+        "bytes": 7494,
+        "sha256": "ed6ed3e2588f0760fb05bc0d0bd139ea4a75ca8e944fb344c92e5bba84216b7f"
+      },
+      {
+        "name": "cs2_flash_ballistics.json",
+        "location": "server",
+        "bytes": 427,
+        "sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879"
+      },
+      {
+        "name": "mlmove_de_mirage.onnx",
+        "location": "server",
+        "bytes": 22004817,
+        "sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522"
+      },
+      {
+        "name": "CsBotManager.dll",
+        "location": "server",
+        "bytes": 4156928,
+        "sha256": "e7022089bf36edd2163f5f4baacbe0d28a07a071007d2a87a94d212ef5c9ee1d"
+      },
+      {
+        "name": "CsBotManager.dll",
+        "location": "workspace-release",
+        "bytes": 4156928,
+        "sha256": "e7022089bf36edd2163f5f4baacbe0d28a07a071007d2a87a94d212ef5c9ee1d"
+      }
+    ],
+    "x2": {
+      "smoke_throw_tick": 1709,
+      "smoke_detonate_tick": 1956,
+      "smoke_flight_seconds": 3.86,
+      "total_scenario_elapsed_s": 6.45,
+      "sync_window_elapsed_s": 3.86,
+      "sync_timeout_threshold_s": 5.5,
+      "tactical_effect_verified": true,
+      "tactical_effect_detail": "withinRadius=True(err2D=128u/260u,dz=2u), blocksSightline=True(segDist=79u)",
+      "landing": [
+        -1112,
+        -2399,
+        -166
+      ],
+      "sync_action": "OpenEntryAndTrader",
+      "sync_reason": "CoverageConfirmedAndEntryWindowOpen",
+      "opened_by_timeout": false
+    },
+    "e7": {
+      "inventory": [
+        "weapon_glock",
+        "weapon_knife",
+        "weapon_smokegrenade",
+        "weapon_molotov"
+      ],
+      "smoke_decision": {
+        "ShouldThrow": false,
+        "UtilityScore": 0.3,
+        "UtilityKind": "smoke",
+        "TargetSectorId": "a_ct_ticket",
+        "Reason": "LowValue(0.30)"
+      },
+      "molotov_preserve_no_threat": {
+        "ShouldThrow": false,
+        "UtilityScore": 0.28,
+        "UtilityKind": "molotov",
+        "TargetSectorId": "a_default_plant",
+        "Reason": "PreserveMolotovForPostPlantDefuse"
+      },
+      "molotov_defuse_deny": {
+        "ShouldThrow": true,
+        "UtilityScore": 0.95,
+        "UtilityKind": "molotov",
+        "TargetSectorId": "a_default_plant",
+        "Reason": "DefuseThreatConfirmed_MolotovDeny"
+      }
+    },
+    "x3_thrower": 4,
+    "x3_blinded_slots": [
+      4
+    ]
+  },
+  "evidences": [
+    {
+      "evidence_id": "ROUND",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/debug_match_20261219_111905.md",
+      "sha256": "60c8abeb52de0c1761f478a34372386d80096ae43727ea0332e0567a63786f1f",
+      "bytes": 536159,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "FIM_ROUND com vencedor e placar monotônico, sem GameCommencing; estados/rounds oficiais por time",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "RUN",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/task-58949.log",
+      "sha256": "612dec22a15ec97bd3ffe4330911d4881c3ca2ce36d9605a0028452ed2e1a878",
+      "bytes": 1426,
+      "reproducible_command": "PowerShell original capturado em reports/melhorias_pro/contextual_intelligence_final_closure/live_match/command_58949.log",
+      "aggregation_formula": "Tempo decorrido e indicador de término natural do wrapper",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "BUILD",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/task-58943.log",
+      "sha256": "222963bdc6919d33efe9a4a86d2cbdd85da64dd5aaef3b7a483f067a6df58d14",
+      "bytes": 11539,
+      "reproducible_command": "PowerShell original capturado em reports/melhorias_pro/contextual_intelligence_final_closure/live_match/command_58943.log",
+      "aggregation_formula": "Aprovado/Total na saída do filtro; Erro(s) do build Release",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "TASK",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/utility_task_audit_20261219_143217.json",
+      "sha256": "1ca6b3668a9debde2f0131e306756d2b8ef76778a2f20fed994b937740820002",
+      "bytes": 140438,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Tarefas confirmadas/planejadas; efeitos/confirmadas; retomadas ou movimentos/confirmadas; reatribuições concluídas/acionadas",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "THROW",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/utility_throw_audit_20261219_143217.json",
+      "sha256": "4d81f96cda53bc84bd39fd328f219424c2b8b6f7fd71f1c0aaca4f5173062050",
+      "bytes": 36139,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Arremessos confirmados/iniciados; contagem de locks; drift máximo e inconsistências",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EVENT",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/runtime_events_audit_20261219_141906.json",
+      "sha256": "da264fc83084f58890ea2c6ec38b404b3d72cedc3e9d5f1a4a153c16a24e4f57",
+      "bytes": 2871,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Contagem dos eventos efetivamente registrados por tipo",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "ML",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/mlmove_audit_on_20261219_143217.json",
+      "sha256": "932f3bb9a45273343566b7be755595f252ee814ed08fe21bbcc2158d868b9dff",
+      "bytes": 4677,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Saídas válidas/inferências; contadores NaN/Inf",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "V4CT",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/positioning_v4_ct_full_team_summary.json",
+      "sha256": "6073c90e52439da59b9b3ab8a0cb46601837b74d7d15bc9dde429ff350aade6f",
+      "bytes": 2293,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "plans_committed no resumo CT da sessão",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "V4TR",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/positioning_v4_full_route_summary.json",
+      "sha256": "5874352f67a693927ada1aeb130aa8a78bc03a595b3c95a73a8a83fe558a95bc",
+      "bytes": 629,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "plans_committed no resumo TR da sessão",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "PER",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/perception_audit_20261219_143217.json",
+      "sha256": "0fd950c1a76cc7f49ebab9ba61188da78e35849882d58fb00e68d51e3cfec12b",
+      "bytes": 436,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Contadores de percepção; sem rastreio causal de coordenadas por consumidor",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "SCENARIO",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/scenarios/utility_scenarios_report_20261219_141830.json",
+      "sha256": "e4baccb9aa67341c264706b6adac830c35d98d075e3826eb3b5568ed4ca943f5",
+      "bytes": 72129,
+      "reproducible_command": "PowerShell original capturado em reports/melhorias_pro/contextual_intelligence_final_closure/live_match/command_58943.log; python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Passed/total do runner; separar janela desde o commit e tempo de voo",
+      "data_nature": "REAL",
+      "protocol": "REAL_SERVER_SCRIPTED_SETUP",
+      "injected_inputs": "SYNTHETIC"
+    },
+    {
+      "evidence_id": "HASH",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/file_hash_observations.json",
+      "sha256": "b3326c426fa8f31a7781b067e7e4b001f5eb1b21054c87728343c3e4634201d3",
+      "bytes": 1638,
+      "reproducible_command": "Get-FileHash -LiteralPath $file -Algorithm SHA256 (para cada arquivo listado)",
+      "aggregation_formula": "Hashes iguais/referências protegidas; comparar DLL do disco e do cabeçalho da partida",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "RUNCOMMAND",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/command_58949.log",
+      "sha256": "68b9fc2a022e0fba75e88858738ddcbc417b21e818503ca0211371fd00a05eb5",
+      "bytes": 3833,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Registro original da configuração da partida e critério de parada",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "BUILDCOMMAND",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/command_58943.log",
+      "sha256": "5df5b669bcb6e05123d07dd3b0a7c5df3297a9920f4bb775170471e815f252ef",
+      "bytes": 3312,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Registro original do comando de build, filtro e cenário",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "LIFECYCLE",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_final_closure/live_match/utility_lifecycle_audit_20261219_143217.json",
+      "sha256": "c63b8fe2d5f6e0ae3bcb12513a18db4778b65aac34e06c560e8fc58d98a7c554",
+      "bytes": 287,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Arremessos liberados e eventos de detonação cumulativos",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "X2SOURCE",
+      "artifact_path": "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.FunctionalGaps.cs",
+      "sha256": "96af045a9cca93312520b02b6fa4aca9da64aa486346596dc0377372eeb91018",
+      "bytes": 66402,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "X2: comparação usa tempo de voo",
+      "data_nature": "INFERRED",
+      "protocol": "STATIC_SOURCE_INSPECTION"
+    },
+    {
+      "evidence_id": "SYNCSOURCE",
+      "artifact_path": "src/CsBotManager/Utility/TrExecuteAndCtAudioModels.cs",
+      "sha256": "ae6a94001b1379dd38ccaca65c065a653ab87249038a2e348efdb3a4c3a4b2ea",
+      "bytes": 15552,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Timeout usa now - UtilityCommitStartedAt para cobertura pendente",
+      "data_nature": "INFERRED",
+      "protocol": "STATIC_SOURCE_INSPECTION"
+    },
+    {
+      "evidence_id": "MOVESOURCE",
+      "artifact_path": "src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs",
+      "sha256": "02870961dde87291cad2d08bda601dd8d71bfe66bc67d77c935fe3b28f801f62",
+      "bytes": 95563,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "RestoringAndContinuing encerra em 0 u sem continuação explícita",
+      "data_nature": "INFERRED",
+      "protocol": "STATIC_SOURCE_INSPECTION"
+    },
+    {
+      "evidence_id": "MOLCALL",
+      "artifact_path": "src/CsBotManager/UtilityAndClockCoordinator.cs",
+      "sha256": "c30df02ddb7b0777bff86abc648be4f4d0308f746045c9082ec12bc994303da9",
+      "bytes": 12733,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_final_closure/reconcile_match.py",
+      "aggregation_formula": "Único caller de produção localizado para EvaluatePlayValue é CT",
+      "data_nature": "INFERRED",
+      "protocol": "STATIC_SOURCE_INSPECTION"
+    }
+  ]
+}

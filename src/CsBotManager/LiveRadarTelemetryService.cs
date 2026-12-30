@@ -28,6 +28,7 @@ public class RadarPlayerDto
     [JsonPropertyName("stance")] public string Stance { get; set; } = string.Empty;
     [JsonPropertyName("action")] public string Action { get; set; } = string.Empty;
     [JsonPropertyName("is_spotted")] public bool IsSpotted { get; set; }
+    [JsonPropertyName("avatar_url")] public string AvatarUrl { get; set; } = string.Empty;
 }
 
 public class RadarC4Dto
@@ -55,6 +56,13 @@ public class RadarStateDto
     [JsonPropertyName("is_warmup")] public bool IsWarmup { get; set; }
     [JsonPropertyName("is_freezetime")] public bool IsFreezeTime { get; set; }
     [JsonPropertyName("is_paused")] public bool IsPaused { get; set; }
+    [JsonPropertyName("is_debug_active")] public bool IsDebugActive { get; set; }
+    [JsonPropertyName("human_team")] public string HumanTeam { get; set; } = "CT";
+    [JsonPropertyName("human_position_mode")] public string HumanPositionMode { get; set; } = "auto";
+    [JsonPropertyName("human_locked_sector")] public string HumanLockedSector { get; set; } = string.Empty;
+    [JsonPropertyName("human_locked_label")] public string HumanLockedLabel { get; set; } = "Automático";
+    [JsonPropertyName("human_assigned_sector")] public string HumanAssignedSector { get; set; } = string.Empty;
+    [JsonPropertyName("human_assigned_detail")] public string HumanAssignedDetail { get; set; } = string.Empty;
     [JsonPropertyName("staging_time_remaining")] public float StagingTimeRemaining { get; set; }
     [JsonPropertyName("buy_state")] public string BuyState { get; set; } = "FULL_BUY";
     [JsonPropertyName("team_money")] public int TeamMoney { get; set; }
@@ -77,9 +85,12 @@ public class LiveRadarTelemetryService
     private readonly PacingAndFallbackController _pacingController;
     private readonly Func<CsTeam, TacticalPlan?> _getPlanForTeam;
     private readonly VoiceCommandBridge? _voiceBridge;
+    public Func<bool>? IsDebugActiveProvider { get; set; }
 
-    private byte[] _cachedJsonBytes = System.Text.Encoding.UTF8.GetBytes("{\"status\":\"waiting_data\"}");
+    private byte[] _cachedJsonBytes = System.Text.Encoding.UTF8.GetBytes("{\"status\":\"waiting_data\",\"is_paused\":false}");
+    private RadarStateDto? _latestDto;
     private readonly object _syncRoot = new();
+    private long _lastConsumerReadUtcTicks;
 
     public LiveRadarTelemetryService(
         MapProfileManager mapProfileManager,
@@ -110,10 +121,65 @@ public class LiveRadarTelemetryService
 
     public byte[] GetLatestStateBytes()
     {
+        Interlocked.Exchange(ref _lastConsumerReadUtcTicks, DateTime.UtcNow.Ticks);
+        return Volatile.Read(ref _cachedJsonBytes);
+    }
+
+    public void UpdatePausedStateImmediate(bool isPaused)
+    {
         lock (_syncRoot)
         {
-            return _cachedJsonBytes;
+            var dto = _latestDto ?? new RadarStateDto();
+            dto.IsPaused = isPaused;
+            _latestDto = dto;
+            Volatile.Write(ref _cachedJsonBytes, JsonSerializer.SerializeToUtf8Bytes(dto));
         }
+    }
+
+    public void UpdateDebugStateImmediate(bool isDebugActive)
+    {
+        lock (_syncRoot)
+        {
+            var dto = _latestDto ?? new RadarStateDto();
+            dto.IsDebugActive = isDebugActive;
+            _latestDto = dto;
+            Volatile.Write(ref _cachedJsonBytes, JsonSerializer.SerializeToUtf8Bytes(dto));
+        }
+    }
+
+    public void UpdateHumanPositionStateImmediate(
+        bool isLocked,
+        string lockedSectorName,
+        string? tacticId,
+        string? tacticName,
+        string currentTeam)
+    {
+        var resolved = CsBotManager.Domain.HumanCtPositionPolicy.EvaluateForRound(
+            isLocked, lockedSectorName, tacticId, tacticName, autoFallbackLabel: null, currentTeam: currentTeam);
+        lock (_syncRoot)
+        {
+            var dto = _latestDto ?? new RadarStateDto();
+            dto.HumanTeam = currentTeam;
+            dto.HumanPositionMode = resolved.Mode;
+            dto.HumanLockedSector = isLocked ? resolved.LockedKey : string.Empty;
+            dto.HumanLockedLabel = resolved.LockedLabel;
+            dto.HumanAssignedSector = resolved.AssignedSector;
+            dto.HumanAssignedDetail = resolved.Detail;
+            _latestDto = dto;
+            Volatile.Write(ref _cachedJsonBytes, JsonSerializer.SerializeToUtf8Bytes(dto));
+        }
+    }
+
+    internal bool UpdateFromSnapshot(RadarStateDto dto, int tickCount, bool force = false)
+    {
+        if (!force && tickCount % 3 != 0) return false;
+        byte[] jsonBytes = JsonSerializer.SerializeToUtf8Bytes(dto);
+        lock (_syncRoot)
+        {
+            _latestDto = dto;
+            Volatile.Write(ref _cachedJsonBytes, jsonBytes);
+        }
+        return true;
     }
 
     public void UpdateTick(
@@ -124,19 +190,46 @@ public class LiveRadarTelemetryService
         int trScore,
         bool isWarmup,
         bool isFreezeTime,
-        bool isPaused)
+        bool isPaused,
+        bool force = false,
+        IReadOnlyList<CCSPlayerController>? preFetchedPlayers = null)
     {
-        // Atualiza a cada 3 ticks (aprox. 21Hz a 64Hz) para máxima eficiência de CPU (< 0.1ms)
-        if (tickCount % 3 != 0) return;
+        // Atualiza a 21Hz (tick % 3) quando há consumidor HTTP ativo nos últimos 5s; reduz para 2Hz (tick % 32) quando ocioso.
+        if (!force)
+        {
+            long lastRead = Interlocked.Read(ref _lastConsumerReadUtcTicks);
+            bool consumerActive = lastRead > 0 && (DateTime.UtcNow.Ticks - lastRead) <= TimeSpan.TicksPerSecond * 5;
+            int mod = consumerActive ? 3 : 32;
+            if (tickCount % mod != 0) return;
+        }
 
         try
         {
-            var allPlayers = Utilities.GetPlayers().Where(p => p != null && p.IsValid && !p.IsHLTV).ToList();
+            var allPlayers = (preFetchedPlayers ?? Utilities.GetPlayers())
+                .Where(p => p != null && p.IsValid && !p.IsHLTV).ToList();
             var human = allPlayers.FirstOrDefault(p => !p.IsBot);
             var humanTeam = (human != null && (human.Team == CsTeam.CounterTerrorist || human.Team == CsTeam.Terrorist))
                 ? human.Team
                 : CsTeam.CounterTerrorist;
             var plan = _getPlanForTeam(humanTeam) ?? new TacticalPlan();
+
+            bool isDebugActive = false;
+            try { isDebugActive = IsDebugActiveProvider?.Invoke() == true; } catch { }
+            string humanTeamStr = humanTeam == CsTeam.Terrorist ? "TR" : (humanTeam == CsTeam.CounterTerrorist ? "CT" : "SPEC");
+            string? autoAssignedLabel = null;
+            if (!_roleManager.IsHumanPositionLocked && human != null &&
+                plan.TryGetOrderForBot(human.Slot, _roleManager.GetBotRole(human), out var humanOrder) && humanOrder != null)
+            {
+                var hSpot = _mapProfileManager.GetSpotById(plan.CurrentPhase == RoundPhase.Executing ? humanOrder.ExecuteSpotId : humanOrder.StagingSpotId);
+                autoAssignedLabel = hSpot?.Name ?? humanOrder.TargetArea;
+            }
+            var humanPosResolved = CsBotManager.Domain.HumanCtPositionPolicy.EvaluateForRound(
+                _roleManager.IsHumanPositionLocked,
+                _roleManager.LockedSectorName,
+                plan.SelectedTactic,
+                plan.TacticName,
+                autoAssignedLabel,
+                humanTeamStr);
 
             var dto = new RadarStateDto
             {
@@ -148,6 +241,13 @@ public class LiveRadarTelemetryService
                 IsWarmup = isWarmup,
                 IsFreezeTime = isFreezeTime,
                 IsPaused = isPaused,
+                IsDebugActive = isDebugActive,
+                HumanTeam = humanTeamStr,
+                HumanPositionMode = humanPosResolved.Mode,
+                HumanLockedSector = _roleManager.IsHumanPositionLocked ? humanPosResolved.LockedKey : string.Empty,
+                HumanLockedLabel = humanPosResolved.LockedLabel,
+                HumanAssignedSector = humanPosResolved.AssignedSector,
+                HumanAssignedDetail = humanPosResolved.Detail,
                 StagingTimeRemaining = MathF.Max(0.0f, _pacingController.StagingTimeRemaining),
                 BuyState = _economyManager.CurrentBuyState.ToString(),
                 TacticName = plan.TacticName ?? string.Empty,
@@ -364,7 +464,7 @@ public class LiveRadarTelemetryService
                 else
                 {
                     roleStr = "Humano (Você)";
-                    spotStr = MirageSectorClassifier.ClassifyPlayer(p).SectorName;
+                    spotStr = CsBotManager.Domain.Maps.SectorClassifierRegistry.Active.ClassifyPlayer(p).SectorName;
                     stanceStr = "Livre";
                     actionStr = "Comandante";
                 }
@@ -400,7 +500,8 @@ public class LiveRadarTelemetryService
                     Spot = spotStr,
                     Stance = stanceStr,
                     Action = actionStr,
-                    IsSpotted = isSpotted
+                    IsSpotted = isSpotted,
+                    AvatarUrl = CsBotManager.Domain.TeamBotIdentity.ResolveAvatarPath(p.PlayerName, isHuman: !p.IsBot)
                 });
             }
 
@@ -409,12 +510,13 @@ public class LiveRadarTelemetryService
             byte[] jsonBytes = JsonSerializer.SerializeToUtf8Bytes(dto);
             lock (_syncRoot)
             {
-                _cachedJsonBytes = jsonBytes;
+                _latestDto = dto;
+                Volatile.Write(ref _cachedJsonBytes, jsonBytes);
             }
         }
         catch (Exception ex)
         {
-            Server.PrintToConsole($"[LiveRadarTelemetryService] Erro ao serializar estado: {ex.Message}");
+            MatchTelemetryLogger.SafePrintToConsole($"[LiveRadarTelemetryService] Erro ao serializar estado: {ex.Message}");
         }
     }
 }

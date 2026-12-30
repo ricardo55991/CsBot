@@ -33,6 +33,7 @@ public sealed class UtilitySpotValidationContext
     public ISet<string> OccupiedSpotIds { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     public ISet<string> BlacklistedSpotIds { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     public ISet<string> ReservedNeuralSpotIds { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    public bool IsCertifiedCtDefensiveHandoff { get; set; }
 }
 
 public sealed class UtilitySpotValidationOutcome
@@ -119,7 +120,7 @@ public static class UtilitySpotAssignmentValidator
         if (spot.Usage == SpotUsage.Retake || idLower.Contains("retake"))
         {
             if (isT) return (false, SpotAssignmentRejectionReason.WRONG_SIDE);
-            if (!ctx.RetakeEligible && ctx.RequestedState != "RETAKE" && !string.Equals(ctx.RequestedPhase, "Retake", StringComparison.OrdinalIgnoreCase))
+            if (!ctx.IsCertifiedCtDefensiveHandoff && !ctx.RetakeEligible && ctx.RequestedState != "RETAKE" && !string.Equals(ctx.RequestedPhase, "Retake", StringComparison.OrdinalIgnoreCase))
                 return (false, SpotAssignmentRejectionReason.RETAKE_INELIGIBLE);
         }
 

@@ -8,7 +8,7 @@ Fluxo Executado:
    - cs2povarchive/cs2-demos
 2. Rolling Worker (Download -> Extrai Tensores 16Hz -> Deleta demo bruta):
    - Mantém o espaço em disco < 5 GB de arquivos temporários o tempo todo.
-   - Acumula tensores .npz compactos em F:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\.
+   - Acumula tensores .npz compactos em H:\\CS2_MLMove_Pipeline\\extracted_tensors\\de_mirage\\.
 3. Treinamento Noturno Longo na GPU RX 6600M (DirectMLAdamW):
    - ShardedMemmapDataset consolidado (< 1.5 GB de RAM).
    - Treinamento profundo de 30 épocas com CosineAnnealingLR.

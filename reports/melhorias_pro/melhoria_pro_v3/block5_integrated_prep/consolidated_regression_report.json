@@ -1,0 +1,488 @@
+{
+  "schema": "csbot.consolidated_regression.v1",
+  "generated_at_utc": "2026-12-29T12:29:08.505685+00:00",
+  "data_nature": "CONTROLLED_SERVER_SCENARIO",
+  "profile": "full",
+  "preflight": {
+    "local_dll_bytes": 5821440,
+    "local_dll_sha256": "20d66698a94e6e7bc065580d9ad5b3dd080d96d092af35284cdaf7a6d9c9d187",
+    "server_dll_sha256": "20d66698a94e6e7bc065580d9ad5b3dd080d96d092af35284cdaf7a6d9c9d187",
+    "deploy_parity": true,
+    "protected_intact": 20,
+    "protected_total": 20,
+    "running_dedicated_before": 0
+  },
+  "xunit": {
+    "command": "dotnet test tests/CsBotManager.Tests/CsBotManager.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~Block5ObservabilityAndFreezeTests|FullyQualifiedName~Block4UtilityAndSafetyTests|FullyQualifiedName~Block3Ct01DisciplineTests|FullyQualifiedName~Block2Tr02ContinuityTests|FullyQualifiedName~Block1Mov01StructuralTests|FullyQualifiedName~FlashSafetyPolicyTests|FullyQualifiedName~FlashAndLatencyClosureTests|FullyQualifiedName~DeterministicUtilityThrowTests|FullyQualifiedName~CompetitiveAimUtilityClosureTests|FullyQualifiedName~CompetitiveContextualClosureTests|FullyQualifiedName~CtAudioDefenseIntelligenceTests|FullyQualifiedName~PerceptionAndAimFairnessTests|FullyQualifiedName~MovementArbitrationAndStuckTests|FullyQualifiedName~MovementAuthorityIsolationTests|FullyQualifiedName~FormationAndCommandRouterTests --verbosity minimal -- RunConfiguration.MaxCpuCount=1",
+    "returncode": 0,
+    "passed": true,
+    "classes_count": 15,
+    "elapsed_s": 7.87,
+    "output_tail": [
+      "  CsBotManager -> C:\\Users\\ricar\\Documents\\Dev\\CsBot\\src\\CsBotManager\\bin\\Release\\net10.0\\CsBotManager.dll",
+      "  CsBotManager.Tests -> C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll",
+      "Execu\u00e7\u00e3o de teste para C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll (.NETCoreApp,Version=v10.0)",
+      "1 arquivos de teste no total corresponderam ao padr\u00e3o especificado.",
+      "",
+      "Aprovado!  \u2013 Com falha:     0, Aprovado:   147, Ignorado:     0, Total:   147, Dura\u00e7\u00e3o: 3 s - CsBotManager.Tests.dll (net10.0)",
+      ""
+    ]
+  },
+  "suites_total_passed": 51,
+  "suites_total_scenarios": 51,
+  "stdout_exceptions_total": 0,
+  "flaky_suites": [],
+  "functional_defects": [],
+  "running_dedicated_after": 0,
+  "behavior_class_coverage": {
+    "total_classes": 24,
+    "covered_classes": 24,
+    "passed_classes": 24,
+    "classes": {
+      "NAV-01": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_M1_M2_PORTAL_723_722"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "NAV-02": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_M3_OVERSHOOT_1139_1219"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "NAV-03": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_M4_LOW_OBSTACLE_HULL_PROBE"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "NAV-04": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_C6_ALLY_BLOCK_AND_C10_FAILCLOSED"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "NAV-05": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_C6_ALLY_BLOCK_AND_C10_FAILCLOSED"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "NAV-06": {
+        "suite": "BLOCK1_MOV01_SUITE",
+        "scenarios": [
+          "B1_M1_PORTAL_722_724"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C1": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_T4_T5_OTHER_SECTOR_AND_SPACED_FIGHTS"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C2": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_CYCLE_PREEMPT_RESUME_COMPLETE"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C3": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_CYCLE_PREEMPT_RESUME_COMPLETE"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C4": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_CYCLE_ADAPT_OR_REPLAN_PROGRESS"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C5": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_T1_T6_SUPPORT_AND_C4_COVER"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "TR-C6": {
+        "suite": "BLOCK2_TR02_SUITE",
+        "scenarios": [
+          "B2_C16_PARTNER_DEATH_AND_INVIABLE_ABORT"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C1": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C1_C2_C12_C13_FullTeamArrivalFacingAndHold"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C2": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C1_C2_C12_C13_FullTeamArrivalFacingAndHold"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C3": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C3_C5_C9_IsolatedContactFakeAndSimultaneousAB"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C4": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C7_C11_CombatPreemptionReturnAndExpiredOrder"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C5": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C4_C8_ConfirmedRushAuthorizedRotation"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "CT-C6": {
+        "suite": "BLOCK3_CT01_SUITE",
+        "scenarios": [
+          "B3_C6_C10_AllyDeathRedistributionAndBombPlantRetake"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C1": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_01_TrCoordinatedFlash_EntryTraderSafeAndEffective"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C2": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_03_ProtectedOpeningSmoke_LineupVerified"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C3": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_05_CtDefensiveHeAndMolotov_UnderActiveSmoke"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C4": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_04_InternalContextualUtility_PostPlantAllowed"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C5": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_02_FlashLegitimatelyBlocked_AllyExposedAndOpenLos"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      },
+      "UTL-C6": {
+        "suite": "BLOCK4_UTILITY_SUITE",
+        "scenarios": [
+          "B4_08_W4F4_C4CarrierBlocked_And_EligibleThrowerExecutes"
+        ],
+        "status": "PASS",
+        "flaky_suite": false
+      }
+    }
+  },
+  "decision_trace_jsonl_validation": {
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/decision_trace_audit_match_20261229_122251.jsonl": {
+      "exists": true,
+      "bytes": 95572,
+      "sha256": "be869e69c33c43714c645ef6c232b52dfdbe2c1c67284be62d39acc94e05feca",
+      "has_bom": false,
+      "lines": 229,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/decision_trace_audit_match_20261229_122421.jsonl": {
+      "exists": true,
+      "bytes": 42239,
+      "sha256": "cb8a9bd0a101106c77d7b797225ec0d51e11580a0e81d418c89e99a99643a93e",
+      "has_bom": false,
+      "lines": 101,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/decision_trace_audit_match_20261229_122512.jsonl": {
+      "exists": true,
+      "bytes": 12132,
+      "sha256": "e2a8df0efd2d26cac54e5270ac9e77277472f9e2fef1f4b5bbc015da04c3f85f",
+      "has_bom": false,
+      "lines": 28,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/decision_trace_audit_match_20261229_122604.jsonl": {
+      "exists": true,
+      "bytes": 18008,
+      "sha256": "5f3c40b59bdaa04262d20c00156d4df69498c75286f3104b1705072f8706069e",
+      "has_bom": false,
+      "lines": 42,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/decision_trace_audit_match_20261229_122659.jsonl": {
+      "exists": true,
+      "bytes": 32926,
+      "sha256": "7e90c5cec4076a0c255767b61d9fb8b54389ec14e339de4c198fbc5abd7a53e1",
+      "has_bom": false,
+      "lines": 77,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/decision_trace_audit_match_20261229_122819.jsonl": {
+      "exists": true,
+      "bytes": 49257,
+      "sha256": "0316c8ff1bd4f24a9b25fb7ef39daf50c2df8ae90c9d33648b4e9ab1880e0773",
+      "has_bom": false,
+      "lines": 116,
+      "bad_lines": 0,
+      "valid": true
+    }
+  },
+  "freeze_time_jsonl_validation": {
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/freeze_time_c4_audit_match_20261229_122251.jsonl": {
+      "exists": true,
+      "bytes": 4191985,
+      "sha256": "6ad967f9523df7baa54ce9cf60051a9e961f8c3f174a8c8afe3afac7e747d665",
+      "has_bom": false,
+      "lines": 5007,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/freeze_time_c4_audit_match_20261229_122421.jsonl": {
+      "exists": true,
+      "bytes": 2569321,
+      "sha256": "1ea5b260c22ce910531220f3dfa746f82cdc9037db22b4f6bc23985b52239b01",
+      "has_bom": false,
+      "lines": 3074,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/freeze_time_c4_audit_match_20261229_122512.jsonl": {
+      "exists": true,
+      "bytes": 2093346,
+      "sha256": "525f014a1429298bada3a9fefdf91e7f42c6f6b437f9f8bb6b4e3b93de50ced5",
+      "has_bom": false,
+      "lines": 2517,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/freeze_time_c4_audit_match_20261229_122604.jsonl": {
+      "exists": true,
+      "bytes": 1866814,
+      "sha256": "dcb27e5c3130602974df03e07b1b39b28cf0957e6f5a816d0eb8a909e5ae15a2",
+      "has_bom": false,
+      "lines": 2245,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/freeze_time_c4_audit_match_20261229_122659.jsonl": {
+      "exists": true,
+      "bytes": 8605624,
+      "sha256": "584261724db2aaa7b81f83f09ac73ebb824f28abd92c7916976728154364432d",
+      "has_bom": false,
+      "lines": 10316,
+      "bad_lines": 0,
+      "valid": true
+    },
+    "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/freeze_time_c4_audit_match_20261229_122819.jsonl": {
+      "exists": true,
+      "bytes": 4885364,
+      "sha256": "8d873307ee719b424fe7949ffcf42b038d062d06d0d89cbd1ef862cbf24353e0",
+      "has_bom": false,
+      "lines": 5849,
+      "bad_lines": 0,
+      "valid": true
+    }
+  },
+  "suites": {
+    "BLOCK4_UTILITY_SUITE": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 8,
+      "total": 8,
+      "elapsed_s": 97.3,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/block4_utility_suite_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 8,
+          "total": 8,
+          "elapsed_s": 97.3,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    },
+    "WAVE4_FLASH_SUITE": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 4,
+      "total": 4,
+      "elapsed_s": 46.8,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/wave4_flash_suite_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 4,
+          "total": 4,
+          "elapsed_s": 46.8,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    },
+    "BLOCK1_MOV01_SUITE": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 5,
+      "total": 5,
+      "elapsed_s": 46.8,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/block1_mov01_suite_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 5,
+          "total": 5,
+          "elapsed_s": 46.8,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    },
+    "BLOCK2_TR02_SUITE": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 5,
+      "total": 5,
+      "elapsed_s": 50.8,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/block2_tr02_suite_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 5,
+          "total": 5,
+          "elapsed_s": 50.8,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    },
+    "BLOCK3_CT01_SUITE": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 5,
+      "total": 5,
+      "elapsed_s": 74.9,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/block3_ct01_suite_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 5,
+          "total": 5,
+          "elapsed_s": 74.9,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    },
+    "FUNCTIONAL_GAPS": {
+      "classification": {
+        "status": "PASS",
+        "flaky": false,
+        "attempts": 1,
+        "failed_scenarios": []
+      },
+      "passed": 24,
+      "total": 24,
+      "elapsed_s": 52.8,
+      "stdout_exceptions": 0,
+      "report": "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/functional_gaps_report.json",
+      "attempts_summary": [
+        {
+          "attempt": 1,
+          "passed": 24,
+          "total": 24,
+          "elapsed_s": 52.8,
+          "stdout_exceptions": 0,
+          "timeout": false
+        }
+      ]
+    }
+  }
+}

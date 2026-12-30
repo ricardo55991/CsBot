@@ -1,0 +1,201 @@
+{
+  "schema": "csbot.runtime_events_audit.v1",
+  "generated_at_utc": "2026-12-26T13:42:06.8247672Z",
+  "data_nature": "REAL",
+  "events": {
+    "EventBombAbortdefuse": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunter"
+    },
+    "EventBombAbortplant": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "Site": 3,
+        "Userid": 3
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak, Site=89"
+    },
+    "EventBombBegindefuse": {
+      "trigger_count": 6,
+      "non_null_fields": {
+        "Haskit": 6,
+        "Userid": 6
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Braum, Haskit=False"
+    },
+    "EventBombBeginplant": {
+      "trigger_count": 10,
+      "non_null_fields": {
+        "Site": 10,
+        "Userid": 10
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak, Site=89"
+    },
+    "EventBombDefused": {
+      "trigger_count": 5,
+      "non_null_fields": {
+        "C4": 5,
+        "Site": 5,
+        "Userid": 5
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Braum, Site=89, C4=488735148"
+    },
+    "EventBombDropped": {
+      "trigger_count": 18,
+      "non_null_fields": {
+        "Entindex": 18,
+        "Userid": 18
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Kragor, Entindex=420"
+    },
+    "EventBombExploded": {
+      "trigger_count": 1,
+      "non_null_fields": {
+        "C4": 1,
+        "Site": 1,
+        "Userid": 1
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Twitch, Site=89, C4=1219002712"
+    },
+    "EventBombPickup": {
+      "trigger_count": 35,
+      "non_null_fields": {
+        "Userid": 35
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak"
+    },
+    "EventBombPlanted": {
+      "trigger_count": 7,
+      "non_null_fields": {
+        "C4": 7,
+        "Site": 7,
+        "Userid": 7
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak, Site=89, C4=-392429318"
+    },
+    "EventBuytimeEnded": {
+      "trigger_count": 17,
+      "non_null_fields": {
+        "Triggered": 17
+      },
+      "null_fields": {},
+      "last_sample": "Triggered=1275.0"
+    },
+    "EventFlashbangDetonate": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "Entityid": 3,
+        "Userid": 3,
+        "X": 3
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak, Entityid=488, X=-830"
+    },
+    "EventGrenadeThrown": {
+      "trigger_count": 38,
+      "non_null_fields": {
+        "Userid": 38,
+        "Weapon": 38
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunter, Weapon=smokegrenade"
+    },
+    "EventHegrenadeDetonate": {
+      "trigger_count": 3,
+      "non_null_fields": {
+        "Entityid": 3,
+        "Userid": 3,
+        "X": 3
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunter, Entityid=474, X=-171"
+    },
+    "EventInfernoExpire": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Entityid": 2,
+        "X": 2
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=423, X=-1375"
+    },
+    "EventInfernoStartburn": {
+      "trigger_count": 2,
+      "non_null_fields": {
+        "Entityid": 2,
+        "X": 2,
+        "Y": 2,
+        "Z": 2
+      },
+      "null_fields": {},
+      "last_sample": "Entityid=423, X=-1375, Y=-929, Z=-151"
+    },
+    "EventItemPickup": {
+      "trigger_count": 742,
+      "non_null_fields": {
+        "Defindex": 742,
+        "Item": 742,
+        "Silent": 742,
+        "Userid": 742
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Mordecai, Item=ak47, Defindex=7, Silent=False"
+    },
+    "EventItemPurchase": {
+      "trigger_count": 31,
+      "non_null_fields": {
+        "Loadout": 31,
+        "Team": 31,
+        "Userid": 31,
+        "Weapon": 31
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Braum, Weapon=weapon_deagle, Team=3, Loadout=6"
+    },
+    "EventPlayerBlind": {
+      "trigger_count": 6,
+      "non_null_fields": {
+        "Attacker": 6,
+        "BlindDuration": 6,
+        "Entityid": 6,
+        "Userid": 6
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Saurak, Attacker=Saurak, Entityid=488, BlindDuration=0.75"
+    },
+    "EventSmokegrenadeDetonate": {
+      "trigger_count": 30,
+      "non_null_fields": {
+        "Entityid": 30,
+        "Userid": 30,
+        "X": 30,
+        "Y": 30,
+        "Z": 30
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunter, Entityid=360, X=151, Y=-1632, Z=-170"
+    },
+    "EventSmokegrenadeExpired": {
+      "trigger_count": 27,
+      "non_null_fields": {
+        "Entityid": 27,
+        "Userid": 27,
+        "X": 27
+      },
+      "null_fields": {},
+      "last_sample": "Userid=Gunter, Entityid=360, X=151"
+    }
+  }
+}

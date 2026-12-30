@@ -157,7 +157,7 @@ def build_pdf():
 
     meta_table_data = [
         [Paragraph("Catálogo Oficial:", cell_bold), Paragraph("53 Spots Homologados (Source 2 Live)", cell_style)],
-        [Paragraph("Origem dos Dados:", cell_bold), Paragraph("444 Demos NPZ (16Hz) + 8 Demos DEM Brutas (F:\\CS2_MLMove_Pipeline)", cell_style)],
+        [Paragraph("Origem dos Dados:", cell_bold), Paragraph("444 Demos NPZ (16Hz) + 8 Demos DEM Brutas (H:\\CS2_MLMove_Pipeline)", cell_style)],
         [Paragraph("Volume de Amostragem:", cell_bold), Paragraph("577k Positioning (4Hz) | 293k Movement (16Hz) | 22.5k Jump Episodes", cell_style)],
         [Paragraph("Metodologia de Divisão:", cell_bold), Paragraph("70% Treino / 15% Validação / 15% Teste (100% Livre de Leakage)", cell_style)],
         [Paragraph("Finalidade Arquitetural:", cell_bold), Paragraph("Positioning Transformer V1 & MLMove Transformer V2", cell_style)]

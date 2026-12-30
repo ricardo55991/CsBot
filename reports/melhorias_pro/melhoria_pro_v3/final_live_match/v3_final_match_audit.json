@@ -1,0 +1,788 @@
+{
+  "schema": "csbot.v3_final_live_match_audit.v1",
+  "generated_at_utc": "2026-12-25T15:05:55.260315+00:00",
+  "data_nature": "REAL",
+  "official_rounds": 10,
+  "winners": {
+    "CounterTerrorist": 5,
+    "Terrorist": 5
+  },
+  "win_reasons": {
+    "TargetSaved": 1,
+    "TargetBombed": 4,
+    "TerroristsWin": 1,
+    "CTsWin": 4
+  },
+  "artifacts": {
+    "debug_match": {
+      "file": "debug_match_20261225_114850.md",
+      "size_bytes": 684113,
+      "sha256": "c12cc3e5dcaec8019ade16c135d4f530e7405a9bac4874ef149e15181b577807"
+    },
+    "duel_telemetry": {
+      "file": "duel_telemetry_20261225_150410.json",
+      "size_bytes": 333754,
+      "sha256": "abdd5dbaa02b8078b0f419e77ddc34e933fd233e6a6c14d25e96a5a1718962fd"
+    },
+    "v4_authority_audit": {
+      "file": "positioning_v4_authority_audit_20261225_150410.json",
+      "size_bytes": 411406,
+      "sha256": "6293706d6c9d2152bd9852c19e30ba5d72fc83b66dd439831e5cc45cf4a15c9e"
+    },
+    "v4_ct_summary": {
+      "file": "positioning_v4_ct_full_team_summary.json",
+      "size_bytes": 2542,
+      "sha256": "26cb4171a5aa2d14f157362204d7c895b344956c9bbc1f366c5f78683587a888"
+    },
+    "v4_tr_summary": {
+      "file": "positioning_v4_full_route_summary.json",
+      "size_bytes": 834,
+      "sha256": "b706825beb7dc507d8c098e47511aabe9e4e302e9b8bd91e1d1e432a7ebbb561"
+    },
+    "utility_task_audit": {
+      "file": "utility_task_audit_20261225_150410.json",
+      "size_bytes": 427263,
+      "sha256": "e0ee0092365ac766a0179fdddec650a1c68b34a80ce0e8f5956ca5c10a53dd50"
+    },
+    "utility_throw_audit": {
+      "file": "utility_throw_audit_20261225_150410.json",
+      "size_bytes": 62916,
+      "sha256": "8ae132bab0ed1199c17f559a0deebf12d3fe0460d12d9159519dd276d65c68b1"
+    },
+    "utility_lifecycle_audit": {
+      "file": "utility_lifecycle_audit_20261225_150410.json",
+      "size_bytes": 288,
+      "sha256": "a0efad1416c8bef2ed46e3cc1b463e15867d7129969172ab61891973d31c5081"
+    },
+    "economy_audit": {
+      "file": "economy_audit_20261225_150410.json",
+      "size_bytes": 36028,
+      "sha256": "8eea985ada37b2104da3312725b094c8634004e3fa5021349664ad35a01dba60"
+    },
+    "ct_audio_defense_audit": {
+      "file": "ct_audio_defense_audit_20261225_150410.json",
+      "size_bytes": 189356,
+      "sha256": "475521fbf0e70caaf45721b007012f10c6a5750e848114c472c0a524c5f4d30d"
+    },
+    "perception_audit": {
+      "file": "perception_audit_20261225_150410.json",
+      "size_bytes": 515,
+      "sha256": "cec2a7f0b1a6d0ddb2f4d2caa2dbd6326f2e088aedf755258c582932a1c91e64"
+    },
+    "mlmove_audit": {
+      "file": "mlmove_audit_on_20261225_150410.json",
+      "size_bytes": 4677,
+      "sha256": "f74903ba9e04f853690fae5dbad60503d9703b54372405f75f346eba880324f4"
+    },
+    "runtime_events_audit": {
+      "file": "runtime_events_audit_20261225_144851.json",
+      "size_bytes": 3553,
+      "sha256": "d76f13d3b94f763238167ffb5dc88a88b62a9d0018caece34be9543dee9050b0"
+    }
+  },
+  "aim_and_duels": {
+    "schema": "csbot.duel_telemetry.v4",
+    "snapshot_metadata": {
+      "session_id": "3e16476ba74e4c9a937b8482dd4bcf2e",
+      "snapshot_scope": "cumulative_session_since_startup",
+      "do_not_sum_across_exports": true,
+      "round_resets_observed": 23,
+      "export_sequence": 11
+    },
+    "sample_storage": {
+      "finished_events": {
+        "TotalEvents": 91,
+        "StoredSamples": 91,
+        "DroppedSamples": 0,
+        "SamplingPolicy": "RECENT_BOUNDED_MAX_256"
+      },
+      "damage_events": {
+        "TotalEvents": 386,
+        "StoredSamples": 386,
+        "DroppedSamples": 0,
+        "SamplingPolicy": "RECENT_BOUNDED_MAX_512"
+      },
+      "kill_events": {
+        "TotalEvents": 63,
+        "StoredSamples": 63,
+        "DroppedSamples": 0,
+        "SamplingPolicy": "RECENT_BOUNDED_MAX_256"
+      },
+      "pre_contact_errors": {
+        "TotalEvents": 24,
+        "StoredSamples": 24,
+        "DroppedSamples": 0,
+        "SamplingPolicy": "FIRST_BOUNDED_MAX_4096"
+      },
+      "angular_velocity": {
+        "TotalEvents": 156909,
+        "StoredSamples": 4096,
+        "DroppedSamples": 152813,
+        "SamplingPolicy": "FIRST_BOUNDED_MAX_4096"
+      }
+    },
+    "population_breakdown": {
+      "UnknownActor": {
+        "population": "UnknownActor",
+        "encounters_total": 0,
+        "finished_duels": 0,
+        "wins": 0,
+        "losses": 0,
+        "firearm_shots_fired": 0,
+        "unique_shots_with_damage": 0,
+        "unique_shot_damage_ratio": null,
+        "damage_events_total": 0,
+        "damage_events_firearm": 0,
+        "damage_events_non_firearm": 0,
+        "damage_events_unattributed": 0,
+        "damage_events_ambiguous": 0,
+        "damage_events_friendly_fire_excluded": 0,
+        "multiple_victims_same_shot": 0,
+        "kills_total": 0,
+        "kills_firearm": 0,
+        "kills_non_firearm": 0,
+        "kills_unknown_weapon": 0,
+        "kills_friendly_fire_excluded": 0,
+        "headshot_kills_firearm": 0,
+        "headshot_kill_ratio": null,
+        "pre_contact_valid_samples": 0,
+        "pre_contact_missing_samples": 0,
+        "pre_contact_stale_samples": 0,
+        "pre_contact_coverage_ratio": null
+      },
+      "ControlledBot": {
+        "population": "ControlledBot",
+        "encounters_total": 222,
+        "finished_duels": 91,
+        "wins": 52,
+        "losses": 39,
+        "firearm_shots_fired": 1140,
+        "unique_shots_with_damage": 313,
+        "unique_shot_damage_ratio": 0.2746,
+        "damage_events_total": 386,
+        "damage_events_firearm": 386,
+        "damage_events_non_firearm": 0,
+        "damage_events_unattributed": 67,
+        "damage_events_ambiguous": 0,
+        "damage_events_friendly_fire_excluded": 0,
+        "multiple_victims_same_shot": 6,
+        "kills_total": 63,
+        "kills_firearm": 63,
+        "kills_non_firearm": 0,
+        "kills_unknown_weapon": 0,
+        "kills_friendly_fire_excluded": 0,
+        "headshot_kills_firearm": 3,
+        "headshot_kill_ratio": 0.0476,
+        "pre_contact_valid_samples": 24,
+        "pre_contact_missing_samples": 52,
+        "pre_contact_stale_samples": 146,
+        "pre_contact_coverage_ratio": 0.1081
+      },
+      "NativeBot": {
+        "population": "NativeBot",
+        "encounters_total": 0,
+        "finished_duels": 0,
+        "wins": 0,
+        "losses": 0,
+        "firearm_shots_fired": 0,
+        "unique_shots_with_damage": 0,
+        "unique_shot_damage_ratio": null,
+        "damage_events_total": 0,
+        "damage_events_firearm": 0,
+        "damage_events_non_firearm": 0,
+        "damage_events_unattributed": 0,
+        "damage_events_ambiguous": 0,
+        "damage_events_friendly_fire_excluded": 0,
+        "multiple_victims_same_shot": 0,
+        "kills_total": 0,
+        "kills_firearm": 0,
+        "kills_non_firearm": 0,
+        "kills_unknown_weapon": 0,
+        "kills_friendly_fire_excluded": 0,
+        "headshot_kills_firearm": 0,
+        "headshot_kill_ratio": null,
+        "pre_contact_valid_samples": 0,
+        "pre_contact_missing_samples": 0,
+        "pre_contact_stale_samples": 0,
+        "pre_contact_coverage_ratio": null
+      },
+      "HumanPlayer": {
+        "population": "HumanPlayer",
+        "encounters_total": 0,
+        "finished_duels": 0,
+        "wins": 0,
+        "losses": 0,
+        "firearm_shots_fired": 0,
+        "unique_shots_with_damage": 0,
+        "unique_shot_damage_ratio": null,
+        "damage_events_total": 0,
+        "damage_events_firearm": 0,
+        "damage_events_non_firearm": 0,
+        "damage_events_unattributed": 0,
+        "damage_events_ambiguous": 0,
+        "damage_events_friendly_fire_excluded": 0,
+        "multiple_victims_same_shot": 0,
+        "kills_total": 0,
+        "kills_firearm": 0,
+        "kills_non_firearm": 0,
+        "kills_unknown_weapon": 0,
+        "kills_friendly_fire_excluded": 0,
+        "headshot_kills_firearm": 0,
+        "headshot_kill_ratio": null,
+        "pre_contact_valid_samples": 0,
+        "pre_contact_missing_samples": 0,
+        "pre_contact_stale_samples": 0,
+        "pre_contact_coverage_ratio": null
+      }
+    },
+    "finished_duels": 91,
+    "mean_initial_err_deg": null,
+    "causal_firearm_metrics": {
+      "firearm_shots_fired": 1140,
+      "unique_shots_with_damage": 313,
+      "unique_shot_damage_ratio": 0.2746,
+      "damage_events_total": 386,
+      "damage_events_firearm": 386,
+      "damage_events_non_firearm": 0,
+      "damage_events_unattributed": 67,
+      "damage_events_ambiguous": 0,
+      "damage_events_friendly_fire_excluded": 0,
+      "multiple_victims_same_shot": 6,
+      "kills_total": 63,
+      "kills_firearm": 63,
+      "kills_non_firearm": 0,
+      "kills_unknown_weapon": 0,
+      "kills_friendly_fire_excluded": 0,
+      "headshot_kills_firearm": 3,
+      "headshot_kill_ratio": 0.0476,
+      "aim_error_before_contact_deg_mean": 20.06,
+      "aim_horizontal_error_before_contact_deg_mean": 17.71,
+      "aim_height_error_before_contact_deg_mean": 5.47,
+      "pre_contact_samples": 24,
+      "pre_contact_valid_encounters": 24,
+      "pre_contact_missing_encounters": 52,
+      "pre_contact_stale_encounters": 146,
+      "pre_contact_coverage_ratio": 0.1081,
+      "angular_velocity_p50_deg_s": 0.9,
+      "angular_velocity_p95_deg_s": 15.4,
+      "angular_accel_p95_deg_s2": 74.6
+    },
+    "counter_strafe_causal": {
+      "counts_by_outcome": {
+        "NoShot": 77,
+        "AlreadyStable": 124,
+        "BrakedBeforeShot": 14,
+        "ShotWhileMoving": 5,
+        "InterruptedByObjective": 0,
+        "ReacceleratedBeforeShot": 2,
+        "NonFirearmEvent": 0,
+        "SpeedUnavailable": 0
+      },
+      "counts_by_canonical_outcome": {
+        "NO_SHOT": 77,
+        "ALREADY_STABLE": 124,
+        "BRAKED_BEFORE_SHOT": 14,
+        "SHOT_WHILE_MOVING": 5,
+        "INTERRUPTED_BY_OBJECTIVE": 0,
+        "REACCELERATED_BEFORE_SHOT": 2,
+        "NON_FIREARM_EVENT": 0,
+        "SPEED_UNAVAILABLE": 0
+      },
+      "needed_brake_and_fired": 21,
+      "braked_before_shot": 14,
+      "reaccelerated_before_shot": 2,
+      "braked_before_shot_ratio": 0.6667,
+      "brake_requests": 22,
+      "return_to_cover_triggered": 4
+    },
+    "sniper_retreat_metrics": {
+      "sniper_shots_total": 15,
+      "eligible_shots_with_cover": 9,
+      "retreats_triggered": 9,
+      "los_broken_observed": 1,
+      "los_broken_ratio": 0.1111
+    },
+    "pre_aim_selection_metrics": {
+      "selections_total": 5401,
+      "kept_by_hysteresis": 391,
+      "aim_reversals": 11,
+      "reversal_ratio": 0.002
+    },
+    "hysteresis_switches_prevented": 0
+  },
+  "movement_and_mlmove": {
+    "mlmove_inferences": 14324,
+    "mlmove_valid_outputs": 14324,
+    "mlmove_nan_inf": 0,
+    "nav_progress_classification_counts": {
+      "INSUFFICIENT_EVIDENCE": 69,
+      "PROGRESSING": 8959,
+      "LATERAL_MOVEMENT": 11111,
+      "BUDDY_BLOCK": 495,
+      "WORLD_BLOCK": 155,
+      "LEGITIMATE_HOLD": 1357
+    },
+    "tracks_with_cumulative_nav_progress": 20,
+    "post_throw_continuity_counts": {
+      "LEGITIMATE_HOLD": 3,
+      "MOVEMENT_OBSERVED": 23,
+      "AUTHORITY_CONFLICT": 2
+    }
+  },
+  "positioning_v4": {
+    "ct_plans_committed": 10,
+    "ct_plans_completed": 3,
+    "tr_plans_committed": 10,
+    "tr_plans_completed": 3,
+    "bot_tracks_count": 70,
+    "movement_observed_count": 70,
+    "arrivals_count": 54,
+    "facing_sector_count": 50,
+    "held_count": 46,
+    "readiness_state_counts": {
+      "ARRIVED": 25946,
+      "UNKNOWN": 10942,
+      "WEAPON_READY": 3924,
+      "MOVING": 9,
+      "FACING_SECTOR": 520,
+      "INTERRUPTED": 121
+    },
+    "complementary_coverage_events": 0,
+    "complementary_coverage_changed_count": 0,
+    "concurrent_authority_ticks_ct": 0,
+    "concurrent_authority_ticks_tr": 0,
+    "cancel_reasons": {
+      "CT:PLAN_COMPLETED_ANCHORED": 12,
+      "CT:ENEMY_VISIBLE_INTERRUPTION": 10
+    }
+  },
+  "cooperation": {
+    "trade_viability_events": {},
+    "human_entry_confirmed_events": 0,
+    "human_ct_composition_status": "NOT_OBSERVED_5V5_BOTS_ONLY"
+  },
+  "tactics_and_utilities": {
+    "tasks_total": 81,
+    "throws_confirmed": 28,
+    "detonations_confirmed": 23,
+    "tactical_effects_verified": 19,
+    "throws_by_kind_side": {
+      "CT:smoke": 15,
+      "TR:smoke": 8,
+      "TR:molotov": 4,
+      "CT:molotov": 1
+    },
+    "plants": 4,
+    "defuses_started": 0,
+    "defuses_completed": 0,
+    "pivot_events_total": 18,
+    "pivot_actions": {
+      "RESET_TO_DEFAULT": 1
+    },
+    "economy_rounds_recorded": 20,
+    "economy_downgrades": 1,
+    "economy_total_utility_value": 44900,
+    "economy_smokes_post_buy": 64,
+    "economy_flashes_post_buy": 58,
+    "economy_molotovs_post_buy": 15,
+    "economy_he_post_buy": 21,
+    "enemy_economy_audit": {
+      "comparisons_recorded": 22,
+      "mean_cash_abs_error": 1764.1,
+      "buy_state_exact_matches": 11,
+      "records": [
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 1,
+          "ActualAverageCashBeforeBuy": 13120,
+          "ActualLossBonus": 1400,
+          "ActualBuyState": 0,
+          "EstimatedAverageCash": 800,
+          "EstimatedBuyState": 0,
+          "CashEstimationAbsError": 12320,
+          "BuyStateMatched": true,
+          "EstimationBasis": "PistolRound"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 1,
+          "ActualAverageCashBeforeBuy": 14080,
+          "ActualLossBonus": 1400,
+          "ActualBuyState": 0,
+          "EstimatedAverageCash": 800,
+          "EstimatedBuyState": 0,
+          "CashEstimationAbsError": 13280,
+          "BuyStateMatched": true,
+          "EstimationBasis": "PistolRound"
+        },
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 1,
+          "ActualAverageCashBeforeBuy": 800,
+          "ActualLossBonus": 1400,
+          "ActualBuyState": 0,
+          "EstimatedAverageCash": 800,
+          "EstimatedBuyState": 0,
+          "CashEstimationAbsError": 0,
+          "BuyStateMatched": true,
+          "EstimationBasis": "PistolRound"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 1,
+          "ActualAverageCashBeforeBuy": 800,
+          "ActualLossBonus": 1400,
+          "ActualBuyState": 0,
+          "EstimatedAverageCash": 800,
+          "EstimatedBuyState": 0,
+          "CashEstimationAbsError": 0,
+          "BuyStateMatched": true,
+          "EstimationBasis": "PistolRound"
+        },
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 2,
+          "ActualAverageCashBeforeBuy": 1090,
+          "ActualLossBonus": 1900,
+          "ActualBuyState": 1,
+          "EstimatedAverageCash": 2230,
+          "EstimatedBuyState": 3,
+          "CashEstimationAbsError": 1140,
+          "BuyStateMatched": false,
+          "EstimationBasis": "LossNoPlant(streak=2)"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 2,
+          "ActualAverageCashBeforeBuy": 3720,
+          "ActualLossBonus": 1400,
+          "ActualBuyState": 4,
+          "EstimatedAverageCash": 3520,
+          "EstimatedBuyState": 4,
+          "CashEstimationAbsError": 200,
+          "BuyStateMatched": true,
+          "EstimationBasis": "Win(surv=2)"
+        },
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 3,
+          "ActualAverageCashBeforeBuy": 4890,
+          "ActualLossBonus": 1400,
+          "ActualBuyState": 5,
+          "EstimatedAverageCash": 3690,
+          "EstimatedBuyState": 4,
+          "CashEstimationAbsError": 1200,
+          "BuyStateMatched": false,
+          "EstimationBasis": "Win(surv=1)"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 3,
+          "ActualAverageCashBeforeBuy": 3630,
+          "ActualLossBonus": 1900,
+          "ActualBuyState": 4,
+          "EstimatedAverageCash": 2860,
+          "EstimatedBuyState": 1,
+          "CashEstimationAbsError": 770,
+          "BuyStateMatched": false,
+          "EstimationBasis": "LossNoPlant(streak=1)+ObsSmg(5)"
+        },
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 4,
+          "ActualAverageCashBeforeBuy": 4290,
+          "ActualLossBonus": 1400,
+          "ActualBuyState": 5,
+          "EstimatedAverageCash": 3430,
+          "EstimatedBuyState": 5,
+          "CashEstimationAbsError": 860,
+          "BuyStateMatched": true,
+          "EstimationBasis": "Win(surv=5)+ObsHeavy(rifles=2,awp=False)"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 4,
+          "ActualAverageCashBeforeBuy": 3800,
+          "ActualLossBonus": 2400,
+          "ActualBuyState": 5,
+          "EstimatedAverageCash": 2460,
+          "EstimatedBuyState": 1,
+          "CashEstimationAbsError": 1340,
+          "BuyStateMatched": false,
+          "EstimationBasis": "LossNoPlant(streak=2)+ObsSmg(4)"
+        },
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 5,
+          "ActualAverageCashBeforeBuy": 4670,
+          "ActualLossBonus": 1400,
+          "ActualBuyState": 5,
+          "EstimatedAverageCash": 4020,
+          "EstimatedBuyState": 5,
+          "CashEstimationAbsError": 650,
+          "BuyStateMatched": true,
+          "EstimationBasis": "Win(surv=2)+ObsHeavy(rifles=5,awp=False)"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 5,
+          "ActualAverageCashBeforeBuy": 3410,
+          "ActualLossBonus": 2900,
+          "ActualBuyState": 4,
+          "EstimatedAverageCash": 2580,
+          "EstimatedBuyState": 6,
+          "CashEstimationAbsError": 830,
+          "BuyStateMatched": false,
+          "EstimationBasis": "LossNoPlant(streak=3)+ObsHeavy(rifles=3,awp=False)"
+        },
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 6,
+          "ActualAverageCashBeforeBuy": 4050,
+          "ActualLossBonus": 1400,
+          "ActualBuyState": 5,
+          "EstimatedAverageCash": 4260,
+          "EstimatedBuyState": 5,
+          "CashEstimationAbsError": 210,
+          "BuyStateMatched": true,
+          "EstimationBasis": "Win(surv=4)+ObsHeavy(rifles=4,awp=True)"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 6,
+          "ActualAverageCashBeforeBuy": 4670,
+          "ActualLossBonus": 3400,
+          "ActualBuyState": 5,
+          "EstimatedAverageCash": 3240,
+          "EstimatedBuyState": 4,
+          "CashEstimationAbsError": 1430,
+          "BuyStateMatched": false,
+          "EstimationBasis": "LossNoPlant(streak=4)+ObsSmg(4)"
+        },
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 7,
+          "ActualAverageCashBeforeBuy": 3770,
+          "ActualLossBonus": 1900,
+          "ActualBuyState": 4,
+          "EstimatedAverageCash": 3530,
+          "EstimatedBuyState": 6,
+          "CashEstimationAbsError": 240,
+          "BuyStateMatched": false,
+          "EstimationBasis": "LossNoPlant(streak=1)+ObsHeavy(rifles=4,awp=True)"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 7,
+          "ActualAverageCashBeforeBuy": 3970,
+          "ActualLossBonus": 2900,
+          "ActualBuyState": 6,
+          "EstimatedAverageCash": 3490,
+          "EstimatedBuyState": 6,
+          "CashEstimationAbsError": 480,
+          "BuyStateMatched": true,
+          "EstimationBasis": "Win(surv=3)+ObsHeavy(rifles=4,awp=False)"
+        },
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 8,
+          "ActualAverageCashBeforeBuy": 3910,
+          "ActualLossBonus": 2400,
+          "ActualBuyState": 5,
+          "EstimatedAverageCash": 3130,
+          "EstimatedBuyState": 4,
+          "CashEstimationAbsError": 780,
+          "BuyStateMatched": false,
+          "EstimationBasis": "LossNoPlant(streak=2)+ObsSmg(4)"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 8,
+          "ActualAverageCashBeforeBuy": 5250,
+          "ActualLossBonus": 2400,
+          "ActualBuyState": 5,
+          "EstimatedAverageCash": 4180,
+          "EstimatedBuyState": 6,
+          "CashEstimationAbsError": 1070,
+          "BuyStateMatched": false,
+          "EstimationBasis": "Win(surv=5)+ObsHeavy(rifles=5,awp=False)"
+        },
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 9,
+          "ActualAverageCashBeforeBuy": 3820,
+          "ActualLossBonus": 1900,
+          "ActualBuyState": 4,
+          "EstimatedAverageCash": 3490,
+          "EstimatedBuyState": 6,
+          "CashEstimationAbsError": 330,
+          "BuyStateMatched": false,
+          "EstimationBasis": "Win(surv=3)+ObsHeavy(rifles=4,awp=True)"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 9,
+          "ActualAverageCashBeforeBuy": 5760,
+          "ActualLossBonus": 2900,
+          "ActualBuyState": 5,
+          "EstimatedAverageCash": 4900,
+          "EstimatedBuyState": 5,
+          "CashEstimationAbsError": 860,
+          "BuyStateMatched": true,
+          "EstimationBasis": "LossNoPlant(streak=3)+ObsHeavy(rifles=3,awp=False)"
+        },
+        {
+          "EnemyTeam": 2,
+          "RoundNumber": 10,
+          "ActualAverageCashBeforeBuy": 3440,
+          "ActualLossBonus": 2400,
+          "ActualBuyState": 4,
+          "EstimatedAverageCash": 3210,
+          "EstimatedBuyState": 4,
+          "CashEstimationAbsError": 230,
+          "BuyStateMatched": true,
+          "EstimationBasis": "LossNoPlant(streak=2)+ObsSmg(4)"
+        },
+        {
+          "EnemyTeam": 3,
+          "RoundNumber": 10,
+          "ActualAverageCashBeforeBuy": 4830,
+          "ActualLossBonus": 2400,
+          "ActualBuyState": 5,
+          "EstimatedAverageCash": 4240,
+          "EstimatedBuyState": 6,
+          "CashEstimationAbsError": 590,
+          "BuyStateMatched": false,
+          "EstimationBasis": "Win(surv=3)+ObsHeavy(rifles=5,awp=True)"
+        }
+      ]
+    },
+    "ct_audio_events": 217,
+    "ct_audio_hidden_coords_exposed": false,
+    "ct_audio_counts_by_pressure": {
+      "VisualConfirmedContact": 192,
+      "IsolatedStep": 18,
+      "SuspectedFake": 5,
+      "SustainedActivity": 2
+    },
+    "ct_audio_counts_by_action": {
+      "ForceFirearmSurvival": 138,
+      "HoldAngleAlert": 55,
+      "PreserveKeepWeapon": 12,
+      "ContainSingleUtility": 8,
+      "AntiFakeHoldAll": 2,
+      "PreserveForRetake": 2
+    }
+  },
+  "safety": {
+    "allies_blinded_total": 0,
+    "allies_blinded_ge_075s": 0,
+    "replays_stuck": 0,
+    "max_origin_drift_during_throw": 0.0,
+    "concurrent_authority_ticks": 0,
+    "mlmove_nan_inf": 0,
+    "hidden_enemy_coords_exposed_ct_audio": false,
+    "runtime_errors": {
+      "NullReferenceException": 0,
+      "Exception": 0,
+      "NaN_in_md": 0,
+      "STANDSTILL_LIMIT_EXCEEDED": 7
+    }
+  },
+  "raw_keys_note": {
+    "duel_top_keys": [
+      "acquisition",
+      "causal_firearm_metrics",
+      "counter_strafe_braked_ratio",
+      "counter_strafe_causal",
+      "crossfire_duels",
+      "data_nature",
+      "disengages_timeout",
+      "finished_duels",
+      "firing_and_tracking",
+      "flank_or_unseen_kills",
+      "generated_at_utc",
+      "losses",
+      "mean_first_shot_speed_u_s",
+      "mean_initial_angular_error_deg",
+      "native_aim_bottleneck_detected",
+      "p50_acquisition_ms",
+      "population_breakdown",
+      "pre_aim_selection_metrics",
+      "pure_1v1",
+      "sample_damage_events",
+      "sample_finished_events",
+      "sample_kill_events",
+      "sample_storage",
+      "schema",
+      "side_breakdown",
+      "snapshot_metadata",
+      "sniper_retreat_metrics",
+      "total_encounters",
+      "win_rate",
+      "wins"
+    ],
+    "ml_top_keys": [
+      "arbitrator_summary",
+      "backend_name",
+      "data_nature",
+      "disable_flag_exists",
+      "enabled_by_config",
+      "enabled_effectively",
+      "generated_at_utc",
+      "holdstop_suppressed_in_safe_transit",
+      "input_nan_or_inf_count",
+      "input_nonzero_elements",
+      "input_nonzero_ratio",
+      "input_tensor_shape",
+      "input_total_elements",
+      "intents_published_by_mlmove",
+      "intents_published_holdstop_standstill",
+      "intents_published_usercmd_vector",
+      "is_neural_model_loaded",
+      "jumps_requested_by_mlmove",
+      "latency_ms",
+      "micromove_reconciliation",
+      "model_exists",
+      "model_path",
+      "model_sha256",
+      "native_onnxruntime_loaded",
+      "observed_inference_hz",
+      "output_nan_or_inf_count",
+      "physical_avg_speed2d_when_publishing",
+      "schema",
+      "session_created",
+      "standstill_classifications",
+      "tag",
+      "total_onnx_inferences",
+      "triggers_count",
+      "valid_outputs_count"
+    ],
+    "econ_top_keys": [
+      "data_nature",
+      "enemy_economy_audit",
+      "generated_at_utc",
+      "post_buy_downgrades_count",
+      "records",
+      "rounds_recorded",
+      "schema",
+      "total_flashes_post_buy",
+      "total_he_post_buy",
+      "total_molotovs_post_buy",
+      "total_smokes_post_buy",
+      "total_utility_value_post_buy"
+    ],
+    "ct_audio_top_keys": [
+      "counts_by_classification",
+      "counts_by_decision_action",
+      "counts_by_pressure_level",
+      "data_nature",
+      "generated_at_utc",
+      "hidden_enemy_coordinates_exposed",
+      "records",
+      "records_count",
+      "schema",
+      "total_evaluations"
+    ]
+  }
+}

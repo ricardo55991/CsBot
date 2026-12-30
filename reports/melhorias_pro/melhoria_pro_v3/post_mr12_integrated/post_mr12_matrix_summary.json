@@ -1,0 +1,101 @@
+{
+  "schema": "csbot.post_mr12_controlled_matrix.v1",
+  "generated_at_utc": "2026-12-30T02:04:06.466034+00:00",
+  "data_nature": "CONTROLLED_SERVER_SCENARIO",
+  "mr12_executed": false,
+  "total_passed": 63,
+  "total_scenarios": 64,
+  "total_elapsed_sec": 523.1,
+  "suites": [
+    {
+      "mode": "BLOCK1_MOV01_SUITE",
+      "report": "block1_mov01_suite_report.json",
+      "sha256": "54b43b95f4b255e09110f1b192899806250cf8ee3f9c850e3848a303519afb64",
+      "passed": 6,
+      "total": 6,
+      "timeout": false,
+      "exceptions": 0,
+      "elapsed_sec": 59.5,
+      "failed_scenarios": []
+    },
+    {
+      "mode": "BLOCK2_TR02_SUITE",
+      "report": "block2_tr02_suite_report.json",
+      "sha256": "585beb7bd0446156566fa20434e2507a39aeab3051b8f97335ea46ac63738a34",
+      "passed": 5,
+      "total": 5,
+      "timeout": false,
+      "exceptions": 0,
+      "elapsed_sec": 59.3,
+      "failed_scenarios": []
+    },
+    {
+      "mode": "P1_TR04_MOV01_SUITE",
+      "report": "p1_tr04_mov01_suite_report.json",
+      "sha256": "86d6c5d5e6b31d514f3d41745064a91c7036a2f95690aa668dd5bb61ba095840",
+      "passed": 6,
+      "total": 6,
+      "timeout": false,
+      "exceptions": 0,
+      "elapsed_sec": 61.3,
+      "failed_scenarios": []
+    },
+    {
+      "mode": "FUNCTIONAL_GAPS",
+      "report": "functional_gaps_report.json",
+      "sha256": "05281ba2fcf2205067ff487f787b999fccb1706ec2d64bad744098161895116f",
+      "passed": 24,
+      "total": 24,
+      "timeout": false,
+      "exceptions": 0,
+      "elapsed_sec": 61.5,
+      "failed_scenarios": []
+    },
+    {
+      "mode": "BLOCK4_UTILITY_SUITE",
+      "report": "block4_utility_suite_report.json",
+      "sha256": "a108968ceeec768afcff3bb18d59530434d012022a153be006d6d98e1b4d9f10",
+      "passed": 8,
+      "total": 8,
+      "timeout": false,
+      "exceptions": 0,
+      "elapsed_sec": 81.5,
+      "failed_scenarios": []
+    },
+    {
+      "mode": "PREHOMOLOGATION_RESIDUAL_SUITE",
+      "report": "prehomologation_residual_suite_report.json",
+      "sha256": "df101f2f885e1cacbe559111aea9976d326b1c131246ac700c8d281751a03a74",
+      "passed": 5,
+      "total": 6,
+      "timeout": false,
+      "exceptions": 0,
+      "elapsed_sec": 61.3,
+      "failed_scenarios": [
+        "PH_UTL01_TrMolotov_WallObstruction_FailClosed"
+      ]
+    },
+    {
+      "mode": "BLOCK3_CT01_SUITE",
+      "report": "block3_ct01_suite_report.json",
+      "sha256": "45fc2a2f201edaa235e2c4bddebf116c80e7a4095cb2faa044321569d4891481",
+      "passed": 5,
+      "total": 5,
+      "timeout": false,
+      "exceptions": 0,
+      "elapsed_sec": 83.4,
+      "failed_scenarios": []
+    },
+    {
+      "mode": "WAVE4_FLASH_SUITE",
+      "report": "wave4_flash_suite_report.json",
+      "sha256": "0ebda06e0379d909c6734d6197d118a6f6fe8450d597253565e33072a916a314",
+      "passed": 4,
+      "total": 4,
+      "timeout": false,
+      "exceptions": 0,
+      "elapsed_sec": 55.3,
+      "failed_scenarios": []
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "counters": {
+    "total": "2246",
+    "executed": "2246",
+    "passed": "2236",
+    "failed": "10",
+    "error": "0",
+    "timeout": "0",
+    "aborted": "0",
+    "inconclusive": "0",
+    "passedButRunAborted": "0",
+    "notRunnable": "0",
+    "notExecuted": "0",
+    "disconnected": "0",
+    "warning": "0",
+    "completed": "0",
+    "inProgress": "0",
+    "pending": "0"
+  },
+  "failed": [
+    {
+      "name": "CsBotManager.Tests.PositioningTransformerV3Adapter2B1015Tests.Existing284TestsRemainGreen",
+      "message": "Assert.Equal() Failure: Values differ"
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningShadowIntegrationTests.CpuLatencyBenchmarkBatch1And5MeetsBudget",
+      "message": "Assert.True() Failure"
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningShadowIntegrationTests.SavePredictionAlwaysDisabled",
+      "message": "Assert.All() Failure: 5 out of 5 items in the collection did not pass."
+    },
+    {
+      "name": "CsBotManager.Tests.ConfidenceClock2B102Tests.NoOnnxHashChanges",
+      "message": "ONNX ausente: H:/CS2_AI_Server/models/positioning/de_mirage_positioning_hybrid_v2.onnx"
+    },
+    {
+      "name": "CsBotManager.Tests.V4_3_UtilityAiIglTests.DecideRoundPlans_ExecutesUnderOneMillisecond_WithValidMirageSpots",
+      "message": "Expected CT latency < 1ms, got 10,438ms"
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningShadowIntegrationTests.BatchInferenceHandlesOneToTenBots",
+      "message": "Assert.All() Failure: 10 out of 10 items in the collection did not pass."
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningV3TrSameAreaFix2B1018_1Tests.HistoricalArtifactsRemainUnchanged",
+      "message": "Assert.Equal() Failure: Strings differ"
+    },
+    {
+      "name": "CsBotManager.Tests.ARampStepDown2B1024GTests.CtSingleAndApprovedTrRoutesDoNotRegress",
+      "message": "System.Collections.Generic.KeyNotFoundException : The given key 'CT:ct_b_site_market_crossfire_1868' was not present in the dictionary."
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningV3AuthorityRouteBinding2B1017_5Tests.HistoricalArtifactsRemainUnchanged",
+      "message": "Assert.Equal() Failure: Strings differ"
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningV3AdmissionToCanary2B1017_6Tests.HistoricalArtifactsRemainUnchanged",
+      "message": "Assert.Equal() Failure: Strings differ"
+    }
+  ]
+}

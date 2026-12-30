@@ -1,0 +1,176 @@
+{
+  "schema": "csbot.melhorias_pro.benchmark.v1",
+  "stage": "phase0",
+  "generated_at_utc": "2026-12-17T22:10:00.186022+00:00",
+  "data_nature": "REAL",
+  "command": "E:\\CS2_AI_Server\\game\\bin\\win64\\cs2.exe -dedicated -insecure +sv_lan 1 -port 27016 +game_type 0 +game_mode 1 +map de_mirage +bot_quota 10 +bot_quota_mode fill +exec benchmark_headless.cfg",
+  "cfg": "benchmark_headless.cfg",
+  "elapsed_sec": 304.05,
+  "server_dll": "E:\\CS2_AI_Server\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CsBotManager\\CsBotManager.dll",
+  "server_dll_sha256": "b49327317fed81cecbe38bf1a4e9c60f050b84c57809b439d1b825467e0864e3",
+  "mlmove_model": "E:\\CS2_AI_Server\\models\\mlmove_de_mirage.onnx",
+  "mlmove_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+  "console_log": "reports\\melhorias_pro\\phase0\\server_console.log",
+  "console_log_sha256": "c61a1f1b81cfd460172e013b6c720080ff5b88ad16b99a60e919a8013c41fb8d",
+  "match_summary": {
+    "log_file": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_190505.md",
+    "log_size_bytes": 150489,
+    "log_sha256": "59cd364068c69af9ed9b35bc471e6c0ba5439e5d1dae1ddeef9e09ecb9925791",
+    "header_dll_sha256": "b49327317fed81cecbe38bf1a4e9c60f050b84c57809b439d1b825467e0864e3",
+    "header_model_sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522",
+    "header_motor_mlmove": "[Modo ONNX Ativo] ONNX-CPU-L3 (mlmove_de_mirage.onnx | 0.83ms)",
+    "round_headers_count": 2,
+    "fim_rounds_count": 3,
+    "official_fim_rounds_count": 1,
+    "ct_wins": 1,
+    "tr_wins": 0,
+    "kills_total": 1,
+    "headshots": 0,
+    "headshot_ratio_num": 0,
+    "headshot_ratio_den": 1,
+    "mlmove_onnx_events": 138,
+    "mlmove_counter_strafe_events": 0,
+    "mlmove_trade_spacing_events": 23,
+    "jump_events": 0,
+    "invalid_jump_events": 0,
+    "utility_requests": 0,
+    "utility_thrown": 0,
+    "utility_detonated": 0,
+    "trade_alerts": 0,
+    "abandoned_post_events": 0,
+    "abrupt_turns": 0,
+    "bomb_plants": 0,
+    "bomb_defuse_starts": 0,
+    "bomb_defuses": 0,
+    "auto_anomalies": 26,
+    "snapshot_ct_samples": 190,
+    "snapshot_tr_samples": 172,
+    "snapshot_bad_pitch_over_35deg": 0,
+    "snapshot_standstill_zero_samples": 261,
+    "snapshot_standstill_ratio_num": 261,
+    "snapshot_standstill_ratio_den": 362,
+    "snapshot_ct_sectors_top10": [
+      [
+        "Bomb A",
+        107
+      ],
+      [
+        "Conector",
+        29
+      ],
+      [
+        "CT Spawn",
+        25
+      ],
+      [
+        "Underpass",
+        15
+      ],
+      [
+        "Meio",
+        7
+      ],
+      [
+        "Catwalk / Short",
+        6
+      ],
+      [
+        "Jungle",
+        1
+      ]
+    ],
+    "snapshot_tr_sectors_top10": [
+      [
+        "Catwalk / Short",
+        63
+      ],
+      [
+        "Apartamentos B",
+        43
+      ],
+      [
+        "Beco",
+        39
+      ],
+      [
+        "TR Spawn",
+        21
+      ],
+      [
+        "Bomb B",
+        3
+      ],
+      [
+        "Van",
+        2
+      ],
+      [
+        "Top Mid",
+        1
+      ]
+    ],
+    "category_counts": {
+      "MLMOVE - ONNX 16HZ": 138,
+      "MLMOVE - TRADE SPACING": 23,
+      "COMBATE": 7,
+      "FIM_ROUND": 3,
+      "MORTE": 1
+    },
+    "fim_rounds_raw": [
+      "internal_round_id=1 | round_oficial=1 | Vencedor: Spectator | Motivo: `GameCommencing` (16) — Início da partida oficial (Fim do Warmup) | Placar: CT 0 x 0 TR | tick=73",
+      "internal_round_id=2 | round_oficial=0 | Vencedor: None | Motivo: `GameCommencing` (16) — Transição de Warmup para Partida Oficial (Live) | Placar: CT 0 x 0 TR | tick=329",
+      "internal_round_id=3 | round_oficial=1 | Vencedor: CounterTerrorist | Motivo: `TargetSaved` (12) — Tempo do round esgotado (Bombsite salvo pelos Contraterroristas) | Placar: CT 1 x 0 TR | tick=9065"
+    ]
+  },
+  "runtime_audit_artifacts": {
+    "runtime_events_audit_20261217_220506.json": {
+      "path": "E:\\CS2_AI_Server\\debug_logs\\runtime_events_audit_20261217_220506.json",
+      "sha256": "0bbf738338e85f0a1bbaf17e7b3beae06fe6dbb1dc4f3f3bb59670dfb59e07c3",
+      "data": {
+        "schema": "csbot.runtime_events_audit.v1",
+        "generated_at_utc": "2026-12-17T22:09:49.9905349Z",
+        "data_nature": "REAL",
+        "events": {
+          "EventBombPickup": {
+            "trigger_count": 2,
+            "non_null_fields": {
+              "Userid": 2
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Operator"
+          },
+          "EventBuytimeEnded": {
+            "trigger_count": 2,
+            "non_null_fields": {
+              "Triggered": 2
+            },
+            "null_fields": {},
+            "last_sample": "Triggered=170.7"
+          },
+          "EventItemPickup": {
+            "trigger_count": 112,
+            "non_null_fields": {
+              "Defindex": 112,
+              "Item": 112,
+              "Silent": 112,
+              "Userid": 112
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Commando, Item=flashbang, Defindex=43, Silent=True"
+          },
+          "EventItemPurchase": {
+            "trigger_count": 34,
+            "non_null_fields": {
+              "Loadout": 34,
+              "Team": 34,
+              "Userid": 34,
+              "Weapon": 34
+            },
+            "null_fields": {},
+            "last_sample": "Userid=Ava, Weapon=weapon_hegrenade, Team=3, Loadout=28"
+          }
+        }
+      }
+    }
+  }
+}

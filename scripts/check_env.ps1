@@ -202,6 +202,6 @@ Write-Host "                  >>> COMANDO PARA CONECTAR NO JOGO <<<             
 Write-Host "  No seu CS2, abra o console de desenvolvedor (tecla ' ou ~) e digite:          " -ForegroundColor White
 Write-Host "                           connect 127.0.0.1:27016                              " -ForegroundColor Green
 Write-Host "                                                                                " -ForegroundColor White
-Write-Host "  Ou de duplo clique em 'conectar_cs2.bat' para conectar automaticamente!      " -ForegroundColor DarkGray
+Write-Host "  Inicie o servidor via 'executaveis\start_cs2_ai_server.bat' e conecte acima. " -ForegroundColor DarkGray
 Write-Host "================================================================================" -ForegroundColor Cyan
 Write-Host ""

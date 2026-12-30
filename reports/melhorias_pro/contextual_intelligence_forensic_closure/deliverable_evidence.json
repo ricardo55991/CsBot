@@ -1,0 +1,265 @@
+{
+  "schema": "csbot.contextual_intelligence_forensic_closure.v1",
+  "review_seal": "AGENT_REVIEWED",
+  "capture_seal": "SCRIPT_CAPTURED",
+  "human_approval_verified": false,
+  "verdict": "READY_FOR_FINAL_INTEGRATION",
+  "dll_sha256_final": "1c9b955d1511e026fb86a4038207983e36e38664607ad50ce784095bc880fe13",
+  "official_rounds_completed": 8,
+  "partial_score": {
+    "ct": 2,
+    "tr": 6
+  },
+  "gates": {
+    "zero_compile_errors": true,
+    "zero_domain_unit_regressions": true,
+    "functional_gaps_24_of_24": true,
+    "protected_binaries_intact": true,
+    "zero_stuck_replays": true,
+    "zero_physical_inconsistencies": true,
+    "zero_objective_lock_loops": true,
+    "zero_hidden_coord_leaks": true,
+    "zero_allies_blinded_ge_075s": true,
+    "mlmove_operational_no_nan": true,
+    "positioning_v4_authority_proven": true,
+    "tr_sync_no_false_pass": true,
+    "economy_reconciled_real_inventory": true,
+    "physical_continuity_observed": true,
+    "tr_post_plant_integration_proven": true
+  },
+  "protected_hashes_verified": [
+    {
+      "name": "BotControllerApi.dll",
+      "location": "server",
+      "bytes": 9216,
+      "sha256": "d0fe3c696654de54c4bb31341cf7e02c6414108e97295ed99e9663fc653f7849"
+    },
+    {
+      "name": "BotControllerImpl.dll",
+      "location": "server",
+      "bytes": 27136,
+      "sha256": "3e5cea0532c30b416bb23626b111b22ffdbf63ed251decf7bc91c5705b83b1e2"
+    },
+    {
+      "name": "BotController.dll",
+      "location": "server",
+      "bytes": 2197504,
+      "sha256": "c957e7cdec12a0e8ee20cb45c18bd1f16d2dfeebf5b5f2324a3adbfabb314756"
+    },
+    {
+      "name": "de_mirage_lineups.json",
+      "location": "server",
+      "bytes": 7494,
+      "sha256": "ed6ed3e2588f0760fb05bc0d0bd139ea4a75ca8e944fb344c92e5bba84216b7f"
+    },
+    {
+      "name": "cs2_flash_ballistics.json",
+      "location": "server",
+      "bytes": 427,
+      "sha256": "155702d6988a98e7e80c8be085025cbbfc1ea7751cb76e334451e0b58727f879"
+    },
+    {
+      "name": "mlmove_de_mirage.onnx",
+      "location": "server",
+      "bytes": 22004817,
+      "sha256": "6ce07226d84c8b3ff812500f85d7e0be855eac3b917ed58486501b7404a5a522"
+    },
+    {
+      "name": "CsBotManager.dll",
+      "location": "server",
+      "bytes": 4268544,
+      "sha256": "1c9b955d1511e026fb86a4038207983e36e38664607ad50ce784095bc880fe13"
+    },
+    {
+      "name": "CsBotManager.dll",
+      "location": "workspace-release",
+      "bytes": 4268544,
+      "sha256": "1c9b955d1511e026fb86a4038207983e36e38664607ad50ce784095bc880fe13"
+    }
+  ],
+  "capabilities": [
+    {
+      "domain": "Bloco 1 — PositioningV4 (Autoridade Real CT e TR)",
+      "status": "RUNTIME_PROVEN",
+      "evidence_summary": "CT 8/8 planos e 40/40 bots com movimento; TR 8/8 planos e 16/16 bots com movimento (56/56); 0 leases ativos no fim."
+    },
+    {
+      "domain": "Bloco 2 — Sincronização TR (X2 e Subcasos A–F)",
+      "status": "CONTROLLED_SCENARIO_PROVEN",
+      "evidence_summary": "X2 validado no relógio real de produção (UtilityCommitStartedAt): prep=1.25s, commit->throw=0.14s, voo=3.95s, totalSinceCommit=4.09s/5.50s, openedByTimeout=False, X2-A..F=6/6 PASS."
+    },
+    {
+      "domain": "Bloco 3 — Economia Coletiva e Inventário Real",
+      "status": "RUNTIME_PROVEN",
+      "evidence_summary": "16/16 snapshots capturados durante freeze time (mp_freezetime corrigido); 54 smokes, 53 flashes, 24 molotovs, 13 HEs, UtilityValue=$42900; 0 falsos downgrades."
+    },
+    {
+      "domain": "Bloco 4 — Utilitárias (Smokes CT/TR, Flashes, Molotovs)",
+      "status": "PARTIALLY_PROVEN",
+      "evidence_summary": "Partida 8 rounds: 19/19 arremessos confirmados (TR smoke=9, CT smoke=6, TR molotov=4). Flashes orgânicas: NOT_OBSERVED (259 bloqueios fail-safe sem RayTrace, 0 aliados cegados, 0 FN). X3 comprovou rotação física de 135.7° (fade periférico no lançador 0.73s < 0.75s)."
+    },
+    {
+      "domain": "Bloco 5 — Molotov TR Pós-Plant em Produção",
+      "status": "RUNTIME_PROVEN",
+      "evidence_summary": "133 decisões reais em partida: 106 PRESERVED (score=0.28), 4 ENQUEUED_POST_PLANT_MOLOTOV (2 EventInfernoStartburn), 2 fallbacks honestos de distância; E7 prod_pipeline_verified=True."
+    },
+    {
+      "domain": "Bloco 6 — Defesa Auditiva CT (Sem Vazamento)",
+      "status": "RUNTIME_PROVEN",
+      "evidence_summary": "94 avaliações causais em partida (hidden_enemy_coordinates_exposed=False): 84 DECISION_OBSERVED, 7 ACTION_OBSERVED, 3 BLOCKED; pressões IsolatedStep=7, SustainedActivity=25, VisualConfirmedContact=62."
+    },
+    {
+      "domain": "Bloco 7 — Reatribuição e Objetivos Críticos",
+      "status": "RUNTIME_PROVEN",
+      "evidence_summary": "0 loops de OBJECTIVE_LOCK em 33 EventBombBegindefuse e 5 EventBombBeginplant (apenas 3 rejeições isoladas). Reatribuição: 0/11 viáveis nos 8 rounds finais (todos auditados por candidato); 3/21 concluídas na partida intermediária e X5 comprovado em cenário controlado."
+    },
+    {
+      "domain": "Bloco 8 — Continuidade Física Pós-Arremesso",
+      "status": "RUNTIME_PROVEN",
+      "evidence_summary": "19/19 ControlResumed; observação passiva de 2.0s registrou 9 MOVEMENT_OBSERVED, 6 LEGITIMATE_HOLD, 1 CONTROL_RESTORED, 3 NO_MOVEMENT_UNEXPECTED."
+    },
+    {
+      "domain": "MLMOVE ONNX e Replay Determinístico",
+      "status": "RUNTIME_PROVEN",
+      "evidence_summary": "11256/11256 inferências ONNX válidas (0 NaN/Inf, 51449 intents); 19/19 throws confirmados; 0 replays presos; 0 drift; 6/6 binários protegidos intactos."
+    }
+  ],
+  "evidences": [
+    {
+      "evidence_id": "EV-MATCH",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/debug_match_20261220_001236.md",
+      "sha256": "ecf1c6207af52ea83c8f30765e2be91085711f8c3b067d4959422bd00393ed42",
+      "bytes": 569052,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "rounds_oficiais_sem_warmup = 8/8 (CT 2 x 6 TR)",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-V4-AUTH",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/positioning_v4_authority_audit_20261220_032448.json",
+      "sha256": "f4cf0d81b5ecafbfad9b75f807c13e4306ec657625953aa370eb244b5f41c0e3",
+      "bytes": 117119,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "bot_tracks_with_movement_observed/bot_tracks_count = 56/56",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-V4-CT",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/positioning_v4_ct_full_team_summary.json",
+      "sha256": "3de8a5e7e05484fb8a7dae5ed9e050e017aea809fd33ea69b559425091925c1e",
+      "bytes": 2372,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "ct_plans_committed/rounds = 8/8, active_leases = 0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-V4-TR",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/positioning_v4_full_route_summary.json",
+      "sha256": "9e3f534e6a34cfe935220586d3f2940172c9847e24103cd3d8cb71e91e54e8a4",
+      "bytes": 682,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "tr_plans_committed/rounds = 8/8, active_leases = 0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-ECO",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/economy_audit_20261220_032448.json",
+      "sha256": "086193c47108bbbcaab98a044e23da545130b945ac8e81f20da4f8103d9aabf0",
+      "bytes": 22279,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "snapshots_in_freeze/expected = 16/16, UtilityValue = $42900",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-TASK",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/utility_task_audit_20261220_032448.json",
+      "sha256": "11448ae277d822e83f2e9f410cf53470ab62d8e5612026c0cd9e0344a93e9315",
+      "bytes": 417954,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "throws_confirmed/started = 19/19, phys_mov/ctrl_res = 9/19, blind = 0/19",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-THROW",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/utility_throw_audit_20261220_032448.json",
+      "sha256": "bb06909fc16ed4e303d2f9c6d82f9679c0789a26d33b4c1e7ea3dbccf1753343",
+      "bytes": 45810,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "confirmed/started = 19/19, stuck = 0, drift = 0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-CT-AUDIO",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/ct_audio_defense_audit_20261220_032448.json",
+      "sha256": "da7c518c175674ef35b1bbd5b4cc0d62fa7091a8e09993f3d91a5289051b8c54",
+      "bytes": 70275,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "evaluations = 94, hidden_exposed = False",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-MLMOVE",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/mlmove_audit_on_20261220_032448.json",
+      "sha256": "d85aa1457fe144e458e66e9a711114e09d1b65eea71914af7dd254610d4ce962",
+      "bytes": 4841,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "valid_outputs/inferences = 11256/11256, nan_inf = 0+0",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-EVENTS",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/runtime_events_audit_20261220_031238.json",
+      "sha256": "a5f2715fd1026de28d6ec9ea7948db1e7fbfafcfcacd279585bcfbe96cfc7049",
+      "bytes": 4013,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "EventGrenadeThrown = 19, EventSmokegrenadeDetonate = 15, EventInfernoStartburn = 2",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-PERC",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/perception_audit_20261220_032448.json",
+      "sha256": "8a22110bf6de36ed9dcdcaf5cdb5e3aaa1472b119de1fd92c9d4a30bf8e53676",
+      "bytes": 435,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "spotted_mismatches = 0, smoke_occluded = 9666",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-LIFECYCLE",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/utility_lifecycle_audit_20261220_032448.json",
+      "sha256": "345eaaa5e65c905cd757920953b4e5b113c77f5065494057c8f9f953f602a2e7",
+      "bytes": 287,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "released/reservations = 19/65, detonated = 17",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-DUEL",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/duel_telemetry_20261220_032448.json",
+      "sha256": "e14c885e3f69ccd9f777e5c8387d4082a6ae5b3fc0b39802f17d7d8cd0aa7909",
+      "bytes": 22509,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "telemetria real de duelos da sessão competitiva",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-HASHES",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/live_match/protected_hashes_verified.json",
+      "sha256": "40dcd13110fe8df67204cf12ecd198b0d96db3942261141837d6067968168482",
+      "bytes": 1638,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "protected_matched = 6/6, dll_parity = True",
+      "data_nature": "REAL"
+    },
+    {
+      "evidence_id": "EV-SCENARIOS",
+      "artifact_path": "reports/melhorias_pro/contextual_intelligence_forensic_closure/scenarios/utility_scenarios_report_20261220_031220.json",
+      "sha256": "204824db820c306f2a91fc11f8f6ddccfafac9a0dfbebba627853a603cf52a5b",
+      "bytes": 75395,
+      "reproducible_command": "python reports/melhorias_pro/contextual_intelligence_forensic_closure/reconcile_forensic_closure.py",
+      "aggregation_formula": "passed/total = 24/24, X2 totalSinceCommit = 4.094s/5.50s",
+      "data_nature": "REAL",
+      "protocol": "REAL_SERVER_SCRIPTED_SETUP"
+    }
+  ]
+}

@@ -47,11 +47,31 @@
         radarLoaded: false,
         lastFrameTime: performance.now(),
         pulsePhase: 0,
+        pauseCommandPending: false,
+        pendingPauseTarget: null,
+        pendingPauseTimer: null,
+        debugActive: false,
+        debugClosingTimer: null,
+        debugState: 'idle', // 'idle' | 'active' | 'closing'
+        debugPending: false,
+        debugPendingTimer: null,
+        tabVisible: true,
+        rafId: null,
+        bgCacheCanvas: null,
+        bgCacheKey: '',
+        rosterNodes: new Map(), // slot -> { el, key, avatar, role, name, weapon, hpBar, hpVal, spot, stance }
+        lastAlertsSig: '',
+        myPosModalOpen: true,
+        preferredCtPos: 'auto',
+        lastPositionSyncSent: false,
         options: {
             showCallouts: true,
             showFov: true
         }
     };
+
+    const CT_POS_STORAGE_KEY = 'csbot_ct_pos_pref';
+    const DEBUG_CLOSING_MS = 10000;
 
     // 4. Elementos DOM
     const DOM = {
@@ -61,7 +81,15 @@
         tickrateText: document.getElementById('tickrateText'),
         toggleCallouts: document.getElementById('toggleCallouts'),
         toggleFov: document.getElementById('toggleFov'),
+        btnMyPosModal: document.getElementById('btnMyPosModal'),
         btnFullscreen: document.getElementById('btnFullscreen'),
+        myPosModal: document.getElementById('myPosModal'),
+        myPosBadge: document.getElementById('myPosBadge'),
+        myPosValue: document.getElementById('myPosValue'),
+        myPosDetail: document.getElementById('myPosDetail'),
+        btnCloseMyPos: document.getElementById('btnCloseMyPos'),
+        ctPosSwitch: document.getElementById('ctPosSwitch'),
+        posModeHint: document.getElementById('posModeHint'),
         c4Banner: document.getElementById('c4Banner'),
         c4Title: document.getElementById('c4Title'),
         c4Timer: document.getElementById('c4Timer'),
@@ -83,10 +111,11 @@
         voiceActionText: document.getElementById('voiceActionText'),
         rosterCount: document.getElementById('rosterCount'),
         rosterList: document.getElementById('rosterList'),
-        btnExecute: document.getElementById('btnExecute'),
-        btnRotate: document.getElementById('btnRotate'),
-        btnFlash: document.getElementById('btnFlash'),
-        btnPause: document.getElementById('btnPause')
+        btnPause: document.getElementById('btnPause'),
+        btnDebug: document.getElementById('btnDebug'),
+        debugIcon: document.getElementById('debugIcon'),
+        debugLabel: document.getElementById('debugLabel'),
+        debugDot: document.getElementById('debugDot')
     };
 
     if (DOM.canvas) {
@@ -146,49 +175,72 @@
         }
     }
 
-    // 7. Loop de Desenho do Canvas (60 FPS)
+    function ensureBackgroundCache() {
+        const key = `${state.radarLoaded ? 1 : 0}|${state.options.showCallouts ? 1 : 0}`;
+        if (state.bgCacheCanvas && state.bgCacheKey === key) return state.bgCacheCanvas;
+
+        if (!state.bgCacheCanvas) {
+            state.bgCacheCanvas = document.createElement('canvas');
+            state.bgCacheCanvas.width = 1024;
+            state.bgCacheCanvas.height = 1024;
+        }
+        const bctx = state.bgCacheCanvas.getContext('2d');
+        bctx.clearRect(0, 0, 1024, 1024);
+
+        if (state.radarLoaded) {
+            bctx.drawImage(state.radarImage, 0, 0, 1024, 1024);
+        } else {
+            bctx.fillStyle = "#388bfd";
+            bctx.font = "bold 20px 'Cascadia Mono', monospace";
+            bctx.textAlign = "center";
+            bctx.fillText("CARREGANDO RADAR DE_MIRAGE...", 512, 512);
+        }
+
+        if (state.options.showCallouts) {
+            drawCallouts(bctx);
+        }
+
+        state.bgCacheKey = key;
+        return state.bgCacheCanvas;
+    }
+
+    function shouldAnimate() {
+        return !document.hidden && state.tabVisible;
+    }
+
+    function scheduleNextFrame() {
+        if (state.rafId !== null || !shouldAnimate()) return;
+        state.lastFrameTime = performance.now();
+        state.rafId = requestAnimationFrame(render);
+    }
+
+    function stopAnimationLoop() {
+        if (state.rafId !== null) {
+            cancelAnimationFrame(state.rafId);
+            state.rafId = null;
+        }
+    }
+
+    // 7. Loop de Desenho do Canvas (60 FPS apenas quando aba estiver visível)
     function render(currentTime) {
-        const deltaTime = (currentTime - state.lastFrameTime) / 1000.0;
+        state.rafId = null;
+        if (!shouldAnimate()) return;
+
+        const deltaTime = Math.min(0.1, (currentTime - state.lastFrameTime) / 1000.0);
         state.lastFrameTime = currentTime;
         state.pulsePhase = (currentTime / 300.0) % (Math.PI * 2);
 
         updateInterpolation(deltaTime);
 
         const ctx = DOM.ctx;
-        if (!ctx) {
-            requestAnimationFrame(render);
-            return;
+        if (ctx) {
+            ctx.clearRect(0, 0, DOM.canvas.width, DOM.canvas.height);
+            ctx.drawImage(ensureBackgroundCache(), 0, 0);
+            drawC4(ctx);
+            drawPlayers(ctx);
         }
 
-        ctx.clearRect(0, 0, 1024, 1024);
-
-        // 7.1 Fundo: Mapa Oficial Radar da Mirage
-        if (state.radarLoaded) {
-            ctx.drawImage(state.radarImage, 0, 0, 1024, 1024);
-        } else {
-            ctx.fillStyle = "#0c131d";
-            ctx.fillRect(0, 0, 1024, 1024);
-            ctx.fillStyle = "#388bfd";
-            ctx.font = "bold 20px 'JetBrains Mono'";
-            ctx.textAlign = "center";
-            ctx.fillText("CARREGANDO RADAR DE_MIRAGE...", 512, 512);
-        }
-
-        // Vinheta sutil e linhas táticas
-        drawRadarOverlay(ctx);
-
-        // 7.2 Callouts / Spots Táticos (se ativado)
-        if (state.options.showCallouts) {
-            drawCallouts(ctx);
-        }
-
-        // 7.3 Bomba C4 (Plantada ou no Chão)
-        drawC4(ctx);
-
-        // 7.4 Jogadores e Cones de Visão
-        drawPlayers(ctx);
-
-        requestAnimationFrame(render);
+        scheduleNextFrame();
     }
 
     // Camada decorativa de overlay tático
@@ -296,12 +348,13 @@
             ctx.fillStyle = "#ffffff";
             ctx.fillText("💣", pos.x, pos.y + 1);
 
-            // Texto Flutuante SEM cronômetro de trapaça decimal! Apenas identificação
-            ctx.font = "bold 10px 'JetBrains Mono'";
+            // Texto Flutuante com strokeText leve (sem shadowBlur caro)
+            ctx.font = "bold 10px 'Cascadia Mono', monospace";
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
             ctx.fillStyle = "#ffffff";
-            ctx.shadowColor = "#000000";
-            ctx.shadowBlur = 4;
             const siteLabel = c4.site && c4.site !== "?" ? `C4 (${c4.site})` : "C4 ARMADA";
+            ctx.strokeText(siteLabel, pos.x, pos.y - 15);
             ctx.fillText(siteLabel, pos.x, pos.y - 15);
 
             ctx.restore();
@@ -530,6 +583,199 @@
         ctx.restore();
     }
 
+    function clearPausePending() {
+        state.pauseCommandPending = false;
+        state.pendingPauseTarget = null;
+        if (state.pendingPauseTimer) {
+            clearTimeout(state.pendingPauseTimer);
+            state.pendingPauseTimer = null;
+        }
+        if (DOM.btnPause) {
+            DOM.btnPause.disabled = false;
+            DOM.btnPause.classList.remove('pending');
+        }
+    }
+
+    function setPausePending(targetPaused) {
+        clearPausePending();
+        state.pauseCommandPending = true;
+        state.pendingPauseTarget = targetPaused;
+        if (DOM.btnPause) {
+            DOM.btnPause.disabled = true;
+            DOM.btnPause.classList.add('pending');
+        }
+        state.pendingPauseTimer = setTimeout(() => {
+            clearPausePending();
+        }, 1200);
+    }
+
+    function updatePauseUi(isPaused) {
+        const paused = Boolean(isPaused);
+
+        if (DOM.btnPause) {
+            DOM.btnPause.textContent = paused ? "▶️ Retomar" : "⏸️ Pausar";
+            DOM.btnPause.classList.toggle('paused', paused);
+            DOM.btnPause.setAttribute('aria-pressed', paused ? 'true' : 'false');
+            DOM.btnPause.dataset.paused = paused ? 'true' : 'false';
+        }
+
+        if (DOM.phaseBadge) {
+            if (paused) {
+                DOM.phaseBadge.textContent = "PAUSADO";
+                DOM.phaseBadge.classList.add('paused');
+            } else {
+                DOM.phaseBadge.classList.remove('paused');
+            }
+        }
+
+        if (state.pauseCommandPending && (state.pendingPauseTarget === null || paused === state.pendingPauseTarget)) {
+            clearPausePending();
+        }
+    }
+
+    function clearDebugPending() {
+        state.debugPending = false;
+        if (state.debugPendingTimer) {
+            clearTimeout(state.debugPendingTimer);
+            state.debugPendingTimer = null;
+        }
+        if (DOM.btnDebug) {
+            DOM.btnDebug.disabled = false;
+            DOM.btnDebug.classList.remove('pending');
+        }
+    }
+
+    function setDebugPending() {
+        clearDebugPending();
+        state.debugPending = true;
+        if (DOM.btnDebug) {
+            DOM.btnDebug.disabled = true;
+            DOM.btnDebug.classList.add('pending');
+        }
+        state.debugPendingTimer = setTimeout(clearDebugPending, 1500);
+    }
+
+    function applyDebugVisualState(visualState) {
+        state.debugState = visualState;
+        if (DOM.btnDebug) {
+            DOM.btnDebug.dataset.debugState = visualState;
+            DOM.btnDebug.classList.toggle('active', visualState === 'active');
+            DOM.btnDebug.classList.toggle('closing', visualState === 'closing');
+            DOM.btnDebug.setAttribute('aria-pressed', visualState === 'active' ? 'true' : 'false');
+        }
+        if (DOM.debugIcon) {
+            DOM.debugIcon.textContent = visualState === 'active' ? '⏹️' : '🐞';
+        }
+        if (DOM.debugLabel) {
+            DOM.debugLabel.textContent = visualState === 'active' ? 'Debug ON' : 'Debug';
+        }
+        if (DOM.debugDot) {
+            DOM.debugDot.className = `debug-dot ${visualState}`;
+            const tip = visualState === 'active'
+                ? 'Debug ativo — gravando log forense'
+                : (visualState === 'closing'
+                    ? 'Debug encerrado e salvo'
+                    : 'Debug inativo');
+            DOM.debugDot.title = tip;
+            DOM.debugDot.setAttribute('aria-label', tip);
+        }
+    }
+
+    function updateDebugUi(isDebugActive, triggeredByStop = false) {
+        const active = Boolean(isDebugActive);
+        const wasActive = state.debugActive;
+        state.debugActive = active;
+
+        if (active) {
+            if (state.debugClosingTimer) {
+                clearTimeout(state.debugClosingTimer);
+                state.debugClosingTimer = null;
+            }
+            applyDebugVisualState('active');
+        } else if (triggeredByStop || wasActive) {
+            if (state.debugClosingTimer) {
+                clearTimeout(state.debugClosingTimer);
+            }
+            applyDebugVisualState('closing');
+            state.debugClosingTimer = setTimeout(() => {
+                state.debugClosingTimer = null;
+                if (!state.debugActive) {
+                    applyDebugVisualState('idle');
+                }
+            }, DEBUG_CLOSING_MS);
+        } else if (!state.debugClosingTimer) {
+            applyDebugVisualState('idle');
+        }
+
+        if (state.debugPending) {
+            clearDebugPending();
+        }
+    }
+
+    function updatePositionUi(data) {
+        const mode = (data && data.human_position_mode) || (state.preferredCtPos === 'auto' ? 'auto' : 'locked');
+        const lockedKey = (data && data.human_locked_sector) || (state.preferredCtPos === 'auto' ? '' : state.preferredCtPos);
+        const lockedLabel = (data && data.human_locked_label) || 'Automático';
+        const assignedSector = (data && data.human_assigned_sector) || lockedLabel || 'Automático';
+        const detail = (data && data.human_assigned_detail) || 'Ajusta a cada round conforme a tática ativa.';
+        const selectedKey = lockedKey || 'auto';
+
+        if (DOM.ctPosSwitch) {
+            const buttons = DOM.ctPosSwitch.querySelectorAll('.pos-pill');
+            buttons.forEach(btn => {
+                const isSel = btn.dataset.pos === selectedKey;
+                btn.classList.toggle('active', isSel);
+                btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            });
+        }
+
+        if (DOM.posModeHint) {
+            if (mode === 'tactic_override') {
+                DOM.posModeHint.textContent = `Override stack • Fixo: ${lockedLabel}`;
+                DOM.posModeHint.style.color = 'var(--accent-orange)';
+            } else if (mode === 'locked') {
+                DOM.posModeHint.textContent = `Fixo (2-1-2): ${lockedLabel}`;
+                DOM.posModeHint.style.color = 'var(--accent-gold)';
+            } else {
+                DOM.posModeHint.textContent = 'Padrão: Automático';
+                DOM.posModeHint.style.color = 'var(--accent-cyan)';
+            }
+        }
+
+        if (DOM.myPosModal) {
+            DOM.myPosModal.classList.toggle('mode-locked', mode === 'locked');
+            DOM.myPosModal.classList.toggle('mode-override', mode === 'tactic_override');
+        }
+        if (DOM.myPosBadge) {
+            if (mode === 'tactic_override') {
+                DOM.myPosBadge.textContent = 'STACK OVERRIDE';
+                DOM.myPosBadge.className = 'my-pos-badge override';
+            } else if (mode === 'locked') {
+                DOM.myPosBadge.textContent = 'FIXO';
+                DOM.myPosBadge.className = 'my-pos-badge locked';
+            } else {
+                DOM.myPosBadge.textContent = 'AUTO';
+                DOM.myPosBadge.className = 'my-pos-badge auto';
+            }
+        }
+        if (DOM.myPosValue) {
+            DOM.myPosValue.textContent = assignedSector;
+        }
+        if (DOM.myPosDetail) {
+            DOM.myPosDetail.textContent = detail;
+        }
+    }
+
+    function setMyPosModalOpen(open) {
+        state.myPosModalOpen = Boolean(open);
+        if (DOM.myPosModal) {
+            DOM.myPosModal.classList.toggle('hidden', !state.myPosModalOpen);
+        }
+        if (DOM.btnMyPosModal) {
+            DOM.btnMyPosModal.setAttribute('aria-expanded', state.myPosModalOpen ? 'true' : 'false');
+        }
+    }
+
     // ==========================================================================
     // 8. Atualização do Painel Lateral (TOC - 30% Right Sidebar)
     // ==========================================================================
@@ -543,9 +789,9 @@
 
         if (DOM.phaseBadge) {
             let phaseText = data.phase;
-            if (data.is_warmup) phaseText = "AQUECIMENTO";
+            if (data.is_paused) phaseText = "PAUSADO";
+            else if (data.is_warmup) phaseText = "AQUECIMENTO";
             else if (data.is_freezetime) phaseText = "FREEZETIME";
-            else if (data.is_paused) phaseText = "PAUSADO";
             else if (data.phase === "Staging") phaseText = "STAGING";
             else if (data.phase === "Executing") phaseText = "EXECUTANDO";
             else if (data.phase === "PostPlantHold") phaseText = "PÓS-PLANT";
@@ -553,7 +799,7 @@
             else if (data.phase === "TacticalSave") phaseText = "SAVE TÁTICO";
 
             DOM.phaseBadge.textContent = phaseText;
-            DOM.phaseBadge.className = `phase-badge ${data.is_freezetime ? 'freezetime' : ''} ${data.is_paused ? 'paused' : ''}`;
+            DOM.phaseBadge.className = `phase-badge ${data.is_freezetime ? 'freezetime' : ''} ${data.is_paused ? 'paused' : ''}`.trim();
         }
 
         if (DOM.buyStatePill) {
@@ -572,9 +818,11 @@
             DOM.buyStatePill.className = `econ-pill ${(data.buy_state || "full_buy").toLowerCase().replace(/_/g, '-')}`;
         }
 
-        if (DOM.btnPause) {
-            DOM.btnPause.textContent = data.is_paused ? "▶️ Retomar Jogo" : "⏸️ Pausar Jogo";
+        updatePauseUi(Boolean(data.is_paused));
+        if (typeof data.is_debug_active === 'boolean') {
+            updateDebugUi(data.is_debug_active, false);
         }
+        updatePositionUi(data);
 
         if (DOM.teamCashText) {
             DOM.teamCashText.textContent = `Caixa da Equipe: $${(data.team_money || 0).toLocaleString('en-US')}`;
@@ -602,11 +850,14 @@
             }
         }
 
-        // Alertas contextuais
+        // Alertas contextuais (atualiza apenas se mudar)
         if (DOM.alertsContainer) {
-            DOM.alertsContainer.innerHTML = "";
-            if (data.alerts && data.alerts.length > 0) {
-                data.alerts.forEach(alertText => {
+            const alerts = Array.isArray(data.alerts) ? data.alerts : [];
+            const sig = alerts.join('|');
+            if (sig !== state.lastAlertsSig) {
+                state.lastAlertsSig = sig;
+                DOM.alertsContainer.innerHTML = "";
+                alerts.forEach(alertText => {
                     const alertDiv = document.createElement("div");
                     alertDiv.className = "alert-item";
                     alertDiv.textContent = `⚠️ ${alertText}`;
@@ -664,36 +915,54 @@
         updateRoster(data.players);
     }
 
-    // Atualiza Lista de Jogadores da Equipe
+    const TEAM_BOT_AVATARS = {
+        braum: "/static/icons/ct/Braum.jpg",
+        eldrin: "/static/icons/ct/Eldrin.jpg",
+        gunter: "/static/icons/ct/Gunter.jpg",
+        kaelen: "/static/icons/ct/Kaelen.jpg",
+        max: "/static/icons/ct/Max.jpg",
+        kragor: "/static/icons/tr/Kragor.jpg",
+        mordecai: "/static/icons/tr/Mordecai.jpg",
+        saurak: "/static/icons/tr/Saurak.jpg",
+        twitch: "/static/icons/tr/Twitch.jpg",
+        vex: "/static/icons/tr/Vex.jpg"
+    };
+
+    function resolvePlayerAvatarUrl(player) {
+        if (!player || player.is_human) return "";
+        if (player.avatar_url && typeof player.avatar_url === "string" && player.avatar_url.length > 0) {
+            return player.avatar_url;
+        }
+        const key = (player.name || "").trim().toLowerCase();
+        return TEAM_BOT_AVATARS[key] || "";
+    }
+
+    // Atualiza Lista de Jogadores da Equipe com keyed DOM diffing por slot (evita reflow 20x/s)
     function updateRoster(players) {
         if (!DOM.rosterList || !players) return;
 
-        // Identifica time do humano
         const human = players.find(p => p.is_human);
         const myTeam = human ? human.team : "CT";
-
-        // Filtra apenas jogadores da mesma equipe
         const teamPlayers = players.filter(p => p.team === myTeam);
         const aliveCount = teamPlayers.filter(p => p.is_alive).length;
 
         if (DOM.rosterCount) {
-            DOM.rosterCount.textContent = `${aliveCount}/${teamPlayers.length} VIVOS`;
+            const countText = `${aliveCount}/${teamPlayers.length} VIVOS`;
+            if (DOM.rosterCount.textContent !== countText) {
+                DOM.rosterCount.textContent = countText;
+            }
         }
 
-        // Ordena: humano primeiro, depois bots por ordem de role
         teamPlayers.sort((a, b) => {
             if (a.is_human) return -1;
             if (b.is_human) return 1;
             return a.name.localeCompare(b.name);
         });
 
-        DOM.rosterList.innerHTML = "";
+        const activeSlots = new Set();
+        teamPlayers.forEach((p, idx) => {
+            activeSlots.add(p.slot);
 
-        teamPlayers.forEach(p => {
-            const card = document.createElement("div");
-            card.className = `roster-card ${p.is_human ? 'is-human' : ''} ${!p.is_alive ? 'dead' : ''}`;
-
-            // Classe da Role
             let roleClass = "rotator";
             let roleLabel = p.role || "Bot";
             if (p.is_human) {
@@ -713,12 +982,10 @@
                 roleLabel = "ROTATOR";
             }
 
-            // Cor de Vida (HP)
-            let hpColor = "#00ff66";
+            let hpColor = "#00e676";
             if (p.hp < 30) hpColor = "#ff3344";
             else if (p.hp < 60) hpColor = "#ffa500";
 
-            // Normalização de Stance
             let stanceClass = "passivo";
             const sLower = (p.stance || "").toLowerCase();
             if (sLower.includes("jiggle")) stanceClass = "jiggle";
@@ -726,32 +993,94 @@
             else if (sLower.includes("one")) stanceClass = "oneanddone";
 
             const weaponFormatted = (p.weapon || "faca").toUpperCase();
+            const avatarUrl = resolvePlayerAvatarUrl(p);
+            const teamClass = (p.team || "").toLowerCase() === "tr" ? "tr" : "ct";
+            const hpDisplay = p.is_alive ? p.hp : 0;
+            const spotText = p.spot || "Base";
+            const stanceText = p.stance || "Hold";
+            const cardClass = `roster-card ${p.is_human ? 'is-human' : ''} ${!p.is_alive ? 'dead' : ''}`.trim();
 
-            card.innerHTML = `
-                <div class="card-top">
-                    <div class="player-identity">
-                        <span class="role-badge ${roleClass}">${roleLabel}</span>
-                        <span class="player-name">${escapeHtml(p.name)}</span>
+            let entry = state.rosterNodes.get(p.slot);
+            if (!entry) {
+                const card = document.createElement("div");
+                card.className = cardClass;
+                card.innerHTML = `
+                    <div class="card-top">
+                        <div class="player-identity">
+                            <img class="player-avatar ${teamClass}" alt="" loading="lazy" style="display:none" />
+                            <span class="role-badge"></span>
+                            <span class="player-name"></span>
+                        </div>
+                        <span class="weapon-label"></span>
                     </div>
-                    <span class="weapon-label">${escapeHtml(weaponFormatted)}</span>
-                </div>
-                <div class="card-mid">
-                    <div class="hp-bar-bg">
-                        <div class="hp-bar-fill" style="width: ${p.hp}%; background-color: ${hpColor}"></div>
+                    <div class="card-mid">
+                        <div class="hp-bar-bg">
+                            <div class="hp-bar-fill"></div>
+                        </div>
+                        <span class="hp-val"></span>
                     </div>
-                    <span class="hp-val" style="color: ${hpColor}">${p.is_alive ? p.hp : 0}</span>
-                </div>
-                <div class="card-bottom">
-                    <div class="spot-tag">
-                        <span>📍</span>
-                        <span>${escapeHtml(p.spot || "Base")}</span>
+                    <div class="card-bottom">
+                        <div class="spot-tag">
+                            <span>📍</span>
+                            <span class="spot-text"></span>
+                        </div>
+                        <span class="stance-pill"></span>
                     </div>
-                    <span class="stance-pill ${stanceClass}">${escapeHtml(p.stance || "Hold")}</span>
-                </div>
-            `;
+                `;
+                entry = {
+                    el: card,
+                    avatar: card.querySelector('.player-avatar'),
+                    role: card.querySelector('.role-badge'),
+                    name: card.querySelector('.player-name'),
+                    weapon: card.querySelector('.weapon-label'),
+                    hpBar: card.querySelector('.hp-bar-fill'),
+                    hpVal: card.querySelector('.hp-val'),
+                    spot: card.querySelector('.spot-text'),
+                    stance: card.querySelector('.stance-pill'),
+                    sig: ''
+                };
+                state.rosterNodes.set(p.slot, entry);
+            }
 
-            DOM.rosterList.appendChild(card);
+            const sig = `${cardClass}|${avatarUrl}|${teamClass}|${roleClass}|${roleLabel}|${p.name}|${weaponFormatted}|${hpDisplay}|${hpColor}|${spotText}|${stanceClass}|${stanceText}`;
+            if (entry.sig !== sig) {
+                entry.sig = sig;
+                entry.el.className = cardClass;
+                if (avatarUrl) {
+                    if (entry.avatar.getAttribute('src') !== avatarUrl) {
+                        entry.avatar.setAttribute('src', avatarUrl);
+                    }
+                    entry.avatar.alt = p.name;
+                    entry.avatar.className = `player-avatar ${teamClass}`;
+                    entry.avatar.style.display = '';
+                } else {
+                    entry.avatar.style.display = 'none';
+                }
+                entry.role.className = `role-badge ${roleClass}`;
+                entry.role.textContent = roleLabel;
+                entry.name.textContent = p.name;
+                entry.weapon.textContent = weaponFormatted;
+                entry.hpBar.style.width = `${hpDisplay}%`;
+                entry.hpBar.style.backgroundColor = hpColor;
+                entry.hpVal.style.color = hpColor;
+                entry.hpVal.textContent = String(hpDisplay);
+                entry.spot.textContent = spotText;
+                entry.stance.className = `stance-pill ${stanceClass}`;
+                entry.stance.textContent = stanceText;
+            }
+
+            const currentAtIdx = DOM.rosterList.children[idx];
+            if (currentAtIdx !== entry.el) {
+                DOM.rosterList.insertBefore(entry.el, currentAtIdx || null);
+            }
         });
+
+        for (const [slot, entry] of state.rosterNodes.entries()) {
+            if (!activeSlots.has(slot)) {
+                entry.el.remove();
+                state.rosterNodes.delete(slot);
+            }
+        }
     }
 
     // ==========================================================================
@@ -770,14 +1099,67 @@
                     DOM.tickrateText.textContent = "20Hz WS LIVE";
                     DOM.tickrateText.style.color = "var(--accent-cyan)";
                 }
+                if (!state.lastPositionSyncSent && state.preferredCtPos && state.preferredCtPos !== 'auto') {
+                    state.lastPositionSyncSent = true;
+                    sendCommand(`!pos ${state.preferredCtPos}`);
+                }
             };
 
             state.ws.onmessage = (event) => {
                 try {
                     const data = JSON.parse(event.data);
-                    if (data && data.map) {
+                    if (!data) return;
+
+                    if (data.type === 'command_ack') {
+                        if (typeof data.is_paused === 'boolean') {
+                            state.telemetry = { ...(state.telemetry || {}), is_paused: data.is_paused };
+                            updatePauseUi(data.is_paused);
+                        }
+                        if (typeof data.is_debug_active === 'boolean') {
+                            state.telemetry = { ...(state.telemetry || {}), is_debug_active: data.is_debug_active };
+                            updateDebugUi(data.is_debug_active, data.command === '!debug stop');
+                        }
+                        if (data.human_position_mode) {
+                            state.telemetry = {
+                                ...(state.telemetry || {}),
+                                human_position_mode: data.human_position_mode,
+                                human_locked_sector: data.human_locked_sector || '',
+                                human_locked_label: data.human_locked_label || 'Automático',
+                                human_assigned_sector: data.human_assigned_sector || '',
+                                human_assigned_detail: data.human_assigned_detail || ''
+                            };
+                            updatePositionUi(state.telemetry);
+                        }
+                        if (data.command === '!pause' || data.command === '!continue') {
+                            clearPausePending();
+                        }
+                        if (data.command && data.command.startsWith('!debug')) {
+                            clearDebugPending();
+                        }
+                        return;
+                    }
+
+                    if (data.type === 'command_error') {
+                        const errMsg = data.message || data.error || 'Servidor CS2 offline';
+                        console.error(`[Radar WS] Erro ao executar ${data.command}: ${errMsg}`);
+                        if (DOM.voiceActionText) {
+                            DOM.voiceActionText.textContent = `Erro no comando ${data.command || ''}: ${errMsg}`.trim();
+                        }
+                        if (data.command === '!pause' || data.command === '!continue') {
+                            clearPausePending();
+                        }
+                        if (data.command && data.command.startsWith('!debug')) {
+                            clearDebugPending();
+                        }
+                        return;
+                    }
+
+                    if (data.map) {
                         state.telemetry = data;
                         updateSidebar(data);
+                    } else if (typeof data.is_paused === 'boolean') {
+                        state.telemetry = { ...(state.telemetry || {}), is_paused: data.is_paused };
+                        updatePauseUi(data.is_paused);
                     }
                 } catch (e) {
                     console.error("[Radar WS] Erro ao processar telemetria:", e);
@@ -804,6 +1186,22 @@
         }
     }
 
+    async function fetchRadarStateOnce() {
+        try {
+            const resp = await fetch('/api/radar/state');
+            if (!resp.ok) return;
+            const data = await resp.json();
+            if (!data) return;
+            if (data.map) {
+                state.telemetry = data;
+                updateSidebar(data);
+            } else if (typeof data.is_paused === 'boolean') {
+                state.telemetry = { ...(state.telemetry || {}), is_paused: data.is_paused };
+                updatePauseUi(data.is_paused);
+            }
+        } catch { }
+    }
+
     let fallbackTimer = null;
     function startHttpFallbackPolling() {
         if (fallbackTimer) return;
@@ -813,35 +1211,97 @@
                 fallbackTimer = null;
                 return;
             }
-            try {
-                const resp = await fetch('/api/radar/state');
-                if (resp.ok) {
-                    const data = await resp.json();
-                    if (data && data.map) {
-                        state.telemetry = data;
-                        updateSidebar(data);
-                    }
-                }
-            } catch { }
-        }, 250);
+            await fetchRadarStateOnce();
+        }, 750);
     }
 
     // Envio de Comando Tático ao C# Bridge via WebSocket ou REST
-    function sendCommand(cmd) {
-        if (!cmd) return;
+    async function sendCommand(cmd) {
+        if (!cmd) return { ok: false, error: 'empty_command' };
 
         if (state.ws && state.ws.readyState === WebSocket.OPEN) {
             state.ws.send(JSON.stringify({ command: cmd }));
-        } else {
-            fetch('/api/radar/command', {
+            console.log(`[Radar CMD] Comando enviado via WS: ${cmd}`);
+            return { ok: true, transport: 'ws' };
+        }
+
+        try {
+            const resp = await fetch('/api/radar/command', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ command: cmd })
-            }).catch(err => console.error("[Radar CMD] Erro ao enviar comando:", err));
-        }
+            });
 
-        // Feedback sonoro/visual sutil no botão
-        console.log(`[Radar CMD] Comando enviado: ${cmd}`);
+            let payload = null;
+            try {
+                payload = await resp.json();
+            } catch {
+                payload = null;
+            }
+
+            if (!resp.ok || (payload && payload.status === 'error')) {
+                const errMsg = (payload && (payload.message || payload.error)) || `HTTP ${resp.status}`;
+                console.error(`[Radar CMD] Erro HTTP ao enviar ${cmd}:`, errMsg);
+                if (DOM.voiceActionText) {
+                    DOM.voiceActionText.textContent = `Erro no comando ${cmd}: ${errMsg}`;
+                }
+                if (cmd === '!pause' || cmd === '!continue') {
+                    clearPausePending();
+                }
+                if (cmd.startsWith('!debug')) {
+                    clearDebugPending();
+                }
+                return { ok: false, error: errMsg, status: resp.status, data: payload };
+            }
+
+            if (payload && typeof payload.is_debug_active === 'boolean') {
+                state.telemetry = { ...(state.telemetry || {}), is_debug_active: payload.is_debug_active };
+                updateDebugUi(payload.is_debug_active, cmd === '!debug stop');
+            }
+            if (payload && payload.human_position_mode) {
+                state.telemetry = {
+                    ...(state.telemetry || {}),
+                    human_position_mode: payload.human_position_mode,
+                    human_locked_sector: payload.human_locked_sector || '',
+                    human_locked_label: payload.human_locked_label || 'Automático',
+                    human_assigned_sector: payload.human_assigned_sector || '',
+                    human_assigned_detail: payload.human_assigned_detail || ''
+                };
+                updatePositionUi(state.telemetry);
+            }
+            if (cmd.startsWith('!debug')) {
+                clearDebugPending();
+            }
+
+            if (payload && typeof payload.is_paused === 'boolean') {
+                state.telemetry = { ...(state.telemetry || {}), is_paused: payload.is_paused };
+                updatePauseUi(payload.is_paused);
+                if (state.telemetry.map) {
+                    updateSidebar(state.telemetry);
+                }
+                if (cmd === '!pause' || cmd === '!continue') {
+                    clearPausePending();
+                }
+            } else if (cmd === '!pause' || cmd === '!continue') {
+                await fetchRadarStateOnce();
+                clearPausePending();
+            }
+
+            console.log(`[Radar CMD] Comando enviado via HTTP: ${cmd}`);
+            return { ok: true, transport: 'http', data: payload };
+        } catch (err) {
+            console.error("[Radar CMD] Erro ao enviar comando:", err);
+            if (DOM.voiceActionText) {
+                DOM.voiceActionText.textContent = `Falha de conexão ao enviar ${cmd}`;
+            }
+            if (cmd === '!pause' || cmd === '!continue') {
+                clearPausePending();
+            }
+            if (cmd.startsWith('!debug')) {
+                clearDebugPending();
+            }
+            return { ok: false, error: String(err) };
+        }
     }
 
     // Utilitário de escape HTML
@@ -862,12 +1322,24 @@
         state.radarImage.src = "/static/de_mirage_radar.png";
         state.radarImage.onload = () => {
             state.radarLoaded = true;
+            state.bgCacheKey = '';
         };
+
+        // Restaura preferência salva do switch CT
+        try {
+            const savedPos = localStorage.getItem(CT_POS_STORAGE_KEY);
+            if (savedPos) state.preferredCtPos = savedPos;
+        } catch {}
+        updatePositionUi({
+            human_position_mode: state.preferredCtPos === 'auto' ? 'auto' : 'locked',
+            human_locked_sector: state.preferredCtPos === 'auto' ? '' : state.preferredCtPos
+        });
 
         // 2. Controles de Toggle
         if (DOM.toggleCallouts) {
             DOM.toggleCallouts.addEventListener('change', (e) => {
                 state.options.showCallouts = e.target.checked;
+                state.bgCacheKey = '';
             });
         }
 
@@ -875,6 +1347,13 @@
             DOM.toggleFov.addEventListener('change', (e) => {
                 state.options.showFov = e.target.checked;
             });
+        }
+
+        if (DOM.btnMyPosModal) {
+            DOM.btnMyPosModal.addEventListener('click', () => setMyPosModalOpen(!state.myPosModalOpen));
+        }
+        if (DOM.btnCloseMyPos) {
+            DOM.btnCloseMyPos.addEventListener('click', () => setMyPosModalOpen(false));
         }
 
         if (DOM.btnFullscreen) {
@@ -887,26 +1366,73 @@
             });
         }
 
-        // 3. Ações Rápidas
-        if (DOM.btnExecute) {
-            DOM.btnExecute.addEventListener('click', () => sendCommand("!executar"));
+        // 3. Switch de Posição CT
+        if (DOM.ctPosSwitch) {
+            DOM.ctPosSwitch.addEventListener('click', (e) => {
+                const btn = e.target.closest('.pos-pill');
+                if (!btn) return;
+                const posKey = btn.dataset.pos || 'auto';
+                state.preferredCtPos = posKey;
+                state.lastPositionSyncSent = true;
+                try { localStorage.setItem(CT_POS_STORAGE_KEY, posKey); } catch {}
+                updatePositionUi({
+                    ...(state.telemetry || {}),
+                    human_position_mode: posKey === 'auto' ? 'auto' : 'locked',
+                    human_locked_sector: posKey === 'auto' ? '' : posKey,
+                    human_locked_label: btn.textContent.trim(),
+                    human_assigned_sector: btn.textContent.trim(),
+                    human_assigned_detail: posKey === 'auto'
+                        ? 'Ajusta a cada round conforme a tática ativa.'
+                        : 'Fixo em todos os rounds 2-1-2 (em STACK ECO você acompanha o stack).'
+                });
+                sendCommand(`!pos ${posKey}`);
+            });
         }
-        if (DOM.btnRotate) {
-            DOM.btnRotate.addEventListener('click', () => sendCommand("!miou"));
-        }
-        if (DOM.btnFlash) {
-            DOM.btnFlash.addEventListener('click', () => sendCommand("!flash"));
-        }
+
+        // 4. Ações Rápidas (Apenas Pausar/Retomar e Debug)
         if (DOM.btnPause) {
             DOM.btnPause.addEventListener('click', () => {
+                if (state.pauseCommandPending) return;
                 const isPaused = !!(state.telemetry && state.telemetry.is_paused);
+                const targetPaused = !isPaused;
+                setPausePending(targetPaused);
                 sendCommand(isPaused ? "!continue" : "!pause");
             });
         }
 
-        // 4. Inicia WebSocket e Loop de Renderização
+        if (DOM.btnDebug) {
+            DOM.btnDebug.addEventListener('click', () => {
+                if (state.debugPending) return;
+                const turningOff = state.debugActive;
+                setDebugPending();
+                if (turningOff) {
+                    sendCommand("!debug stop");
+                } else {
+                    sendCommand("!debug on");
+                }
+            });
+        }
+
+        // Pausa/retoma Canvas quando aba do navegador ou aba da Central estiver oculta
+        document.addEventListener('visibilitychange', () => {
+            if (shouldAnimate()) scheduleNextFrame();
+            else stopAnimationLoop();
+        });
+        window.addEventListener('message', (event) => {
+            if (event.origin !== window.location.origin) return;
+            const msg = event.data;
+            if (msg && msg.type === 'csbot_tab_visibility') {
+                state.tabVisible = Boolean(msg.active);
+                if (shouldAnimate()) scheduleNextFrame();
+                else stopAnimationLoop();
+            }
+        });
+
+        // 5. Inicia WebSocket, Sincronização Inicial e Loop de Renderização
+        applyDebugVisualState('idle');
+        fetchRadarStateOnce();
         connectWebSocket();
-        requestAnimationFrame(render);
+        scheduleNextFrame();
     }
 
     // Inicia quando o DOM estiver pronto

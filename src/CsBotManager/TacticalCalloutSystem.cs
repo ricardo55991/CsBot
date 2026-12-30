@@ -2,6 +2,7 @@ using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Timers;
 using CounterStrikeSharp.API.Modules.Utils;
+using CsBotManager.Perception;
 
 namespace CsBotManager;
 
@@ -10,6 +11,11 @@ public class TacticalCalloutSystem
     private readonly CsBotManagerPlugin _plugin;
     private readonly MapProfileManager _mapProfileManager;
     private readonly RoleManager _roleManager;
+
+    public PerceptionAndIntelService? PerceptionService { get; set; }
+    public CtDefenseController? CtDefenseController { get; set; }
+    public Func<TacticalPlan?>? GetCtPlan { get; set; }
+    public Func<bool>? IsBombPlanted { get; set; }
 
     // Rastreamento de Dano no Round: (attackerSlot, victimSlot) -> accumulatedDamage
     private readonly Dictionary<(int, int), int> _damageMatrix = new();
@@ -53,6 +59,120 @@ public class TacticalCalloutSystem
     // ==============================================================================
     // HELPER CENTRAL DE PERCEPÇÃO LEGÍTIMA SEM WALLHACK POR RAIO (F-009 / BLOCO 1)
     // ==============================================================================
+    /// <summary>
+    /// Item 1: Validação pura e estrita de contato visual com LOS (sem pistas sonoras).
+    /// </summary>
+    public static bool HasConfirmedVisualContactPure(
+        bool isObserverBlind,
+        bool isInFov,
+        bool isSpottedByMask,
+        bool smokeBlocking,
+        float dist3D,
+        float maxRangeUnits = 2500.0f)
+    {
+        if (isObserverBlind || smokeBlocking) return false;
+        if (!isInFov || !isSpottedByMask) return false;
+        return dist3D <= maxRangeUnits;
+    }
+
+    /// <summary>
+    /// Item 1: Confirmação estritamente visual (isInFov && isSpottedByMask && !smokeBlocking com observação fresca),
+    /// isolada de consciência puramente sonora.
+    /// </summary>
+    public static bool HasConfirmedVisualContact(
+        CCSPlayerController bot,
+        CCSPlayerController enemy,
+        TacticalCalloutSystem? calloutSystem = null,
+        MapProfileManager? mapProfile = null,
+        float maxFreshVisualAgeSeconds = 0.75f)
+    {
+        if (bot == null || !bot.IsValid || !bot.PawnIsAlive) return false;
+        if (enemy == null || !enemy.IsValid || !enemy.PawnIsAlive || enemy.Team == bot.Team) return false;
+
+        var botPawn = bot.PlayerPawn.Value;
+        var enemyPawn = enemy.PlayerPawn.Value;
+        if (botPawn?.AbsOrigin == null || enemyPawn?.AbsOrigin == null) return false;
+
+        var botPos = botPawn.AbsOrigin;
+        var enemyPos = enemyPawn.AbsOrigin;
+
+        float dist = (enemyPos - botPos).Length();
+        if (dist > 2500.0f) return false;
+
+        float now = Server.CurrentTime;
+        var intel = calloutSystem?.PerceptionService;
+        bool isBlind = false;
+        if (intel != null)
+        {
+            float flashProp = 0f;
+            try { flashProp = botPawn.FlashDuration; } catch { }
+            isBlind = intel.IsObserverBlind(bot.Slot, flashProp, now);
+            if (isBlind) return false;
+        }
+
+        // 1. Linha de Visão / Spotted individual direto do engine (sem aceitar geometria de setor sem SpottedByMask)
+        bool isSpottedByMask = false;
+        try
+        {
+            var mask = enemyPawn.EntitySpottedState.SpottedByMask;
+            isSpottedByMask = PerceptionAndIntelService.IsBitSet(mask, bot.Slot) ||
+                              ((int)bot.Index > 0 && PerceptionAndIntelService.IsBitSet(mask, (int)bot.Index - 1));
+        }
+        catch { }
+
+        // 2. Cone de Visão (~110°, +/- 55 graus do EyeAngles do bot)
+        bool isInFov = false;
+        if (botPawn.EyeAngles != null)
+        {
+            float botYaw = botPawn.EyeAngles.Y;
+            float dx = enemyPos.X - botPos.X;
+            float dy = enemyPos.Y - botPos.Y;
+            float angleToEnemy = (float)(Math.Atan2(dy, dx) * 180.0 / Math.PI);
+            float diff = angleToEnemy - botYaw;
+            while (diff < -180.0f) diff += 360.0f;
+            while (diff > 180.0f) diff -= 360.0f;
+
+            if (Math.Abs(diff) <= PerceptionAndIntelService.VisualFovHalfAngleDeg)
+            {
+                isInFov = true;
+            }
+        }
+
+        var botCp = mapProfile?.FindChokepointAt(botPos.X, botPos.Y, botPos.Z);
+        var enemyCp = mapProfile?.FindChokepointAt(enemyPos.X, enemyPos.Y, enemyPos.Z);
+
+        bool smokeBlocking = intel != null
+            ? intel.IsSegmentOccludedByAnySmoke(botPos.X, botPos.Y, botPos.Z + 64f, enemyPos.X, enemyPos.Y, enemyPos.Z + 52f, now)
+            : (calloutSystem != null && botCp != null && enemyCp != null &&
+               calloutSystem.HasRecentSmokeLikelyBetween(botCp.Name, enemyCp.Name, 18.0f));
+
+        if (!HasConfirmedVisualContactPure(isBlind, isInFov, isSpottedByMask, smokeBlocking, dist))
+        {
+            return false;
+        }
+
+        if (intel != null)
+        {
+            var freshRec = intel.GetLastVisualContact(bot.Slot, enemy.Slot, maxFreshVisualAgeSeconds, now);
+            if (freshRec == null)
+            {
+                bool enemyDucked = false;
+                try { enemyDucked = (enemyPawn.Flags & 2u) != 0u; } catch { }
+                var aim = new GroundOrigin(enemyPos.X, enemyPos.Y, enemyPos.Z).ToEnemyAimPoint(enemyDucked, preferHead: false);
+                intel.RecordVisualObservation(
+                    bot.Slot,
+                    enemy.Slot,
+                    aim,
+                    new GroundOrigin(enemyPos.X, enemyPos.Y, enemyPos.Z),
+                    enemyCp?.Id ?? string.Empty,
+                    Server.TickCount,
+                    now);
+            }
+        }
+
+        return true;
+    }
+
     public static bool CanBotPerceiveEnemy(
         CCSPlayerController bot,
         CCSPlayerController enemy,
@@ -72,61 +192,35 @@ public class TacticalCalloutSystem
         float dist = (enemyPos - botPos).Length();
         if (dist > 2500.0f) return false;
 
-        var botCp = mapProfile?.FindChokepointAt(botPos.X, botPos.Y, botPos.Z);
-        var enemyCp = mapProfile?.FindChokepointAt(enemyPos.X, enemyPos.Y, enemyPos.Z);
-
-        // 1. Linha de Visão / Spotted direto do engine
-        bool isSpottedByMask = false;
-        try
+        float now = Server.CurrentTime;
+        var intel = calloutSystem?.PerceptionService;
+        if (intel != null)
         {
-            var mask = enemyPawn.EntitySpottedState.SpottedByMask;
-            int idx = bot.Slot / 32;
-            int bit = bot.Slot % 32;
-            if (idx >= 0 && idx < mask.Length)
+            float flashProp = 0f;
+            try { flashProp = botPawn.FlashDuration; } catch { }
+            if (intel.IsObserverBlind(bot.Slot, flashProp, now))
             {
-                isSpottedByMask = (mask[idx] & (1u << bit)) != 0;
-            }
-        }
-        catch { }
-
-        // 2. Cone de Visão (FOV ~95°, +/- 47.5 graus do EyeAngles do bot)
-        bool isInFov = false;
-        if (botPawn.EyeAngles != null)
-        {
-            float botYaw = botPawn.EyeAngles.Y;
-            float dx = enemyPos.X - botPos.X;
-            float dy = enemyPos.Y - botPos.Y;
-            float angleToEnemy = (float)(Math.Atan2(dy, dx) * 180.0 / Math.PI);
-            float diff = angleToEnemy - botYaw;
-            while (diff < -180.0f) diff += 360.0f;
-            while (diff > 180.0f) diff -= 360.0f;
-
-            if (Math.Abs(diff) <= 47.5f)
-            {
-                isInFov = true;
+                return false;
             }
         }
 
-        bool smokeBlocking = calloutSystem != null && botCp != null && enemyCp != null &&
-                             calloutSystem.HasRecentSmokeLikelyBetween(botCp.Name, enemyCp.Name, 18.0f);
-
-        bool hasGeometricValidity = botCp != null && enemyCp != null &&
-                                    (string.Equals(botCp.Name, enemyCp.Name, StringComparison.OrdinalIgnoreCase) ||
-                                     AreSectorsAdjacent(botCp.Name, enemyCp.Name));
-
-        // Visual legítimo: FOV + (spotted OU geometria plausível) + sem bloqueio recente de smoke
-        if (isInFov && (isSpottedByMask || hasGeometricValidity) && !smokeBlocking)
+        // 1. Visual legítimo exige SpottedByMask individual + FOV + sem oclusão por smoke
+        if (HasConfirmedVisualContact(bot, enemy, calloutSystem, mapProfile))
         {
             return true;
         }
 
-        // 3. Percepção Sonora: Inimigo emitiu som audível (Footstep, WeaponFire, Dano) naquele setor nos últimos 4.0s
-        if (calloutSystem != null && enemyCp != null)
+        // 2. Percepção Sonora isolada por ouvinte (quando PerceptionService ativo)
+        if (intel != null)
         {
-            if (calloutSystem.HasRecentEnemyAudioInSector(enemyCp.Name, 4.0f))
+            var enemyCp = mapProfile?.FindChokepointAt(enemyPos.X, enemyPos.Y, enemyPos.Z);
+            var freshCues = intel.GetFreshHostileAudioCues(bot.Slot, bot.Team, now);
+            if (enemyCp != null && freshCues.Any(c => string.Equals(c.HeardSectorId, enemyCp.Id, StringComparison.OrdinalIgnoreCase) ||
+                                                      string.Equals(c.HeardSectorId, enemyCp.Name, StringComparison.OrdinalIgnoreCase)))
             {
                 return true;
             }
+            return false;
         }
 
         return false;
@@ -290,7 +384,10 @@ public class TacticalCalloutSystem
         var botPos = bot.PlayerPawn.Value.AbsOrigin;
         var cp = _mapProfileManager.FindChokepointAt(botPos.X, botPos.Y, botPos.Z);
         string sectorName = cp?.Name ?? "";
-        string bombId = cp?.AssociatedBomb ?? (sectorName.Contains("B", StringComparison.OrdinalIgnoreCase) ? "B" : "A");
+        var rushSite = !string.IsNullOrWhiteSpace(cp?.AssociatedBomb)
+            ? CsBotManager.Tactics.MapSiteResolver.ResolveSiteCodeOnly(cp!.AssociatedBomb)
+            : CsBotManager.Tactics.MapSiteResolver.Resolve(sectorName, _mapProfileManager).Site;
+        string bombId = rushSite == CsBotManager.Domain.ResolvedSite.B ? "B" : (rushSite == CsBotManager.Domain.ResolvedSite.A ? "A" : "Unknown");
 
         if (_rushAlertedBombs.Contains(bombId)) return;
 
@@ -390,7 +487,8 @@ public class TacticalCalloutSystem
             string calloutMsg;
             if (enemiesNearby >= 3)
             {
-                string bombName = sector.Contains("B", StringComparison.OrdinalIgnoreCase) ? "B" : "A";
+                var callSite = CsBotManager.Tactics.MapSiteResolver.Resolve(sector, _mapProfileManager).Site;
+                string bombName = callSite == CsBotManager.Domain.ResolvedSite.B ? "B" : (callSite == CsBotManager.Domain.ResolvedSite.A ? "A" : "SITE");
                 calloutMsg = $"RUSH {bombName} confirmado! Passaram {enemiesNearby} pelo {sector}!";
             }
             else if (dmgDealtToKiller >= 45 || maxDmg >= 45)
@@ -423,16 +521,49 @@ public class TacticalCalloutSystem
         if (shooterPos == null) return;
 
         var cp = _mapProfileManager.FindChokepointAt(shooterPos.X, shooterPos.Y, shooterPos.Z);
-        string sectorName = cp?.Name ?? string.Empty;
-        if (string.IsNullOrEmpty(sectorName)) return;
+        string sectorName = cp?.Name ?? "Desconhecido";
+        string sectorId = cp?.Id ?? sectorName;
 
         var allPlayers = Utilities.GetPlayers();
-        bool anyEnemyListenerNearby = allPlayers.Any(p =>
-            p != null && p.IsValid && p.IsBot && p.PawnIsAlive && p.Team != shooter.Team &&
-            p.PlayerPawn.Value?.AbsOrigin != null &&
-            (p.PlayerPawn.Value.AbsOrigin - shooterPos).Length() <= 1200.0f);
+        float now = Server.CurrentTime;
+        string wp = @event.Weapon ?? string.Empty;
+        bool isSilenced = wp.Contains("m4a1_silencer", StringComparison.OrdinalIgnoreCase) ||
+                          wp.Contains("usp_silencer", StringComparison.OrdinalIgnoreCase);
+        float audibleRange = isSilenced
+            ? PerceptionAndIntelService.SuppressedFireAudibleRangeUnits
+            : PerceptionAndIntelService.LoudFireAudibleRangeUnits;
 
-        RecordAudioActivity(sectorName, shooter.Slot, isEnemy: anyEnemyListenerNearby, isGrenade: false);
+        PerceptionService?.RecordSoundForEligibleListeners(
+            shooter.Slot,
+            shooter.Team,
+            new GroundOrigin(shooterPos.X, shooterPos.Y, shooterPos.Z),
+            sectorId,
+            AudioCueKind.WeaponFire,
+            audibleRange,
+            now,
+            allPlayers
+                .Where(p => p != null && p.IsValid && p.PawnIsAlive && p.PlayerPawn.Value?.AbsOrigin != null)
+                .Select(p => (p.Slot, p.Team, new GroundOrigin(p.PlayerPawn.Value!.AbsOrigin!.X, p.PlayerPawn.Value.AbsOrigin.Y, p.PlayerPawn.Value.AbsOrigin.Z))));
+
+        // Frente D: conecta disparo legítimo à cadeia defensiva auditiva CT (sem revelar posição oculta)
+        if (shooter.Team == CsTeam.Terrorist && cp != null && CtDefenseController != null)
+        {
+            var ctBots = allPlayers.Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive && p.Team == CsTeam.CounterTerrorist).ToList();
+            var eligibleCtListener = ctBots
+                .Where(b => b.PlayerPawn.Value?.AbsOrigin != null && (b.PlayerPawn.Value.AbsOrigin - shooterPos).Length() <= audibleRange)
+                .OrderBy(b => (b.PlayerPawn.Value!.AbsOrigin! - shooterPos).Length())
+                .FirstOrDefault();
+            var ctPlan = GetCtPlan?.Invoke();
+            if (eligibleCtListener != null && ctBots.Count > 0 && ctPlan != null)
+            {
+                RecordAudioActivity(cp.Name, shooter.Slot, isEnemy: true, isGrenade: false);
+                CtDefenseController.EvaluateDefensiveAudioAndContainment(
+                    sectorId, cp.AssociatedBomb, ctPlan, ctBots, PerceptionService, IsBombPlanted?.Invoke() ?? false,
+                    listenerSlot: eligibleCtListener.Slot,
+                    listenerName: eligibleCtListener.PlayerName ?? $"Slot{eligibleCtListener.Slot}",
+                    eventKind: "WeaponFire");
+            }
+        }
     }
 
     public void HandleFootstep(EventPlayerFootstep @event)
@@ -445,35 +576,59 @@ public class TacticalCalloutSystem
 
         var walkerPos = walkerPawn.AbsOrigin;
         var cp = _mapProfileManager.FindChokepointAt(walkerPos.X, walkerPos.Y, walkerPos.Z);
-        string sectorName = cp?.Name ?? "";
+        string sectorName = cp?.Name ?? "Desconhecido";
+        string sectorId = cp?.Id ?? sectorName;
 
-        if (string.IsNullOrEmpty(sectorName)) return;
-
-        // Procura um bot adversário próximo (<= 750 unidades) que possa escutar
         var allPlayers = Utilities.GetPlayers();
+        float now = Server.CurrentTime;
+
+        PerceptionService?.RecordSoundForEligibleListeners(
+            walker.Slot,
+            walker.Team,
+            new GroundOrigin(walkerPos.X, walkerPos.Y, walkerPos.Z),
+            sectorId,
+            AudioCueKind.Footstep,
+            PerceptionAndIntelService.FootstepAudibleRangeUnits,
+            now,
+            allPlayers
+                .Where(p => p != null && p.IsValid && p.PawnIsAlive && p.PlayerPawn.Value?.AbsOrigin != null)
+                .Select(p => (p.Slot, p.Team, new GroundOrigin(p.PlayerPawn.Value!.AbsOrigin!.X, p.PlayerPawn.Value.AbsOrigin.Y, p.PlayerPawn.Value.AbsOrigin.Z))));
+
         var listenerBot = allPlayers
             .Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive && p.Team != walker.Team)
-            .Where(p => p.PlayerPawn.Value?.AbsOrigin != null &&
-                        (p.PlayerPawn.Value.AbsOrigin - walkerPos).Length() <= 750.0f)
-            .FirstOrDefault();
+            .FirstOrDefault(p => p.PlayerPawn.Value?.AbsOrigin != null &&
+                                 (p.PlayerPawn.Value.AbsOrigin - walkerPos).Length() <= 750.0f);
 
-        if (listenerBot != null)
+        if (listenerBot != null && cp != null)
         {
-            // O passo veio de um ADVERSÁRIO em relação ao ouvinte: registra como inimigo
-            RecordAudioActivity(sectorName, walker.Slot, isEnemy: true, isGrenade: false);
-
-            float now = Server.CurrentTime;
-            string cooldownKey = $"audio_{sectorName}";
+            string cooldownKey = $"audio_{listenerBot.Team}_{sectorName}";
             if (!_calloutCooldowns.TryGetValue(cooldownKey, out float lastAudioCall) || now - lastAudioCall >= 15.0f)
             {
                 _calloutCooldowns[cooldownKey] = now;
                 PrintTeamCallout(listenerBot, $"👂 Ouvi passos perto de {sectorName}.", "holdpos");
             }
-        }
-        else
-        {
-            // O passo veio de um ALIADO ou nenhum inimigo estava no alcance: NUNCA marcar como isEnemy: true
-            RecordAudioActivity(sectorName, walker.Slot, isEnemy: false, isGrenade: false);
+
+            // Frente D: propaga apenas SETOR (sem posição exata do inimigo) com atraso humano e avalia contenção CT
+            if (listenerBot.Team == CsTeam.CounterTerrorist && walker.Team == CsTeam.Terrorist)
+            {
+                var ctBots = allPlayers.Where(p => p != null && p.IsValid && p.IsBot && p.PawnIsAlive && p.Team == CsTeam.CounterTerrorist).ToList();
+                var sectorAnchor = new GroundOrigin(cp.X, cp.Y, cp.Z);
+                PerceptionService?.PropagateDelayedSectorCallout(
+                    listenerBot.Slot, CsTeam.CounterTerrorist, CsTeam.Terrorist,
+                    sectorId, sectorAnchor, AudioCueKind.Footstep,
+                    ctBots.Select(b => b.Slot), now);
+
+                var ctPlan = GetCtPlan?.Invoke();
+                if (CtDefenseController != null && ctPlan != null)
+                {
+                    RecordAudioActivity(cp.Name, walker.Slot, isEnemy: true, isGrenade: false);
+                    CtDefenseController.EvaluateDefensiveAudioAndContainment(
+                        sectorId, cp.AssociatedBomb, ctPlan, ctBots, PerceptionService, IsBombPlanted?.Invoke() ?? false,
+                        listenerSlot: listenerBot.Slot,
+                        listenerName: listenerBot.PlayerName ?? $"Slot{listenerBot.Slot}",
+                        eventKind: "Footstep");
+                }
+            }
         }
     }
 

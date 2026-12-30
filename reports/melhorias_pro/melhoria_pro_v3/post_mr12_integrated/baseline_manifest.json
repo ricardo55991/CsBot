@@ -1,0 +1,27 @@
+{
+  "schema": "csbot.post_mr12_baseline_manifest.v1",
+  "generated_at_utc": "2026-12-30T01:35:31.465951+00:00",
+  "data_nature": "REAL",
+  "git_head": "b629cdc5f2eceb617a481a8fe2e6f1971cacab14",
+  "baseline_dll_path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+  "baseline_dll_bytes": 5932032,
+  "baseline_dll_sha256": "0f7ef41c62e9253d77d5740b836ab5d871dca2895d7289d1c921c96855c189e2",
+  "deploy_parity": true,
+  "backup_path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_integrated/backup_rule06/CsBotManager.dll.pre_post_mr12.bak",
+  "backup_sha256": "0f7ef41c62e9253d77d5740b836ab5d871dca2895d7289d1c921c96855c189e2",
+  "running_dedicated": 0,
+  "protected_artifacts_intact": "20/20",
+  "planned_diff_files": [
+    "src/CsBotManager/PositioningV4/PositioningV4CertifiedPortalTraversalController.cs",
+    "src/CsBotManager/PositioningV4/PositioningV4CorridorSteeringController.cs",
+    "src/CsBotManager/PositioningV4/PositioningV4TeamPlannerAndCoordinator.cs",
+    "src/CsBotManager/Diagnostics/LatencyAlertCorrelationBuffer.cs",
+    "src/CsBotManager/CsBotManagerPlugin.cs",
+    "src/CsBotManager/Utility/UtilityTaskContracts.cs",
+    "src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs",
+    "src/CsBotManager/Utility/UtilityCoordinationScenarioRunner.Block1Mov01.cs",
+    "tests/CsBotManager.Tests/PostMr12IntegratedClosureTests.cs"
+  ],
+  "rollback_procedure": "Copy backup_rule06/CsBotManager.dll.pre_post_mr12.bak back to src/CsBotManager/bin/Release/net10.0/CsBotManager.dll and deployed server plugin directory, verifying SHA-256 equals baseline_dll_sha256.",
+  "justification": "Correcoes cirurgicas genericas pos-MR12 para MOV-01/TR-02 (airborne crossing + M3 rejoin + wall-slide proactive obstacle detection + PostRecoveryMemory line-clear), PERF-10 (quota 1/round, 24 auto + 8 manual, warmup skip, PerceptionAndIntelService profiler span) e X7 (instrumentacao read-only de cancelamento pre-throw sem alterar logica de armas)."
+}

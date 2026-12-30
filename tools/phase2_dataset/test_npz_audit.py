@@ -5,7 +5,7 @@ import numpy as np
 from tqdm import tqdm
 
 def audit_npz_files():
-    npz_dir = Path(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
+    npz_dir = Path(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage")
     files = sorted(list(npz_dir.glob("*.npz")))
     print(f"Total NPZ files: {len(files)}")
 

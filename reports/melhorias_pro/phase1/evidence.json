@@ -1,0 +1,56 @@
+{
+  "schema": "csbot.melhorias_pro.phase_evidence.v1",
+  "phase": "phase1",
+  "generated_at_utc": "2026-12-17T22:18:30.150012+00:00",
+  "data_nature": "REAL",
+  "verdict": "PASS",
+  "implemented_items": [
+    "01 (per-observer perception)",
+    "02 (WorldAimPoint single Z)",
+    "03 (legitimate trade alert without Teleport)",
+    "04 (per-listener AudioCue memory)"
+  ],
+  "unit_tests": {
+    "schema": "csbot.melhorias_pro.test_result.v1",
+    "phase": "phase1",
+    "generated_at_utc": "2026-12-17T22:13:42.177958+00:00",
+    "data_nature": "REAL",
+    "filter": "FullyQualifiedName~PerceptionAndAimFairnessTests|FullyQualifiedName~GameplayBehaviorFixesTests|FullyQualifiedName~TeamPlanStoreAndEventsTests|FullyQualifiedName~PositioningV4HumanDebugAndNamingTests",
+    "passed": true,
+    "deployed_hashes": {
+      "CsBotManager.dll": "76383f99349479d3f40cfe99a989ad10ec1b4e3c8af113a56d1470cd6a22a607",
+      "CsBotManager.pdb": "d30576516a1123951435c3dd329151e13900934e0b650cb99ac8a2c69e0cd06c"
+    },
+    "summary_tail": [
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RunIsolation2B912Tests.cs(41,9): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RunIsolation2B912Tests.cs(48,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\RuntimeRoundIdentity2B103Tests.cs(552,9): warning xUnit2029: Do not use Assert.Empty to check if a value does not exist in a collection. Use Assert.DoesNotContain instead. (https://xunit.net/xunit.analyzers/rules/xUnit2029) [C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\CsBotManager.Tests.csproj]",
+      "  CsBotManager.Tests -> C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll",
+      "Execução de teste para C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll (.NETCoreApp,Version=v10.0)",
+      "1 arquivos de teste no total corresponderam ao padrão especificado.",
+      "",
+      "Aprovado!  – Com falha:     0, Aprovado:    26, Ignorado:     0, Total:    26, Duração: 481 ms - CsBotManager.Tests.dll (net10.0)"
+    ]
+  },
+  "runtime_match_log": "E:\\CS2_AI_Server\\debug_logs\\debug_match_20261217_191423.md",
+  "runtime_match_log_sha256": "14985c1210e7acbaf1d861bb934e503adc56b6a06ae75542c39daab471e939b3",
+  "perception_audit_file": "E:\\CS2_AI_Server\\debug_logs\\perception_audit_20261217_221707.json",
+  "perception_audit_sha256": "b3b65ea7148f3e5c6846441cc18d77f0e89333fbd2d831a28f236d215e45645c",
+  "perception_audit": {
+    "schema": "csbot.perception_audit.v1",
+    "generated_at_utc": "2026-12-17T22:17:07.5213334Z",
+    "data_nature": "REAL",
+    "spotted_by_mask_checked_samples": 232459,
+    "spotted_by_slot_hits": 1362,
+    "spotted_by_index_minus_one_hits": 1362,
+    "spotted_mask_slot_vs_index_mismatches": 0,
+    "visual_confirmed_count": 1362,
+    "native_visible_yield_count": 1413,
+    "smoke_occluded_count": 0,
+    "blind_blocked_count": 0
+  },
+  "abrupt_turns": 0,
+  "bad_pitch_over_35deg": 0,
+  "kills_total": 4,
+  "auto_anomalies": 20
+}

@@ -1,7 +1,7 @@
 import numpy as np
 
 def check_rounds():
-    d = np.load(r"F:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage\100-thieves-vs-magic-m2-mirage_16hz.npz")
+    d = np.load(r"H:\CS2_MLMove_Pipeline\extracted_tensors\de_mirage\100-thieves-vs-magic-m2-mirage_16hz.npz")
     X = d["X"]
     # Feature 16 is round_time_remaining
     # Shape is [N, 10, 18]

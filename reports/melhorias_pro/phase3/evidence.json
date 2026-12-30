@@ -1,0 +1,30 @@
+{
+  "phase": "phase3",
+  "status": "PASS",
+  "items_covered": [
+    10,
+    11,
+    12,
+    13
+  ],
+  "deployed_sha256": {
+    "CsBotManager.dll": "76488e44622618bb95e9fbeb5068f52261bbc6895509ef8d557dbadbeb5653cd",
+    "CsBotManager.pdb": "af2808865ddc304a1746c91dccfa8542759658ae76e794670f40c83adb6555a5"
+  },
+  "command_build": "\"F:\\Program Files\\dotnet\\dotnet.exe\" build tests/CsBotManager.Tests/CsBotManager.Tests.csproj -c Release",
+  "command_test": "\"F:\\Program Files\\dotnet\\dotnet.exe\" test tests/CsBotManager.Tests/CsBotManager.Tests.csproj -c Release --no-build --filter \"FullyQualifiedName~FormationAndCommandRouterTests|TacticalDictionaryRetrieverTests|TeamPlanStoreAndEventsTests|CtFormation|FiveBotCtCanary\"",
+  "created_files": [
+    "src/CsBotManager/Tactics/MapSiteResolver.cs",
+    "src/CsBotManager/Tactics/FormationSeatAllocator.cs",
+    "src/CsBotManager/Commands/UnifiedHumanCommandRouter.cs",
+    "tests/CsBotManager.Tests/FormationAndCommandRouterTests.cs"
+  ],
+  "modified_files": [
+    "src/CsBotManager/CtDefenseController.cs",
+    "src/CsBotManager/TrMacroPivotController.cs",
+    "src/CsBotManager/TacticalOrderMaterializer.cs",
+    "src/CsBotManager/Models.cs",
+    "src/CsBotManager/CsBotManagerPlugin.cs",
+    "src/CsBotManager/VoiceCommandBridge.cs"
+  ]
+}

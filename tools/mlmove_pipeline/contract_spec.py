@@ -54,7 +54,7 @@ DEFAULT_BASE_DIR: str = os.environ.get(
 
     "CSBOT_PIPELINE_DIR",
 
-    r"F:\CS2_MLMove_Pipeline" if os.path.exists(r"F:\CS2_MLMove_Pipeline") else r"D:\CS2_MLMove_Pipeline"
+    r"H:\CS2_MLMove_Pipeline" if os.path.exists(r"H:\CS2_MLMove_Pipeline") else r"D:\CS2_MLMove_Pipeline"
 
 )
 

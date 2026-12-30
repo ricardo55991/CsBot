@@ -1,0 +1,43 @@
+{
+  "phase": "phase6",
+  "items": [
+    23,
+    24
+  ],
+  "full_suite_summary": {
+    "total": 2101,
+    "passed": 2093,
+    "failed": 8,
+    "skipped": 0,
+    "pre_existing_historical_failures": [
+      "PositioningV3AdmissionToCanary2B1017_6Tests.HistoricalArtifactsRemainUnchanged",
+      "PositioningV3AuthorityRouteBinding2B1017_5Tests.HistoricalArtifactsRemainUnchanged",
+      "PositioningV3TrSameAreaFix2B1018_1Tests.HistoricalArtifactsRemainUnchanged",
+      "ConfidenceClock2B102Tests.NoOnnxHashChanges",
+      "ARampStepDown2B1024GTests.CtSingleAndApprovedTrRoutesDoNotRegress",
+      "PositioningTransformerV3Adapter2B1015Tests.Existing284TestsRemainGreen",
+      "PositioningShadowIntegrationTests.CpuLatencyBenchmarkBatch1And5MeetsBudget",
+      "PositioningContractV2Tests.FirstRealBatchAfterWarmupWithinBudget"
+    ]
+  },
+  "melhorias_pro_core_rc": 0,
+  "melhorias_pro_core_tail": [
+    "Execução de teste para C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll (.NETCoreApp,Version=v10.0)",
+    "1 arquivos de teste no total corresponderam ao padrão especificado.",
+    "",
+    "Aprovado!  – Com falha:     0, Aprovado:    68, Ignorado:     0, Total:    68, Duração: 782 ms - CsBotManager.Tests.dll (net10.0)"
+  ],
+  "latency_isolated_rc": 0,
+  "latency_isolated_tail": [
+    "Execução de teste para C:\\Users\\ricar\\Documents\\Dev\\CsBot\\tests\\CsBotManager.Tests\\bin\\Release\\net10.0\\CsBotManager.Tests.dll (.NETCoreApp,Version=v10.0)",
+    "1 arquivos de teste no total corresponderam ao padrão especificado.",
+    "",
+    "Aprovado!  – Com falha:     0, Aprovado:     2, Ignorado:     0, Total:     2, Duração: 2 s - CsBotManager.Tests.dll (net10.0)"
+  ],
+  "deployed_sha256": {
+    "CsBotManager.dll": "2058481ea942859c61a2e5f34ef5f489fe0f37ac93b16cab6b34b69eecb8d713",
+    "CsBotManager.pdb": "263365e1d1e1a55d8b4d8f2ca60bd8fe4146ca7ec5a4d34f15c39ea011762e5c",
+    "MapProfiles/de_mirage.json": "6a14ddadb15850b568e556c0d96b7d1f4d0f32b3cdedcbf1f4d6b855c247a097",
+    "MapProfiles/de_mirage_lineups.json": "49cad6da692e446986f4b5bd333aef952b48beda3b886bc9e68b2acd42e2ab3a"
+  }
+}

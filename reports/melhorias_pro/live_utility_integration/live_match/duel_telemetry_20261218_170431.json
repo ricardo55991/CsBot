@@ -1,0 +1,64 @@
+{
+  "schema": "csbot.duel_telemetry.v2",
+  "generated_at_utc": "2026-12-18T17:04:31.4646045Z",
+  "data_nature": "REAL",
+  "total_encounters": 0,
+  "finished_duels": 0,
+  "wins": 0,
+  "losses": 0,
+  "win_rate": 0,
+  "pure_1v1": {
+    "total": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate": null
+  },
+  "crossfire_duels": {
+    "total": 0,
+    "wins": 0,
+    "losses": 0,
+    "third_party_disengages": 0
+  },
+  "disengages_timeout": 0,
+  "flank_or_unseen_kills": 0,
+  "acquisition": {
+    "threshold_deg": 3.5,
+    "pre_aligned_at_tick0_count": 0,
+    "flick_required_count": 0,
+    "flick_acquired_count": 0,
+    "p50_flick_acquisition_ms": null,
+    "mean_initial_angular_error_deg": 0
+  },
+  "firing_and_tracking": {
+    "total_shots": 0,
+    "total_hits": 0,
+    "headshot_hits": 0,
+    "total_damage": 0,
+    "hit_rate": null,
+    "p50_time_to_first_hit_ms": null,
+    "mean_shot_angular_error_deg": null,
+    "mean_first_shot_speed_u_s": 0,
+    "moving_shots": 0,
+    "moving_shot_ratio": null,
+    "external_lookat_interference_shots": 0,
+    "external_lookat_interference_ratio": null
+  },
+  "side_breakdown": {
+    "csbot_controlled": {
+      "finished": 0,
+      "wins": 0,
+      "losses": 0
+    },
+    "native_opponent": {
+      "finished": 0,
+      "wins": 0,
+      "losses": 0
+    }
+  },
+  "counter_strafe_braked_ratio": 0,
+  "native_aim_bottleneck_detected": false,
+  "mean_initial_angular_error_deg": 0,
+  "p50_acquisition_ms": 0,
+  "mean_first_shot_speed_u_s": 0,
+  "sample_finished_events": []
+}

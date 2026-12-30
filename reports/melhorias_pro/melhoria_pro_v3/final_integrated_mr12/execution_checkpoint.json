@@ -1,0 +1,165 @@
+{
+  "schema_version": "csbot_checkpoint_v1",
+  "updated_at": "2026-12-29T10:36:00-03:00",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "verdict": "INTEGRATED_VALIDATION_PARTIAL",
+  "baseline_and_hashes": {
+    "git_head": "b629cdc5f2eceb617a481a8fe2e6f1971cacab14",
+    "git_dirty_entries_before": 243,
+    "dll_local_path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+    "dll_local_bytes": 5821440,
+    "dll_sha256": "20d66698a94e6e7bc065580d9ad5b3dd080d96d092af35284cdaf7a6d9c9d187",
+    "deploy_parity": true,
+    "ai_competitive_cfg_sha256": "dd5842f17c5a484aa7714a1802b6e4dd61575c45678b162d4252ec03c4419b9e",
+    "rule06_backup_path": "reports/melhorias_pro/melhoria_pro_v3/block5_integrated_prep/backup_rule06/CsBotManager.dll.block4_utility.bak",
+    "protected_artifacts_intact": "20/20"
+  },
+  "mission_objective": {
+    "authorized_scope": [
+      "Executar 1 partida MR12 completa, não-scriptada, de_mirage, 10 bots, 64 Hz, ai_competitive.cfg original, limite 2700s",
+      "Auditar organicamente Blocos 1–5 (MOV-01, TR-02, CT-01, UTL-01..03, TR-04, OBS-01) e performance/regressões",
+      "Atualizar CsBot_Master_Issues_Tracker.md (incluindo TR-04 e ARC-02) e gerar CsBot_Validacao_Integrada_MR12.md"
+    ],
+    "out_of_scope": [
+      "Qualquer correção em código de produção, testes, lineups, ONNX ou configurações",
+      "Novo build ou deploy",
+      "Segunda partida automática",
+      "Homologação humana (APPROVED_BY_USER)"
+    ],
+    "target_verdict": "INTEGRATED_VALIDATION_PARTIAL"
+  },
+  "changes_made": [
+    {
+      "path": "CsBot_Validacao_Integrada_MR12.md",
+      "category": "DOCUMENTATION",
+      "summary": "Relatório canônico de 17 seções da partida MR12 integrada (match_20261229_130123)."
+    },
+    {
+      "path": "CsBot_Master_Issues_Tracker.md",
+      "category": "DOCUMENTATION",
+      "summary": "Atualização preservativa com resultados orgânicos MR12, causa-raiz confirmada de TR-04 e novo item ARC-02."
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_integrated_mr12/execution_checkpoint.json",
+      "category": "DOCUMENTATION",
+      "summary": "Checkpoint persistente csbot_checkpoint_v1 da validação integrada final MR12."
+    }
+  ],
+  "architectural_decisions": [
+    {
+      "id": "DEC-MR12-01",
+      "decision": "Veredito INTEGRATED_VALIDATION_PARTIAL (sem corrigir código nesta missão)",
+      "rationale": "Partida terminou naturalmente sem crashes/exceções/NaN/dual-owner, mas revelou TR-04 (21/23 rounds com EARLY_MOVEMENT via VELOCITY_ONLY_TELEPORT antes do FreezeEnd) e regressão recorrente MOV-01 722->724 (7/10 esgotamentos, 10/11 B_EXECUTE cancelados).",
+      "rejected_alternatives": ["INTEGRATED_VALIDATION_PASS (violaria anti-ilusão de VALIDATION_GATES.md)", "Corrigir TR-04 imediatamente (fora do escopo read-only autorizado)"]
+    },
+    {
+      "id": "DEC-MR12-02",
+      "decision": "Classificar TR-04 como CONFIRMED_DEFECT (VELOCITY_ONLY_TELEPORT + EARLY_MOVEMENT, não POSITION_TELEPORT)",
+      "rationale": "teleport_has_pos=0/12104; MovementAuthorityIsolation.ApplyCorridorSteer executou pawn.Teleport(null,null,vel) 4213 vezes em portadores da C4 sob BombObjective:C4Carrier_AdvanceToSite_* antes do ROUND_FREEZE_END.",
+      "rejected_alternatives": ["Atribuir a EconomyManager.EnforceC4Discipline (observado ~95 ticks após início do deslocamento)", "Tratar como artefato visual"]
+    }
+  ],
+  "tests_executed": [
+    {
+      "suite": "MR12_Unscripted_de_mirage_match_20261229_130123",
+      "kind": "ORGANIC_MR12",
+      "command": "python tools/run_mr12_match.py --out-dir reports/melhorias_pro/melhoria_pro_v3/final_integrated_mr12 --cfg ai_competitive.cfg --max-wait-sec 2700",
+      "passed": 23,
+      "total": 23,
+      "status": "PARTIAL"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_integrated_mr12/runner_termination_report.json",
+      "sha256": "3a360dc6fd4335d7d0ec0952f097d462e8799a08a0bf14ac64d0629c67b0f65d",
+      "data_nature": "REAL",
+      "key_metrics": { "ct_score": 13, "tr_score": 10, "official_rounds": 23, "signal": "MATCH_COMPLETED_FLAG", "elapsed_sec": 1839.66, "second_match_started": false }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_integrated_mr12/integrated_mr12_audit.json",
+      "sha256": "860d2c9b732d030bf9fef2cee6d6418afff221432d5c0cda34a17c27dff374f2",
+      "data_nature": "REAL",
+      "key_metrics": { "plans_tr_completed": "3/23", "plans_ct_completed": "20/20", "unrecovered_stuck": 10, "early_movement_rounds": 21 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_integrated_mr12/freeze_time_c4_audit_match_20261229_130123.jsonl",
+      "sha256": "ce92fa0ac81c26680d95bfdb8df4bbac16d9df5c8d78bfb4777bf8c6495232c1",
+      "data_nature": "REAL",
+      "key_metrics": { "lines": 16905, "tp_freeze_vel_only": 4243, "tp_has_pos": 0, "c4_early_move_rounds": "21/23" }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_integrated_mr12/decision_trace_audit_match_20261229_130123.jsonl",
+      "sha256": "a614947003c3223d9c770311a1a04a6b60958e01380e82dd68aa8c1efc0ae2bd",
+      "data_nature": "REAL",
+      "key_metrics": { "lines": 6955, "bad_lines": 0, "intent_stage_emitted": 0 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_integrated_mr12/server_tick_latency_audit.json",
+      "sha256": "eb22b95c0731879d1fe1b8885c9beda87ddc847a7a74f36af29102836ddba42f",
+      "data_nature": "REAL",
+      "key_metrics": { "effective_tickrate_hz": 63.82, "p50_ms": 15.5289, "p95_ms": 17.9824, "p99_ms": 19.3756 }
+    },
+    {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/final_integrated_mr12/mlmove_audit_on_20261229_133150.json",
+      "sha256": "600fe817f7df2fc5a08eaef9c6d4aa1a57a902f0b846b8826b559ca5add828cd",
+      "data_nature": "REAL",
+      "key_metrics": { "total_onnx_inferences": 29016, "nan_or_inf": 0, "hz": 16 }
+    }
+  ],
+  "problems_found": [
+    {
+      "tracker_id": "TR-04",
+      "severity": "P1",
+      "description": "21/23 rounds oficiais com movimento físico do portador da C4 antes do ROUND_FREEZE_END (66.40u–377.52u; 835.96u em R13). Causa-raiz: BombObjective:C4Carrier_AdvanceToSite_* + MovementAuthorityIsolation.ApplyCorridorSteer chamando pawn.Teleport(null,null,vel) (4213x C4, 30x não-C4, has_pos=0).",
+      "status": "OPEN"
+    },
+    {
+      "tracker_id": "MOV-01",
+      "severity": "P1",
+      "description": "10/23 V4_RECOVERY_BUDGET_EXHAUSTED (10/11 B_EXECUTE cancelados): 7/10 exatamente em 722->724 pos=[1232.1,138.6,-166.6] com desaceleração monotônica e zero ticks de recovery_attempt antes de CANCEL_FAIL_CLOSED.",
+      "status": "OPEN"
+    },
+    {
+      "tracker_id": "UTL-01",
+      "severity": "P2",
+      "description": "0 flashes orgânicas aprovadas (3 bloqueios legítimos, 0 falsos negativos) e 7/7 TR:molotov contextuais encerraram em PHYSICAL_MISS.",
+      "status": "OPEN"
+    },
+    {
+      "tracker_id": "CT-01",
+      "severity": "P2",
+      "description": "WINDOW_CONTROL registrou 18/20 chegadas, porém facing_sector=0/18 e held=0/18 na auditoria Seção 13.",
+      "status": "OPEN"
+    },
+    {
+      "tracker_id": "OBS-01",
+      "severity": "P3",
+      "description": "DecisionTraceStage.INTENT permanece sem emissor dedicado em produção (intent_emitted=0).",
+      "status": "OPEN"
+    },
+    {
+      "tracker_id": "ARC-02",
+      "severity": "P3",
+      "description": "Nomenclatura histórica de classes, métodos e arquivos ainda reflete ondas/blocos antigos (backlog pós-homologação).",
+      "status": "OPEN"
+    }
+  ],
+  "pending_items": [
+    "TR-04 (P1): guarda de freeze-time em BombObjective e MovementAuthorityIsolation.ApplyCorridorSteer (aguarda autorização)",
+    "MOV-01 (P1): investigação/correção do portal 722->724 [1232.1,138.6,-166.6] e 747->709 / 723->722 / 205->230",
+    "UTL-01..03 (P2): auditar 7/7 PHYSICAL_MISS em TR:molotov e exposição orgânica de flashes",
+    "CT-01 (P2): auditar facing=0/18 e held=0/18 em WINDOW_CONTROL (e CT rotation_events=0 NOT_EXERCISED)",
+    "MOV-01 portais 510->573 e 1468->1496 (NOT_EXERCISED) e 1139->1219 (INSUFFICIENT_EVIDENCE)",
+    "OBS-01 (P3): emissor INTENT dedicado",
+    "ARC-02 (P3): padronização futura de nomenclatura histórica",
+    "HUMAN_HOMOLOGATED = NENHUM (APPROVED_BY_USER = FALSE)"
+  ],
+  "next_action": {
+    "requires_user_approval": true,
+    "recommended_step": "Revisar o veredito INTEGRATED_VALIDATION_PARTIAL e autorizar lote cirúrgico focado em TR-04 (P1) e MOV-01 722->724 (P1), seguido de nova validação controlada e orgânica.",
+    "specialists_needed": ["CENTRAL_INTEGRATOR", "NAVIGATION", "TACTICS", "UTILITIES"],
+    "entry_gate": "GATE_A"
+  }
+}

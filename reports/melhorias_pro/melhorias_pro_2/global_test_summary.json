@@ -1,0 +1,49 @@
+{
+  "total": 2168,
+  "executed": 2168,
+  "passed": 2158,
+  "failed": 10,
+  "note": "blame-hang-timeout 25s aborted 3 slow offline replay tests",
+  "failed_tests": [
+    {
+      "name": "CsBotManager.Tests.PositioningContractV2Tests.FirstRealBatchAfterWarmupWithinBudget",
+      "msg": "Batch 2 latency 26,05 ms exceeded timeout 25.0 ms"
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningShadowIntegrationTests.CpuLatencyBenchmarkBatch1And5MeetsBudget",
+      "msg": "Assert.True() Failure\r\nExpected: True\r\nActual:   False"
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningShadowIntegrationTests.BatchInferenceHandlesOneToTenBots",
+      "msg": "Assert.All() Failure: 6 out of 6 items in the collection did not pass.\r\n[0]: Item:  PositioningShadowPrediction { ConfidenceByHead = [0, 0, 0, 0, 0, ···], ConfidenceSemanticUsedForThresholds = \"MASKED"
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningV3AdmissionToCanary2B1017_6Tests.HistoricalArtifactsRemainUnchanged",
+      "msg": "Assert.Equal() Failure: Strings differ\r\n           ↓ (pos 0)\r\nExpected: \"7f36eff885dead88d1c868dc65340dbf47f9f38e1\"···\r\nActual:   \"6a14ddadb15850b568e556c0d96b7d1f4d0f32b3c\"···\r\n           ↑ (pos 0)"
+    },
+    {
+      "name": "CsBotManager.Tests.ARampStepDown2B1024GTests.CtSingleAndApprovedTrRoutesDoNotRegress",
+      "msg": "System.Collections.Generic.KeyNotFoundException : The given key 'CT:ct_b_site_market_crossfire_1868' was not present in the dictionary."
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningV3AuthorityRouteBinding2B1017_5Tests.HistoricalArtifactsRemainUnchanged",
+      "msg": "Assert.Equal() Failure: Strings differ\r\n           ↓ (pos 0)\r\nExpected: \"7f36eff885dead88d1c868dc65340dbf47f9f38e1\"···\r\nActual:   \"6a14ddadb15850b568e556c0d96b7d1f4d0f32b3c\"···\r\n           ↑ (pos 0)"
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningV3TrSameAreaFix2B1018_1Tests.HistoricalArtifactsRemainUnchanged",
+      "msg": "Assert.Equal() Failure: Strings differ\r\n           ↓ (pos 0)\r\nExpected: \"7f36eff885dead88d1c868dc65340dbf47f9f38e1\"···\r\nActual:   \"6a14ddadb15850b568e556c0d96b7d1f4d0f32b3c\"···\r\n           ↑ (pos 0)"
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningContextualV2Tests.WarmupCoversBatchOneThroughFive",
+      "msg": "Assert.All() Failure: 2 out of 2 items in the collection did not pass.\r\n[0]: Item:  PositioningShadowPrediction { ConfidenceByHead = [0, 0, 0, 0, 0, ···], ConfidenceSemanticUsedForThresholds = \"MASKED"
+    },
+    {
+      "name": "CsBotManager.Tests.PositioningTransformerV3Adapter2B1015Tests.Existing284TestsRemainGreen",
+      "msg": "Assert.Equal() Failure: Values differ\r\nExpected: 0\r\nActual:   1"
+    },
+    {
+      "name": "CsBotManager.Tests.ConfidenceClock2B102Tests.NoOnnxHashChanges",
+      "msg": "ONNX ausente: H:/CS2_AI_Server/models/positioning/de_mirage_positioning_hybrid_v2.onnx"
+    }
+  ]
+}

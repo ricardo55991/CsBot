@@ -1,0 +1,786 @@
+{
+  "schema": "csbot.wave4_4_match_audit.v1",
+  "generated_at_utc": "2026-12-27T20:41:16.972733+00:00",
+  "data_nature": "REAL",
+  "match_dir": "reports/melhorias_pro/melhoria_pro_v3/wave4_4_portal_closure/match_mr12",
+  "termination": {
+    "terminated_naturally": true,
+    "termination_signal": "MATCH_COMPLETED_FLAG",
+    "match_completed_flag_present": true,
+    "second_match_started": false,
+    "running_dedicated_after_stop": 0,
+    "official_rounds": 19,
+    "elapsed_sec": 1446.82,
+    "match_id": "match_20261227_201658",
+    "last_score_from_md": {
+      "official_rounds": 19,
+      "ct": 6,
+      "tr": 13
+    }
+  },
+  "tr_v4_mov01": {
+    "summary": {
+      "schema_version": "2b12_r1_v4_runtime_telemetry_summary_v1",
+      "generated_at_utc": "2026-12-27T20:40:49.5504285Z",
+      "session_id": "match_20261227_201658",
+      "trace_file": "positioning_v4_tick_trace_match_20261227_201658.jsonl",
+      "events_file": "positioning_v4_full_route_events_match_20261227_201658.jsonl",
+      "aim_quality_status": "AIM_QUALITY_NOT_INSTRUMENTED",
+      "plans_committed": 19,
+      "plans_completed": 5,
+      "plans_cancelled": 14,
+      "cancellations_by_reason": {
+        "ENEMY_VISIBLE_INTERRUPTION": 10,
+        "V4_RECOVERY_BUDGET_EXHAUSTED": 4
+      },
+      "concurrent_authority_ticks": 0,
+      "handoffs_v4_to_v3_approved": 6,
+      "intents_committed": {
+        "B_EXECUTE": 7,
+        "A_EXECUTE": 12
+      },
+      "knife_at_risk_violations": 0,
+      "simultaneous_choke_violations": 0,
+      "unrecovered_stuck_count": 4,
+      "fallback_restorations": 14,
+      "suppressed_weapon_writes_count": 0,
+      "tick_trace_records_written": 5906,
+      "trace_overflow_count": 0,
+      "trace_write_errors": 0,
+      "active_leases_remaining": 0,
+      "active_corridor_tokens_remaining": 0,
+      "total_events": 63
+    },
+    "tick_trace_file": "positioning_v4_tick_trace_match_20261227_201658.jsonl",
+    "recovery_exhausted_count": 4,
+    "recovery_exhausted_events": [
+      {
+        "round_id": 7,
+        "bot_slot": 1,
+        "tick": 30508,
+        "phase": "OPENING_TRANSIT",
+        "portal": "960->962",
+        "area": 960,
+        "pos": [
+          750.1,
+          -1146.8,
+          -258.2
+        ]
+      },
+      {
+        "round_id": 8,
+        "bot_slot": 10,
+        "tick": 34527,
+        "phase": "FINAL_APPROACH_V3",
+        "portal": "389->504",
+        "area": 389,
+        "pos": [
+          -690.5,
+          546.1,
+          -82.1
+        ]
+      },
+      {
+        "round_id": 12,
+        "bot_slot": 1,
+        "tick": 52868,
+        "phase": "OPENING_TRANSIT",
+        "portal": "960->962",
+        "area": 960,
+        "pos": [
+          750.1,
+          -1146.8,
+          -258.2
+        ]
+      },
+      {
+        "round_id": 13,
+        "bot_slot": 7,
+        "tick": 58553,
+        "phase": "OPENING_TRANSIT",
+        "portal": "510->573",
+        "area": 510,
+        "pos": [
+          828.8,
+          551.9,
+          -250.3
+        ]
+      }
+    ],
+    "recovery_attempts_count": 11,
+    "sub_probe_observations_count": 12,
+    "sub_probe_sample": [
+      {
+        "round_id": 6,
+        "bot_slot": 8,
+        "tick": 27598,
+        "portal": "960->962",
+        "recovery_node": "TANGENTIAL_OBSTACLE_BYPASS_P1:area_960"
+      },
+      {
+        "round_id": 6,
+        "bot_slot": 8,
+        "tick": 27606,
+        "portal": "960->962",
+        "recovery_node": "TANGENTIAL_OBSTACLE_BYPASS_P1:area_960"
+      },
+      {
+        "round_id": 8,
+        "bot_slot": 10,
+        "tick": 34487,
+        "portal": "389->504",
+        "recovery_node": "TANGENTIAL_OBSTACLE_BYPASS_P1:area_389"
+      },
+      {
+        "round_id": 8,
+        "bot_slot": 10,
+        "tick": 34495,
+        "portal": "389->504",
+        "recovery_node": "TANGENTIAL_OBSTACLE_BYPASS_P1:area_389"
+      },
+      {
+        "round_id": 8,
+        "bot_slot": 10,
+        "tick": 34503,
+        "portal": "389->504",
+        "recovery_node": "TANGENTIAL_OBSTACLE_BYPASS_P1:area_389"
+      },
+      {
+        "round_id": 12,
+        "bot_slot": 1,
+        "tick": 52820,
+        "portal": "960->962",
+        "recovery_node": "CURRENT_CORRIDOR_SAFE_CENTER_P1:area_960"
+      },
+      {
+        "round_id": 12,
+        "bot_slot": 1,
+        "tick": 52828,
+        "portal": "960->962",
+        "recovery_node": "CURRENT_CORRIDOR_SAFE_CENTER_P1:area_960"
+      },
+      {
+        "round_id": 12,
+        "bot_slot": 1,
+        "tick": 52836,
+        "portal": "960->962",
+        "recovery_node": "CURRENT_CORRIDOR_SAFE_CENTER_P1:area_960"
+      },
+      {
+        "round_id": 12,
+        "bot_slot": 1,
+        "tick": 52844,
+        "portal": "960->962",
+        "recovery_node": "CURRENT_CORRIDOR_SAFE_CENTER_P1:area_960"
+      },
+      {
+        "round_id": 14,
+        "bot_slot": 2,
+        "tick": 63606,
+        "portal": "960->962",
+        "recovery_node": "CURRENT_CORRIDOR_SAFE_CENTER_P1:area_960"
+      },
+      {
+        "round_id": 15,
+        "bot_slot": 9,
+        "tick": 69943,
+        "portal": "981->982",
+        "recovery_node": "TANGENTIAL_OBSTACLE_BYPASS_P1:area_981"
+      },
+      {
+        "round_id": 15,
+        "bot_slot": 9,
+        "tick": 69951,
+        "portal": "981->982",
+        "recovery_node": "TANGENTIAL_OBSTACLE_BYPASS_P1:area_981"
+      }
+    ],
+    "recovery_nodes_breakdown": {
+      "TANGENTIAL_OBSTACLE_BYPASS:area_611": 1,
+      "TANGENTIAL_OBSTACLE_BYPASS:area_962": 4,
+      "UNCROSSED_PORTAL_MIDPOINT:area_962": 1,
+      "TANGENTIAL_OBSTACLE_BYPASS:area_389": 1,
+      "NEXT_CORRIDOR_LOOKAHEAD:area_573": 1,
+      "TANGENTIAL_OBSTACLE_BYPASS:area_981": 1,
+      "TANGENTIAL_OBSTACLE_BYPASS:area_696": 1,
+      "NEXT_CORRIDOR_LOOKAHEAD:area_863": 1
+    },
+    "w44_target_portals": {
+      "611->693": {
+        "scope": "W44_AND_W43",
+        "visits_round_slot": 6,
+        "successful_crossings": 6,
+        "recovered_crossings": 1,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 62.1
+      },
+      "960->962": {
+        "scope": "W44",
+        "visits_round_slot": 24,
+        "successful_crossings": 20,
+        "recovered_crossings": 2,
+        "exhausted_round_slot": 2,
+        "samples_max_dz": 58.6
+      },
+      "743->783": {
+        "scope": "W44",
+        "visits_round_slot": 13,
+        "successful_crossings": 13,
+        "recovered_crossings": 0,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 0.0
+      }
+    },
+    "w43_regression_portals": {
+      "389->504": {
+        "scope": "W43",
+        "visits_round_slot": 12,
+        "successful_crossings": 11,
+        "recovered_crossings": 0,
+        "exhausted_round_slot": 1,
+        "samples_max_dz": 0.0
+      },
+      "611->693": {
+        "scope": "W44_AND_W43",
+        "visits_round_slot": 6,
+        "successful_crossings": 6,
+        "recovered_crossings": 1,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 62.1
+      },
+      "541->540": {
+        "scope": "W43",
+        "visits_round_slot": 12,
+        "successful_crossings": 12,
+        "recovered_crossings": 0,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 64.0
+      },
+      "1216->1133": {
+        "scope": "W43",
+        "visits_round_slot": 15,
+        "successful_crossings": 13,
+        "recovered_crossings": 0,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 57.4
+      },
+      "757->981": {
+        "scope": "W43",
+        "visits_round_slot": 24,
+        "successful_crossings": 24,
+        "recovered_crossings": 0,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 1.1
+      }
+    },
+    "all_target_portals": {
+      "611->693": {
+        "scope": "W44_AND_W43",
+        "visits_round_slot": 6,
+        "successful_crossings": 6,
+        "recovered_crossings": 1,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 62.1
+      },
+      "960->962": {
+        "scope": "W44",
+        "visits_round_slot": 24,
+        "successful_crossings": 20,
+        "recovered_crossings": 2,
+        "exhausted_round_slot": 2,
+        "samples_max_dz": 58.6
+      },
+      "743->783": {
+        "scope": "W44",
+        "visits_round_slot": 13,
+        "successful_crossings": 13,
+        "recovered_crossings": 0,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 0.0
+      },
+      "389->504": {
+        "scope": "W43",
+        "visits_round_slot": 12,
+        "successful_crossings": 11,
+        "recovered_crossings": 0,
+        "exhausted_round_slot": 1,
+        "samples_max_dz": 0.0
+      },
+      "541->540": {
+        "scope": "W43",
+        "visits_round_slot": 12,
+        "successful_crossings": 12,
+        "recovered_crossings": 0,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 64.0
+      },
+      "1216->1133": {
+        "scope": "W43",
+        "visits_round_slot": 15,
+        "successful_crossings": 13,
+        "recovered_crossings": 0,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 57.4
+      },
+      "757->981": {
+        "scope": "W43",
+        "visits_round_slot": 24,
+        "successful_crossings": 24,
+        "recovered_crossings": 0,
+        "exhausted_round_slot": 0,
+        "samples_max_dz": 1.1
+      }
+    }
+  },
+  "ct_v4": {
+    "summary": {
+      "schema_version": "ct_full_team_summary_v2",
+      "generated_at_utc": "2026-12-27T20:40:49.5509907Z",
+      "run_id": "ct_r1_20261227T201659Z",
+      "session_id": "match_20261227_201658",
+      "trace_file": "positioning_v4_ct_tick_trace_match_20261227_201658.jsonl",
+      "events_file": "positioning_v4_ct_full_team_events_match_20261227_201658.jsonl",
+      "aim_quality_status": "AIM_QUALITY_NOT_INSTRUMENTED",
+      "initial_5_of_5_commits": 15,
+      "plans_committed": 15,
+      "shadow_plans_logged": 0,
+      "plans_completed": 12,
+      "full_team_completions": 9,
+      "degraded_completions": 3,
+      "plans_cancelled": 3,
+      "collective_cancellations": 3,
+      "cancellations_by_reason": {
+        "DEGRADED_COVERAGE_UNSAFE_COMBAT_PREEMPTION": 2,
+        "DEGRADED_COVERAGE_UNSAFE_MEMBER_INVALID_PERSISTENT": 1
+      },
+      "concurrent_authority_ticks": 0,
+      "handoffs_v4_to_v3_approved": 12,
+      "full_5_of_5_handoffs": 9,
+      "degraded_survivor_handoffs": 3,
+      "member_losses": 7,
+      "transient_invalid_recoveries": 0,
+      "cleanup_failures": 0,
+      "trace_records_written": 5979,
+      "trace_overflow_count": 0,
+      "trace_write_errors": 0,
+      "intents_committed": {
+        "STANDARD_2A_1MID_2B": 13,
+        "PASSIVE_DEFAULT": 2
+      },
+      "rotation_events": 3,
+      "retake_defuse_shadow_events": 0,
+      "knife_at_risk_violations": 0,
+      "duplicate_destination_violations": 0,
+      "partial_commit_violations": 0,
+      "simultaneous_five_ct_rotations": 0,
+      "simultaneous_site_abandonments": 0,
+      "ownership_gap_ticks_total": 0,
+      "dual_owner_ticks_total": 0,
+      "edge_profile_activations": 143,
+      "direct_edge_activations": 42768,
+      "alternative_route_activations": 0,
+      "forbidden_edge_rejections": 0,
+      "local_recovery_attempts": 6,
+      "local_recovery_successes": 0,
+      "edge_failures": 1,
+      "profile_mismatches": 0,
+      "edge_state_resets": 125,
+      "double_advance_violations": 0,
+      "remaining_deadline_rejections": 1,
+      "profile_reentry_after_confirm": 0,
+      "profile_duplicate_activation": 0,
+      "stale_profile_instance": 0,
+      "spawn_departure_wave_releases": 60,
+      "spawn_departure_hold_ticks": 0,
+      "spawn_dynamic_collisions_prevented": 0,
+      "false_traversal_confirmations": 0,
+      "same_corridor_simultaneous_releases": 0,
+      "exit_corridor_confirmations": 140,
+      "backtrack_rejections": 0,
+      "market_entry_1557_1556_activations": 28,
+      "egress_capacity_violations": 0,
+      "simultaneous_funnel_occupancy_violations": 0,
+      "egress_members_diverged": 75,
+      "egress_members_cleared": 75,
+      "egress_hold_ticks": 5190,
+      "egress_failures": 0,
+      "excluded_spot_selection_violations": 0,
+      "shadow_only_intent_execution_violations": 0,
+      "active_leases_remaining": 0,
+      "active_reservations_remaining": 0,
+      "active_weapon_owners_remaining": 0,
+      "active_safetime_owners_remaining": 0,
+      "suppressed_weapon_writes_count": 0
+    },
+    "authority_audit_path": "positioning_v4_authority_audit_20261227_204052.json",
+    "stage_counts_by_team": {
+      "TR:PlanningRequested": 19,
+      "TR:CandidateGenerated": 19,
+      "TR:PlanValidated": 19,
+      "TR:PlanCommitted": 19,
+      "CT:PlanningRequested": 19,
+      "CT:PlanValidated": 19,
+      "TR:OrdersPublished": 38,
+      "TR:OrdersConsumed": 38,
+      "TR:MovementObserved": 38,
+      "TR:Progressing": 38,
+      "TR:Arrived": 12,
+      "TR:FacingSector": 12,
+      "TR:Held": 7,
+      "CT:CandidateGenerated": 15,
+      "CT:PlanCommitted": 15,
+      "CT:OrdersPublished": 75,
+      "CT:OrdersConsumed": 75,
+      "CT:MovementObserved": 75,
+      "CT:Progressing": 75,
+      "CT:Arrived": 65,
+      "CT:FacingSector": 34,
+      "CT:Held": 11,
+      "CT:Terminal_Held": 55,
+      "CT:Terminal_Cancelled": 14,
+      "CT:Terminal_Superseded": 6
+    },
+    "terminal_stage_counts": {
+      "CT:Held": 55,
+      "CT:Cancelled": 14,
+      "CT:Superseded": 6
+    },
+    "no_movement_unexpected_count": null
+  },
+  "mlmove": {
+    "parse_ok": true,
+    "schema": "csbot.mlmove_audit.v2",
+    "source_key_used": "total_onnx_inferences",
+    "total_inferences": 22762,
+    "inferences_status": "OK",
+    "valid_outputs_count": 22762,
+    "nan_or_inf_count": 0,
+    "nan_status": "OK",
+    "nan_source_key_used": "input_nan_or_inf_count+output_nan_or_inf_count",
+    "observed_inference_hz": 16,
+    "latency_ms": {
+      "p50": 2.793,
+      "p95": 3.046,
+      "max": 4.264
+    },
+    "spikes_over_10ms_total": null
+  },
+  "latency": null,
+  "utility": {
+    "grenade_detonation_events": null,
+    "perception_counters": {
+      "spotted_by_mask_checked_samples": 1705629,
+      "spotted_by_slot_hits": 24940,
+      "spotted_by_index_minus_one_hits": 24940,
+      "spotted_mask_slot_vs_index_mismatches": 0,
+      "visual_confirmed_count": 24842,
+      "native_visible_yield_count": 8647,
+      "smoke_occluded_count": 11456,
+      "blind_blocked_count": 0,
+      "target_switches_total": 35,
+      "target_switches_hysteresis_prevented": 319
+    },
+    "flash_contextual_records_count": 0,
+    "he_contextual_evaluations_count": 0,
+    "flash_safety": {
+      "model_data_nature": "REAL_CALIBRATED",
+      "model_calibrated_from_server": true,
+      "model_sample_count": 6,
+      "evaluations_total": 6,
+      "approved_total": 0,
+      "blocked_total": 6,
+      "false_negatives_total": 0,
+      "blocks_by_reason": {
+        "FLASH_SELF_BLIND_RISK": 5,
+        "FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE": 1
+      },
+      "diagnostic_breakdown": {
+        "blocked_front_cone_only": 4,
+        "risk_flag_cone": 5,
+        "caller_Gate1_Contextual_blocked": 5,
+        "blocked_non_geometry_reason": 1,
+        "blocked_occlusion_returned_null_or_unproven": 1,
+        "blocked_multi_risk_geometry": 1,
+        "risk_flag_advancing": 1,
+        "caller_Unspecified_blocked": 1
+      },
+      "decision_samples_count": 6,
+      "decision_samples": [
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 7,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 995.1,
+          "MaxAllyFacingDot": 0.987,
+          "ExposedAllyCount": 2,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": false,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        },
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 7,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 785.2,
+          "MaxAllyFacingDot": 0.984,
+          "ExposedAllyCount": 3,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": false,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        },
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 9,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 941.8,
+          "MaxAllyFacingDot": 0.992,
+          "ExposedAllyCount": 4,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": false,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        },
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 2,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 938.3,
+          "MaxAllyFacingDot": 0.988,
+          "ExposedAllyCount": 4,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": false,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        },
+        {
+          "CallerContext": "Gate1_Contextual",
+          "LineupId": null,
+          "ThrowerSlot": 7,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_SELF_BLIND_RISK",
+          "ClosestAllyDist3D": 918.1,
+          "MaxAllyFacingDot": -1,
+          "ExposedAllyCount": 1,
+          "CloseRisk": false,
+          "ConeRisk": false,
+          "AdvancingRisk": false,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": false
+        },
+        {
+          "CallerContext": "Unspecified",
+          "LineupId": null,
+          "ThrowerSlot": 6,
+          "Side": "CT",
+          "Approved": false,
+          "ReasonCode": "FLASH_UNRELIABLE_OCCLUSION_FAIL_SAFE",
+          "ClosestAllyDist3D": 401.9,
+          "MaxAllyFacingDot": 0.986,
+          "ExposedAllyCount": 2,
+          "CloseRisk": false,
+          "ConeRisk": true,
+          "AdvancingRisk": true,
+          "OcclusionProofBound": true,
+          "HasAllyWithinMaxDist": true
+        }
+      ],
+      "observed_detonation_samples": 0,
+      "mean_prediction_error_3d": null,
+      "max_prediction_error_3d": null,
+      "records": []
+    },
+    "filtered_inviable_by_reason": {},
+    "throw_summary": {
+      "schema": "csbot.utility_throw_audit.v2",
+      "generated_at_utc": "2026-12-27T20:40:52.5727960Z",
+      "data_nature": "REAL",
+      "total_requested": 143,
+      "total_started": 49,
+      "total_rejected_precondition": 94,
+      "total_confirmed_by_event_grenade_thrown": 48,
+      "total_cancelled_by_enemy_visible": 0,
+      "total_cancelled_by_damage": 1,
+      "total_cancelled_by_death": 0,
+      "total_cancelled_by_round_end": 0,
+      "total_cancelled_by_timeout": 0,
+      "total_cancelled_by_replay_ended_without_throw": 0,
+      "stuck_replay_detected_count": 0,
+      "physical_inconsistency_count": 0,
+      "max_origin_drift_units": 0.06,
+      "active_slot_count": 0
+    },
+    "lifecycle_summary": {
+      "schema": "csbot.utility_lifecycle_audit.v1",
+      "generated_at_utc": "2026-12-27T20:40:52.5722377Z",
+      "data_nature": "REAL",
+      "round_id": 19,
+      "total_reservations": 106,
+      "total_released": 48,
+      "total_detonated": 45,
+      "total_cancelled": 58,
+      "active_effects_count": 0
+    },
+    "ct_defense_counters": {}
+  },
+  "weapon_authority": {
+    "schema": "csbot.weapon_authority_audit.v1",
+    "generated_at_utc": "2026-12-27T20:40:52.5928169Z",
+    "data_nature": "REAL",
+    "match_id": "match_20261227_201658",
+    "read_only_queries_total": 75985,
+    "write_attempts_authorized": 3871,
+    "write_attempts_suppressed": 0,
+    "combat_emergencies_authorized": 0,
+    "authorized_by_writer": {
+      "UTILITY_TASK_COORDINATOR": 80,
+      "BOT_LOCOMOTION_GRENADE_WATCHDOG": 3516,
+      "BOT_LOCOMOTION_THROW_GRENADE": 63,
+      "MOBILITY_CONTROLLER_KNIFE_SWITCH": 212
+    },
+    "suppressed_by_writer": {}
+  },
+  "jsonl_rotation": {
+    "match_rotated_jsonls_count": 9,
+    "all_no_bom": true,
+    "all_valid_json": true,
+    "rotated_jsonls": [
+      {
+        "name": "diagnostic_replay_events_match_20261227_201658.jsonl",
+        "size_bytes": 104,
+        "sha256": "fb48eed47a07edfe20b1d2c2d917383d459fdca0edfa19459b5a00b1772a9f48",
+        "has_bom": false,
+        "line_count": 1,
+        "invalid_json_lines": 0
+      },
+      {
+        "name": "opening_assignment_lifecycle_match_20261227_201658.jsonl",
+        "size_bytes": 6212,
+        "sha256": "7d6cbc36f73c658707ed986b7e5c4e9651d8d8ccd864eacf0248bdea62a2fc09",
+        "has_bom": false,
+        "line_count": 21,
+        "invalid_json_lines": 0
+      },
+      {
+        "name": "positioning_one_bot_canary_match_20261227_201658.jsonl",
+        "size_bytes": 84787,
+        "sha256": "c025ce5a6b09c68e588875d9bc0294c4aa75fae129e423d94011173c1ee9b69d",
+        "has_bom": false,
+        "line_count": 41,
+        "invalid_json_lines": 0
+      },
+      {
+        "name": "positioning_v3_ct_single_authority_match_20261227_201658.jsonl",
+        "size_bytes": 78223,
+        "sha256": "46a4de2bc44d0f35c1af996c56882d35b2e92d0049e29e3d63fa91a300b675b7",
+        "has_bom": false,
+        "line_count": 19,
+        "invalid_json_lines": 0
+      },
+      {
+        "name": "positioning_v4_ct_full_team_events_match_20261227_201658.jsonl",
+        "size_bytes": 43910,
+        "sha256": "bc8b816557f1e4d3cd7ee72e28bd5f08be2871313fa9a0601271af4fdd401450",
+        "has_bom": false,
+        "line_count": 59,
+        "invalid_json_lines": 0
+      },
+      {
+        "name": "positioning_v4_ct_tick_trace_match_20261227_201658.jsonl",
+        "size_bytes": 5326539,
+        "sha256": "709f68e5043015c4a23f3acbd2c71f5463a532182476ef20f864708f2e6bc338",
+        "has_bom": false,
+        "line_count": 5979,
+        "invalid_json_lines": 0
+      },
+      {
+        "name": "positioning_v4_full_route_events_match_20261227_201658.jsonl",
+        "size_bytes": 24568,
+        "sha256": "0776544aaf125cce8c931f07603ecf2f0bf9045ba99a32b0bf119f4f8dc3fd2f",
+        "has_bom": false,
+        "line_count": 63,
+        "invalid_json_lines": 0
+      },
+      {
+        "name": "positioning_v4_tick_trace_match_20261227_201658.jsonl",
+        "size_bytes": 6200837,
+        "sha256": "282115aecc8683d526616eec0005a4c8395a6d86b81976b1c28891d6f1ead94e",
+        "has_bom": false,
+        "line_count": 5906,
+        "invalid_json_lines": 0
+      },
+      {
+        "name": "shadow_route_suggestions_match_20261227_201658.jsonl",
+        "size_bytes": 1722332,
+        "sha256": "51b2cfd3b012fb1889e1e578c370a327e468c5866cb91bbe1d2fdbad3f889a40",
+        "has_bom": false,
+        "line_count": 194,
+        "invalid_json_lines": 0
+      }
+    ],
+    "legacy_files_intact_count": 5,
+    "legacy_files_total": 5,
+    "legacy_files": [
+      {
+        "name": "diagnostic_replay_events.jsonl",
+        "baseline_size": 39655,
+        "current_size": 39655,
+        "baseline_sha256": "5c6fdd3260ab45a5dcb00a6dfc332995774c393f19f29ade2c069bfd2fd83508",
+        "current_sha256": "5c6fdd3260ab45a5dcb00a6dfc332995774c393f19f29ade2c069bfd2fd83508",
+        "intact": true
+      },
+      {
+        "name": "opening_assignment_lifecycle.jsonl",
+        "baseline_size": 6165751,
+        "current_size": 6165751,
+        "baseline_sha256": "c3ffd77c1264a4f8245255036cc8ea4c3330fd532474329705cc2ff5bbb2cd7d",
+        "current_sha256": "c3ffd77c1264a4f8245255036cc8ea4c3330fd532474329705cc2ff5bbb2cd7d",
+        "intact": true
+      },
+      {
+        "name": "positioning_one_bot_canary.jsonl",
+        "baseline_size": 8409455,
+        "current_size": 8409455,
+        "baseline_sha256": "33a51bd84ed82a9fd3efafe39bcd7a2ee6dbccc9b0aa1ef4c1589e60793f538a",
+        "current_sha256": "33a51bd84ed82a9fd3efafe39bcd7a2ee6dbccc9b0aa1ef4c1589e60793f538a",
+        "intact": true
+      },
+      {
+        "name": "positioning_v3_ct_single_authority.jsonl",
+        "baseline_size": 5907042,
+        "current_size": 5907042,
+        "baseline_sha256": "94861c9d7cf0a9d885e9d9d9ccc85fbb48b29a820225d717255cc9d8457561d4",
+        "current_sha256": "94861c9d7cf0a9d885e9d9d9ccc85fbb48b29a820225d717255cc9d8457561d4",
+        "intact": true
+      },
+      {
+        "name": "shadow_route_suggestions.jsonl",
+        "baseline_size": 1941903,
+        "current_size": 1941903,
+        "baseline_sha256": "3c0a16eae1a776941ad97c0afb507e0adb2e9a474a4415833f7867f4807b8480",
+        "current_sha256": "3c0a16eae1a776941ad97c0afb507e0adb2e9a474a4415833f7867f4807b8480",
+        "intact": true
+      }
+    ]
+  },
+  "exceptions_count": 0,
+  "exceptions_sample": []
+}

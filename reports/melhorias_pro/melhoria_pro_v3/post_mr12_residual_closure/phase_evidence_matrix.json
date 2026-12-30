@@ -1,0 +1,130 @@
+{
+  "schema": "csbot.phase_evidence_matrix.v1",
+  "phase_id": "POST_MR12_RESIDUAL_CLOSURE",
+  "generated_at_utc": "2026-12-30T12:48:52.593877+00:00",
+  "data_nature": "CONTROLLED_SERVER_SCENARIO",
+  "review_label": "AGENT_REVIEWED",
+  "approved_by_user": false,
+  "human_homologated": "NONE",
+  "baseline_dll_path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+  "baseline_dll_sha256": "e95426d0eb8c057933a0128c003b3f5bca37b3cbdbe783369f2463d3dfcb3b2b",
+  "evidences": {
+    "DLL_FINAL": {
+      "path": "src/CsBotManager/bin/Release/net10.0/CsBotManager.dll",
+      "exists": true,
+      "size_bytes": 5954560,
+      "sha256": "e95426d0eb8c057933a0128c003b3f5bca37b3cbdbe783369f2463d3dfcb3b2b",
+      "command": "dotnet build src/CsBotManager/CsBotManager.csproj -c Release --no-restore",
+      "formula": "bytes=5954560, deploy_parity=true",
+      "data_nature": "REAL"
+    },
+    "DLL_BACKUP": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/backup_rule06/CsBotManager.dll.pre_residual_closure.bak",
+      "exists": true,
+      "size_bytes": 5951488,
+      "sha256": "f85c803fbfe02385a9cb932f349b10414719a1f509ef6dd92f26f8913d6c2290",
+      "command": "copy Pre-Closure DLL",
+      "formula": "sha256_pre=f85c803f...",
+      "data_nature": "REAL"
+    },
+    "B1_A1": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/controlled_suites/block1_mov01_suite_report_a1.json",
+      "exists": true,
+      "size_bytes": 14969,
+      "sha256": "bd9bd7eba3bde6a573b20aedee89c9dc2234790038f763ec248a77c2cde2bf31",
+      "command": "python scratch/run_8_controlled_suites.py",
+      "formula": "passed=6/7 (spawn overlap no novo teste)",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "B1_A2": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/controlled_suites/block1_mov01_suite_report_a2.json",
+      "exists": true,
+      "size_bytes": 14847,
+      "sha256": "e4b1497e805788a1048a11114e013fe38acb9d5099aac8dfe5b3d328b28ac794",
+      "command": "BLOCK1_MOV01_SUITE attempt=2",
+      "formula": "passed=7/7, exc=0",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "B2": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/controlled_suites/block2_tr02_suite_report.json",
+      "exists": true,
+      "size_bytes": 9561,
+      "sha256": "59c37ef40ca7b2bc584a9477ca19d02956b7d3e0594935dd53734a95d583a9bc",
+      "command": "python scratch/run_8_controlled_suites.py",
+      "formula": "passed=5/5, exc=0",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "B3": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/controlled_suites/block3_ct01_suite_report.json",
+      "exists": true,
+      "size_bytes": 354385,
+      "sha256": "1118a0bb75c009dec69a4c7d07e16f5b666fee2c6c20c53a5c73b7dbf7132299",
+      "command": "python scratch/run_8_controlled_suites.py",
+      "formula": "passed=5/5, exc=0",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "B4": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/controlled_suites/block4_utility_suite_report.json",
+      "exists": true,
+      "size_bytes": 16147,
+      "sha256": "326a10b19e299d447aac27cb235b94a05443010ae68bc3d484eb2722bf9f8433",
+      "command": "python scratch/run_8_controlled_suites.py",
+      "formula": "passed=8/8, exc=0",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "WAVE4_FLASH": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/controlled_suites/wave4_flash_suite_report.json",
+      "exists": true,
+      "size_bytes": 14534,
+      "sha256": "afd8debb8a1c57b0de8817ea4ac7b9531d0c49459bd0ebd25adfe0c65d20f626",
+      "command": "python scratch/run_8_controlled_suites.py",
+      "formula": "passed=4/4, exc=0",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "FUNCTIONAL_GAPS": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/controlled_suites/functional_gaps_report.json",
+      "exists": true,
+      "size_bytes": 73805,
+      "sha256": "b5e3dd055a3295930ab24e04ee9ae07cac227543b694dae40ada48044bdf46e7",
+      "command": "python scratch/run_8_controlled_suites.py",
+      "formula": "passed=24/24, exc=0",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "P1_TR04": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/controlled_suites/p1_tr04_mov01_suite_report.json",
+      "exists": true,
+      "size_bytes": 12451,
+      "sha256": "bae090c57337552f07a246fba643bd63e6cdb8c2a64043114b306b8727c24ea8",
+      "command": "python scratch/run_8_controlled_suites.py",
+      "formula": "passed=6/6, exc=0",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "PREHOMOL": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/controlled_suites/prehomologation_residual_suite_report.json",
+      "exists": true,
+      "size_bytes": 7755,
+      "sha256": "33f0a6c4d3796987ec89f1081b270df5b366a250817e6e8de6c20e36f21c806d",
+      "command": "python scratch/run_8_controlled_suites.py",
+      "formula": "passed=6/6, exc=0",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "SUITES_SUMMARY_A1": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_mr12_residual_closure/controlled_suites/controlled_suites_summary.json",
+      "exists": true,
+      "size_bytes": 2952,
+      "sha256": "ba03667cb35888181c3494efd90c301839732b428651ff957b2dc9fd0f7e5cb7",
+      "command": "python scratch/run_8_controlled_suites.py",
+      "formula": "attempt1=64/65, exc=0",
+      "data_nature": "CONTROLLED_SERVER_SCENARIO"
+    },
+    "PREV_FORENSIC": {
+      "path": "reports/melhorias_pro/melhoria_pro_v3/post_fix_organic_mr12/forensic_audit_report.json",
+      "exists": true,
+      "size_bytes": 121312,
+      "sha256": "db4152742d3a22121fcc09e556e7a0c346275b018e558017539c729f77fc546c",
+      "command": "match_20261230_081727",
+      "formula": "baseline forense MR12 anterior",
+      "data_nature": "REAL"
+    }
+  }
+}
