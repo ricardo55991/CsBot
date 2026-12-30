@@ -93,6 +93,35 @@ public class EconomyAndIglTests
     }
 
     [Fact]
+    public void ClassifyPostBuySnapshot_DoesNotEscalateToLightBuy_WhenOnlyCarryArmorAndNoFreezeSpend()
+    {
+        var snap = new TeamEconomySnapshot
+        {
+            TeamSide = CsTeam.Terrorist,
+            RoundNumberInHalf = 4,
+            PistolRound = false,
+            PurchaseIntent = BuyState.FULL_ECO,
+            AverageCashBeforeBuy = 1150,
+            AverageCashAfterBuy = 1150,
+            SpentDuringFreezeTime = 0,
+            PrimaryWeaponCount = 0,
+            RifleCount = 0,
+            AwpCount = 0,
+            SmgCount = 0,
+            ArmorCount = 2,
+            UtilityValue = 0,
+            EquipmentValueAfterBuy = 0,
+            CompletionState = BuyCompletionState.STABILIZED
+        };
+
+        var state = EconomyManager.ClassifyPostBuySnapshot(snap, BotSystemConfig.Default);
+
+        Assert.Equal(BuyState.FULL_ECO, state);
+        Assert.Equal(BuyState.FULL_ECO, snap.FinalBuyState);
+        Assert.Equal(PostBuyTacticalReadiness.NON_FULL_BUY, snap.TacticalReadiness);
+    }
+
+    [Fact]
     public void EvaluateCandidateTactics_PenalizesRepeatedTacticsAndVariesSelection()
     {
         var igl = new OllamaIglService();

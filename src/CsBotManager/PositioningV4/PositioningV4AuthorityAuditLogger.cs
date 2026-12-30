@@ -578,6 +578,17 @@ public sealed class PositioningV4AuthorityAuditLogger
             int arrivedCount = tracksList.Count(t => t.ArrivedRecorded);
             int facingCount = tracksList.Count(t => t.FacingSectorRecorded);
             int heldCount = tracksList.Count(t => t.HeldRecorded);
+            var windowTracks = tracksList.Where(t => string.Equals(t.Role, "WINDOW_CONTROL", StringComparison.OrdinalIgnoreCase)).ToList();
+            int windowArrivedCount = windowTracks.Count(t => t.ArrivedRecorded);
+            int windowFacingCount = windowTracks.Count(t => t.FacingSectorRecorded);
+            int windowHeldCount = windowTracks.Count(t => t.HeldRecorded);
+            float? windowHoldTimeP50 = null;
+            if (windowTracks.Count > 0)
+            {
+                var holds = windowTracks.Select(t => t.HoldTimeS).OrderBy(v => v).ToArray();
+                if (holds.Length > 0)
+                    windowHoldTimeP50 = MathF.Round(holds[holds.Length / 2], 3);
+            }
 
             var byTeamRole = tracksList
                 .GroupBy(t => $"{t.Team}:{(string.IsNullOrEmpty(t.Role) ? "UNKNOWN" : t.Role)}")
@@ -623,6 +634,10 @@ public sealed class PositioningV4AuthorityAuditLogger
                 arrivals_count = arrivedCount,
                 facing_sector_count = facingCount,
                 held_count = heldCount,
+                window_control_arrivals_count = windowArrivedCount,
+                window_control_facing_count = windowFacingCount,
+                window_control_held_count = windowHeldCount,
+                window_control_hold_time_p50_s = windowHoldTimeP50,
                 arrivals_over_orders = totalOrders > 0 ? MathF.Round((float)arrivedCount / totalOrders, 4) : (float?)null,
                 facing_over_arrivals = arrivedCount > 0 ? MathF.Round((float)facingCount / arrivedCount, 4) : (float?)null,
                 held_over_arrivals = arrivedCount > 0 ? MathF.Round((float)heldCount / arrivedCount, 4) : (float?)null,

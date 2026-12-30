@@ -1,0 +1,804 @@
+diff --git a/src/CsBotManager/BotLocomotionDriver.cs b/src/CsBotManager/BotLocomotionDriver.cs
+index b95fd1a..ed2c243 100644
+--- a/src/CsBotManager/BotLocomotionDriver.cs
++++ b/src/CsBotManager/BotLocomotionDriver.cs
+@@ -4565,7 +4565,7 @@ public partial class BotLocomotionDriver
+             if (pawn != null && !pawn.IsDefusing &&
+                 WeaponAuthorityGate.TryAuthorizeWrite(slot, "BOT_LOCOMOTION_GRENADE_WATCHDOG", true, Server.TickCount, "empty_active_weapon_recovery"))
+             {
+-                ForceEquipBestFirearm(controller);
++                ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_GRENADE_WATCHDOG", authorizationChecked: true);
+             }
+             _grenadeHoldStartTime.TryRemove(slot, out _);
+             return;
+@@ -4586,7 +4586,7 @@ public partial class BotLocomotionDriver
+                     return;
+                 }
+             }
+-            ForceEquipBestFirearm(controller);
++            ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_GRENADE_WATCHDOG", authorizationChecked: true);
+             return;
+         }
+ 
+@@ -4610,7 +4610,7 @@ public partial class BotLocomotionDriver
+                     {
+                         return;
+                     }
+-                    ForceEquipBestFirearm(controller);
++                    ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_GRENADE_WATCHDOG", authorizationChecked: true);
+ 
+                     if (heldTime >= 2.8f || enemyVisible || wasHurtRecently)
+                     {
+@@ -4640,7 +4640,7 @@ public partial class BotLocomotionDriver
+             if (!cancelledTask && !cancelledThrow &&
+                 WeaponAuthorityGate.TryAuthorizeWrite(controller.Slot, "BOT_LOCOMOTION_HURT_WATCHDOG", true, Server.TickCount, $"hurt_watchdog_w={wName}"))
+             {
+-                ForceEquipBestFirearm(controller);
++                ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_GRENADE_WATCHDOG", authorizationChecked: true);
+             }
+             _grenadeHoldStartTime.TryRemove(controller.Slot, out _);
+         }
+@@ -4648,7 +4648,7 @@ public partial class BotLocomotionDriver
+ 
+     public void ForceSwitchToBestCombatWeapon(CCSPlayerController controller)
+     {
+-        ForceEquipBestFirearm(controller);
++        ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_FORCE_SWITCH", authorizationChecked: false);
+     }
+ 
+     public void ForceEquipKnifeForCanary(CCSPlayerController bot)
+@@ -4666,9 +4666,10 @@ public partial class BotLocomotionDriver
+         }
+     }
+ 
+-    public void ForceEquipBestFirearm(CCSPlayerController bot)
++    public void ForceEquipBestFirearm(CCSPlayerController bot, string writerId = "UNKNOWN_WRITER", bool authorizationChecked = false)
+     {
+         if (bot == null || !bot.IsValid || !bot.PawnIsAlive) return;
++        Telemetry.MovementWriteAudit.RecordForceEquipRequest(bot.Slot, writerId, authorizationChecked, "BotLocomotionDriver.ForceEquipBestFirearm");
+         var pawn = bot.PlayerPawn.Value;
+         if (pawn?.WeaponServices?.MyWeapons == null) return;
+ 
+diff --git a/src/CsBotManager/CsBotManagerPlugin.cs b/src/CsBotManager/CsBotManagerPlugin.cs
+index 7bb4f97..cdf2fdb 100644
+--- a/src/CsBotManager/CsBotManagerPlugin.cs
++++ b/src/CsBotManager/CsBotManagerPlugin.cs
+@@ -1474,6 +1474,7 @@ public partial class CsBotManagerPlugin : BasePlugin
+                 _locomotionDriver.Arbitrator.SetAntiFlashLookOverride(mate.Slot, awayX, awayY, awayZ, expiresAt, throwerSlot, taskId);
+                 if (MovementArbitrator.TrySanitizeLookAtTarget(awayX, awayY, awayZ, mo.X, mo.Y, mo.Z, mb.IsEnemyVisible, out float sAfX, out float sAfY, out float sAfZ))
+                 {
++                    Telemetry.MovementWriteAudit.RecordLookAtWrite(mate.Slot, "CSBOT_PLUGIN_UTILITY_ANTIFLASH", authorized: false, path: "CsBotManagerPlugin.OnContextualFlashWarning");
+                     mb.LookAtSpot[0] = sAfX;
+                     mb.LookAtSpot[1] = sAfY;
+                     mb.LookAtSpot[2] = sAfZ;
+@@ -1735,6 +1736,8 @@ public partial class CsBotManagerPlugin : BasePlugin
+         try { _economyManager.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+         try { _ctController?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+         try { ExportWeaponAuthorityAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
++        try { ExportDecisionTraceSemanticAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
++        try { ExportPerf10RuntimeBufferAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+         try
+         {
+             if (_locomotionDriver != null)
+@@ -2232,7 +2235,8 @@ public partial class CsBotManagerPlugin : BasePlugin
+         }
+         _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.OnTickTotal, _tOnTickEnter);
+         int perfTickNow = Server.TickCount;
+-        bool isRoundStartTransition = _lastRoundStartServerTick >= 0 && unchecked((uint)(perfTickNow - _lastRoundStartServerTick)) <= 8u;
++        int deltaFromRoundStartTick = _lastRoundStartServerTick >= 0 ? unchecked(perfTickNow - _lastRoundStartServerTick) : -1;
++        bool isRoundStartTransition = _lastRoundStartServerTick >= 0 && unchecked((uint)deltaFromRoundStartTick) <= 8u;
+         _perf10Buffer?.RecordTick(
+             Math.Max(1, _currentRound),
+             perfTickNow,
+@@ -2248,6 +2252,8 @@ public partial class CsBotManagerPlugin : BasePlugin
+             _latencyProfiler.LastGc2Delta,
+             _latencyProfiler.LastCpuPct,
+             _lastAliveBotCountForProfiler,
++            isFreezeTime: _isFreezeTime,
++            deltaFromRoundStartTick: deltaFromRoundStartTick,
+             allowAutoTrigger: !isWarmupNow && !_isGameManuallyPaused,
+             isRoundStartTransition: isRoundStartTransition);
+     }
+@@ -3105,6 +3111,7 @@ public partial class CsBotManagerPlugin : BasePlugin
+             Directory.CreateDirectory(outputDir);
+             var snap = _locomotionDriver?.WeaponAuthorityGate.GetAuditSnapshot();
+             if (snap == null) return;
++            var movementWrite = Telemetry.MovementWriteAudit.GetSnapshot();
+             var payload = new
+             {
+                 schema = "csbot.weapon_authority_audit.v1",
+@@ -3117,7 +3124,8 @@ public partial class CsBotManagerPlugin : BasePlugin
+                 combat_emergencies_authorized = snap.CombatEmergenciesAuthorized,
+                 authorized_by_writer = snap.AuthorizedByWriter,
+                 suppressed_by_writer = snap.SuppressedByWriter,
+-                recent_suppressions = snap.RecentSuppressions ?? Array.Empty<BotWeaponSuppressionEvent>()
++                recent_suppressions = snap.RecentSuppressions ?? Array.Empty<BotWeaponSuppressionEvent>(),
++                movement_write_audit = movementWrite
+             };
+             string path = Path.Combine(outputDir, $"weapon_authority_audit_{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
+             File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented));
+@@ -3125,6 +3133,63 @@ public partial class CsBotManagerPlugin : BasePlugin
+         catch { }
+     }
+ 
++    private void ExportDecisionTraceSemanticAuditJson(string outputDir = @"E:\CS2_AI_Server\debug_logs")
++    {
++        try
++        {
++            Directory.CreateDirectory(outputDir);
++            var snap = _decisionTraceAudit?.GetSemanticSnapshot();
++            if (snap == null) return;
++            var payload = new
++            {
++                schema = "csbot.decision_trace_semantic_audit.v1",
++                generated_at_utc = DateTime.UtcNow.ToString("O"),
++                data_nature = "REAL",
++                match_id = _v4AuthorityAudit.MatchId,
++                decision_trace_file = _decisionTraceAudit?.FilePath,
++                enqueued_count = snap.EnqueuedCount,
++                written_count = snap.WrittenCount,
++                dropped_count = snap.DroppedCount,
++                dedup_skipped_count = snap.DedupSkippedCount,
++                write_error_count = snap.WriteErrorCount,
++                stage_counts = snap.StageCounts,
++                stage_subsystem_counts = snap.StageSubsystemCounts
++            };
++            string path = Path.Combine(outputDir, $"decision_trace_semantic_audit_{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
++            File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented));
++        }
++        catch { }
++    }
++
++    private void ExportPerf10RuntimeBufferAuditJson(string outputDir = @"E:\CS2_AI_Server\debug_logs")
++    {
++        try
++        {
++            Directory.CreateDirectory(outputDir);
++            var perf = _perf10Buffer;
++            if (perf == null) return;
++            var payload = new
++            {
++                schema = "csbot.perf10_runtime_buffer_audit.v1",
++                generated_at_utc = DateTime.UtcNow.ToString("O"),
++                data_nature = "REAL",
++                match_id = _v4AuthorityAudit.MatchId,
++                perf10_latency_window_file = perf.FilePath,
++                windows_triggered = perf.WindowsTriggered,
++                auto_windows_triggered = perf.AutoWindowsTriggered,
++                manual_windows_triggered = perf.ManualWindowsTriggered,
++                round_start_transition_spikes = perf.RoundStartTransitionSpikes,
++                sample_count = perf.SampleCount,
++                windows_written = perf.WindowsWritten,
++                write_errors = perf.WriteErrors,
++                detects_client_hud_color = perf.DetectsClientHudColor
++            };
++            string path = Path.Combine(outputDir, $"perf10_runtime_buffer_audit_{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
++            File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented));
++        }
++        catch { }
++    }
++
+     internal static string BuildMatchCompletedFlagPayload(string reason, string matchId, int ctScore, int trScore, int officialRounds, string debugMatchFile)
+     {
+         var payload = new
+@@ -3170,6 +3235,8 @@ public partial class CsBotManagerPlugin : BasePlugin
+         try { _economyManager.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+         try { _ctController?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+         try { ExportWeaponAuthorityAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
++        try { ExportDecisionTraceSemanticAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
++        try { ExportPerf10RuntimeBufferAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+         try
+         {
+             _freezeTimeAudit?.FinalizeAndRecordRoundSummary(Server.TickCount, Server.CurrentTime, "MATCH_COMPLETED");
+@@ -3418,6 +3485,8 @@ public partial class CsBotManagerPlugin : BasePlugin
+                 try { _economyManager.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                 try { _ctController?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                 try { ExportWeaponAuthorityAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
++        try { ExportDecisionTraceSemanticAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
++        try { ExportPerf10RuntimeBufferAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                 try { _freezeTimeAudit?.Flush(); _freezeTimeAudit?.ExportSummaryJson(); } catch { }
+                 try { _decisionTraceAudit?.Flush(); } catch { }
+                 try { mmRef?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs", arbRef, mmTag); } catch { }
+@@ -9370,7 +9439,7 @@ public partial class CsBotManagerPlugin : BasePlugin
+             existing.HoldDurationRemaining = 0f;
+         }
+ 
+-        _locomotionDriver.ForceEquipBestFirearm(bot);
++        _locomotionDriver.ForceEquipBestFirearm(bot, "CSBOT_PLUGIN_CHAT_OR_COMMAND", authorizationChecked: false);
+ 
+         if (suppressStagingRedirect) return;
+ 
+@@ -10719,7 +10788,7 @@ public partial class CsBotManagerPlugin : BasePlugin
+ 
+         if (shouldSwitchToWeapon && isKnife)
+         {
+-            _locomotionDriver.ForceEquipBestFirearm(bot);
++            _locomotionDriver.ForceEquipBestFirearm(bot, "CSBOT_PLUGIN_CHAT_OR_COMMAND", authorizationChecked: false);
+         }
+         else if (knifeAllowed && !shouldSwitchToWeapon && !isKnife)
+         {
+diff --git a/src/CsBotManager/CtDefenseController.cs b/src/CsBotManager/CtDefenseController.cs
+index 4922da5..5a7c956 100644
+--- a/src/CsBotManager/CtDefenseController.cs
++++ b/src/CsBotManager/CtDefenseController.cs
+@@ -422,7 +422,7 @@ public class CtDefenseController
+         if (decision.ShouldCancelEquippedGrenade && defender != null)
+         {
+             _locomotionDriver.CancelPendingUtilityForSlot(defender.Slot, "CloseThreatSurvivalFirearm");
+-            _locomotionDriver.ForceEquipBestFirearm(defender);
++            _locomotionDriver.ForceEquipBestFirearm(defender, "CT_DEFENSE_CONTROLLER", authorizationChecked: false);
+             string afterWep = defender.PlayerPawn.Value?.WeaponServices?.ActiveWeapon.Value?.DesignerName ?? string.Empty;
+             bool confirmedFirearm = !string.IsNullOrEmpty(afterWep) && !BotLocomotionDriver.IsGrenadeWeapon(afterWep);
+             string stage = confirmedFirearm ? "Observed" : "Applied";
+diff --git a/src/CsBotManager/Diagnostics/LatencyAlertCorrelationBuffer.cs b/src/CsBotManager/Diagnostics/LatencyAlertCorrelationBuffer.cs
+index 8f4c639..9990779 100644
+--- a/src/CsBotManager/Diagnostics/LatencyAlertCorrelationBuffer.cs
++++ b/src/CsBotManager/Diagnostics/LatencyAlertCorrelationBuffer.cs
+@@ -35,7 +35,10 @@ public readonly record struct LatencyCorrelationTickSample(
+     int ActiveBots,
+     int NavEventsCount,
+     int CombatEventsCount,
+-    int UtilityEventsCount);
++    int UtilityEventsCount,
++    bool IsFreezeTime,
++    int DeltaFromRoundStartTick,
++    bool IsRoundStartTransition);
+ 
+ public sealed record PendingLatencyAlertWindow(
+     string MarkerId,
+@@ -152,6 +155,8 @@ public sealed class LatencyAlertCorrelationBuffer : IDisposable
+         int gc2Delta,
+         double cpuPct,
+         int activeBots,
++        bool isFreezeTime,
++        int deltaFromRoundStartTick,
+         bool allowAutoTrigger = true,
+         bool isRoundStartTransition = false)
+     {
+@@ -176,7 +181,10 @@ public sealed class LatencyAlertCorrelationBuffer : IDisposable
+             Math.Round(mlMoveMs, 3),
+             gc0Delta, gc1Delta, gc2Delta,
+             Math.Round(cpuPct, 2),
+-            activeBots, navEv, combEv, utilEv);
++            activeBots, navEv, combEv, utilEv,
++            isFreezeTime,
++            deltaFromRoundStartTick,
++            isRoundStartTransition);
+ 
+         List<PendingLatencyAlertWindow>? readyToFlush = null;
+         lock (_ringGate)
+@@ -456,6 +464,9 @@ public sealed class LatencyAlertCorrelationBuffer : IDisposable
+             w.WriteNumber("nav", s.NavEventsCount);
+             w.WriteNumber("cmb", s.CombatEventsCount);
+             w.WriteNumber("utl", s.UtilityEventsCount);
++            w.WriteBoolean("frz", s.IsFreezeTime);
++            w.WriteNumber("d_rstart", s.DeltaFromRoundStartTick);
++            w.WriteBoolean("rst", s.IsRoundStartTransition);
+             w.WriteEndObject();
+         }
+         w.WriteEndArray();
+diff --git a/src/CsBotManager/EconomyManager.cs b/src/CsBotManager/EconomyManager.cs
+index aa4a0dc..02b830e 100644
+--- a/src/CsBotManager/EconomyManager.cs
++++ b/src/CsBotManager/EconomyManager.cs
+@@ -976,6 +976,11 @@ public class EconomyManager
+         string PostBuyTacticId,
+         bool PostBuyDowngradeApplied,
+         string PostBuyDowngradeReason,
++        string BuyStateTransition,
++        bool FullEcoToLightBuyTransition,
++        string TacticalReadiness,
++        bool ZeroUtilityPostBuy,
++        bool ZeroPrimaryWeaponsPostBuy,
+         Dictionary<int, List<string>> SlotUtilitiesBySlot);
+ 
+     public void RecordRoundEconomyAudit(
+@@ -1019,6 +1024,11 @@ public class EconomyManager
+             postBuyTacticId,
+             downgradeApplied,
+             downgradeReason,
++            $"{snap.PurchaseIntent}->{snap.FinalBuyState}",
++            snap.PurchaseIntent == BuyState.FULL_ECO && snap.FinalBuyState == BuyState.LIGHT_BUY,
++            snap.TacticalReadiness.ToString(),
++            (snap.SmokeCount + snap.FlashCount + snap.MolotovCount + snap.HeCount) == 0,
++            snap.PrimaryWeaponCount == 0,
+             snap.SlotUtilitiesBySlot.ToDictionary(kv => kv.Key, kv => new List<string>(kv.Value)));
+         lock (_econAuditGate)
+         {
+@@ -2239,7 +2249,7 @@ public class EconomyManager
+                 restoreDonorWeapon: _ => { });
+             if (tx.State != DropTransactionState.Committed) continue;
+ 
+-            if (locomotionDriver != null) locomotionDriver.ForceEquipBestFirearm(needy);
++            if (locomotionDriver != null) locomotionDriver.ForceEquipBestFirearm(needy, "ECONOMY_MANAGER_DROP_COORDINATION", authorizationChecked: false);
+             else EquipBestWeapon(needy);
+ 
+             TelemetryLogger?.LogEvent("ECONOMIA - ITEM",
+@@ -2297,7 +2307,7 @@ public class EconomyManager
+                 }
+ 
+                 if (locomotionDriver != null)
+-                    locomotionDriver.ForceEquipBestFirearm(bot);
++                    locomotionDriver.ForceEquipBestFirearm(bot, "ECONOMY_MANAGER_TEAM_BUY", authorizationChecked: false);
+                 else
+                     EquipBestWeapon(bot);
+                 continue;
+@@ -2469,7 +2479,7 @@ public class EconomyManager
+ 
+             if (locomotionDriver != null)
+             {
+-                locomotionDriver.ForceEquipBestFirearm(bot);
++                locomotionDriver.ForceEquipBestFirearm(bot, "ECONOMY_MANAGER_TEAM_BUY", authorizationChecked: false);
+             }
+             else
+             {
+@@ -2558,7 +2568,7 @@ public class EconomyManager
+ 
+         if (locomotionDriver != null)
+         {
+-            locomotionDriver.ForceEquipBestFirearm(bot);
++            locomotionDriver.ForceEquipBestFirearm(bot, "ECONOMY_MANAGER_TEAM_BUY", authorizationChecked: false);
+         }
+         else
+         {
+diff --git a/src/CsBotManager/MovementArbitrator.cs b/src/CsBotManager/MovementArbitrator.cs
+index 736afa5..e32db03 100644
+--- a/src/CsBotManager/MovementArbitrator.cs
++++ b/src/CsBotManager/MovementArbitrator.cs
+@@ -214,6 +214,7 @@ public sealed class MovementArbitrator
+             return false;
+         }
+ 
++        Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "MOVEMENT_ARBITRATOR_ANTIFLASH_STANDALONE", authorized: true, path: "MovementArbitrator.ApplyAntiFlashLookOverrideIfActive");
+         bot.LookAtSpot[0] = afLookX;
+         bot.LookAtSpot[1] = afLookY;
+         bot.LookAtSpot[2] = afLookZ;
+@@ -330,6 +331,7 @@ public sealed class MovementArbitrator
+ 
+         float dur = float.IsFinite(lookDuration) ? MathF.Max(0.20f, lookDuration) : 0.35f;
+         float tol = float.IsFinite(lookTolerance) ? MathF.Max(1.0f, lookTolerance) : 6.0f;
++        Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "MOVEMENT_ARBITRATOR_DEFENSIVE_WATCH", authorized: true, path: "MovementArbitrator.ApplyDefensiveWatchLookIfEligible");
+         bot.LookAtSpot[0] = sX;
+         bot.LookAtSpot[1] = sY;
+         bot.LookAtSpot[2] = sZ;
+@@ -763,7 +765,11 @@ public sealed class MovementArbitrator
+                 try
+                 {
+                     var bot = p.PlayerPawn.Value?.Bot;
+-                    if (bot != null) bot.IsStopping = true;
++                    if (bot != null)
++                    {
++                        Telemetry.MovementWriteAudit.RecordIsStoppingWrite(p.Slot, "MOVEMENT_ARBITRATOR_FREEZE_CLEAR", true, authorized: true, path: "MovementArbitrator.SuppressAndClearIntents");
++                        bot.IsStopping = true;
++                    }
+                 }
+                 catch { }
+             }
+@@ -1930,6 +1936,7 @@ public sealed class MovementArbitrator
+         // 3. Aplica parada ou liberação no CCSBot
+         if (!isBombDefuseLock && (intent.Kind == MovementCommandKind.HoldStop || intent.IsStopping))
+         {
++            Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "MOVEMENT_ARBITRATOR_WINNER", true, authorized: true, path: "MovementArbitrator.ApplyWinner");
+             bot.IsStopping = true;
+             float waitDur = Math.Max(0.10f, intent.WaitDurationSeconds);
+             bot.WaitTimer.Duration = waitDur;
+@@ -1950,6 +1957,7 @@ public sealed class MovementArbitrator
+         }
+         else
+         {
++            Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "MOVEMENT_ARBITRATOR_WINNER", false, authorized: true, path: "MovementArbitrator.ApplyWinner");
+             bot.IsStopping = false;
+             bot.WaitTimer.Duration = 0f;
+             bot.WaitTimer.Timestamp = 0f;
+@@ -2139,6 +2147,7 @@ public sealed class MovementArbitrator
+                      out float afLookY,
+                      out float afLookZ))
+         {
++            Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "MOVEMENT_ARBITRATOR_ANTIFLASH_WINNER", authorized: true, path: "MovementArbitrator.ApplyWinner");
+             bot.LookAtSpot[0] = afLookX;
+             bot.LookAtSpot[1] = afLookY;
+             bot.LookAtSpot[2] = afLookZ;
+@@ -2197,6 +2206,7 @@ public sealed class MovementArbitrator
+                      out float safeLookY,
+                      out float safeLookZ))
+         {
++            Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "MOVEMENT_ARBITRATOR_INTENT_LOOK", authorized: true, path: "MovementArbitrator.ApplyWinner");
+             bot.LookAtSpot[0] = safeLookX;
+             bot.LookAtSpot[1] = safeLookY;
+             bot.LookAtSpot[2] = safeLookZ;
+diff --git a/src/CsBotManager/MovementAuthorityIsolation.cs b/src/CsBotManager/MovementAuthorityIsolation.cs
+index 09ebee6..0d22949 100644
+--- a/src/CsBotManager/MovementAuthorityIsolation.cs
++++ b/src/CsBotManager/MovementAuthorityIsolation.cs
+@@ -1020,6 +1020,7 @@ public static class NativeCcsBotLocomotionBridge
+                         pos.X, pos.Y, pos.Z, steerX, steerY, steerZ, observerDucked);
+                     if (headAim.HasValue)
+                     {
++                        Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "MOVEMENT_AUTHORITY_ISOLATION_PREAIM", authorized: true, path: "MovementAuthorityIsolation.ApplyCorridorSteer");
+                         bot.LookAtSpot[0] = headAim.Value.LookX;
+                         bot.LookAtSpot[1] = headAim.Value.LookY;
+                         bot.LookAtSpot[2] = headAim.Value.LookZ;
+diff --git a/src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs b/src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs
+index 267892a..61ba07a 100644
+--- a/src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs
++++ b/src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs
+@@ -793,7 +793,7 @@ public partial class CsBotManagerPlugin
+             if (cmd.RequirePrimarySwitch && (tick - lastWpTick >= 16 || PositioningV4WeaponPolicyController.IsKnife(weaponName)))
+             {
+                 _v4LastWeaponCmdTickBySlot[slot] = tick;
+-                _locomotionDriver.ForceEquipBestFirearm(bot);
++                _locomotionDriver.ForceEquipBestFirearm(bot, "POSITIONING_V4_TR", authorizationChecked: false);
+                 if (PositioningV4WeaponPolicyController.IsKnife(weaponName))
+                 {
+                     bot.ExecuteClientCommand(hasPrimaryForContinuity ? "slot1" : "slot2");
+diff --git a/src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs b/src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs
+index 4f72d48..473d74f 100644
+--- a/src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs
++++ b/src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs
+@@ -614,6 +614,7 @@ public partial class CsBotManagerPlugin
+             {
+                 _locomotionDriver.Arbitrator.ClearAntiFlashLookOverride(slot);
+                 pawn.Bot.SafeTime = 0.0f;
++                Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "POSITIONING_V4_CT_IMMEDIATE_THREAT", false, authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
+                 pawn.Bot.IsStopping = false;
+                 if (MovementArbitrator.TrySanitizeLookAtTarget(
+                         immediateAimPoint.Value.X,
+@@ -623,6 +624,7 @@ public partial class CsBotManagerPlugin
+                         nativeVisible,
+                         out float sLookX, out float sLookY, out float sLookZ))
+                 {
++                    Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "POSITIONING_V4_CT_IMMEDIATE_THREAT", authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
+                     pawn.Bot.LookAtSpot[0] = sLookX;
+                     pawn.Bot.LookAtSpot[1] = sLookY;
+                     pawn.Bot.LookAtSpot[2] = sLookZ;
+@@ -654,7 +656,7 @@ public partial class CsBotManagerPlugin
+ 
+             if (cmd.RequirePrimarySwitch)
+             {
+-                _locomotionDriver.ForceEquipBestFirearm(bot!);
++                _locomotionDriver.ForceEquipBestFirearm(bot!, "POSITIONING_V4_CT", authorizationChecked: false);
+                 if (PositioningV4WeaponPolicyController.IsKnife(weaponName))
+                 {
+                     bool hasPrimary = pawn.WeaponServices?.MyWeapons != null && pawn.WeaponServices.MyWeapons
+@@ -684,6 +686,7 @@ public partial class CsBotManagerPlugin
+             {
+                 if (pawn.Bot != null)
+                 {
++                    Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "POSITIONING_V4_CT_HOLDSTOP", true, authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
+                     pawn.Bot.IsStopping = true;
+                     if (inRiskOrHold) pawn.Bot.SafeTime = 0.0f;
+                     orderConsumed = true;
+@@ -704,6 +707,7 @@ public partial class CsBotManagerPlugin
+             }
+             else if (pawn.Bot != null)
+             {
++                Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "POSITIONING_V4_CT_MOVETO", false, authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
+                 pawn.Bot.IsStopping = false;
+                 NativeCcsBotLocomotionBridge.ApplyIsolatedMoveTo(
+                     bot!, pawn.Bot, bot!.Slot, tick,
+@@ -731,16 +735,38 @@ public partial class CsBotManagerPlugin
+                 _activeCtV4TacticName, dedupByTransition: true);
+             if (ctMember != null)
+             {
+-                float yawRef = ctSpot?.Yaw ?? 0f;
++                float yawRef = ctSpot != null ? ctSpot.Yaw : (float)ctMember.WatchIntent.ExpectedWatchYaw;
++                float pitchRef = ctSpot?.Pitch ?? 0f;
+                 // CT-01: usa exatamente a mesma projeção (pos + cosPitch * 400u) de MovementArbitrator.ComputeWatchLookPoint.
+-                float? lookX = null;
+-                float? lookY = null;
+-                if (ctSpot != null)
++                var (wLx, wLy, _) = MovementArbitrator.ComputeWatchLookPoint(pos.X, pos.Y, pos.Z, yawRef, pitchRef, 400.0f);
++                float? lookX = wLx;
++                float? lookY = wLy;
++
++                if (_positioningV4CtCoordinator?.Telemetry != null && ctMember.Role == CtRoleType.WINDOW_CONTROL)
+                 {
+-                    var (wLx, wLy, _) = MovementArbitrator.ComputeWatchLookPoint(pos.X, pos.Y, pos.Z, yawRef, ctSpot.Pitch, 400.0f);
+-                    lookX = wLx;
+-                    lookY = wLy;
++                    _positioningV4CtCoordinator.Telemetry.WindowControlTicksObserved++;
++                    bool facing = false;
++                    if (lookX.HasValue && lookY.HasValue && pawn.EyeAngles != null)
++                    {
++                        float dxLook = lookX.Value - pos.X;
++                        float dyLook = lookY.Value - pos.Y;
++                        if (dxLook * dxLook + dyLook * dyLook >= 16f)
++                        {
++                            float desiredYaw = MathF.Atan2(dyLook, dxLook) * (180f / MathF.PI);
++                            float yawDiff = (desiredYaw - pawn.EyeAngles.Y) % 360f;
++                            if (yawDiff > 180f) yawDiff -= 360f;
++                            if (yawDiff < -180f) yawDiff += 360f;
++                            facing = MathF.Abs(yawDiff) <= PositioningV4AuthorityAuditLogger.FacingSectorMaxYawErrorDeg;
++                        }
++                    }
++                    if (facing)
++                    {
++                        _positioningV4CtCoordinator.Telemetry.WindowControlFacingTicks++;
++                        if (cmd.HoldStop && cmd.Phase >= CtExecutionPhase.DEFENSIVE_HOLD)
++                            _positioningV4CtCoordinator.Telemetry.WindowControlHoldTicks++;
++                    }
+                 }
++
+                 _v4AuthorityAudit.ObservePhysicalProgressionAndOrientation(
+                     Server.CurrentTime, tick, roundId, "CT", slot, plan.CtTeamPlanId,
+                     "PositioningV4CtFullTeamExecutionCoordinator", 1, ctMember.Role.ToString(),
+diff --git a/src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamContracts.cs b/src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamContracts.cs
+index c1f957d..9bd2126 100644
+--- a/src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamContracts.cs
++++ b/src/CsBotManager/PositioningV4/CtFullTeam/PositioningV4CtFullTeamContracts.cs
+@@ -368,6 +368,9 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
+     public int EgressFailures { get; set; }
+     public int ExcludedSpotSelectionViolations { get; set; }
+     public int ShadowOnlyIntentExecutionViolations { get; set; }
++    public int WindowControlTicksObserved { get; set; }
++    public int WindowControlFacingTicks { get; set; }
++    public int WindowControlHoldTicks { get; set; }
+     public Dictionary<string, int> IntentsCommitted { get; } = new(StringComparer.OrdinalIgnoreCase);
+ 
+     public PositioningV4CtTelemetryLogger(string logDir, string? sessionId = null)
+@@ -601,6 +604,9 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
+                 egress_failures = EgressFailures,
+                 excluded_spot_selection_violations = ExcludedSpotSelectionViolations,
+                 shadow_only_intent_execution_violations = ShadowOnlyIntentExecutionViolations,
++                window_control_ticks_observed = WindowControlTicksObserved,
++                window_control_facing_ticks = WindowControlFacingTicks,
++                window_control_hold_ticks = WindowControlHoldTicks,
+                 active_leases_remaining = activeLeasesRemaining,
+                 active_reservations_remaining = activeReservationsRemaining,
+                 active_weapon_owners_remaining = activeWeaponOwnersRemaining,
+diff --git a/src/CsBotManager/PositioningV4/PositioningV4AuthorityAuditLogger.cs b/src/CsBotManager/PositioningV4/PositioningV4AuthorityAuditLogger.cs
+index 6642dea..8f28d31 100644
+--- a/src/CsBotManager/PositioningV4/PositioningV4AuthorityAuditLogger.cs
++++ b/src/CsBotManager/PositioningV4/PositioningV4AuthorityAuditLogger.cs
+@@ -578,6 +578,17 @@ public sealed class PositioningV4AuthorityAuditLogger
+             int arrivedCount = tracksList.Count(t => t.ArrivedRecorded);
+             int facingCount = tracksList.Count(t => t.FacingSectorRecorded);
+             int heldCount = tracksList.Count(t => t.HeldRecorded);
++            var windowTracks = tracksList.Where(t => string.Equals(t.Role, "WINDOW_CONTROL", StringComparison.OrdinalIgnoreCase)).ToList();
++            int windowArrivedCount = windowTracks.Count(t => t.ArrivedRecorded);
++            int windowFacingCount = windowTracks.Count(t => t.FacingSectorRecorded);
++            int windowHeldCount = windowTracks.Count(t => t.HeldRecorded);
++            float? windowHoldTimeP50 = null;
++            if (windowTracks.Count > 0)
++            {
++                var holds = windowTracks.Select(t => t.HoldTimeS).OrderBy(v => v).ToArray();
++                if (holds.Length > 0)
++                    windowHoldTimeP50 = MathF.Round(holds[holds.Length / 2], 3);
++            }
+ 
+             var byTeamRole = tracksList
+                 .GroupBy(t => $"{t.Team}:{(string.IsNullOrEmpty(t.Role) ? "UNKNOWN" : t.Role)}")
+@@ -623,6 +634,10 @@ public sealed class PositioningV4AuthorityAuditLogger
+                 arrivals_count = arrivedCount,
+                 facing_sector_count = facingCount,
+                 held_count = heldCount,
++                window_control_arrivals_count = windowArrivedCount,
++                window_control_facing_count = windowFacingCount,
++                window_control_held_count = windowHeldCount,
++                window_control_hold_time_p50_s = windowHoldTimeP50,
+                 arrivals_over_orders = totalOrders > 0 ? MathF.Round((float)arrivedCount / totalOrders, 4) : (float?)null,
+                 facing_over_arrivals = arrivedCount > 0 ? MathF.Round((float)facingCount / arrivedCount, 4) : (float?)null,
+                 held_over_arrivals = arrivedCount > 0 ? MathF.Round((float)heldCount / arrivedCount, 4) : (float?)null,
+diff --git a/src/CsBotManager/PositioningV4/PositioningV4TeamPlannerAndCoordinator.cs b/src/CsBotManager/PositioningV4/PositioningV4TeamPlannerAndCoordinator.cs
+index b290759..dd31ca2 100644
+--- a/src/CsBotManager/PositioningV4/PositioningV4TeamPlannerAndCoordinator.cs
++++ b/src/CsBotManager/PositioningV4/PositioningV4TeamPlannerAndCoordinator.cs
+@@ -315,6 +315,7 @@ public sealed class PositioningV4TelemetryLogger : IDisposable
+     public int TemporaryTeamHolds { get; set; }
+     public Dictionary<string, int> ContinuityDecisionsByKind { get; } = new(StringComparer.Ordinal);
+     public Dictionary<string, int> SteeringRecoveryRejectReasons { get; } = new(StringComparer.Ordinal);
++    public Dictionary<string, int> FailClosedByReason { get; } = new(StringComparer.Ordinal);
+     public int TickTraceRecordsWritten
+     {
+         get => Volatile.Read(ref _traceRecordsWritten);
+@@ -521,6 +522,7 @@ public sealed class PositioningV4TelemetryLogger : IDisposable
+                 temporary_team_holds = TemporaryTeamHolds,
+                 continuity_decisions_by_kind = ContinuityDecisionsByKind,
+                 steering_recovery_reject_reasons = SteeringRecoveryRejectReasons,
++                fail_closed_by_reason = FailClosedByReason,
+                 tick_trace_records_written = TickTraceRecordsWritten,
+                 trace_overflow_count = TraceOverflowCount,
+                 trace_write_errors = TraceWriteErrors,
+@@ -1650,7 +1652,39 @@ public sealed class PositioningV4AtomicExecutionCoordinator
+             RecoveryPhysicalProgressMade: recPhysProgress));
+         if (stDec.MustCancelFailClosed)
+         {
+-            if (Telemetry != null) Telemetry.UnrecoveredStuckCount++;
++            if (Telemetry != null)
++            {
++                Telemetry.UnrecoveredStuckCount++;
++                Telemetry.FailClosedByReason[stDec.Reason] = Telemetry.FailClosedByReason.GetValueOrDefault(stDec.Reason) + 1;
++                Telemetry.RecordEvent("V4_RECOVERY_FAILCLOSED_DIAGNOSTIC", ActivePlan?.RoundId ?? 0, tick, new
++                {
++                    plan_id = ActivePlan?.PlanId ?? string.Empty,
++                    bot_slot = botSlot,
++                    phase = st.Phase.ToString(),
++                    reason = stDec.Reason,
++                    classification = stDec.Classification.ToString(),
++                    topo_progressed = topoProgressed,
++                    nav_progress_class = navSample.Classification.ToString(),
++                    nav_progress_units = Math.Round(navSample.NavProgressUnits, 3),
++                    cumulative_nav_progress_units = Math.Round(navSample.CumulativeNavProgressUnits, 3),
++                    physical_step_units = Math.Round(stepDisp, 3),
++                    speed2d = Math.Round(speed2D, 3),
++                    nearest_teammate_dist_u = Math.Round(nearestTeammateDistU, 3),
++                    nearest_teammate_speed_ups = Math.Round(nearestTeammateSpeedUps, 3),
++                    inside_narrow_choke = inNarrowChoke,
++                    in_active_recovery = wasInActiveRecovery,
++                    active_recovery_stalled_ticks = st.ActiveRecoveryStalledTicks,
++                    active_recovery_subprobe = st.ActiveRecoverySubProbe,
++                    active_recovery_strategy = st.ActiveRecoveryStrategy,
++                    active_recovery_portal_digest = st.ActiveRecoveryPortalDigest,
++                    wall_contact_ticks = st.ConsecutivePhysicalWallContactTicks,
++                    weapon_authority_owner = WeaponAuthority.IsExclusiveOwner(botSlot) ? "POSITIONING_V4_WEAPON_AUTHORITY_LEASE" : "NONE",
++                    safetime_owner = NativeSuppressionLease.GetSafeTimeOwner(botSlot),
++                    current_portal = topo?.CurrentPortalLabel ?? "WP",
++                    topo_reason = topoReason,
++                    reject_reason_count = Telemetry.SteeringRecoveryRejectReasons.Count
++                });
++            }
+             RecordV4TickTraceIfNeeded(st, tick, x, y, z, velX, velY, velZ, currentNavAreaId,
+                 activeWeapon, effectiveHandle, effectiveNextAtk, primaryReadyNow, fsmDec.StabilityTicks,
+                 "KEEP", "NONE", topo?.CurrentPortalLabel ?? "WP", topoReason,
+diff --git a/src/CsBotManager/Telemetry/DecisionTraceAuditLogger.cs b/src/CsBotManager/Telemetry/DecisionTraceAuditLogger.cs
+index 0131a7e..8648d08 100644
+--- a/src/CsBotManager/Telemetry/DecisionTraceAuditLogger.cs
++++ b/src/CsBotManager/Telemetry/DecisionTraceAuditLogger.cs
+@@ -1,6 +1,7 @@
+ using System;
+ using System.Collections.Concurrent;
+ using System.IO;
++using System.Linq;
+ using System.Text;
+ using System.Text.Json;
+ using System.Threading;
+@@ -49,6 +50,15 @@ public sealed record DecisionTraceEvent(
+     string ResultStatus,
+     string Detail);
+ 
++public sealed record DecisionTraceSemanticSnapshot(
++    long EnqueuedCount,
++    long WrittenCount,
++    long DroppedCount,
++    long DedupSkippedCount,
++    long WriteErrorCount,
++    Dictionary<string, long> StageCounts,
++    Dictionary<string, long> StageSubsystemCounts);
++
+ /// <summary>
+ /// OBS-01: Logger assíncrono não-bloqueante (padrão PERF-01) para reconstrução causal
+ /// DECISION -> INTENT -> AUTHORITY -> PHYSICAL_ACTION -> RESULT.
+@@ -73,6 +83,8 @@ public sealed class DecisionTraceAuditLogger : IDisposable
+     private long _droppedCount;
+     private long _dedupSkippedCount;
+     private long _writeErrorCount;
++    private readonly ConcurrentDictionary<DecisionTraceStage, long> _stageCounts = new();
++    private readonly ConcurrentDictionary<string, long> _stageSubsystemCounts = new(StringComparer.Ordinal);
+ 
+     public string MatchId => _matchId;
+     public string FilePath => _filePath;
+@@ -136,6 +148,9 @@ public sealed class DecisionTraceAuditLogger : IDisposable
+             _lastSignatureBySlot[dedupKey] = sig;
+         }
+ 
++        _stageCounts.AddOrUpdate(stage, 1, static (_, v) => v + 1);
++        _stageSubsystemCounts.AddOrUpdate($"{stage}:{subsystem}", 1, static (_, v) => v + 1);
++
+         string line = SerializeLine(new DecisionTraceEvent(
+             _matchId,
+             roundId,
+@@ -300,6 +315,21 @@ public sealed class DecisionTraceAuditLogger : IDisposable
+         return sb.Length > 0 ? sb.ToString() : "default";
+     }
+ 
++    public DecisionTraceSemanticSnapshot GetSemanticSnapshot()
++    {
++        var stageCounts = _stageCounts
++            .ToDictionary(kv => kv.Key.ToString(), kv => kv.Value, StringComparer.Ordinal);
++        var stageSubsystemCounts = new Dictionary<string, long>(_stageSubsystemCounts, StringComparer.Ordinal);
++        return new DecisionTraceSemanticSnapshot(
++            EnqueuedCount: Interlocked.Read(ref _enqueuedCount),
++            WrittenCount: Interlocked.Read(ref _writtenCount),
++            DroppedCount: Interlocked.Read(ref _droppedCount),
++            DedupSkippedCount: Interlocked.Read(ref _dedupSkippedCount),
++            WriteErrorCount: Interlocked.Read(ref _writeErrorCount),
++            StageCounts: stageCounts,
++            StageSubsystemCounts: stageSubsystemCounts);
++    }
++
+     public void Dispose()
+     {
+         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+diff --git a/src/CsBotManager/Utility/DeterministicUtilityThrowCoordinator.cs b/src/CsBotManager/Utility/DeterministicUtilityThrowCoordinator.cs
+index 644cf53..3ae16fc 100644
+--- a/src/CsBotManager/Utility/DeterministicUtilityThrowCoordinator.cs
++++ b/src/CsBotManager/Utility/DeterministicUtilityThrowCoordinator.cs
+@@ -259,7 +259,7 @@ internal sealed class Cs2ThrowCoordinatorRuntimeAdapter : IThrowCoordinatorRunti
+         var bot = Utilities.GetPlayerFromSlot(slot);
+         if (bot != null && bot.IsValid && bot.PawnIsAlive)
+         {
+-            _driver.ForceEquipBestFirearm(bot);
++            _driver.ForceEquipBestFirearm(bot, "UTILITY_THROW_COORDINATOR", authorizationChecked: true);
+         }
+     }
+ 
+diff --git a/src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs b/src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs
+index 50ea6fa..67d3369 100644
+--- a/src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs
++++ b/src/CsBotManager/Utility/UtilityLineupTaskCoordinator.cs
+@@ -372,7 +372,7 @@ internal sealed class Cs2UtilityTaskRuntimeAdapter : IUtilityTaskRuntimeAdapter
+         {
+             if (!_driver.WeaponAuthorityGate.TryAuthorizeWrite(slot, "UTILITY_TASK_RESTORE_FIREARM", true, Server.TickCount, "utility_task_restore_firearm"))
+                 return;
+-            _driver.ForceEquipBestFirearm(bot);
++            _driver.ForceEquipBestFirearm(bot, "UTILITY_LINEUP_TASK_COORDINATOR", authorizationChecked: true);
+         }
+     }
+ 
+diff --git a/tools/correlate_perf10_latency.py b/tools/correlate_perf10_latency.py
+index f87e67d..3232fbb 100644
+--- a/tools/correlate_perf10_latency.py
++++ b/tools/correlate_perf10_latency.py
+@@ -63,6 +63,18 @@ def classify_correlated_window(
+         max_loc = max(float(s.get("loc", 0.0)) for s in server_samples)
+         max_ml = max(float(s.get("ml", 0.0)) for s in server_samples)
+         gc2_sum = sum(int(s.get("g2", 0)) for s in server_samples)
++        plugin_peak = max(max_ot, max_arb, max_v4tr, max_v4ct, max_loc, max_ml)
++        freeze_count = sum(1 for s in server_samples if bool(s.get("frz", False)))
++        rst_count = sum(1 for s in server_samples if bool(s.get("rst", False)))
++        rst_spike_count = sum(1 for s in server_samples if bool(s.get("rst", False)) and float(s.get("dt", 0.0)) >= SERVER_TICK_SPIKE_MS)
++        d_rstart: list[int] = []
++        for s in server_samples:
++            try:
++                v = int(s.get("d_rstart", -1))
++                if v >= 0:
++                    d_rstart.append(v)
++            except Exception:
++                pass
+         metrics.update({
+             "server_max_tick_ms": round(max_dt, 3),
+             "server_max_ontick_ms": round(max_ot, 3),
+@@ -72,8 +84,13 @@ def classify_correlated_window(
+             "server_max_locomotion_ms": round(max_loc, 3),
+             "server_max_mlmove_ms": round(max_ml, 3),
+             "server_gc2_delta_sum": gc2_sum,
++            "server_component_peak_ms": round(plugin_peak, 3),
++            "freeze_samples": freeze_count,
++            "round_start_transition_samples": rst_count,
++            "round_start_transition_spike_samples": rst_spike_count,
++            "delta_from_round_start_tick_min": min(d_rstart) if d_rstart else None,
++            "delta_from_round_start_tick_max": max(d_rstart) if d_rstart else None,
+         })
+-        plugin_peak = max(max_ot, max_arb, max_v4tr, max_v4ct, max_loc, max_ml)
+         if plugin_peak >= PLUGIN_COMPONENT_SPIKE_MS:
+             factors.append("PLUGIN_COMPONENT_SPIKE")
+         elif max_dt >= SERVER_TICK_SPIKE_MS:
+@@ -175,6 +192,18 @@ def main() -> int:
+     offset_ticks = int(args.clock_offset_ms * 10_000)
+     correlated = correlate_windows(srv_wins, cli_samples, clock_offset_ticks=offset_ticks)
+ 
++    by_classification: dict[str, int] = {}
++    round_start_transition_spikes = 0
++    freeze_windows = 0
++    for row in correlated:
++        cls = str(row.get("classification", "INSUFFICIENT_EVIDENCE"))
++        by_classification[cls] = by_classification.get(cls, 0) + 1
++        m = row.get("metrics", {}) or {}
++        if int(m.get("round_start_transition_spike_samples", 0) or 0) > 0:
++            round_start_transition_spikes += 1
++        if int(m.get("freeze_samples", 0) or 0) > 0:
++            freeze_windows += 1
++
+     payload = {
+         "schema": "csbot.perf10_correlation_report.v1",
+         "detects_client_hud_color": False,
+@@ -182,6 +211,9 @@ def main() -> int:
+         "window_half_seconds": WINDOW_HALF_SECONDS,
+         "server_windows_count": len(srv_wins),
+         "client_samples_count": len(cli_samples),
++        "by_classification": by_classification,
++        "round_start_transition_spikes": round_start_transition_spikes,
++        "freeze_phase_windows": freeze_windows,
+         "correlated_windows": correlated,
+     }
+     out_path = Path(args.out)

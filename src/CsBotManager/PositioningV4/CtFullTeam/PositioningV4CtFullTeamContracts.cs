@@ -368,6 +368,9 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
     public int EgressFailures { get; set; }
     public int ExcludedSpotSelectionViolations { get; set; }
     public int ShadowOnlyIntentExecutionViolations { get; set; }
+    public int WindowControlTicksObserved { get; set; }
+    public int WindowControlFacingTicks { get; set; }
+    public int WindowControlHoldTicks { get; set; }
     public Dictionary<string, int> IntentsCommitted { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public PositioningV4CtTelemetryLogger(string logDir, string? sessionId = null)
@@ -601,6 +604,9 @@ public sealed class PositioningV4CtTelemetryLogger : IDisposable
                 egress_failures = EgressFailures,
                 excluded_spot_selection_violations = ExcludedSpotSelectionViolations,
                 shadow_only_intent_execution_violations = ShadowOnlyIntentExecutionViolations,
+                window_control_ticks_observed = WindowControlTicksObserved,
+                window_control_facing_ticks = WindowControlFacingTicks,
+                window_control_hold_ticks = WindowControlHoldTicks,
                 active_leases_remaining = activeLeasesRemaining,
                 active_reservations_remaining = activeReservationsRemaining,
                 active_weapon_owners_remaining = activeWeaponOwnersRemaining,

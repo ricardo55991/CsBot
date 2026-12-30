@@ -372,7 +372,7 @@ internal sealed class Cs2UtilityTaskRuntimeAdapter : IUtilityTaskRuntimeAdapter
         {
             if (!_driver.WeaponAuthorityGate.TryAuthorizeWrite(slot, "UTILITY_TASK_RESTORE_FIREARM", true, Server.TickCount, "utility_task_restore_firearm"))
                 return;
-            _driver.ForceEquipBestFirearm(bot);
+            _driver.ForceEquipBestFirearm(bot, "UTILITY_LINEUP_TASK_COORDINATOR", authorizationChecked: true);
         }
     }
 

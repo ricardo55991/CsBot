@@ -976,6 +976,11 @@ public class EconomyManager
         string PostBuyTacticId,
         bool PostBuyDowngradeApplied,
         string PostBuyDowngradeReason,
+        string BuyStateTransition,
+        bool FullEcoToLightBuyTransition,
+        string TacticalReadiness,
+        bool ZeroUtilityPostBuy,
+        bool ZeroPrimaryWeaponsPostBuy,
         Dictionary<int, List<string>> SlotUtilitiesBySlot);
 
     public void RecordRoundEconomyAudit(
@@ -1019,6 +1024,11 @@ public class EconomyManager
             postBuyTacticId,
             downgradeApplied,
             downgradeReason,
+            $"{snap.PurchaseIntent}->{snap.FinalBuyState}",
+            snap.PurchaseIntent == BuyState.FULL_ECO && snap.FinalBuyState == BuyState.LIGHT_BUY,
+            snap.TacticalReadiness.ToString(),
+            (snap.SmokeCount + snap.FlashCount + snap.MolotovCount + snap.HeCount) == 0,
+            snap.PrimaryWeaponCount == 0,
             snap.SlotUtilitiesBySlot.ToDictionary(kv => kv.Key, kv => new List<string>(kv.Value)));
         lock (_econAuditGate)
         {
@@ -1428,7 +1438,8 @@ public class EconomyManager
             return snap.FinalBuyState;
         }
 
-        if (snap.SpentDuringFreezeTime >= 1200 || snap.ArmorCount >= 2 || snap.UtilityValue >= 800)
+        bool lightBuyByArmorInvestment = snap.ArmorCount >= 2 && snap.SpentDuringFreezeTime > 0;
+        if (snap.SpentDuringFreezeTime >= 1200 || lightBuyByArmorInvestment || snap.UtilityValue >= 800)
         {
             snap.FinalBuyState = BuyState.LIGHT_BUY;
             EvaluatePostBuyTacticalReadiness(snap);
@@ -2239,7 +2250,7 @@ public class EconomyManager
                 restoreDonorWeapon: _ => { });
             if (tx.State != DropTransactionState.Committed) continue;
 
-            if (locomotionDriver != null) locomotionDriver.ForceEquipBestFirearm(needy);
+            if (locomotionDriver != null) locomotionDriver.ForceEquipBestFirearm(needy, "ECONOMY_MANAGER_DROP_COORDINATION", authorizationChecked: false);
             else EquipBestWeapon(needy);
 
             TelemetryLogger?.LogEvent("ECONOMIA - ITEM",
@@ -2297,7 +2308,7 @@ public class EconomyManager
                 }
 
                 if (locomotionDriver != null)
-                    locomotionDriver.ForceEquipBestFirearm(bot);
+                    locomotionDriver.ForceEquipBestFirearm(bot, "ECONOMY_MANAGER_TEAM_BUY", authorizationChecked: false);
                 else
                     EquipBestWeapon(bot);
                 continue;
@@ -2469,7 +2480,7 @@ public class EconomyManager
 
             if (locomotionDriver != null)
             {
-                locomotionDriver.ForceEquipBestFirearm(bot);
+                locomotionDriver.ForceEquipBestFirearm(bot, "ECONOMY_MANAGER_TEAM_BUY", authorizationChecked: false);
             }
             else
             {
@@ -2558,7 +2569,7 @@ public class EconomyManager
 
         if (locomotionDriver != null)
         {
-            locomotionDriver.ForceEquipBestFirearm(bot);
+            locomotionDriver.ForceEquipBestFirearm(bot, "ECONOMY_MANAGER_TEAM_BUY", authorizationChecked: false);
         }
         else
         {

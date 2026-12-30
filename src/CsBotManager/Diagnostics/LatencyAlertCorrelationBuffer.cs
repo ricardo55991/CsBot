@@ -35,7 +35,10 @@ public readonly record struct LatencyCorrelationTickSample(
     int ActiveBots,
     int NavEventsCount,
     int CombatEventsCount,
-    int UtilityEventsCount);
+    int UtilityEventsCount,
+    bool IsFreezeTime,
+    int DeltaFromRoundStartTick,
+    bool IsRoundStartTransition);
 
 public sealed record PendingLatencyAlertWindow(
     string MarkerId,
@@ -152,6 +155,8 @@ public sealed class LatencyAlertCorrelationBuffer : IDisposable
         int gc2Delta,
         double cpuPct,
         int activeBots,
+        bool isFreezeTime,
+        int deltaFromRoundStartTick,
         bool allowAutoTrigger = true,
         bool isRoundStartTransition = false)
     {
@@ -176,7 +181,10 @@ public sealed class LatencyAlertCorrelationBuffer : IDisposable
             Math.Round(mlMoveMs, 3),
             gc0Delta, gc1Delta, gc2Delta,
             Math.Round(cpuPct, 2),
-            activeBots, navEv, combEv, utilEv);
+            activeBots, navEv, combEv, utilEv,
+            isFreezeTime,
+            deltaFromRoundStartTick,
+            isRoundStartTransition);
 
         List<PendingLatencyAlertWindow>? readyToFlush = null;
         lock (_ringGate)
@@ -456,6 +464,9 @@ public sealed class LatencyAlertCorrelationBuffer : IDisposable
             w.WriteNumber("nav", s.NavEventsCount);
             w.WriteNumber("cmb", s.CombatEventsCount);
             w.WriteNumber("utl", s.UtilityEventsCount);
+            w.WriteBoolean("frz", s.IsFreezeTime);
+            w.WriteNumber("d_rstart", s.DeltaFromRoundStartTick);
+            w.WriteBoolean("rst", s.IsRoundStartTransition);
             w.WriteEndObject();
         }
         w.WriteEndArray();

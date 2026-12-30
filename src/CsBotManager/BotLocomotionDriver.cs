@@ -4565,7 +4565,7 @@ public partial class BotLocomotionDriver
             if (pawn != null && !pawn.IsDefusing &&
                 WeaponAuthorityGate.TryAuthorizeWrite(slot, "BOT_LOCOMOTION_GRENADE_WATCHDOG", true, Server.TickCount, "empty_active_weapon_recovery"))
             {
-                ForceEquipBestFirearm(controller);
+                ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_GRENADE_WATCHDOG", authorizationChecked: true);
             }
             _grenadeHoldStartTime.TryRemove(slot, out _);
             return;
@@ -4586,7 +4586,7 @@ public partial class BotLocomotionDriver
                     return;
                 }
             }
-            ForceEquipBestFirearm(controller);
+            ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_GRENADE_WATCHDOG", authorizationChecked: true);
             return;
         }
 
@@ -4610,7 +4610,7 @@ public partial class BotLocomotionDriver
                     {
                         return;
                     }
-                    ForceEquipBestFirearm(controller);
+                    ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_GRENADE_WATCHDOG", authorizationChecked: true);
 
                     if (heldTime >= 2.8f || enemyVisible || wasHurtRecently)
                     {
@@ -4640,7 +4640,7 @@ public partial class BotLocomotionDriver
             if (!cancelledTask && !cancelledThrow &&
                 WeaponAuthorityGate.TryAuthorizeWrite(controller.Slot, "BOT_LOCOMOTION_HURT_WATCHDOG", true, Server.TickCount, $"hurt_watchdog_w={wName}"))
             {
-                ForceEquipBestFirearm(controller);
+                ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_HURT_WATCHDOG", authorizationChecked: true);
             }
             _grenadeHoldStartTime.TryRemove(controller.Slot, out _);
         }
@@ -4648,7 +4648,7 @@ public partial class BotLocomotionDriver
 
     public void ForceSwitchToBestCombatWeapon(CCSPlayerController controller)
     {
-        ForceEquipBestFirearm(controller);
+        ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_FORCE_SWITCH", authorizationChecked: false, isCombatEmergency: true);
     }
 
     public void ForceEquipKnifeForCanary(CCSPlayerController bot)
@@ -4666,9 +4666,26 @@ public partial class BotLocomotionDriver
         }
     }
 
-    public void ForceEquipBestFirearm(CCSPlayerController bot)
+    public void ForceEquipBestFirearm(
+        CCSPlayerController bot,
+        string writerId = "UNKNOWN_WRITER",
+        bool authorizationChecked = false,
+        bool isCombatEmergency = false)
     {
         if (bot == null || !bot.IsValid || !bot.PawnIsAlive) return;
+
+        bool writeAuthorized = authorizationChecked;
+        if (!writeAuthorized)
+        {
+            writeAuthorized = TryAuthorizeWeaponWrite(bot.Slot, writerId, isCombatEmergency);
+            if (!writeAuthorized)
+            {
+                Telemetry.MovementWriteAudit.RecordForceEquipRequest(bot.Slot, writerId, authorizationChecked: false, "BotLocomotionDriver.ForceEquipBestFirearm_Suppressed");
+                return;
+            }
+        }
+
+        Telemetry.MovementWriteAudit.RecordForceEquipRequest(bot.Slot, writerId, authorizationChecked: writeAuthorized, "BotLocomotionDriver.ForceEquipBestFirearm");
         var pawn = bot.PlayerPawn.Value;
         if (pawn?.WeaponServices?.MyWeapons == null) return;
 

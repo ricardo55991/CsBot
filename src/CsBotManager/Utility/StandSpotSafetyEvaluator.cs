@@ -53,18 +53,63 @@ public static class StandSpotSafetyEvaluator
         StandSpotSafetyInput input,
         Func<float, float, float, float, float, float, bool?>? wallOcclusionChecker)
     {
-        if (input.KnownThreats == null || input.KnownThreats.Count == 0 || wallOcclusionChecker == null)
+        bool isInternalContext = input.IsPostPlant || input.IsRetake || input.IsEmergency;
+
+        if (input.KnownThreats == null)
+        {
+            if (isInternalContext)
+            {
+                return new StandSpotSafetyResult(
+                    true,
+                    StandSpotExposureClassification.AllowedInternalContext,
+                    "APPROVED_INTERNAL_CONTEXT_SAFETY_DATA_UNAVAILABLE",
+                    $"InternalContextSafetyDataUnavailable(postPlant={input.IsPostPlant},retake={input.IsRetake},emerg={input.IsEmergency})",
+                    -20.0f,
+                    null);
+            }
+
+            return new StandSpotSafetyResult(
+                false,
+                StandSpotExposureClassification.ExposedPreEntryRejected,
+                "STANDSPOT_SAFETY_DATA_UNAVAILABLE",
+                "KnownThreatsUnavailable_PreEntryFailClosed",
+                -100.0f,
+                null);
+        }
+
+        if (input.KnownThreats.Count == 0)
         {
             return new StandSpotSafetyResult(
                 true,
                 StandSpotExposureClassification.NoKnownThreat,
                 "APPROVED_SAFE",
-                "NoRecentKnownThreatOrCheckerUnavailable",
+                "NoKnownThreatWithin1400u",
                 0f,
                 null);
         }
 
-        bool isInternalContext = input.IsPostPlant || input.IsRetake || input.IsEmergency;
+        if (wallOcclusionChecker == null)
+        {
+            if (isInternalContext)
+            {
+                return new StandSpotSafetyResult(
+                    true,
+                    StandSpotExposureClassification.AllowedInternalContext,
+                    "APPROVED_INTERNAL_CONTEXT_SAFETY_DATA_UNAVAILABLE",
+                    $"InternalContextOcclusionUnavailable(postPlant={input.IsPostPlant},retake={input.IsRetake},emerg={input.IsEmergency},knownThreats={input.KnownThreats.Count})",
+                    -20.0f,
+                    null);
+            }
+
+            return new StandSpotSafetyResult(
+                false,
+                StandSpotExposureClassification.ExposedPreEntryRejected,
+                "STANDSPOT_SAFETY_DATA_UNAVAILABLE",
+                $"OcclusionCheckerUnavailable_PreEntryFailClosed(knownThreats={input.KnownThreats.Count})",
+                -100.0f,
+                null);
+        }
+
         float botDx = input.StandX - input.BotX;
         float botDy = input.StandY - input.BotY;
         float botDistToStand = MathF.Sqrt(botDx * botDx + botDy * botDy);

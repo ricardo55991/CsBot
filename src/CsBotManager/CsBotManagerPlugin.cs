@@ -1472,16 +1472,7 @@ public partial class CsBotManagerPlugin : BasePlugin
                 float awayY = mo.Y - (dpy / len2D) * 400f;
                 float awayZ = mo.Z + 12f;
                 _locomotionDriver.Arbitrator.SetAntiFlashLookOverride(mate.Slot, awayX, awayY, awayZ, expiresAt, throwerSlot, taskId);
-                if (MovementArbitrator.TrySanitizeLookAtTarget(awayX, awayY, awayZ, mo.X, mo.Y, mo.Z, mb.IsEnemyVisible, out float sAfX, out float sAfY, out float sAfZ))
-                {
-                    mb.LookAtSpot[0] = sAfX;
-                    mb.LookAtSpot[1] = sAfY;
-                    mb.LookAtSpot[2] = sAfZ;
-                    mb.LookAtSpotDuration = MathF.Max(0.35f, expiresAt - now);
-                    mb.LookAtSpotTimestamp = now;
-                    mb.LookAtSpotAngleTolerance = 6.0f;
-                    mb.LookAtSpotClearIfClose = false;
-                }
+                _locomotionDriver.Arbitrator.ApplyStandaloneAntiFlashLookIfEligible(mate.Slot, now, mate);
             }
         };
         _locomotionDriver.UtilityTaskCoordinator.OnConfirmedThrowChat = (slot, team, botName, utilKind, sectorId) =>
@@ -1735,6 +1726,8 @@ public partial class CsBotManagerPlugin : BasePlugin
         try { _economyManager.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
         try { _ctController?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
         try { ExportWeaponAuthorityAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { ExportDecisionTraceSemanticAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { ExportPerf10RuntimeBufferAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
         try
         {
             if (_locomotionDriver != null)
@@ -2232,7 +2225,8 @@ public partial class CsBotManagerPlugin : BasePlugin
         }
         _latencyProfiler.EndSpan(CsBotManager.Diagnostics.LatencyComponentId.OnTickTotal, _tOnTickEnter);
         int perfTickNow = Server.TickCount;
-        bool isRoundStartTransition = _lastRoundStartServerTick >= 0 && unchecked((uint)(perfTickNow - _lastRoundStartServerTick)) <= 8u;
+        int deltaFromRoundStartTick = _lastRoundStartServerTick >= 0 ? unchecked(perfTickNow - _lastRoundStartServerTick) : -1;
+        bool isRoundStartTransition = _lastRoundStartServerTick >= 0 && unchecked((uint)deltaFromRoundStartTick) <= 8u;
         _perf10Buffer?.RecordTick(
             Math.Max(1, _currentRound),
             perfTickNow,
@@ -2248,6 +2242,8 @@ public partial class CsBotManagerPlugin : BasePlugin
             _latencyProfiler.LastGc2Delta,
             _latencyProfiler.LastCpuPct,
             _lastAliveBotCountForProfiler,
+            isFreezeTime: _isFreezeTime,
+            deltaFromRoundStartTick: deltaFromRoundStartTick,
             allowAutoTrigger: !isWarmupNow && !_isGameManuallyPaused,
             isRoundStartTransition: isRoundStartTransition);
     }
@@ -3105,6 +3101,7 @@ public partial class CsBotManagerPlugin : BasePlugin
             Directory.CreateDirectory(outputDir);
             var snap = _locomotionDriver?.WeaponAuthorityGate.GetAuditSnapshot();
             if (snap == null) return;
+            var movementWrite = Telemetry.MovementWriteAudit.GetSnapshot();
             var payload = new
             {
                 schema = "csbot.weapon_authority_audit.v1",
@@ -3117,9 +3114,67 @@ public partial class CsBotManagerPlugin : BasePlugin
                 combat_emergencies_authorized = snap.CombatEmergenciesAuthorized,
                 authorized_by_writer = snap.AuthorizedByWriter,
                 suppressed_by_writer = snap.SuppressedByWriter,
-                recent_suppressions = snap.RecentSuppressions ?? Array.Empty<BotWeaponSuppressionEvent>()
+                recent_suppressions = snap.RecentSuppressions ?? Array.Empty<BotWeaponSuppressionEvent>(),
+                movement_write_audit = movementWrite
             };
             string path = Path.Combine(outputDir, $"weapon_authority_audit_{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
+            File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented));
+        }
+        catch { }
+    }
+
+    private void ExportDecisionTraceSemanticAuditJson(string outputDir = @"E:\CS2_AI_Server\debug_logs")
+    {
+        try
+        {
+            Directory.CreateDirectory(outputDir);
+            var snap = _decisionTraceAudit?.GetSemanticSnapshot();
+            if (snap == null) return;
+            var payload = new
+            {
+                schema = "csbot.decision_trace_semantic_audit.v1",
+                generated_at_utc = DateTime.UtcNow.ToString("O"),
+                data_nature = "REAL",
+                match_id = _v4AuthorityAudit.MatchId,
+                decision_trace_file = _decisionTraceAudit?.FilePath,
+                enqueued_count = snap.EnqueuedCount,
+                written_count = snap.WrittenCount,
+                dropped_count = snap.DroppedCount,
+                dedup_skipped_count = snap.DedupSkippedCount,
+                write_error_count = snap.WriteErrorCount,
+                stage_counts = snap.StageCounts,
+                stage_subsystem_counts = snap.StageSubsystemCounts
+            };
+            string path = Path.Combine(outputDir, $"decision_trace_semantic_audit_{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
+            File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented));
+        }
+        catch { }
+    }
+
+    private void ExportPerf10RuntimeBufferAuditJson(string outputDir = @"E:\CS2_AI_Server\debug_logs")
+    {
+        try
+        {
+            Directory.CreateDirectory(outputDir);
+            var perf = _perf10Buffer;
+            if (perf == null) return;
+            var payload = new
+            {
+                schema = "csbot.perf10_runtime_buffer_audit.v1",
+                generated_at_utc = DateTime.UtcNow.ToString("O"),
+                data_nature = "REAL",
+                match_id = _v4AuthorityAudit.MatchId,
+                perf10_latency_window_file = perf.FilePath,
+                windows_triggered = perf.WindowsTriggered,
+                auto_windows_triggered = perf.AutoWindowsTriggered,
+                manual_windows_triggered = perf.ManualWindowsTriggered,
+                round_start_transition_spikes = perf.RoundStartTransitionSpikes,
+                sample_count = perf.SampleCount,
+                windows_written = perf.WindowsWritten,
+                write_errors = perf.WriteErrors,
+                detects_client_hud_color = perf.DetectsClientHudColor
+            };
+            string path = Path.Combine(outputDir, $"perf10_runtime_buffer_audit_{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
             File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(payload, CsBotJsonOptions.Indented));
         }
         catch { }
@@ -3170,6 +3225,8 @@ public partial class CsBotManagerPlugin : BasePlugin
         try { _economyManager.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
         try { _ctController?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
         try { ExportWeaponAuthorityAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { ExportDecisionTraceSemanticAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+        try { ExportPerf10RuntimeBufferAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
         try
         {
             _freezeTimeAudit?.FinalizeAndRecordRoundSummary(Server.TickCount, Server.CurrentTime, "MATCH_COMPLETED");
@@ -3418,6 +3475,8 @@ public partial class CsBotManagerPlugin : BasePlugin
                 try { _economyManager.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
                 try { _ctController?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
                 try { ExportWeaponAuthorityAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { ExportDecisionTraceSemanticAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
+                try { ExportPerf10RuntimeBufferAuditJson(@"E:\CS2_AI_Server\debug_logs"); } catch { }
                 try { _freezeTimeAudit?.Flush(); _freezeTimeAudit?.ExportSummaryJson(); } catch { }
                 try { _decisionTraceAudit?.Flush(); } catch { }
                 try { mmRef?.ExportAuditJson(@"E:\CS2_AI_Server\debug_logs", arbRef, mmTag); } catch { }
@@ -9370,7 +9429,7 @@ public partial class CsBotManagerPlugin : BasePlugin
             existing.HoldDurationRemaining = 0f;
         }
 
-        _locomotionDriver.ForceEquipBestFirearm(bot);
+        _locomotionDriver.ForceEquipBestFirearm(bot, "CSBOT_PLUGIN_CHAT_OR_COMMAND", authorizationChecked: false);
 
         if (suppressStagingRedirect) return;
 
@@ -10719,7 +10778,7 @@ public partial class CsBotManagerPlugin : BasePlugin
 
         if (shouldSwitchToWeapon && isKnife)
         {
-            _locomotionDriver.ForceEquipBestFirearm(bot);
+            _locomotionDriver.ForceEquipBestFirearm(bot, "CSBOT_PLUGIN_CHAT_OR_COMMAND", authorizationChecked: false);
         }
         else if (knifeAllowed && !shouldSwitchToWeapon && !isKnife)
         {
