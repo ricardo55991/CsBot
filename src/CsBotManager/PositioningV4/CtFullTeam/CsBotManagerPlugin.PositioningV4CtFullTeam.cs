@@ -614,6 +614,7 @@ public partial class CsBotManagerPlugin
             {
                 _locomotionDriver.Arbitrator.ClearAntiFlashLookOverride(slot);
                 pawn.Bot.SafeTime = 0.0f;
+                Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "POSITIONING_V4_CT_IMMEDIATE_THREAT", false, authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
                 pawn.Bot.IsStopping = false;
                 if (MovementArbitrator.TrySanitizeLookAtTarget(
                         immediateAimPoint.Value.X,
@@ -623,6 +624,7 @@ public partial class CsBotManagerPlugin
                         nativeVisible,
                         out float sLookX, out float sLookY, out float sLookZ))
                 {
+                    Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "POSITIONING_V4_CT_IMMEDIATE_THREAT", authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
                     pawn.Bot.LookAtSpot[0] = sLookX;
                     pawn.Bot.LookAtSpot[1] = sLookY;
                     pawn.Bot.LookAtSpot[2] = sLookZ;
@@ -654,7 +656,7 @@ public partial class CsBotManagerPlugin
 
             if (cmd.RequirePrimarySwitch)
             {
-                _locomotionDriver.ForceEquipBestFirearm(bot!);
+                _locomotionDriver.ForceEquipBestFirearm(bot!, "POSITIONING_V4_CT", authorizationChecked: false);
                 if (PositioningV4WeaponPolicyController.IsKnife(weaponName))
                 {
                     bool hasPrimary = pawn.WeaponServices?.MyWeapons != null && pawn.WeaponServices.MyWeapons
@@ -684,6 +686,7 @@ public partial class CsBotManagerPlugin
             {
                 if (pawn.Bot != null)
                 {
+                    Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "POSITIONING_V4_CT_HOLDSTOP", true, authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
                     pawn.Bot.IsStopping = true;
                     if (inRiskOrHold) pawn.Bot.SafeTime = 0.0f;
                     orderConsumed = true;
@@ -704,6 +707,7 @@ public partial class CsBotManagerPlugin
             }
             else if (pawn.Bot != null)
             {
+                Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "POSITIONING_V4_CT_MOVETO", false, authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
                 pawn.Bot.IsStopping = false;
                 NativeCcsBotLocomotionBridge.ApplyIsolatedMoveTo(
                     bot!, pawn.Bot, bot!.Slot, tick,
@@ -731,16 +735,39 @@ public partial class CsBotManagerPlugin
                 _activeCtV4TacticName, dedupByTransition: true);
             if (ctMember != null)
             {
-                float yawRef = ctSpot?.Yaw ?? 0f;
+                float yawRef = ctSpot != null ? ctSpot.Yaw : (float)ctMember.WatchIntent.ExpectedWatchYaw;
+                float pitchRef = ctSpot?.Pitch ?? 0f;
                 // CT-01: usa exatamente a mesma projeção (pos + cosPitch * 400u) de MovementArbitrator.ComputeWatchLookPoint.
-                float? lookX = null;
-                float? lookY = null;
-                if (ctSpot != null)
+                var (wLx, wLy, _) = MovementArbitrator.ComputeWatchLookPoint(pos.X, pos.Y, pos.Z, yawRef, pitchRef, 400.0f);
+                float? lookX = wLx;
+                float? lookY = wLy;
+
+                var ctTel = _positioningV4CtCoordinator?.Telemetry;
+                if (ctTel != null && ctMember.Role == CtRoleType.WINDOW_CONTROL)
                 {
-                    var (wLx, wLy, _) = MovementArbitrator.ComputeWatchLookPoint(pos.X, pos.Y, pos.Z, yawRef, ctSpot.Pitch, 400.0f);
-                    lookX = wLx;
-                    lookY = wLy;
+                    ctTel.WindowControlTicksObserved++;
+                    bool facing = false;
+                    if (lookX.HasValue && lookY.HasValue && pawn.EyeAngles != null)
+                    {
+                        float dxLook = lookX.Value - pos.X;
+                        float dyLook = lookY.Value - pos.Y;
+                        if (dxLook * dxLook + dyLook * dyLook >= 16f)
+                        {
+                            float desiredYaw = MathF.Atan2(dyLook, dxLook) * (180f / MathF.PI);
+                            float yawDiff = (desiredYaw - pawn.EyeAngles.Y) % 360f;
+                            if (yawDiff > 180f) yawDiff -= 360f;
+                            if (yawDiff < -180f) yawDiff += 360f;
+                            facing = MathF.Abs(yawDiff) <= PositioningV4AuthorityAuditLogger.FacingSectorMaxYawErrorDeg;
+                        }
+                    }
+                    if (facing)
+                    {
+                        ctTel.WindowControlFacingTicks++;
+                        if (cmd.HoldStop && cmd.Phase >= CtExecutionPhase.DEFENSIVE_HOLD)
+                            ctTel.WindowControlHoldTicks++;
+                    }
                 }
+
                 _v4AuthorityAudit.ObservePhysicalProgressionAndOrientation(
                     Server.CurrentTime, tick, roundId, "CT", slot, plan.CtTeamPlanId,
                     "PositioningV4CtFullTeamExecutionCoordinator", 1, ctMember.Role.ToString(),

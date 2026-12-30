@@ -214,6 +214,7 @@ public sealed class MovementArbitrator
             return false;
         }
 
+        Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "MOVEMENT_ARBITRATOR_ANTIFLASH_STANDALONE", authorized: true, path: "MovementArbitrator.ApplyAntiFlashLookOverrideIfActive");
         bot.LookAtSpot[0] = afLookX;
         bot.LookAtSpot[1] = afLookY;
         bot.LookAtSpot[2] = afLookZ;
@@ -330,6 +331,7 @@ public sealed class MovementArbitrator
 
         float dur = float.IsFinite(lookDuration) ? MathF.Max(0.20f, lookDuration) : 0.35f;
         float tol = float.IsFinite(lookTolerance) ? MathF.Max(1.0f, lookTolerance) : 6.0f;
+        Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "MOVEMENT_ARBITRATOR_DEFENSIVE_WATCH", authorized: true, path: "MovementArbitrator.ApplyDefensiveWatchLookIfEligible");
         bot.LookAtSpot[0] = sX;
         bot.LookAtSpot[1] = sY;
         bot.LookAtSpot[2] = sZ;
@@ -763,7 +765,11 @@ public sealed class MovementArbitrator
                 try
                 {
                     var bot = p.PlayerPawn.Value?.Bot;
-                    if (bot != null) bot.IsStopping = true;
+                    if (bot != null)
+                    {
+                        Telemetry.MovementWriteAudit.RecordIsStoppingWrite(p.Slot, "MOVEMENT_ARBITRATOR_FREEZE_CLEAR", true, authorized: true, path: "MovementArbitrator.SuppressAndClearIntents");
+                        bot.IsStopping = true;
+                    }
                 }
                 catch { }
             }
@@ -1930,6 +1936,7 @@ public sealed class MovementArbitrator
         // 3. Aplica parada ou liberação no CCSBot
         if (!isBombDefuseLock && (intent.Kind == MovementCommandKind.HoldStop || intent.IsStopping))
         {
+            Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "MOVEMENT_ARBITRATOR_WINNER", true, authorized: true, path: "MovementArbitrator.ApplyWinner");
             bot.IsStopping = true;
             float waitDur = Math.Max(0.10f, intent.WaitDurationSeconds);
             bot.WaitTimer.Duration = waitDur;
@@ -1950,6 +1957,7 @@ public sealed class MovementArbitrator
         }
         else
         {
+            Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "MOVEMENT_ARBITRATOR_WINNER", false, authorized: true, path: "MovementArbitrator.ApplyWinner");
             bot.IsStopping = false;
             bot.WaitTimer.Duration = 0f;
             bot.WaitTimer.Timestamp = 0f;
@@ -2139,6 +2147,7 @@ public sealed class MovementArbitrator
                      out float afLookY,
                      out float afLookZ))
         {
+            Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "MOVEMENT_ARBITRATOR_ANTIFLASH_WINNER", authorized: true, path: "MovementArbitrator.ApplyWinner");
             bot.LookAtSpot[0] = afLookX;
             bot.LookAtSpot[1] = afLookY;
             bot.LookAtSpot[2] = afLookZ;
@@ -2197,6 +2206,7 @@ public sealed class MovementArbitrator
                      out float safeLookY,
                      out float safeLookZ))
         {
+            Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "MOVEMENT_ARBITRATOR_INTENT_LOOK", authorized: true, path: "MovementArbitrator.ApplyWinner");
             bot.LookAtSpot[0] = safeLookX;
             bot.LookAtSpot[1] = safeLookY;
             bot.LookAtSpot[2] = safeLookZ;

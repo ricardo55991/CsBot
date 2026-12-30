@@ -422,7 +422,7 @@ public class CtDefenseController
         if (decision.ShouldCancelEquippedGrenade && defender != null)
         {
             _locomotionDriver.CancelPendingUtilityForSlot(defender.Slot, "CloseThreatSurvivalFirearm");
-            _locomotionDriver.ForceEquipBestFirearm(defender);
+            _locomotionDriver.ForceEquipBestFirearm(defender, "CT_DEFENSE_CONTROLLER", authorizationChecked: false);
             string afterWep = defender.PlayerPawn.Value?.WeaponServices?.ActiveWeapon.Value?.DesignerName ?? string.Empty;
             bool confirmedFirearm = !string.IsNullOrEmpty(afterWep) && !BotLocomotionDriver.IsGrenadeWeapon(afterWep);
             string stage = confirmedFirearm ? "Observed" : "Applied";

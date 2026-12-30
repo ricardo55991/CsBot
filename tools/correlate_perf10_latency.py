@@ -63,6 +63,18 @@ def classify_correlated_window(
         max_loc = max(float(s.get("loc", 0.0)) for s in server_samples)
         max_ml = max(float(s.get("ml", 0.0)) for s in server_samples)
         gc2_sum = sum(int(s.get("g2", 0)) for s in server_samples)
+        plugin_peak = max(max_ot, max_arb, max_v4tr, max_v4ct, max_loc, max_ml)
+        freeze_count = sum(1 for s in server_samples if bool(s.get("frz", False)))
+        rst_count = sum(1 for s in server_samples if bool(s.get("rst", False)))
+        rst_spike_count = sum(1 for s in server_samples if bool(s.get("rst", False)) and float(s.get("dt", 0.0)) >= SERVER_TICK_SPIKE_MS)
+        d_rstart: list[int] = []
+        for s in server_samples:
+            try:
+                v = int(s.get("d_rstart", -1))
+                if v >= 0:
+                    d_rstart.append(v)
+            except Exception:
+                pass
         metrics.update({
             "server_max_tick_ms": round(max_dt, 3),
             "server_max_ontick_ms": round(max_ot, 3),
@@ -72,8 +84,13 @@ def classify_correlated_window(
             "server_max_locomotion_ms": round(max_loc, 3),
             "server_max_mlmove_ms": round(max_ml, 3),
             "server_gc2_delta_sum": gc2_sum,
+            "server_component_peak_ms": round(plugin_peak, 3),
+            "freeze_samples": freeze_count,
+            "round_start_transition_samples": rst_count,
+            "round_start_transition_spike_samples": rst_spike_count,
+            "delta_from_round_start_tick_min": min(d_rstart) if d_rstart else None,
+            "delta_from_round_start_tick_max": max(d_rstart) if d_rstart else None,
         })
-        plugin_peak = max(max_ot, max_arb, max_v4tr, max_v4ct, max_loc, max_ml)
         if plugin_peak >= PLUGIN_COMPONENT_SPIKE_MS:
             factors.append("PLUGIN_COMPONENT_SPIKE")
         elif max_dt >= SERVER_TICK_SPIKE_MS:
@@ -175,6 +192,18 @@ def main() -> int:
     offset_ticks = int(args.clock_offset_ms * 10_000)
     correlated = correlate_windows(srv_wins, cli_samples, clock_offset_ticks=offset_ticks)
 
+    by_classification: dict[str, int] = {}
+    round_start_transition_spikes = 0
+    freeze_windows = 0
+    for row in correlated:
+        cls = str(row.get("classification", "INSUFFICIENT_EVIDENCE"))
+        by_classification[cls] = by_classification.get(cls, 0) + 1
+        m = row.get("metrics", {}) or {}
+        if int(m.get("round_start_transition_spike_samples", 0) or 0) > 0:
+            round_start_transition_spikes += 1
+        if int(m.get("freeze_samples", 0) or 0) > 0:
+            freeze_windows += 1
+
     payload = {
         "schema": "csbot.perf10_correlation_report.v1",
         "detects_client_hud_color": False,
@@ -182,6 +211,9 @@ def main() -> int:
         "window_half_seconds": WINDOW_HALF_SECONDS,
         "server_windows_count": len(srv_wins),
         "client_samples_count": len(cli_samples),
+        "by_classification": by_classification,
+        "round_start_transition_spikes": round_start_transition_spikes,
+        "freeze_phase_windows": freeze_windows,
         "correlated_windows": correlated,
     }
     out_path = Path(args.out)

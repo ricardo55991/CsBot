@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -49,6 +51,15 @@ public sealed record DecisionTraceEvent(
     string ResultStatus,
     string Detail);
 
+public sealed record DecisionTraceSemanticSnapshot(
+    long EnqueuedCount,
+    long WrittenCount,
+    long DroppedCount,
+    long DedupSkippedCount,
+    long WriteErrorCount,
+    Dictionary<string, long> StageCounts,
+    Dictionary<string, long> StageSubsystemCounts);
+
 /// <summary>
 /// OBS-01: Logger assíncrono não-bloqueante (padrão PERF-01) para reconstrução causal
 /// DECISION -> INTENT -> AUTHORITY -> PHYSICAL_ACTION -> RESULT.
@@ -73,6 +84,8 @@ public sealed class DecisionTraceAuditLogger : IDisposable
     private long _droppedCount;
     private long _dedupSkippedCount;
     private long _writeErrorCount;
+    private readonly ConcurrentDictionary<DecisionTraceStage, long> _stageCounts = new();
+    private readonly ConcurrentDictionary<string, long> _stageSubsystemCounts = new(StringComparer.Ordinal);
 
     public string MatchId => _matchId;
     public string FilePath => _filePath;
@@ -135,6 +148,9 @@ public sealed class DecisionTraceAuditLogger : IDisposable
             }
             _lastSignatureBySlot[dedupKey] = sig;
         }
+
+        _stageCounts.AddOrUpdate(stage, 1, static (_, v) => v + 1);
+        _stageSubsystemCounts.AddOrUpdate($"{stage}:{subsystem}", 1, static (_, v) => v + 1);
 
         string line = SerializeLine(new DecisionTraceEvent(
             _matchId,
@@ -298,6 +314,21 @@ public sealed class DecisionTraceAuditLogger : IDisposable
             sb.Append(char.IsLetterOrDigit(c) || c == '_' || c == '-' ? c : '_');
         }
         return sb.Length > 0 ? sb.ToString() : "default";
+    }
+
+    public DecisionTraceSemanticSnapshot GetSemanticSnapshot()
+    {
+        var stageCounts = _stageCounts
+            .ToDictionary(kv => kv.Key.ToString(), kv => kv.Value, StringComparer.Ordinal);
+        var stageSubsystemCounts = new Dictionary<string, long>(_stageSubsystemCounts, StringComparer.Ordinal);
+        return new DecisionTraceSemanticSnapshot(
+            EnqueuedCount: Interlocked.Read(ref _enqueuedCount),
+            WrittenCount: Interlocked.Read(ref _writtenCount),
+            DroppedCount: Interlocked.Read(ref _droppedCount),
+            DedupSkippedCount: Interlocked.Read(ref _dedupSkippedCount),
+            WriteErrorCount: Interlocked.Read(ref _writeErrorCount),
+            StageCounts: stageCounts,
+            StageSubsystemCounts: stageSubsystemCounts);
     }
 
     public void Dispose()

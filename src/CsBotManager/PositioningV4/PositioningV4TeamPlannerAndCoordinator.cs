@@ -315,6 +315,7 @@ public sealed class PositioningV4TelemetryLogger : IDisposable
     public int TemporaryTeamHolds { get; set; }
     public Dictionary<string, int> ContinuityDecisionsByKind { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, int> SteeringRecoveryRejectReasons { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, int> FailClosedByReason { get; } = new(StringComparer.Ordinal);
     public int TickTraceRecordsWritten
     {
         get => Volatile.Read(ref _traceRecordsWritten);
@@ -521,6 +522,7 @@ public sealed class PositioningV4TelemetryLogger : IDisposable
                 temporary_team_holds = TemporaryTeamHolds,
                 continuity_decisions_by_kind = ContinuityDecisionsByKind,
                 steering_recovery_reject_reasons = SteeringRecoveryRejectReasons,
+                fail_closed_by_reason = FailClosedByReason,
                 tick_trace_records_written = TickTraceRecordsWritten,
                 trace_overflow_count = TraceOverflowCount,
                 trace_write_errors = TraceWriteErrors,
@@ -1650,7 +1652,39 @@ public sealed class PositioningV4AtomicExecutionCoordinator
             RecoveryPhysicalProgressMade: recPhysProgress));
         if (stDec.MustCancelFailClosed)
         {
-            if (Telemetry != null) Telemetry.UnrecoveredStuckCount++;
+            if (Telemetry != null)
+            {
+                Telemetry.UnrecoveredStuckCount++;
+                Telemetry.FailClosedByReason[stDec.Reason] = Telemetry.FailClosedByReason.GetValueOrDefault(stDec.Reason) + 1;
+                Telemetry.RecordEvent("V4_RECOVERY_FAILCLOSED_DIAGNOSTIC", ActivePlan?.RoundId ?? 0, tick, new
+                {
+                    plan_id = ActivePlan?.PlanId ?? string.Empty,
+                    bot_slot = botSlot,
+                    phase = st.Phase.ToString(),
+                    reason = stDec.Reason,
+                    classification = stDec.Classification.ToString(),
+                    topo_progressed = topoProgressed,
+                    nav_progress_class = navSample.Classification.ToString(),
+                    nav_progress_units = Math.Round(navSample.NavProgressUnits, 3),
+                    cumulative_nav_progress_units = Math.Round(navSample.CumulativeNavProgressUnits, 3),
+                    physical_step_units = Math.Round(stepDisp, 3),
+                    speed2d = Math.Round(speed2D, 3),
+                    nearest_teammate_dist_u = Math.Round(nearestTeammateDistU, 3),
+                    nearest_teammate_speed_ups = Math.Round(nearestTeammateSpeedUps, 3),
+                    inside_narrow_choke = inNarrowChoke,
+                    in_active_recovery = wasInActiveRecovery,
+                    active_recovery_stalled_ticks = st.ActiveRecoveryStalledTicks,
+                    active_recovery_subprobe = st.ActiveRecoverySubProbe,
+                    active_recovery_strategy = st.ActiveRecoveryStrategy,
+                    active_recovery_portal_digest = st.ActiveRecoveryPortalDigest,
+                    wall_contact_ticks = st.ConsecutivePhysicalWallContactTicks,
+                    weapon_authority_owner = WeaponAuthority.IsExclusiveOwner(botSlot) ? "POSITIONING_V4_WEAPON_AUTHORITY_LEASE" : "NONE",
+                    safetime_owner = NativeSuppressionLease.GetSafeTimeOwner(botSlot),
+                    current_portal = topo?.CurrentPortalLabel ?? "WP",
+                    topo_reason = topoReason,
+                    reject_reason_count = Telemetry.SteeringRecoveryRejectReasons.Count
+                });
+            }
             RecordV4TickTraceIfNeeded(st, tick, x, y, z, velX, velY, velZ, currentNavAreaId,
                 activeWeapon, effectiveHandle, effectiveNextAtk, primaryReadyNow, fsmDec.StabilityTicks,
                 "KEEP", "NONE", topo?.CurrentPortalLabel ?? "WP", topoReason,

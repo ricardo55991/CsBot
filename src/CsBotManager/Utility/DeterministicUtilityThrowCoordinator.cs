@@ -259,7 +259,7 @@ internal sealed class Cs2ThrowCoordinatorRuntimeAdapter : IThrowCoordinatorRunti
         var bot = Utilities.GetPlayerFromSlot(slot);
         if (bot != null && bot.IsValid && bot.PawnIsAlive)
         {
-            _driver.ForceEquipBestFirearm(bot);
+            _driver.ForceEquipBestFirearm(bot, "UTILITY_THROW_COORDINATOR", authorizationChecked: true);
         }
     }
 

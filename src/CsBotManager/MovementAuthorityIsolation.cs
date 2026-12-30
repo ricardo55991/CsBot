@@ -1020,6 +1020,7 @@ public static class NativeCcsBotLocomotionBridge
                         pos.X, pos.Y, pos.Z, steerX, steerY, steerZ, observerDucked);
                     if (headAim.HasValue)
                     {
+                        Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "MOVEMENT_AUTHORITY_ISOLATION_PREAIM", authorized: true, path: "MovementAuthorityIsolation.ApplyCorridorSteer");
                         bot.LookAtSpot[0] = headAim.Value.LookX;
                         bot.LookAtSpot[1] = headAim.Value.LookY;
                         bot.LookAtSpot[2] = headAim.Value.LookZ;
