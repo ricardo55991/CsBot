@@ -160,6 +160,35 @@ public sealed class UtilityCoordinationAndSafetyTests
     }
 
     [Fact]
+    public void UTL03_StandSpotSafetyEvaluator_FailClosedWhenSafetyInputsUnavailableOutsideInternalContext()
+    {
+        var threatClose = new[] { new PerceptionAndIntelService.KnownLegitimateThreat(11, 420f, 0f, 0f, "sec", 0.5f) };
+
+        // Pré-entrada com ameaça conhecida e checker indisponível -> fail-closed
+        var preEntryUnavailableChecker = StandSpotSafetyEvaluator.Evaluate(
+            new StandSpotSafetyInput(0f, 0f, 0f, 0f, 0f, 0f, "smoke", false, false, false, false, 1.5f, threatClose),
+            null);
+        Assert.False(preEntryUnavailableChecker.Approved);
+        Assert.Equal(StandSpotExposureClassification.ExposedPreEntryRejected, preEntryUnavailableChecker.Classification);
+        Assert.Equal("STANDSPOT_SAFETY_DATA_UNAVAILABLE", preEntryUnavailableChecker.ReasonCode);
+
+        // Contexto interno (retake/pos-plant/emergência) com checker indisponível -> permitido com penalização
+        var internalUnavailableChecker = StandSpotSafetyEvaluator.Evaluate(
+            new StandSpotSafetyInput(0f, 0f, 0f, 0f, 0f, 0f, "smoke", true, false, false, false, 1.5f, threatClose),
+            null);
+        Assert.True(internalUnavailableChecker.Approved);
+        Assert.Equal(StandSpotExposureClassification.AllowedInternalContext, internalUnavailableChecker.Classification);
+        Assert.Equal("APPROVED_INTERNAL_CONTEXT_SAFETY_DATA_UNAVAILABLE", internalUnavailableChecker.ReasonCode);
+
+        // Pré-entrada sem telemetria de ameaça (KnownThreats indisponível) -> fail-closed
+        var preEntryUnavailableThreats = StandSpotSafetyEvaluator.Evaluate(
+            new StandSpotSafetyInput(0f, 0f, 0f, 0f, 0f, 0f, "smoke", false, false, false, false, 1.5f, null!),
+            (_, _, _, _, _, _) => true);
+        Assert.False(preEntryUnavailableThreats.Approved);
+        Assert.Equal("STANDSPOT_SAFETY_DATA_UNAVAILABLE", preEntryUnavailableThreats.ReasonCode);
+    }
+
+    [Fact]
     public void UTL03_PerceptionAndIntelService_GetTeamRecentLegitimateThreats_OnlyObservedByAliveTeam()
     {
         var svc = new PerceptionAndIntelService();

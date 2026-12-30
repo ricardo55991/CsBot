@@ -793,7 +793,7 @@ public partial class CsBotManagerPlugin
             if (cmd.RequirePrimarySwitch && (tick - lastWpTick >= 16 || PositioningV4WeaponPolicyController.IsKnife(weaponName)))
             {
                 _v4LastWeaponCmdTickBySlot[slot] = tick;
-                _locomotionDriver.ForceEquipBestFirearm(bot, "POSITIONING_V4_TR", authorizationChecked: false);
+                _locomotionDriver.ForceEquipBestFirearm(bot, "POSITIONING_V4_TR", authorizationChecked: true);
                 if (PositioningV4WeaponPolicyController.IsKnife(weaponName))
                 {
                     bot.ExecuteClientCommand(hasPrimaryForContinuity ? "slot1" : "slot2");

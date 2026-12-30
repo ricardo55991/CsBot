@@ -1438,7 +1438,8 @@ public class EconomyManager
             return snap.FinalBuyState;
         }
 
-        if (snap.SpentDuringFreezeTime >= 1200 || snap.ArmorCount >= 2 || snap.UtilityValue >= 800)
+        bool lightBuyByArmorInvestment = snap.ArmorCount >= 2 && snap.SpentDuringFreezeTime > 0;
+        if (snap.SpentDuringFreezeTime >= 1200 || lightBuyByArmorInvestment || snap.UtilityValue >= 800)
         {
             snap.FinalBuyState = BuyState.LIGHT_BUY;
             EvaluatePostBuyTacticalReadiness(snap);

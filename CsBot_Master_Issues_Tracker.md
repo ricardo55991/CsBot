@@ -732,3 +732,21 @@
 | **`ARC-02` + Notas `P3` + 19 Pontos Mestres** | Preservados | **Sim (resíduos históricos preservados)** | `NENHUM` |
 
 - **Parada obrigatória (Regra `08`):** aguardando revisão e autorização explícita do usuário antes da homologação prática ou de novas correções.
+
+## Correções Arquiteturais de Autoridade/Safety (`2026-12-30`, sem MR12)
+
+- **Relatório canônico:** `CsBot_Correcoes_Arquiteturais_Autoridade_Seguranca.md`.
+- **Baseline:** `reports/correcoes_autoridade_baseline_20261230T211018Z.txt`.
+- **Diff auditável:** `reports/correcoes_autoridade_diff_20261230T211552Z.patch`.
+- **Classificação:** `AGENT_REVIEWED` / `IMPLEMENTED_UNVALIDATED` (sem homologação humana, sem partida executada).
+
+| Item | Classificação | Evidência técnica | Resíduo |
+|---|---|---|---|
+| **AUTH-LOOK** (writes diretos de `LookAtSpot`) | **`IMPLEMENTED_UNVALIDATED`** + exceção `NO_CHANGE_JUSTIFIED` | Callback anti-flash e preempção imediata CT migrados para caminho do `MovementArbitrator` (sem escrita direta em plugin). Exceção mantida no pre-aim do `NativeCcsBotLocomotionBridge` por isolamento de steering em lease canário (`NO_CHANGE_JUSTIFIED`). | Validar em ambiente CS2 completo se há equivalência temporal de preempção visual. |
+| **AUTH-WEAPON** (switch sem gate obrigatório) | **`IMPLEMENTED_UNVALIDATED`** | `ForceEquipBestFirearm` agora realiza autorização via `BotWeaponAuthorityGate` quando `authorizationChecked=false`; `ForceSwitchToBestCombatWeapon` passou a emergencial (`isCombatEmergency=true`); caminhos internos V4 explicitamente marcados como `authorizationChecked=true`. | Validar supressões/autorizações reais em telemetria de runtime. |
+| **AUTH-STOP** (conflitos potenciais de writers) | **`IMPLEMENTED_UNVALIDATED`** | Fluxo CT de ameaça imediata deixou de escrever `IsStopping` direto e passou a publicar intent no `MovementArbitrator` (`ReleaseHoldAndRepath` com look sanitizado). | Validar ausência de jitter em transições `HoldStop <-> ImmediateThreatPreemption`. |
+| **StandSpotSafetyEvaluator fail-open** | **`IMPLEMENTED_UNVALIDATED`** | Pré-entrada agora **fail-closed** quando `KnownThreats` ou checker de oclusão estão indisponíveis (`STANDSPOT_SAFETY_DATA_UNAVAILABLE`); contexto interno mantém fallback permitido e penalizado. | Validar impacto em seleção de utilitárias sob baixa observabilidade. |
+| **ECON FULL_ECO→LIGHT_BUY inconsistente** | **`IMPLEMENTED_UNVALIDATED`** | Reclassificação `LIGHT_BUY` por armadura agora exige investimento real no freeze (`SpentDuringFreezeTime>0`), evitando falso positivo por armadura carregada de rounds anteriores. | Confirmar no replay orgânico se o downgrade pós-buy foi reduzido sem regressão econômica. |
+
+- **19 requisitos mestres e resíduos históricos:** preservados, sem remoção de pendências prévias.
+- **Parada obrigatória (Regra `08`):** aguardando validação posterior no ambiente completo do CS2.

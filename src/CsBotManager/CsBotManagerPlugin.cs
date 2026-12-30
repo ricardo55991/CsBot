@@ -1472,17 +1472,7 @@ public partial class CsBotManagerPlugin : BasePlugin
                 float awayY = mo.Y - (dpy / len2D) * 400f;
                 float awayZ = mo.Z + 12f;
                 _locomotionDriver.Arbitrator.SetAntiFlashLookOverride(mate.Slot, awayX, awayY, awayZ, expiresAt, throwerSlot, taskId);
-                if (MovementArbitrator.TrySanitizeLookAtTarget(awayX, awayY, awayZ, mo.X, mo.Y, mo.Z, mb.IsEnemyVisible, out float sAfX, out float sAfY, out float sAfZ))
-                {
-                    Telemetry.MovementWriteAudit.RecordLookAtWrite(mate.Slot, "CSBOT_PLUGIN_UTILITY_ANTIFLASH", authorized: false, path: "CsBotManagerPlugin.OnContextualFlashWarning");
-                    mb.LookAtSpot[0] = sAfX;
-                    mb.LookAtSpot[1] = sAfY;
-                    mb.LookAtSpot[2] = sAfZ;
-                    mb.LookAtSpotDuration = MathF.Max(0.35f, expiresAt - now);
-                    mb.LookAtSpotTimestamp = now;
-                    mb.LookAtSpotAngleTolerance = 6.0f;
-                    mb.LookAtSpotClearIfClose = false;
-                }
+                _locomotionDriver.Arbitrator.ApplyStandaloneAntiFlashLookIfEligible(mate.Slot, now, mate);
             }
         };
         _locomotionDriver.UtilityTaskCoordinator.OnConfirmedThrowChat = (slot, team, botName, utilKind, sectorId) =>

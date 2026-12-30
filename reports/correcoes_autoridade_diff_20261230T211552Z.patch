@@ -1,0 +1,323 @@
+diff --git a/CsBot_Master_Issues_Tracker.md b/CsBot_Master_Issues_Tracker.md
+index fb71139..2eab774 100644
+--- a/CsBot_Master_Issues_Tracker.md
++++ b/CsBot_Master_Issues_Tracker.md
+@@ -732,3 +732,21 @@
+ | **`ARC-02` + Notas `P3` + 19 Pontos Mestres** | Preservados | **Sim (resíduos históricos preservados)** | `NENHUM` |
+ 
+ - **Parada obrigatória (Regra `08`):** aguardando revisão e autorização explícita do usuário antes da homologação prática ou de novas correções.
++
++## Correções Arquiteturais de Autoridade/Safety (`2026-12-30`, sem MR12)
++
++- **Relatório canônico:** `CsBot_Correcoes_Arquiteturais_Autoridade_Seguranca.md`.
++- **Baseline:** `reports/correcoes_autoridade_baseline_20261230T211018Z.txt`.
++- **Diff auditável:** `reports/correcoes_autoridade_diff_20261230T211552Z.patch`.
++- **Classificação:** `AGENT_REVIEWED` / `IMPLEMENTED_UNVALIDATED` (sem homologação humana, sem partida executada).
++
++| Item | Classificação | Evidência técnica | Resíduo |
++|---|---|---|---|
++| **AUTH-LOOK** (writes diretos de `LookAtSpot`) | **`IMPLEMENTED_UNVALIDATED`** + exceção `NO_CHANGE_JUSTIFIED` | Callback anti-flash e preempção imediata CT migrados para caminho do `MovementArbitrator` (sem escrita direta em plugin). Exceção mantida no pre-aim do `NativeCcsBotLocomotionBridge` por isolamento de steering em lease canário (`NO_CHANGE_JUSTIFIED`). | Validar em ambiente CS2 completo se há equivalência temporal de preempção visual. |
++| **AUTH-WEAPON** (switch sem gate obrigatório) | **`IMPLEMENTED_UNVALIDATED`** | `ForceEquipBestFirearm` agora realiza autorização via `BotWeaponAuthorityGate` quando `authorizationChecked=false`; `ForceSwitchToBestCombatWeapon` passou a emergencial (`isCombatEmergency=true`); caminhos internos V4 explicitamente marcados como `authorizationChecked=true`. | Validar supressões/autorizações reais em telemetria de runtime. |
++| **AUTH-STOP** (conflitos potenciais de writers) | **`IMPLEMENTED_UNVALIDATED`** | Fluxo CT de ameaça imediata deixou de escrever `IsStopping` direto e passou a publicar intent no `MovementArbitrator` (`ReleaseHoldAndRepath` com look sanitizado). | Validar ausência de jitter em transições `HoldStop <-> ImmediateThreatPreemption`. |
++| **StandSpotSafetyEvaluator fail-open** | **`IMPLEMENTED_UNVALIDATED`** | Pré-entrada agora **fail-closed** quando `KnownThreats` ou checker de oclusão estão indisponíveis (`STANDSPOT_SAFETY_DATA_UNAVAILABLE`); contexto interno mantém fallback permitido e penalizado. | Validar impacto em seleção de utilitárias sob baixa observabilidade. |
++| **ECON FULL_ECO→LIGHT_BUY inconsistente** | **`IMPLEMENTED_UNVALIDATED`** | Reclassificação `LIGHT_BUY` por armadura agora exige investimento real no freeze (`SpentDuringFreezeTime>0`), evitando falso positivo por armadura carregada de rounds anteriores. | Confirmar no replay orgânico se o downgrade pós-buy foi reduzido sem regressão econômica. |
++
++- **19 requisitos mestres e resíduos históricos:** preservados, sem remoção de pendências prévias.
++- **Parada obrigatória (Regra `08`):** aguardando validação posterior no ambiente completo do CS2.
+diff --git a/src/CsBotManager/BotLocomotionDriver.cs b/src/CsBotManager/BotLocomotionDriver.cs
+index cc97bf6..ab61307 100644
+--- a/src/CsBotManager/BotLocomotionDriver.cs
++++ b/src/CsBotManager/BotLocomotionDriver.cs
+@@ -4648,7 +4648,7 @@ public partial class BotLocomotionDriver
+ 
+     public void ForceSwitchToBestCombatWeapon(CCSPlayerController controller)
+     {
+-        ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_FORCE_SWITCH", authorizationChecked: false);
++        ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_FORCE_SWITCH", authorizationChecked: false, isCombatEmergency: true);
+     }
+ 
+     public void ForceEquipKnifeForCanary(CCSPlayerController bot)
+@@ -4666,10 +4666,26 @@ public partial class BotLocomotionDriver
+         }
+     }
+ 
+-    public void ForceEquipBestFirearm(CCSPlayerController bot, string writerId = "UNKNOWN_WRITER", bool authorizationChecked = false)
++    public void ForceEquipBestFirearm(
++        CCSPlayerController bot,
++        string writerId = "UNKNOWN_WRITER",
++        bool authorizationChecked = false,
++        bool isCombatEmergency = false)
+     {
+         if (bot == null || !bot.IsValid || !bot.PawnIsAlive) return;
+-        Telemetry.MovementWriteAudit.RecordForceEquipRequest(bot.Slot, writerId, authorizationChecked, "BotLocomotionDriver.ForceEquipBestFirearm");
++
++        bool writeAuthorized = authorizationChecked;
++        if (!writeAuthorized)
++        {
++            writeAuthorized = TryAuthorizeWeaponWrite(bot.Slot, writerId, isCombatEmergency);
++            if (!writeAuthorized)
++            {
++                Telemetry.MovementWriteAudit.RecordForceEquipRequest(bot.Slot, writerId, authorizationChecked: false, "BotLocomotionDriver.ForceEquipBestFirearm_Suppressed");
++                return;
++            }
++        }
++
++        Telemetry.MovementWriteAudit.RecordForceEquipRequest(bot.Slot, writerId, authorizationChecked: writeAuthorized, "BotLocomotionDriver.ForceEquipBestFirearm");
+         var pawn = bot.PlayerPawn.Value;
+         if (pawn?.WeaponServices?.MyWeapons == null) return;
+ 
+diff --git a/src/CsBotManager/CsBotManagerPlugin.cs b/src/CsBotManager/CsBotManagerPlugin.cs
+index 6f07572..f88534a 100644
+--- a/src/CsBotManager/CsBotManagerPlugin.cs
++++ b/src/CsBotManager/CsBotManagerPlugin.cs
+@@ -1472,17 +1472,7 @@ public partial class CsBotManagerPlugin : BasePlugin
+                 float awayY = mo.Y - (dpy / len2D) * 400f;
+                 float awayZ = mo.Z + 12f;
+                 _locomotionDriver.Arbitrator.SetAntiFlashLookOverride(mate.Slot, awayX, awayY, awayZ, expiresAt, throwerSlot, taskId);
+-                if (MovementArbitrator.TrySanitizeLookAtTarget(awayX, awayY, awayZ, mo.X, mo.Y, mo.Z, mb.IsEnemyVisible, out float sAfX, out float sAfY, out float sAfZ))
+-                {
+-                    Telemetry.MovementWriteAudit.RecordLookAtWrite(mate.Slot, "CSBOT_PLUGIN_UTILITY_ANTIFLASH", authorized: false, path: "CsBotManagerPlugin.OnContextualFlashWarning");
+-                    mb.LookAtSpot[0] = sAfX;
+-                    mb.LookAtSpot[1] = sAfY;
+-                    mb.LookAtSpot[2] = sAfZ;
+-                    mb.LookAtSpotDuration = MathF.Max(0.35f, expiresAt - now);
+-                    mb.LookAtSpotTimestamp = now;
+-                    mb.LookAtSpotAngleTolerance = 6.0f;
+-                    mb.LookAtSpotClearIfClose = false;
+-                }
++                _locomotionDriver.Arbitrator.ApplyStandaloneAntiFlashLookIfEligible(mate.Slot, now, mate);
+             }
+         };
+         _locomotionDriver.UtilityTaskCoordinator.OnConfirmedThrowChat = (slot, team, botName, utilKind, sectorId) =>
+diff --git a/src/CsBotManager/EconomyManager.cs b/src/CsBotManager/EconomyManager.cs
+index 02b830e..51743ec 100644
+--- a/src/CsBotManager/EconomyManager.cs
++++ b/src/CsBotManager/EconomyManager.cs
+@@ -1438,7 +1438,8 @@ public class EconomyManager
+             return snap.FinalBuyState;
+         }
+ 
+-        if (snap.SpentDuringFreezeTime >= 1200 || snap.ArmorCount >= 2 || snap.UtilityValue >= 800)
++        bool lightBuyByArmorInvestment = snap.ArmorCount >= 2 && snap.SpentDuringFreezeTime > 0;
++        if (snap.SpentDuringFreezeTime >= 1200 || lightBuyByArmorInvestment || snap.UtilityValue >= 800)
+         {
+             snap.FinalBuyState = BuyState.LIGHT_BUY;
+             EvaluatePostBuyTacticalReadiness(snap);
+diff --git a/src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs b/src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs
+index 61ba07a..c130dab 100644
+--- a/src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs
++++ b/src/CsBotManager/PositioningV4/CsBotManagerPlugin.PositioningV4.cs
+@@ -793,7 +793,7 @@ public partial class CsBotManagerPlugin
+             if (cmd.RequirePrimarySwitch && (tick - lastWpTick >= 16 || PositioningV4WeaponPolicyController.IsKnife(weaponName)))
+             {
+                 _v4LastWeaponCmdTickBySlot[slot] = tick;
+-                _locomotionDriver.ForceEquipBestFirearm(bot, "POSITIONING_V4_TR", authorizationChecked: false);
++                _locomotionDriver.ForceEquipBestFirearm(bot, "POSITIONING_V4_TR", authorizationChecked: true);
+                 if (PositioningV4WeaponPolicyController.IsKnife(weaponName))
+                 {
+                     bot.ExecuteClientCommand(hasPrimaryForContinuity ? "slot1" : "slot2");
+diff --git a/src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs b/src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs
+index b2e80b7..a7adb9c 100644
+--- a/src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs
++++ b/src/CsBotManager/PositioningV4/CtFullTeam/CsBotManagerPlugin.PositioningV4CtFullTeam.cs
+@@ -614,8 +614,6 @@ public partial class CsBotManagerPlugin
+             {
+                 _locomotionDriver.Arbitrator.ClearAntiFlashLookOverride(slot);
+                 pawn.Bot.SafeTime = 0.0f;
+-                Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "POSITIONING_V4_CT_IMMEDIATE_THREAT", false, authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
+-                pawn.Bot.IsStopping = false;
+                 if (MovementArbitrator.TrySanitizeLookAtTarget(
+                         immediateAimPoint.Value.X,
+                         immediateAimPoint.Value.Y,
+@@ -624,13 +622,24 @@ public partial class CsBotManagerPlugin
+                         nativeVisible,
+                         out float sLookX, out float sLookY, out float sLookZ))
+                 {
+-                    Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "POSITIONING_V4_CT_IMMEDIATE_THREAT", authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
+-                    pawn.Bot.LookAtSpot[0] = sLookX;
+-                    pawn.Bot.LookAtSpot[1] = sLookY;
+-                    pawn.Bot.LookAtSpot[2] = sLookZ;
+-                    pawn.Bot.LookAtSpotDuration = 0.45f;
+-                    pawn.Bot.LookAtSpotTimestamp = Server.CurrentTime;
+-                    pawn.Bot.LookAtSpotAngleTolerance = 6.0f;
++                    _locomotionDriver.Arbitrator.PublishIntent(new MovementIntent
++                    {
++                        BotSlot = slot,
++                        BotName = bot.PlayerName,
++                        GameTick = tick,
++                        CurrentTime = Server.CurrentTime,
++                        Source = MovementIntentSource.EmergencyFallback,
++                        Kind = MovementCommandKind.ReleaseHoldAndRepath,
++                        Reason = "CT_V4_ImmediateThreatPreemption",
++                        ExpiresAtTime = Server.CurrentTime + 0.15f,
++                        IsStopping = false,
++                        LookX = sLookX,
++                        LookY = sLookY,
++                        LookZ = sLookZ,
++                        LookDuration = 0.45f,
++                        LookTolerance = 6.0f,
++                        ClearLookIfClose = false
++                    });
+                 }
+             }
+ 
+@@ -656,7 +665,7 @@ public partial class CsBotManagerPlugin
+ 
+             if (cmd.RequirePrimarySwitch)
+             {
+-                _locomotionDriver.ForceEquipBestFirearm(bot!, "POSITIONING_V4_CT", authorizationChecked: false);
++                _locomotionDriver.ForceEquipBestFirearm(bot!, "POSITIONING_V4_CT", authorizationChecked: true);
+                 if (PositioningV4WeaponPolicyController.IsKnife(weaponName))
+                 {
+                     bool hasPrimary = pawn.WeaponServices?.MyWeapons != null && pawn.WeaponServices.MyWeapons
+diff --git a/src/CsBotManager/Utility/StandSpotSafetyEvaluator.cs b/src/CsBotManager/Utility/StandSpotSafetyEvaluator.cs
+index f2767ed..828541b 100644
+--- a/src/CsBotManager/Utility/StandSpotSafetyEvaluator.cs
++++ b/src/CsBotManager/Utility/StandSpotSafetyEvaluator.cs
+@@ -53,18 +53,63 @@ public static class StandSpotSafetyEvaluator
+         StandSpotSafetyInput input,
+         Func<float, float, float, float, float, float, bool?>? wallOcclusionChecker)
+     {
+-        if (input.KnownThreats == null || input.KnownThreats.Count == 0 || wallOcclusionChecker == null)
++        bool isInternalContext = input.IsPostPlant || input.IsRetake || input.IsEmergency;
++
++        if (input.KnownThreats == null)
++        {
++            if (isInternalContext)
++            {
++                return new StandSpotSafetyResult(
++                    true,
++                    StandSpotExposureClassification.AllowedInternalContext,
++                    "APPROVED_INTERNAL_CONTEXT_SAFETY_DATA_UNAVAILABLE",
++                    $"InternalContextSafetyDataUnavailable(postPlant={input.IsPostPlant},retake={input.IsRetake},emerg={input.IsEmergency})",
++                    -20.0f,
++                    null);
++            }
++
++            return new StandSpotSafetyResult(
++                false,
++                StandSpotExposureClassification.ExposedPreEntryRejected,
++                "STANDSPOT_SAFETY_DATA_UNAVAILABLE",
++                "KnownThreatsUnavailable_PreEntryFailClosed",
++                -100.0f,
++                null);
++        }
++
++        if (input.KnownThreats.Count == 0)
+         {
+             return new StandSpotSafetyResult(
+                 true,
+                 StandSpotExposureClassification.NoKnownThreat,
+                 "APPROVED_SAFE",
+-                "NoRecentKnownThreatOrCheckerUnavailable",
++                "NoKnownThreatWithin1400u",
+                 0f,
+                 null);
+         }
+ 
+-        bool isInternalContext = input.IsPostPlant || input.IsRetake || input.IsEmergency;
++        if (wallOcclusionChecker == null)
++        {
++            if (isInternalContext)
++            {
++                return new StandSpotSafetyResult(
++                    true,
++                    StandSpotExposureClassification.AllowedInternalContext,
++                    "APPROVED_INTERNAL_CONTEXT_SAFETY_DATA_UNAVAILABLE",
++                    $"InternalContextOcclusionUnavailable(postPlant={input.IsPostPlant},retake={input.IsRetake},emerg={input.IsEmergency},knownThreats={input.KnownThreats.Count})",
++                    -20.0f,
++                    null);
++            }
++
++            return new StandSpotSafetyResult(
++                false,
++                StandSpotExposureClassification.ExposedPreEntryRejected,
++                "STANDSPOT_SAFETY_DATA_UNAVAILABLE",
++                $"OcclusionCheckerUnavailable_PreEntryFailClosed(knownThreats={input.KnownThreats.Count})",
++                -100.0f,
++                null);
++        }
++
+         float botDx = input.StandX - input.BotX;
+         float botDy = input.StandY - input.BotY;
+         float botDistToStand = MathF.Sqrt(botDx * botDx + botDy * botDy);
+diff --git a/tests/CsBotManager.Tests/EconomyAndIglTests.cs b/tests/CsBotManager.Tests/EconomyAndIglTests.cs
+index 8533ba4..9f6a02e 100644
+--- a/tests/CsBotManager.Tests/EconomyAndIglTests.cs
++++ b/tests/CsBotManager.Tests/EconomyAndIglTests.cs
+@@ -92,6 +92,35 @@ public class EconomyAndIglTests
+         Assert.Equal(BuyState.UNKNOWN_INCOMPLETE_BUY, EconomyManager.ClassifyPostBuySnapshot(incompleteSnap, config));
+     }
+ 
++    [Fact]
++    public void ClassifyPostBuySnapshot_DoesNotEscalateToLightBuy_WhenOnlyCarryArmorAndNoFreezeSpend()
++    {
++        var snap = new TeamEconomySnapshot
++        {
++            TeamSide = CsTeam.Terrorist,
++            RoundNumberInHalf = 4,
++            PistolRound = false,
++            PurchaseIntent = BuyState.FULL_ECO,
++            AverageCashBeforeBuy = 1150,
++            AverageCashAfterBuy = 1150,
++            SpentDuringFreezeTime = 0,
++            PrimaryWeaponCount = 0,
++            RifleCount = 0,
++            AwpCount = 0,
++            SmgCount = 0,
++            ArmorCount = 2,
++            UtilityValue = 0,
++            EquipmentValueAfterBuy = 0,
++            CompletionState = BuyCompletionState.STABILIZED
++        };
++
++        var state = EconomyManager.ClassifyPostBuySnapshot(snap, BotSystemConfig.Default);
++
++        Assert.Equal(BuyState.FULL_ECO, state);
++        Assert.Equal(BuyState.FULL_ECO, snap.FinalBuyState);
++        Assert.Equal(PostBuyTacticalReadiness.NON_FULL_BUY, snap.TacticalReadiness);
++    }
++
+     [Fact]
+     public void EvaluateCandidateTactics_PenalizesRepeatedTacticsAndVariesSelection()
+     {
+diff --git a/tests/CsBotManager.Tests/UtilityCoordinationAndSafetyTests.cs b/tests/CsBotManager.Tests/UtilityCoordinationAndSafetyTests.cs
+index a3836e3..68e497f 100644
+--- a/tests/CsBotManager.Tests/UtilityCoordinationAndSafetyTests.cs
++++ b/tests/CsBotManager.Tests/UtilityCoordinationAndSafetyTests.cs
+@@ -159,6 +159,35 @@ public sealed class UtilityCoordinationAndSafetyTests
+         Assert.Equal(resBase.PriorityScore + 12.0f, resGood.PriorityScore, 3);
+     }
+ 
++    [Fact]
++    public void UTL03_StandSpotSafetyEvaluator_FailClosedWhenSafetyInputsUnavailableOutsideInternalContext()
++    {
++        var threatClose = new[] { new PerceptionAndIntelService.KnownLegitimateThreat(11, 420f, 0f, 0f, "sec", 0.5f) };
++
++        // Pré-entrada com ameaça conhecida e checker indisponível -> fail-closed
++        var preEntryUnavailableChecker = StandSpotSafetyEvaluator.Evaluate(
++            new StandSpotSafetyInput(0f, 0f, 0f, 0f, 0f, 0f, "smoke", false, false, false, false, 1.5f, threatClose),
++            null);
++        Assert.False(preEntryUnavailableChecker.Approved);
++        Assert.Equal(StandSpotExposureClassification.ExposedPreEntryRejected, preEntryUnavailableChecker.Classification);
++        Assert.Equal("STANDSPOT_SAFETY_DATA_UNAVAILABLE", preEntryUnavailableChecker.ReasonCode);
++
++        // Contexto interno (retake/pos-plant/emergência) com checker indisponível -> permitido com penalização
++        var internalUnavailableChecker = StandSpotSafetyEvaluator.Evaluate(
++            new StandSpotSafetyInput(0f, 0f, 0f, 0f, 0f, 0f, "smoke", true, false, false, false, 1.5f, threatClose),
++            null);
++        Assert.True(internalUnavailableChecker.Approved);
++        Assert.Equal(StandSpotExposureClassification.AllowedInternalContext, internalUnavailableChecker.Classification);
++        Assert.Equal("APPROVED_INTERNAL_CONTEXT_SAFETY_DATA_UNAVAILABLE", internalUnavailableChecker.ReasonCode);
++
++        // Pré-entrada sem telemetria de ameaça (KnownThreats indisponível) -> fail-closed
++        var preEntryUnavailableThreats = StandSpotSafetyEvaluator.Evaluate(
++            new StandSpotSafetyInput(0f, 0f, 0f, 0f, 0f, 0f, "smoke", false, false, false, false, 1.5f, null!),
++            (_, _, _, _, _, _) => true);
++        Assert.False(preEntryUnavailableThreats.Approved);
++        Assert.Equal("STANDSPOT_SAFETY_DATA_UNAVAILABLE", preEntryUnavailableThreats.ReasonCode);
++    }
++
+     [Fact]
+     public void UTL03_PerceptionAndIntelService_GetTeamRecentLegitimateThreats_OnlyObservedByAliveTeam()
+     {

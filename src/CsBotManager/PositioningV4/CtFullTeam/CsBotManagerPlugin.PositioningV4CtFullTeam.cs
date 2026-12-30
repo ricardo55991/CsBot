@@ -614,8 +614,6 @@ public partial class CsBotManagerPlugin
             {
                 _locomotionDriver.Arbitrator.ClearAntiFlashLookOverride(slot);
                 pawn.Bot.SafeTime = 0.0f;
-                Telemetry.MovementWriteAudit.RecordIsStoppingWrite(slot, "POSITIONING_V4_CT_IMMEDIATE_THREAT", false, authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
-                pawn.Bot.IsStopping = false;
                 if (MovementArbitrator.TrySanitizeLookAtTarget(
                         immediateAimPoint.Value.X,
                         immediateAimPoint.Value.Y,
@@ -624,13 +622,24 @@ public partial class CsBotManagerPlugin
                         nativeVisible,
                         out float sLookX, out float sLookY, out float sLookZ))
                 {
-                    Telemetry.MovementWriteAudit.RecordLookAtWrite(slot, "POSITIONING_V4_CT_IMMEDIATE_THREAT", authorized: true, path: "CsBotManagerPlugin.PositioningV4CtFullTeam");
-                    pawn.Bot.LookAtSpot[0] = sLookX;
-                    pawn.Bot.LookAtSpot[1] = sLookY;
-                    pawn.Bot.LookAtSpot[2] = sLookZ;
-                    pawn.Bot.LookAtSpotDuration = 0.45f;
-                    pawn.Bot.LookAtSpotTimestamp = Server.CurrentTime;
-                    pawn.Bot.LookAtSpotAngleTolerance = 6.0f;
+                    _locomotionDriver.Arbitrator.PublishIntent(new MovementIntent
+                    {
+                        BotSlot = slot,
+                        BotName = bot.PlayerName,
+                        GameTick = tick,
+                        CurrentTime = Server.CurrentTime,
+                        Source = MovementIntentSource.EmergencyFallback,
+                        Kind = MovementCommandKind.ReleaseHoldAndRepath,
+                        Reason = "CT_V4_ImmediateThreatPreemption",
+                        ExpiresAtTime = Server.CurrentTime + 0.15f,
+                        IsStopping = false,
+                        LookX = sLookX,
+                        LookY = sLookY,
+                        LookZ = sLookZ,
+                        LookDuration = 0.45f,
+                        LookTolerance = 6.0f,
+                        ClearLookIfClose = false
+                    });
                 }
             }
 
@@ -656,7 +665,7 @@ public partial class CsBotManagerPlugin
 
             if (cmd.RequirePrimarySwitch)
             {
-                _locomotionDriver.ForceEquipBestFirearm(bot!, "POSITIONING_V4_CT", authorizationChecked: false);
+                _locomotionDriver.ForceEquipBestFirearm(bot!, "POSITIONING_V4_CT", authorizationChecked: true);
                 if (PositioningV4WeaponPolicyController.IsKnife(weaponName))
                 {
                     bool hasPrimary = pawn.WeaponServices?.MyWeapons != null && pawn.WeaponServices.MyWeapons

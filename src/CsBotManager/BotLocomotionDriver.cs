@@ -4648,7 +4648,7 @@ public partial class BotLocomotionDriver
 
     public void ForceSwitchToBestCombatWeapon(CCSPlayerController controller)
     {
-        ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_FORCE_SWITCH", authorizationChecked: false);
+        ForceEquipBestFirearm(controller, "BOT_LOCOMOTION_FORCE_SWITCH", authorizationChecked: false, isCombatEmergency: true);
     }
 
     public void ForceEquipKnifeForCanary(CCSPlayerController bot)
@@ -4666,10 +4666,26 @@ public partial class BotLocomotionDriver
         }
     }
 
-    public void ForceEquipBestFirearm(CCSPlayerController bot, string writerId = "UNKNOWN_WRITER", bool authorizationChecked = false)
+    public void ForceEquipBestFirearm(
+        CCSPlayerController bot,
+        string writerId = "UNKNOWN_WRITER",
+        bool authorizationChecked = false,
+        bool isCombatEmergency = false)
     {
         if (bot == null || !bot.IsValid || !bot.PawnIsAlive) return;
-        Telemetry.MovementWriteAudit.RecordForceEquipRequest(bot.Slot, writerId, authorizationChecked, "BotLocomotionDriver.ForceEquipBestFirearm");
+
+        bool writeAuthorized = authorizationChecked;
+        if (!writeAuthorized)
+        {
+            writeAuthorized = TryAuthorizeWeaponWrite(bot.Slot, writerId, isCombatEmergency);
+            if (!writeAuthorized)
+            {
+                Telemetry.MovementWriteAudit.RecordForceEquipRequest(bot.Slot, writerId, authorizationChecked: false, "BotLocomotionDriver.ForceEquipBestFirearm_Suppressed");
+                return;
+            }
+        }
+
+        Telemetry.MovementWriteAudit.RecordForceEquipRequest(bot.Slot, writerId, authorizationChecked: writeAuthorized, "BotLocomotionDriver.ForceEquipBestFirearm");
         var pawn = bot.PlayerPawn.Value;
         if (pawn?.WeaponServices?.MyWeapons == null) return;
 
